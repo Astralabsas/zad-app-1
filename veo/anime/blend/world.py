@@ -101,7 +101,7 @@ def cel(name, dark, base, light, rim, hi=.62, lo=.02, face=None, lit=.22, vary=0
         vd = N("VectorMath", operation="DISTANCE"); vd.inputs[1].default_value = (-.34, -.42, 1.56); L(tc.outputs["Object"], vd.inputs[0]); g = N("Math", operation="LESS_THAN"); g.inputs[1].default_value = .085; L(vd.outputs["Value"], g.inputs[0]); c = over(c, g.outputs[0], "#f4fffb")
     if face:
         t = N("TexImage", image=face, extension="CLIP"); mx = N("Mix", data_type="RGBA"); L(t.outputs[1], mx.inputs[0]); L(c, mx.inputs[6]); L(t.outputs[0], mx.inputs[7]); c = mx.outputs[2]; m["face"] = t.name
-    fz = N("LayerWeight", Blend=.5); g = N("Math", operation="GREATER_THAN"); g.inputs[1].default_value = .8; L(fz.outputs["Facing"], g.inputs[0]); mx = N("Mix", data_type="RGBA"); L(g.outputs[0], mx.inputs[0]); L(c, mx.inputs[6]); mx.inputs[7].default_value = lin(rim)
+    fz = N("LayerWeight", Blend=.5); g = N("Math", operation="GREATER_THAN"); g.inputs[1].default_value = .8; L(fz.outputs["Facing"], g.inputs[0]); mx = N("Mix", data_type="RGBA"); L(g.outputs[0], mx.inputs[0]); L(c, mx.inputs[6]); mx.inputs[7].default_value = lin(rim or "#ffffff")
     if rim: c = mx.outputs[2]
     em = N("Emission"); L(c, em.inputs[0]); d = N("BsdfToon"); d.inputs["Size"].default_value = .7; d.inputs["Smooth"].default_value = .05; dk = N("Mix", data_type="RGBA", blend_type="MULTIPLY"); dk.inputs[0].default_value = 1; L(c, dk.inputs[6]); dk.inputs[7].default_value = (lit,) * 3 + (1,); L(dk.outputs[2], d.inputs[0]); a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); L(a.outputs[0], S); return m
 def inked(o, t):
