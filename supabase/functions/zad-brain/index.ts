@@ -4395,6 +4395,7 @@ async function handleAgentTurnInLane(
     isKnownLink: knownLinkCheck(createClient(SUPABASE_URL, SERVICE_ROLE_KEY)),
     country: snap?.country,
     allowedShein: ctx.sheinLinks,
+    said: message,
   });
   // لفة خلصت من غير ولا كلمة ولا تنفيذ: العميل كان هيشوف رد فاضي (اختبار القبول ٢٠٢٦-١٠-٠١، سؤال
   // عام بعد بحث فاضي). جملة صريحة أحسن من صمت، ومن غير ما نخترع إجابة.
