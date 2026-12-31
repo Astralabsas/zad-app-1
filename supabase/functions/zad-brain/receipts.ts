@@ -94,6 +94,19 @@ export function substantiveReply(
   return reply;
 }
 
+const TRAILING_FEE_ASK = /\n{2,}([^\n]*الكشف\s+بك(?:ا)?م[^\n]*)\s*$/;
+
+/** Keeps the answer/offer to what the customer said ahead of a trailing «الكشف بكام؟» question. */
+export function appendBeforeFeeAsk(reply: string, extra: string): string {
+  const add = extra.trim();
+  if (!add) return reply;
+  const trimmed = reply.trim();
+  const fee = TRAILING_FEE_ASK.exec(trimmed);
+  if (!fee) return trimmed ? `${trimmed}\n\n${add}` : add;
+  const head = trimmed.slice(0, fee.index).trim();
+  return [head, add, fee[1].trim()].filter(Boolean).join("\n\n");
+}
+
 /**
  * لفة نادت أدوات قراية بس (بحث على النت، قراية أسعار…) والموديل رجع بعد النتايج من غير ولا كلمة:
  * «كم سعر الذهب اليوم» على تليجرام ٢٠٢٦-١٠-٠١ ١١:٥٢ — web_search اتنده والرد فضي، فالبوت وقع

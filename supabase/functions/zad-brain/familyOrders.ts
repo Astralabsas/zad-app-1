@@ -32,8 +32,10 @@ const NOT_SAID = is("مش|ما|مو|لا|بلاش|بدون|عايز|عايزه|�
 const STEMS = "قدر|عرف|رجع|جي|يجي|وصل|روح|جيب|ييب|(?<=ي)يب|ستني|ستنا|نطر|خلص|عمل|سوي|كون|بقي|شتري|شري|ساعد|اخد|اخذ|سافر|صحي|حضر|خرج|نزل|طلع|دخل|قابل|شوف|كلم|كلف|ودي|مر|عدي|دفع|سدد|حول|حجز|" +
   "ستلم|سلم|ستقبل|سلف|ستلف|جدد|صلح|ركب|غير|بدل|نقل|شيل|حط|رمي|عبي|ملي|شحن|طبع|صور|بعت|رسل|جهز|رتب|نضف|نظف|غسل|كوي|طبخ|سخن|فتح|قفل|سكر|شغل|طفي|ذاكر|راجع|لحق|تابع|رد|اتصل|تصل|دق|كمل|شيك|كشف|قيس|سقي|زور|حضن|حاول|سال|طمن|فك|وقف|لغي|ضيف|فحص|" +
   "جلس|قعد|عطي|ادي|طلب|دبر|خلي";
-const TAIL = "(?:وا|و|ون|ين)?(?:ها|هم|ه|لي|لنا|له|لها|لهم|لك|لكم|ني|نا|ك|كم|هولي|هالي|هوله|هاله|هالها|همله|هملي)?";
-export const VERB = new RegExp(`^(?!تمرين$)([وف]?)([هحب]?)([يت])(${STEMS})(${TAIL})$`);
+const TAIL = "(?:وا|و|ون|ين|ي|ن)?(?:ها|هم|ه|لي|لنا|له|لها|لهم|لك|لكم|ني|نا|ك|كم|هولي|هالي|هوله|هاله|هالها|همله|هملي)?";
+export const VERB = new RegExp(`^(?!تمرين$|تمري$)([وف]?)([هحب]?)([يت])(${STEMS})(${TAIL})$`, "u");
+const is2ndFem = (v: RegExpExecArray | null): boolean =>
+  !!v && v[3] === "ت" && (v[5].startsWith("ي") || (v[4].endsWith("ي") && v[5].startsWith("ن")));
 /** «يستقبل», and any other verb said of him right after his name. «يوم», «يعني» are not. */
 const HE = /^(?!يوم|يعني|يمين|يسار|يمكن|يدوي)[هحب]?ي\p{L}{2,}$/u;
 /** The one who goes there also does what comes next: «يمر الخياط ياخذ الثياب», and not «يكلم الفني يصلح». */
@@ -81,13 +83,13 @@ export function toYou({ raw, word }: Token, woman: boolean, gulf: boolean): stri
   const bare = raw.replace(/^([وف]?)[هحب]?[يت](?=\p{L})/u, "$1ت"), v = VERB.exec(word);
   if (!woman || !v) return bare;
   const core = /^([\p{L}]+)([^\p{L}]*)$/u.exec(bare), [, , , , stem, tail] = v;
-  if (!core || /^(?:مر|وا|و|ون|ين)$/.test(stem === "مر" ? stem : tail) || tail.startsWith("ين")) return bare;
+  if (!core || /^(?:مر|وا|و|ون|ين)$/.test(stem === "مر" ? stem : tail) || tail.startsWith("ي") || (stem.endsWith("ي") && tail.startsWith("ن"))) return bare;
   const base = core[1].slice(0, core[1].length - tail.length), end = gulf ? "ين" : "ي";
   return (/[يىا]$/.test(base) ? base.slice(0, -1) : base) + end + tail + core[2];
 }
 
 /** One order in the words its reader sees: «تقدر تجيب التمر والحلا وتمر الخياط تاخذ الثياب؟». null = no verb there. */
-export function words(body: readonly Token[], several: boolean, wish: boolean, book: Book, gulf: boolean): string | null {
+export function words(body: readonly Token[], several: boolean, wish: boolean, book: Book, gulf: boolean, secondPerson = false): string | null {
   let i = 0;
   while (i < body.length && LEADS.test(body[i].word)) i++;
   // «يشوف لو يقدر يحضر»: what they are asked is whether they can.
@@ -97,8 +99,11 @@ export function words(body: readonly Token[], several: boolean, wish: boolean, b
   const first = body[i], known = first && VERB.exec(first.word);
   if (body.some((x) => OF_THEMSELF.test(x.word))) return null;
   if (!first || !(known || (!wish && HE.test(first.word))) || known?.[1]) return null;
-  const woman = !several && first.word.replace(/^[هحب](?=ت)/, "").startsWith("ت"), can = known?.[4] === "قدر";
-  const mine = woman ? "ت" : "ي";
+  const woman = !several && (secondPerson
+    ? is2ndFem(known) || body.some((x) => is2ndFem(VERB.exec(x.word)))
+    : first.word.replace(/^[هحب](?=ت)/, "").startsWith("ت"));
+  const can = known?.[4] === "قدر";
+  const mine = known?.[3] ?? (woman ? "ت" : "ي");
   const out = [...when.map((x) => x.raw), toYou(first, woman, gulf)];
   let goes = !known || GOES.test(known[4]), other: string | null = null, sub = false;
   for (let j = i + 1; j < body.length; j++) {
@@ -239,6 +244,7 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
   const ends = (x: Token) => /[.!\n]$/.test(x.raw);
   // «… وسجل ٥٠ جنيه قهوة»: from there on it is said to Zad, not to them.
   const toZad = ({ word }: Token) => [word, word.replace(/لي$/, "")].some((w) => ZAD_VERB.test(w) || (w.startsWith("و") && LEADS_WITH_ORDER.test(w.slice(1))));
+  const msgSecondPerson = found.some((f) => f.mode === "imp" || (f.mode === "stmt_verb" && is2ndFem(VERB.exec(t[f.from]?.word ?? ""))));
   const orders: FamilyAsk[] = [], around: Token[][] = [t.slice(0, found[0].at)];
   let more = false;
   for (const [k, o] of found.entries()) {
@@ -268,7 +274,8 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
         text = asked(`${you} ${verb} ${rawOf(body)}`);
       }
     } else {
-      text = words(body, several, o.wish, book, gulf);
+      const clauseSecondPerson = msgSecondPerson || (o.at > 0 && t[o.at - 1]?.word === "يا") || body.some((x) => /^(?:انت|انتي|معك|عندك|عليك|لك)$/.test(x.word));
+      text = words(body, several, o.wish, book, gulf, clauseSecondPerson);
     }
     if (!text) return null;
     // «اسأل بدر يخلصهم», «الفني جاي الاتنين، شوف هالة تستنى»: they have to read what it is about.

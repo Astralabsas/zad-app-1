@@ -34,13 +34,13 @@ const A_DAY = /(?:^| )ل?(?:بكره|بكرا|باجر|النهارده|اليو
 const MONEY = /(?:^| )و?(?:كام|كم|(?:ال)?فلوس|(?:ال)?بيزات|معايا|معاي|معانا|معنا)(?= |$)/;
 /** Every word must be one of these: «فاضل إيه من المرتب» and «عندنا إيه ناكله» ask about something else. */
 const PLAN_WORD = new RegExp(
-  `^[وف]?(?:${WHAT}|هي|هو|اللي|لسه|خلص|خلصت|خلصنا|اتعمل|فاضل|فاضلنا|فاضلي|باقي|بقي|(?:ال)?خطه|خطتنا|(?:ال)?جديده|بتاعه|بتاعت|من|في|ل|ل?(?:بكره|بكرا|باجر|النهارده|اليوم)|لليوم|للنهارده|بعد|دلوقتي|الحين|الحينه|` +
-    `ورانا|عندنا|علينا|عليا|عليه|نعمله|يتعمل|وصلنا|وصلت|لفين|فين|لايه|وين|مين|منو|كام|كم|(?:ال)?فلوس|(?:ال)?بيزات|كاش|معايا|معاي|معانا|معنا|لنا|لينا|طب|طيب|زين|تمام|زاد|يا|قولي|قوليلي|طمني|طمنيني|عطني|عطنا|اعطني|اعطنا|اديني|ادينا|لخص|لخصلي|لخصيلي|(?:ال)?زبده|(?:ال)?خلاصه|كده|كل|شي|حاجه|تاني|` +
+  `^[وف]?(?:${WHAT}|هي|هو|اللي|لسه|للحين|خلص|خلصت|خلصنا|اتعمل|فاضل|فاضلنا|فاضلي|باقي|بقي|الباقي|المتبقي|(?:ال)?خطه|خطتنا|(?:ال)?ميزانيه|(?:ال)?جديده|بتاعه|بتاعت|من|في|ل|ل?(?:بكره|بكرا|باجر|النهارده|اليوم)|لليوم|للنهارده|بعد|دلوقتي|الحين|الحينه|` +
+    `ورانا|عندنا|عندكم|علينا|عليا|عليه|نعمله|يتعمل|وصلنا|وصلت|لفين|فين|لايه|وين|مين|منو|كام|كم|(?:ال)?فلوس|(?:ال)?بيزات|كاش|معايا|معاي|معانا|معنا|ويانا|لنا|لينا|صرفنا|اتصرف|انصرف|دفعنا|طب|طيب|زين|تمام|بس|زاد|يا|قولي|قوليلي|طمني|طمنيني|عطني|عطنا|اعطني|اعطنا|اديني|ادينا|لخص|لخصلي|لخصيلي|(?:ال)?زبده|(?:ال)?خلاصه|الاخر|بالضبط|كده|كل|شي|حاجه|تاني|` +
     `قبل|(?:ال)?(?:ساعه|صبح|ضهر|ظهر|عصر|مغرب|عشا)|ونص|(?:ال)?\\d+|جنيه|ريال|درهم|دينار)$`,
 );
 export function planQuestion(said: string): PlanAsk | null {
   const p = plain(said);
-  if (p.length > 115 || !p.split(" ").every((w) => PLAN_WORD.test(w))) return null;
+  if (p.length > 160 || !p.split(" ").every((w) => PLAN_WORD.test(w))) return null;
   const plan = PLAN.test(p) || (AHEAD.test(p) && (A_DAY.test(p) || /ورانا/.test(p)));
   if (!plan && !STANDS.test(p)) return null;
   const day = /بعد (?:بكره|بكرا)/.test(p) ? 2 : /بكره|بكرا|باجر|غدا/.test(p) ? 1 : /النهارده|اليوم/.test(p) ? 0 : null;
@@ -48,7 +48,7 @@ export function planQuestion(said: string): PlanAsk | null {
 }
 /** «وش صار على الثياب والمكيف وكم باقي من ال١٨٠٠؟»: where it stands, by the name of what was asked at home. */
 const HAPPENED = new RegExp(`(?:^| )[وف]?${WHAT} (?:اللي )?(?:صار|حصل|تم)(?= |$)`);
-export const mayAskAbout = (said: string): boolean => said.length <= 120 && (HAPPENED.test(plain(said)) || STANDS.test(plain(said)));
+export const mayAskAbout = (said: string): boolean => said.length <= 160 && (HAPPENED.test(plain(said)) || STANDS.test(plain(said)));
 export function planQuestionAbout(said: string, asks: readonly AskRow[]): PlanAsk | null {
   if (!mayAskAbout(said)) return null;
   const p = plain(said), extra = p.split(" ").filter((w) => !PLAN_WORD.test(w) && !/^(?:صار|حصل|تم|علي|مع|عن|ب?موضوع)$/.test(w));

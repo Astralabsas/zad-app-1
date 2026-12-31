@@ -344,10 +344,23 @@ async function freeTime(userId: string, said: string, { book, names }: Home, por
   return answer(SAY.theirTime(theirs ? q.who!.name : SAY.everyone), next);
 }
 
+/** Is [name] in the receipts by itself: «أبو طلال» is not طلال, and «عليا» is not علي. */
+export function sentTo(receipts: readonly string[], name: string, home: readonly string[]): boolean {
+  const longer = home.filter((n) => n !== name && n.includes(name)).sort((a, b) => b.length - a.length);
+  const alone = new RegExp(`(?<!\\p{L})(?:و|ل|لـ|ول|ولـ)?${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "u");
+  return receipts.some((r) => alone.test(longer.reduce((t, n) => t.replaceAll(n, " "), r)));
+}
+
 /** The model said «هسأل هالة ومريم» and ran nothing: the question goes now when the customer's own words name them. null = they do not. */
-export async function askAfterClaim(userId: string, said: string, port: FamilyTurnPort, gulf?: () => Promise<boolean>): Promise<FamilyTurn | null> {
+export async function askAfterClaim(
+  userId: string, said: string, port: FamilyTurnPort, gulf?: () => Promise<boolean>, alreadySentTo: readonly string[] = [],
+): Promise<FamilyTurn | null> {
   const home = await homeOf(userId, port);
-  const orders = (await ordersIn(userId, said, () => Promise.resolve(home), port, gulf))?.orders ?? [];
+  const rawOrders = (await ordersIn(userId, said, () => Promise.resolve(home), port, gulf))?.orders ?? [];
+  const orders = alreadySentTo.length
+    ? rawOrders.filter((o) => !o.to.length || o.to.some((p) => !sentTo(alreadySentTo, p.name, home.names)))
+    : rawOrders;
+  if (alreadySentTo.length && rawOrders.length) return orders.length ? await send(orders, home, port) : null;
   const ask = orders.length < 2 ? readAsk(said, home.book, groupOf, true) : null;
   return ask ? await send([ask], home, port) : orders.length ? await send(orders, home, port) : null;
 }

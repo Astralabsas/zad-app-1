@@ -193,7 +193,7 @@ import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
 import { brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
 import { dayName } from "../_shared/arabicText.ts";
-import { ANSWER_FROM_RESULTS_NOTE, customerLine, historyForAnswer, isToolFailure, isWrite, lastChanceAllowed, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, substantiveReply, visibleReceipts } from "./receipts.ts";
+import { ANSWER_FROM_RESULTS_NOTE, appendBeforeFeeAsk, customerLine, historyForAnswer, isToolFailure, isWrite, lastChanceAllowed, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, substantiveReply, visibleReceipts } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, type GateVerdict, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
@@ -2070,7 +2070,7 @@ async function clashCandidates(sb: SupabaseClient, userId: string, startsAt: str
   if (!Number.isFinite(at)) return [];
   const lo = new Date(at - CLASH_WINDOW_MINUTES * 60_000).toISOString();
   const hi = new Date(at + CLASH_WINDOW_MINUTES * 60_000).toISOString();
-  const { data, error } = await sb.from("zad_appointments").select("id,title,starts_at,recurrence,for_person,status")
+  const { data, error } = await sb.from("zad_appointments").select("id,title,starts_at,recurrence,for_person,place_label,status")
     .eq("user_id", userId).eq("status", "upcoming")
     .or(`recurrence.in.(daily,weekly,monthly),and(starts_at.gte."${lo}",starts_at.lte."${hi}")`)
     .limit(200);
@@ -4252,7 +4252,9 @@ async function handleAgentTurnInLane(
   const askedBefore = !!(sentBefore?.asks_waiting || sentBefore?.asks_answered);
   const claimed = askedBefore ? withoutAsked(reply) : reply;
   // A cash card in the same turn does not mean that anybody was asked (live exam, 27/12).
-  const reached = [...executed, ...proposals].some((e) => REACHES_FAMILY.has(e.tool));
+  const reachers = [...executed, ...proposals].filter((e) => REACHES_FAMILY.has(e.tool));
+  const reached = reachers.length > 0;
+  const relayedSummaries = executed.filter((e) => e.tool === "relay_to_partner" || e.tool === "ask_member_agent").map((e) => e.summary);
   // العميل ماطلبش إرسال: الادعاء بيتشال والإجابة بتفضل، من غير «الرسالة لسه مااتبعتتش». ولو الإرسال اترفض، «وصّلت» كدب.
   const answerOnly = !reached && (ctx.rejections.some((r) => r.tool === "relay_to_partner") || claimsAsking(claimed, homeNames))
     ? withoutRelayClaims(said.message, reply, priorAssistantText(history), homeNames, askedBefore)
@@ -4260,17 +4262,19 @@ async function handleAgentTurnInLane(
   if (answerOnly !== null) reply = answerOnly;
   else if (!reached && !relayProblem && ctx.rejections.some((r) => r.tool === "relay_to_partner") && !mayRelay(said.message, priorAssistantText(history), homeNames.join("،")) &&
     unbackedRelayClaim("", claimed, "", homeNames)) reply = NOTHING_SENT_REPLY;
-  else if (!reached &&
-    ((executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames)) ||
-      (familyOn && !relayProblem && mayOrder(said.message)))) {
+  else if (
+    (!reached && (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames))) ||
+    // Some were asked by name and the rest were not: only these two receipts say who, so any other tool ends it here.
+    (familyOn && !relayProblem && reachers.length === relayedSummaries.length && mayOrder(said.message))
+  ) {
     const asked = familyOn && !relayProblem
-      ? await askAfterClaim(userId, said.message, familyPort, gulf).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
+      ? await askAfterClaim(userId, said.message, familyPort, gulf, relayedSummaries).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
       : null;
     if (asked) {
       const done = executed.length > 0 ? `${visibleReceipts(executed).map((e) => e.summary).join("\n")}\n` : "";
       reply = done + inDialect(asked.reply, await customerDialect(sb, userId, said.message), asked.names);
       executed.push(...asked.executed);
-    } else if (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames)) {
+    } else if (!reached && (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames))) {
       const done = executed.length > 0 ? `${brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary))}\n` : "";
       reply = done + (relayProblem ?? RELAY_NOT_SENT_REPLY);
     }
@@ -4459,7 +4463,7 @@ async function handleAgentTurnInLane(
     } catch (e) {
       console.error("open plan step failed:", (e as Error)?.message);
     }
-    if (lines.length) reply = `${reply.trim()}\n\n${inDialect(lines.join("\n"), await customerDialect(sb, userId, said.message), homeNames)}`;
+    if (lines.length) reply = appendBeforeFeeAsk(reply, inDialect(lines.join("\n"), await customerDialect(sb, userId, said.message), homeNames));
   }
   if (report) {
     reply = await withReport(reply);

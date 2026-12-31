@@ -69,13 +69,13 @@ export interface OutingChangeResult {
 }
 
 const MOVE_VERB = /(?:^|\s)[وف]?(?:ناخر|نؤخر|ناجل|نقدم|نغير|نبدل|ننقل|نخلي|خلي|خلونا|خلو|اتنقل|اتنقلت|انتقل|انتقلت|تغير|تغيرت|اتغير|اتغيرت|تاجل|تاجلت|اتاجل|اتاجلت|تاخر|تاخرت|اتاخر|اتاخرت|تقدم|تقدمت|اتقدم|اتقدمت|نقلوه|نقلوها|اجلوه|اجلوها|غيروه|غيروها|اخروه|اخروها)(?=\s|$)/;
-const OUTING_NOUN = /(?:^|\s)(?:ال|ل|ب)?(طلعه|كشته|رحله|خروجه|عزومه|نزهه)(?=\s|$)/;
-const APPT_NOUN = /(?:^|\s)(?:ال|ل|ب)?(ميعاد|موعد|كشف|متابعه|مراجعه|جلسه|زياره)(?=\s|$)/;
+const OUTING_NOUN = /(?:^|\s)[وف]?(?:ال|ل|ب)?(طلعه|كشته|رحله|خروجه|عزومه|نزهه)(?=\s|$)/;
+const APPT_NOUN = /(?:^|\s)[وف]?(?:ال|ل|ب)?(ميعاد|موعد|كشف|متابعه|مراجعه|جلسه|زياره)(?=\s|$)/;
 /** Words any appointment may hold: sharing only one of these does not make it the same appointment. */
 const ANY_APPT = /^[وف]?(?:ال|لل|ل|ب)?(?:ميعاد|موعد|كشف|متابعه|مراجعه|جلسه|زياره|دكتور|دكتوره|طبيب|عياده|مستشفي|مستوصف|مركز|فرع)$/;
 const CLOCK_PART = "(?:الصبح|الصباح|صباحا|الضهر|الظهر|ضهرا|ظهرا|العصر|المغرب|العشا|العشاء|مساءا|مساء|المسا|بالليل|بليل|ليلا|الفجر|ص|م)";
 const TIME_MOVE = new RegExp(
-  `(?:للساع[ةه]|لساع[ةه]|الساع[ةه]|ساع[ةه]|لـ|إلى|الى|ل)\\s*([0-9٠-٩]{1,2}(?::[0-9٠-٩]{2})?(?:\\s*(?:ونص|ونصف|وربع|وتلت))?(?:\\s*${CLOCK_PART})?)`,
+  `(?<!\\p{L})(?:للساع[ةه]|لساع[ةه]|الساع[ةه]|ساع[ةه]|لـ|إلى|الى|ل)\\s*([0-9٠-٩]{1,2}(?::[0-9٠-٩]{2})?(?:\\s*(?:ونص|ونصف|وربع|وتلت))?(?:\\s*${CLOCK_PART})?)`,
   "gu",
 );
 const GO_PLACE = /(?:^|\s)[وف]?نروح\s+(?:ل|على\s+|إلى\s+|الى\s+)?([\p{L}]+(?:\s+[\p{L}]+){0,2}?)(?=\s+(?:بدالها|بدلها|بداله|بدله|بدال|بدل|مش|مو|الساع[ةه]|الساعه|بكر[ةه]|اليوم|عشان|علشان)|[،,.!]|$)/u;
@@ -84,16 +84,20 @@ const PLACE_NOUN = "(?:روض[ةه]|شعيب|حديق[ةه]|منتزه|مزرع[
 const AT_PLACE = new RegExp(`(?:^|\\s)[وف]?(?:في|بـ?)\\s*(${PLACE_NOUN}\\s+[\\p{L}]+(?:\\s+[\\p{L}]+)?)(?=\\s+(?:بدل|بدال|مش|مو|الساع[ةه]|الساعه|بكر[ةه]|اليوم|عشان|علشان)|[،,.!]|$)`, "u");
 const PLACE_PREFIX = new RegExp(`(?:^|\\s)(?:بـ?|لـ?|في\\s+)(${PLACE_NOUN}\\s+[\\p{L}]+)`, "u");
 const JOKE = /ههه|بهزر|امزح|أمزح|اتغشمر|أتغشمر|😂|🤣/u;
-const COND_OR_PAST = /(?:^|\s)[وف]?(?:لو|اذا|امس|امبارح|البارح|البارحه)(?=\s|$)/;
+const COND_OR_PAST = /(?:^|\s)[وف]?(?:لو|اذا|ليه|ليش|امس|امبارح|البارح|البارحه)(?=\s|$)/;
 
 const cleanPlace = (s: string) => s.trim().replace(/^[،,.:\s]+|[،,.:\s]+$/g, "").replace(/\s+/g, " ");
+
+const INSTEAD_WORD = /(?:^|\s)(?:بدل|بدال|بدله|بدلها|بداله|بدالها|مش|مو)(?=\s|$)/;
+const BECAME_MOVE = /(?:^|\s)[وف]?(?:ال)?(?:ميعاد|موعد|كشف|متابعه|مراجعه|جلسه|زياره|طلعه|كشته|رحله|خروجه|عزومه|نزهه)\s+(?:صار|صارت|بقي|بقت)(?=\s|$)/;
+const BECAME_WORD = /(?:^|\s)[وف]?(?:صار|صارت|بقي|بقت)(?=\s|$)/;
 
 /** Pure parser for a shared outing or appointment time/place change statement. null = not such a message. */
 export function readOutingChange(said: string): OutingChangeParsed | null {
   if (!said || said.length > 400 || /[؟?]/.test(said) || JOKE.test(said)) return null;
   const p = plain(said);
   if (PRIVATE.test(p) || sensitiveTopic(said) || COND_OR_PAST.test(p)) return null;
-  if (!MOVE_VERB.test(p)) return null;
+  if (!MOVE_VERB.test(p) && !BECAME_MOVE.test(p) && !(BECAME_WORD.test(p) && INSTEAD_WORD.test(p))) return null;
   const outing = OUTING_NOUN.exec(p);
   const appt = outing ? null : APPT_NOUN.exec(p);
   const noun = outing ?? appt;
@@ -148,7 +152,7 @@ export function updatedOutingTitle(oldTitle: string, newPlace: string | null, ol
 /** True when [appt.for_person] names the speaker (handles kinship prefixes like «تيتة نادية» / «نادية»). */
 function isSubjectOf(appt: OutingAppt, aliases: readonly string[]): boolean {
   if (!appt.for_person) return false;
-  const stripKin = (s: string) => plain(s).replace(/^(?:تيته|تيتا|ماما|بابا|جدتي|جدي|عمو|خالو|ام|ابو)\s+/, "").trim();
+  const stripKin = (s: string) => plain(s).replace(/^(?:تيته|تيتا|ماما|بابا|جدتي|جدي|يدتي|يدي|عمو|خالو|خالتي|عمتي|خالي|عمي|ام|ابو)\s+/, "").trim();
   return aliases.some((a) => {
     if (!a) return false;
     if (samePerson(appt.for_person, a)) return true;

@@ -19,6 +19,7 @@ export interface ScheduledLike {
   starts_at?: string | null;
   recurrence?: string | null;
   for_person?: string | null;
+  place_label?: string | null;
   status?: string | null;
 }
 
