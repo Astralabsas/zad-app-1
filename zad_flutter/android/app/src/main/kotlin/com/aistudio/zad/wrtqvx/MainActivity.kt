@@ -25,6 +25,7 @@ import java.io.File
 
 class MainActivity : FlutterFragmentActivity() {
     private var pendingRingtone: MethodChannel.Result? = null
+    private var pendingCalendar: MethodChannel.Result? = null
     private var shareChannel: MethodChannel? = null
     private var pendingShare: Map<String, Any?>? = null
     private var linkChannel: MethodChannel? = null
@@ -106,6 +107,7 @@ class MainActivity : FlutterFragmentActivity() {
                             .getStreamVolume(android.media.AudioManager.STREAM_ALARM),
                     )
                     "pick" -> {
+                        getSharedPreferences(RINGTONE_PREFS, MODE_PRIVATE).edit().clear().apply()
                         val existing = call.argument<String>("existing")?.let(Uri::parse)
                             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                         val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
@@ -118,8 +120,26 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                         pendingRingtone?.success(mapOf("cancelled" to true))
                         pendingRingtone = result
-                        @Suppress("DEPRECATION")
-                        startActivityForResult(intent, RINGTONE_REQUEST)
+                        try {
+                            @Suppress("DEPRECATION")
+                            startActivityForResult(intent, RINGTONE_REQUEST)
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            pendingRingtone = null
+                            result.success(mapOf("cancelled" to true, "unavailable" to true))
+                        } catch (_: SecurityException) {
+                            pendingRingtone = null
+                            result.success(mapOf("cancelled" to true, "unavailable" to true))
+                        }
+                    }
+                    "takePending" -> {
+                        val prefs = getSharedPreferences(RINGTONE_PREFS, MODE_PRIVATE)
+                        if (!prefs.getBoolean(RINGTONE_PENDING, false)) {
+                            result.success(null)
+                        } else {
+                            val uri = prefs.getString(RINGTONE_URI, null)
+                            prefs.edit().clear().apply()
+                            result.success(mapOf("uri" to uri))
+                        }
                     }
                     "title" -> {
                         val uri = call.argument<String>("uri")?.let(Uri::parse)
@@ -216,6 +236,10 @@ class MainActivity : FlutterFragmentActivity() {
                                 ArrayList(days),
                             )
                         }
+                        val ringtone = call.argument<String>("ringtone")?.takeIf { it.isNotBlank() }
+                        if (ringtone != null) {
+                            intent.putExtra(AlarmClock.EXTRA_RINGTONE, ringtone)
+                        }
                         result.success(startClockIntent(intent))
                     }
                     "setTimer" -> {
@@ -264,11 +288,18 @@ class MainActivity : FlutterFragmentActivity() {
         // permission is missing or anything fails. Declined and deleted events are left out.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zad/calendar")
             .setMethodCallHandler { call, result ->
-                if (call.method != "upcoming") {
-                    result.notImplemented()
-                    return@setMethodCallHandler
+                when (call.method) {
+                    "upcoming" -> result.success(upcomingCalendar(call.argument<Int>("days") ?: 14))
+                    "access" -> result.success(if (mayReadCalendar()) "granted" else "denied")
+                    "request" -> if (mayReadCalendar()) {
+                        result.success("granted")
+                    } else {
+                        pendingCalendar?.success("denied")
+                        pendingCalendar = result
+                        requestPermissions(arrayOf(android.Manifest.permission.READ_CALENDAR), CALENDAR_REQUEST)
+                    }
+                    else -> result.notImplemented()
                 }
-                result.success(upcomingCalendar(call.argument<Int>("days") ?: 14))
             }
         // Kotlin's TravelDetector.detectCurrentCountryCode: the network's
         // country (right while roaming, unlike the SIM's), else the locale's.
@@ -296,11 +327,27 @@ class MainActivity : FlutterFragmentActivity() {
             }
     }
 
+    private fun mayReadCalendar(): Boolean =
+        checkSelfPermission(android.Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != CALENDAR_REQUEST) return
+        // After a refusal the system says whether it would still ask again; an empty result = the dialog was interrupted.
+        pendingCalendar?.success(
+            when {
+                mayReadCalendar() -> "granted"
+                grantResults.isEmpty() ||
+                    shouldShowRequestPermissionRationale(android.Manifest.permission.READ_CALENDAR) -> "denied"
+                else -> "blocked"
+            },
+        )
+        pendingCalendar = null
+    }
+
     private fun upcomingCalendar(days: Int): List<Map<String, Any?>>? {
         return try {
-            if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) {
-                return null
-            }
+            if (!mayReadCalendar()) return null
             val now = System.currentTimeMillis()
             val builder = CalendarContract.Instances.CONTENT_URI.buildUpon()
             android.content.ContentUris.appendId(builder, now)
@@ -518,15 +565,29 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != RINGTONE_REQUEST) return
-        val result = pendingRingtone ?: return
-        pendingRingtone = null
-        if (resultCode != RESULT_OK) {
-            result.success(mapOf("cancelled" to true))
+        val picked: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        }
+        val result = pendingRingtone
+        if (result != null) {
+            pendingRingtone = null
+            if (resultCode != RESULT_OK) {
+                result.success(mapOf("cancelled" to true))
+                return
+            }
+            result.success(mapOf("cancelled" to false, "uri" to picked?.toString()))
             return
         }
-        @Suppress("DEPRECATION")
-        val picked = data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
-        result.success(mapOf("cancelled" to false, "uri" to picked?.toString()))
+        // Activity was recreated while the picker was open; keep the pick for Dart.
+        if (resultCode == RESULT_OK) {
+            getSharedPreferences(RINGTONE_PREFS, MODE_PRIVATE).edit()
+                .putBoolean(RINGTONE_PENDING, true)
+                .putString(RINGTONE_URI, picked?.toString())
+                .apply()
+        }
     }
 
     private fun playPcm(pcm: ByteArray, sampleRate: Int) {
@@ -575,6 +636,10 @@ class MainActivity : FlutterFragmentActivity() {
 
     private companion object {
         const val RINGTONE_REQUEST = 4711
+        const val CALENDAR_REQUEST = 4712
+        const val RINGTONE_PREFS = "zad_ringtone"
+        const val RINGTONE_PENDING = "pending"
+        const val RINGTONE_URI = "uri"
         const val SHARE_TAKEN = "zad_share_taken"
         const val LINK_TAKEN = "zad_link_taken"
         const val MAX_SHARED_TEXT = 4000

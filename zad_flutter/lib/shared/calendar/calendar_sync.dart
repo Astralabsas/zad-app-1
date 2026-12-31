@@ -71,6 +71,21 @@ final Provider<CalendarRows> calendarRowsProvider = Provider<CalendarRows>(
   },
 );
 
+/// Whether the phone lets Zad read the calendar: `granted`, `denied`, or
+/// `blocked` (it no longer asks). [ask] opens the system dialog.
+typedef CalendarAccess = Future<String> Function({required bool ask});
+
+/// The real question. permission_handler refuses the calendar without asking
+/// unless the app may also write to it, and Zad only reads. A test replaces it.
+final Provider<CalendarAccess> calendarAccessProvider =
+    Provider<CalendarAccess>(
+      (ref) =>
+          ({required ask}) async =>
+              await const MethodChannel('zad/calendar')
+                  .invokeMethod<String>(ask ? 'request' : 'access') ??
+              'denied',
+    );
+
 /// Sends a body to the server's `calendar_sync`. A test replaces it.
 final Provider<Future<void> Function(Map<String, Object?>)>
 calendarPostProvider = Provider<Future<void> Function(Map<String, Object?>)>(
@@ -99,8 +114,10 @@ class CalendarSync {
     if (!await discloseCalendar(context)) {
       return false;
     }
-    final asked = await Permission.calendarFullAccess.request();
-    if (!asked.isGranted) {
+    final access = await _ref.read(calendarAccessProvider)(ask: true);
+    if (access != 'granted') {
+      // The phone shows no dialog any more: its settings page is the only way.
+      if (access == 'blocked') await openAppSettings();
       return false;
     }
     final device = _ref.read(localStoreProvider).device;
@@ -109,7 +126,8 @@ class CalendarSync {
       DateTime.now().toUtc().toIso8601String(),
     );
     await device.put(kCalendarOnKey, '1');
-    await sync(force: true);
+    // The switch is on now; copying many events must not hold the button.
+    unawaited(sync(force: true));
     return true;
   }
 
@@ -140,7 +158,7 @@ class CalendarSync {
     final rows = await _ref.read(calendarRowsProvider)(14);
     if (rows == null) {
       // Only a permission taken away turns it off; a failed read just waits.
-      if (!await Permission.calendarFullAccess.isGranted) {
+      if (await _ref.read(calendarAccessProvider)(ask: false) != 'granted') {
         await disable();
       }
       return;
