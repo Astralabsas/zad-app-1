@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/essential_permissions.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
@@ -112,6 +115,82 @@ void main() {
       await missingWith(needed: false, granted: false),
       isNot(contains(EssentialPermission.locationAlways)),
     );
+  });
+
+  group('PermissionsSheet', () {
+    Future<Finder> pumpSheet(
+      WidgetTester tester,
+      Future<bool> Function() request,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            missingPermissionsProvider.overrideWith(
+              (ref) async => const <EssentialPermission>[
+                EssentialPermission.battery,
+              ],
+            ),
+            batteryExemptionRequestProvider.overrideWithValue(request),
+          ],
+          child: const MaterialApp(
+            locale: Locale('ar'),
+            supportedLocales: ZadL10n.supportedLocales,
+            localizationsDelegates: ZadL10n.localizationsDelegates,
+            home: Scaffold(body: PermissionsSheet()),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final button = find.byType(FilledButton);
+      expect(button, findsOneWidget);
+      await tester.ensureVisible(button);
+      await tester.pump();
+      return button;
+    }
+
+    testWidgets(
+      'ignores a second tap while a request is running, then allows another',
+      (tester) async {
+        var calls = 0;
+        final gate = Completer<bool>();
+        final button = await pumpSheet(tester, () {
+          calls++;
+          return gate.future;
+        });
+        await tester.tap(button);
+        await tester.pump();
+        await tester.tap(button);
+        await tester.pump();
+        expect(calls, 1);
+
+        gate.complete(false);
+        await tester.pump();
+        await tester.tap(button);
+        await tester.pump();
+        expect(calls, 2);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('swallows PlatformException and lets the customer tap again', (
+      tester,
+    ) async {
+      var calls = 0;
+      final button = await pumpSheet(tester, () async {
+        calls++;
+        throw PlatformException(code: 'x');
+      });
+      await tester.tap(button);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(calls, 1);
+
+      await tester.tap(button);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(calls, 2);
+    });
   });
 }
 
