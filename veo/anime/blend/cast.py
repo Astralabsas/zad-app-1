@@ -17,13 +17,13 @@ def zmat(q, Z):
     P, a, b, t = pose(Z, q, ZB); s, sq = P("size"), P("sq") + .012 * math.sin(q * .5); c = Matrix.Translation((0, 0, 1.02 * s)); r = math.radians
     return Matrix.Translation(P("at")) @ Matrix.Rotation(r(P("turn")), 4, "Z") @ Matrix.Rotation(r(P("lean")), 4, "X") @ c @ Matrix.Rotation(r(P("spin")), 4, "X") @ Matrix.Rotation(r(P("roll")), 4, "Y") @ c.inverted() @ Matrix.Diagonal((s * (1 + sq * .6), s * (1 + sq * .6), s * (1 - sq), 1))
 def zado(q, Z):
-    P, a, b, t = pose(Z, q, ZB); M = zmat(q, Z); root.matrix_basis = M; now = b if t > .5 else a; skinf.node_tree.nodes[skinf["face"]].image = FACE[now["face"]]; sq, run = P("sq"), P("run"); air = min(1, max(0, P("at")[2] / .3)) * (1 - min(1, run)); bg = P("big")
+    P, a, b, t = pose(Z, q, ZB); M = zmat(q, Z); root.matrix_basis = M; e = M.inverted() @ cam.matrix_world.translation; body.rotation_euler = (0, 0, max(-.7, min(.7, .75 * math.atan2(e.x, -e.y))) if e.y < .3 * abs(e.x) else 0); now = b if t > .5 else a; skinf.node_tree.nodes[skinf["face"]].image = FACE[now["face"]]; sq, run = P("sq"), P("run"); air = min(1, max(0, P("at")[2] / .3)) * (1 - min(1, run)); bg = P("big")
     for i, s in enumerate((-1, 1)):
         n = "LR"[i]; h = own(M, a[n]).lerp(own(M, b[n]), t)
         if run: h = h + Vector((0, -.45 * math.sin(q * .8 + i * math.pi), .1)) * run
-        w = Vector((s * .56, -.12, 1.0)); out = (h - w).normalized(); mid = (w + h) / 2 + Vector((s * .1, .05, -.12)) * max(0, 1.1 - (h - w).length); reshape(arm[i], sweep((w, mid, h), (.17, .125))[0]); k = "open" if now["open"][i] else "fist"
+        w = Vector((s * .56, -.12, 1.0)); out = (h - w).normalized(); mid = (w + h) / 2 + Vector((s * .1, .05, -.12)) * max(0, 1.1 - (h - w).length); reshape(arm[i], sweep((w, mid, h), (.165, .14), shape=ARM)[0]); k = "open" if now["open"][i] else "fist"
         hands["open", i].hide_render = k == "fist"; hands["fist", i].hide_render = k == "open"; o = hands[k, i]; o.location = h; o.rotation_quaternion = (out.lerp(Vector((0, 0, 1)), .55).normalized() if k == "open" else out).to_track_quat("-Y", "Z"); o.scale = (bg[i],) * 3
-        ph = q * .8 + i * math.pi; fx = s * (.42 + sq * .4); fy = -.06 + s * -.2 * (1 - min(1, run)) + air * (.35 if s < 0 else -.1) + run * -.62 * math.sin(ph) + P("legs") * -.7; fz = .13 - air * .12 + (.16 * air if s > 0 else 0) + run * max(0, math.cos(ph)) * .38 + P("legs") * .12; reshape(leg[i], sweep(((s * .3, 0, .52), (s * .39, fy / 2, .32), (fx, fy, fz)), (.25, .19))[0]); foot[i].location = (fx * 1.03, fy - .07, fz); foot[i].rotation_euler = (air * .7 + run * .6 * math.sin(ph) - P("legs") * 1.2, 0, 0)
+        ph = q * .8 + i * math.pi; fx = s * (.42 + sq * .4); fy = -.06 + s * -.2 * (1 - min(1, run)) + air * (.35 if s < 0 else -.1) + run * -.62 * math.sin(ph) + P("legs") * -.7; fz = .13 - air * .12 + (.16 * air if s > 0 else 0) + run * max(0, math.cos(ph)) * .38 + P("legs") * .12; reshape(leg[i], sweep(((s * .3, 0, .52), (s * .39, fy / 2, .32), (fx, fy, fz)), (.25, .2), shape=LEG)[0]); foot[i].location = (fx * 1.03, fy - .07, fz); foot[i].rotation_euler = (air * .7 + run * .6 * math.sin(ph) - P("legs") * 1.2, 0, 0)
         reshape(leaves[i], leafverts(s, .95 + .1 * math.sin(q * .6 + i * 2), -.1 * math.sin(q * .45 + i) - P("wind")))
     return M
 ZPARTS = [body, stem, *arm, *leg, *foot, *leaves, *hands.values()]
@@ -35,41 +35,58 @@ def foe(q, F): P, a, b, t = pose(F, q, FB); at, tu, bk = P("at"), P("turn"), P("
 
 # ---------- the stone one, and what the three become (dark=True)
 CELLS = []
-def stones(grp, lo, hi, n, gap=.04):
-    lo, hi = Vector(lo), Vector(hi); size = hi - lo; R = random.Random(hash((grp, n)) if False else n * 31 + len(CELLS)); seeds, tries = [], 0
-    while len(seeds) < n:   # spread out, near the surface
-        p = Vector(R.random() for _ in range(3)); ax = R.choice((0, 1, 1, 2)); p[ax] = R.choice((.12, .88)); p = lo + Vector(p[i] * size[i] for i in range(3)); tries += 1
-        if all((p - s).length > (size.x * size.y * size.z / n) ** (1 / 3) * .85 * .985 ** (tries / 20) for s in seeds): seeds.append(p)
-    for i, s in enumerate(seeds):
-        b = bmesh.new(); out = R.uniform(-.02, .1); bmesh.ops.create_cube(b, size=1, matrix=Matrix.Translation((lo + hi) / 2) @ Matrix.Diagonal((*(size + Vector((out,) * 3)), 1)))
+def ringpts(rows, k=2.6, n=16):   # corner points of stacked rounded sections: centre x, y, height, half width, half depth
+    pw = lambda c: math.copysign(abs(c) ** (2 / k), c); return [Vector((x + rx * pw(math.cos(a)), y + ry * pw(math.sin(a)), z)) for x, y, z, rx, ry in rows for a in (2 * math.pi * i / n + .2 for i in range(n))]
+def hull(pts):
+    b = bmesh.new(); [b.verts.new(p) for p in pts]; bmesh.ops.convex_hull(b, input=b.verts); [b.verts.remove(x) for x in [x for x in b.verts if not x.link_faces]]; bmesh.ops.dissolve_limit(b, angle_limit=.09, verts=b.verts, edges=b.edges); bmesh.ops.recalc_face_normals(b, faces=b.faces); return b
+def stone(b, grp, tone=None, chip=.05, line=.022):
+    c = sum((x.co for x in b.verts), Vector()) / len(b.verts)
+    for x in b.verts: x.co = (x.co - c) * .985
+    me = bpy.data.meshes.new("stone"); b.to_mesh(me); b.free(); o = bpy.data.objects.new(f"stone{len(CELLS)}", me); col.objects.link(o); me.materials.append(tone or rock3[len(CELLS) * 7 % 3]); me.materials.append(edge); q = o.modifiers.new("chip", "BEVEL"); q.width = chip; q.segments = 1; q.material = 1; q.limit_method = "ANGLE"; inked(o, line); o.rotation_mode = "QUATERNION"; CELLS.append((o, grp, c))
+def mass(grp, rows, n, glow, gap=.035):   # a muscle of the titan: one form cracked into n stones round a molten core
+    base = hull(ringpts(rows)); R = random.Random(n * 31 + len(CELLS)); fs = base.faces[:]; ar = [f.calc_area() for f in fs]; mid = sum((v.co for v in base.verts), Vector()) / len(base.verts); vol = base.calc_volume(); seeds, tries = [], 0
+    while len(seeds) < n:
+        f = R.choices(fs, ar)[0]; w = [R.random() ** 1.2 for _ in f.verts]; p = sum((v.co * k for v, k in zip(f.verts, w)), Vector()) / sum(w); p = p.lerp(mid, R.uniform(.1, .2)); tries += 1
+        if all((p - s).length > (vol / n) ** (1 / 3) * 1.05 * .985 ** (tries / 20) for s in seeds): seeds.append(p)
+    for s in seeds:
+        b = base.copy(); big = 1 + R.uniform(-.02, .05)
+        for x in b.verts: x.co = mid + (x.co - mid) * big
         for t in seeds:
             if t is s: continue
             d = (t - s).normalized(); r = bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(s + t) / 2 - d * gap, plane_no=d, clear_outer=True); e = [x for x in r["geom_cut"] if isinstance(x, bmesh.types.BMEdge)]
             if e: bmesh.ops.contextual_create(b, geom=e)
         if len(b.verts) < 4: b.free(); continue
-        bmesh.ops.dissolve_limit(b, angle_limit=.02, verts=b.verts, edges=b.edges); bmesh.ops.recalc_face_normals(b, faces=b.faces); c = sum((x.co for x in b.verts), Vector()) / len(b.verts)
-        for x in b.verts: x.co = (x.co - c) * .985
-        me = bpy.data.meshes.new("stone"); b.to_mesh(me); b.free(); o = bpy.data.objects.new(f"stone{len(CELLS)}", me); col.objects.link(o); me.materials.append(rock3[R.randrange(3)]); me.materials.append(edge); q = o.modifiers.new("chip", "BEVEL"); q.width = .05; q.segments = 1; q.material = 1; q.limit_method = "ANGLE"; inked(o, .022); o.rotation_mode = "QUATERNION"; CELLS.append((o, grp, c))
+        bmesh.ops.dissolve_limit(b, angle_limit=.09, verts=b.verts, edges=b.edges); bmesh.ops.recalc_face_normals(b, faces=b.faces); stone(b, grp)
+    for x in base.verts: x.co = mid + (x.co - mid) * .92
+    me = bpy.data.meshes.new("molten"); base.to_mesh(me); base.free(); me.materials.append(glow); o = bpy.data.objects.new("molten", me); col.objects.link(o); GROUP.append((o, grp, Vector()))
+def slab(grp, pts, tone=None, chip=.035): stone(hull([Vector(p) for p in pts]), grp, tone, chip, .02)
+def spike(grp, p, tip, r, tone=None): p, tip = Vector(p), Vector(tip); d = (tip - p).normalized(); u = d.orthogonal().normalized(); w = d.cross(u); slab(grp, [p + (u * math.cos(a) + w * math.sin(a)) * r * (1 + .25 * (i % 2)) for i, a in enumerate(2 * math.pi * k / 6 for k in range(6))] + [p.lerp(tip, .55) + (u * math.cos(a) + w * math.sin(a)) * r * .55 for a in (2 * math.pi * k / 5 for k in range(5))] + [tip], tone)
 GROUP = []
-def box(lo, hi, m, grp): x, y, z = zip(lo, hi); GROUP.append((fixn(obj("cbox", [(a, b, c) for a in x for b in y for c in z], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m)), grp, Vector()))
+TORSO = [(0, 0, 1.95, .62, .46), (0, -.04, 2.45, .82, .6), (0, -.1, 2.85, 1.05, .74), (0, -.15, 3.3, 1.45, .92), (0, -.12, 3.9, 1.62, 1.0), (0, .05, 4.35, 1.3, .85), (0, .1, 4.62, .75, .55)]
 def build_giant(dark=False):
     global rock3, edge
-    tones = (("#17141c", "#36323f", "#565163"), ("#131118", "#2f2b38", "#4b4657"), ("#1b1721", "#3d3847", "#605a6e")) if dark else (("#3d1512", "#85301f", "#a9452a"), ("#351312", "#762a1e", "#9a3d27"), ("#451a14", "#933722", "#b85030")); rock3 = [cel(f"stone{i}", *c, None, hi=.6, lo=.1, vary=.55, lit=.3) for i, c in enumerate(tones)]; edge = cel("edge", "#2a2533", "#6b6480", "#a196b8", "#d9c8ff", vary=.2) if dark else cel("edge", "#5a2118", "#b5553a", "#dc8052", "#ffb07a", vary=.2)
+    tones = (("#17141c", "#36323f", "#565163"), ("#131118", "#2f2b38", "#4b4657"), ("#1b1721", "#3d3847", "#605a6e")) if dark else (("#2e1016", "#7e2c1e", "#c2552f"), ("#260e14", "#6a2419", "#a94828"), ("#35131a", "#8f3522", "#d3663a")); rock3 = [cel(f"stone{i}", *c, None, hi=.6, lo=.1, vary=.55, lit=.3) for i, c in enumerate(tones)]; edge = cel("edge", "#2a2533", "#6b6480", "#a196b8", "#d9c8ff", vary=.2) if dark else cel("edge", "#5a2118", "#b5553a", "#dc8052", "#ffb07a", vary=.2)
     fissure, N, L, S = mat("fissure"); tc = N("TexCoord"); vo = N("TexVoronoi", feature="DISTANCE_TO_EDGE", Scale=1.7); L(tc.outputs["Object"], vo.inputs["Vector"]); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; [e.new(.5) for _ in range(3)]
     for k, p, h in zip(e, (0, .018, .045, .075, .11), ("#fff0ff", "#d58bff", "#9a3dff", "#4d1a96", "#1d0d3a") if dark else ("#fff0b0", "#ffc043", "#ff7a1a", "#a5300f", "#4a1710")): k.position = p; k.color = lin(h)
     L(vo.outputs[0], cr.inputs[0]); em = N("Emission", Strength=1.3); L(cr.outputs[0], em.inputs[0]); L(em.outputs[0], S); black, glow = shine("black", "#1a0b08", 1), shine("eyeglow", "#ff5a3c" if dark else "#ffb02e", 1.9)
-    stones("body", (-1.75, -1.2, 1.55), (1.75, 1.2, 5.0), 48); box((-1.6, -1.06, 1.7), (1.6, 1.06, 4.85), fissure, "body")
-    for s in (-1, 1):
-        stones(f"leg{s}", (s * .95 - .42, -.45, 0), (s * .95 + .42, .45, 1.62), 6, .03); box((s * .95 - .32, -.35, 0), (s * .95 + .32, .35, 1.7), fissure, f"leg{s}")
-        g = f"arm{s}"; x = s * 2.2; stones(g, (x - .4, -.5, 2.6), (x + .4, .45, 4.1), 6, .03); stones(g, (x - .55, -.75, 1.5), (x + .55, .5, 2.62), 7, .03); box((x - .3, -.36, 1.75), (x + .3, .34, 4.0), fissure, g)
-        box((s * .82 - .24, -1.34, 3.2), (s * .82 + .24, -1.0, 4.35), black, "body"); box((s * .82 - .1, -1.37, 3.36), (s * .82 + .1, -1.2, 4.2), glow, "body")
+    mass("body", [(0, 0, 1.45, .5, .4), (0, 0, 1.75, .8, .55), (0, 0, 2.1, .7, .5)], 7, fissure); mass("body", TORSO[:3], 9, fissure); mass("body", TORSO[2:], 24, fissure)
+    heart = smooth(egg("heart", (0, -1.08, 3.5), (.3, .16, .36), glow, line=0)); GROUP.append((heart, "body", Vector()))
+    for s in (-1, 1):   # chest plates like a split breastplate, the furnace shows between them
+        slab("body", [(s * x, y, z) for x, y, z in ((.24, -1.2, 3.05), (.3, -1.36, 3.55), (.16, -1.25, 4.1), (1.0, -1.22, 4.2), (1.35, -1.0, 3.85), (1.2, -1.1, 3.3), (.7, -1.08, 2.95), (.3, -.8, 3.1), (1.2, -.7, 3.4), (1.2, -.7, 4.0), (.2, -.8, 4.1))]); [slab("body", [(s * x, y, z + .0) for x, y, z in ((.05, -.72 - .1 * k, 2.2 + .32 * k), (.08, -.74 - .1 * k, 2.44 + .32 * k), (.5 + .1 * k, -.62 - .1 * k, 2.3 + .32 * k), (.48 + .1 * k, -.66 - .1 * k, 2.5 + .32 * k), (.05, -.45, 2.2 + .32 * k), (.5, -.4, 2.5 + .32 * k))]) for k in range(2)]
+        # head: brow, cheek and jaw round a slit of fire
+        slab("body", [(s * x, y, z) for x, y, z in ((0, -1.5, 4.78), (.0, -1.38, 5.02), (.5, -1.16, 5.16), (.62, -.95, 4.98), (.5, -1.2, 4.93), (0, -.9, 5.1), (.5, -.75, 5.2))]); slab("body", [(s * x, y, z) for x, y, z in ((.14, -1.36, 4.5), (.2, -1.38, 4.66), (.52, -1.12, 4.78), (.58, -.9, 4.6), (.42, -1.12, 4.32), (.2, -.9, 4.4), (.5, -.7, 4.5))])
+        eye = fixn(obj("slit", [(s * x, y, z) for x, y, z in ((.1, -1.36, 4.68), (.5, -1.1, 4.92), (.52, -1.08, 4.78), (.22, -1.33, 4.64), (.1, -1.1, 4.68), (.5, -.95, 4.92), (.52, -.95, 4.78), (.22, -1.1, 4.64))], [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], glow)); GROUP.append((eye, "body", Vector()))
+        spike("body", (s * .42, -.75, 5.05), (s * .85, -.55, 5.85), .17); spike("body", (s * .75, .55, 4.35), (s * .95, 1.25, 5.25), .26); spike("body", (s * .5, .8, 3.7), (s * .6, 1.6, 4.3), .24)
+        g = f"leg{s}"; mass(g, [(s * .85, 0, .85, .38, .38), (s * .82, 0, 1.3, .52, .5), (s * .74, 0, 1.75, .45, .42)], 5, fissure, .03); mass(g, [(s * 1.0, -.03, .12, .52, .5), (s * .98, 0, .45, .5, .46), (s * .9, 0, .95, .36, .36)], 5, fissure, .03); slab(g, [(s * .88 + x, y, z) for x, y, z in ((-.24, -.4, .95), (.24, -.4, .95), (0, -.62, 1.05), (-.18, -.42, 1.3), (.18, -.42, 1.3), (0, -.45, .78), (0, -.2, 1.0))]); [slab(g, [(s * 1.0 + k * .32 + x, y, z) for x in (-.15, .15) for y, z in ((-.3, 0), (-.3, .34), (-.72, .2), (-.78, 0))]) for k in (-1, 0, 1)]
+        g = f"arm{s}"; mass(g, [(s * 2.0, 0, 3.3, .45, .45), (s * 2.08, 0, 3.8, .74, .72), (s * 2.0, 0, 4.3, .62, .6), (s * 1.9, 0, 4.58, .3, .3)], 8, fissure); mass(g, [(s * 2.28, -.02, 2.7, .3, .3), (s * 2.2, 0, 3.05, .4, .38), (s * 2.12, 0, 3.5, .36, .36)], 4, fissure, .03); mass(g, [(s * 2.28, -.12, 1.62, .42, .42), (s * 2.34, -.1, 2.05, .62, .6), (s * 2.32, -.04, 2.55, .52, .5), (s * 2.28, 0, 2.8, .3, .3)], 9, fissure)
+        spike(g, (s * 2.35, .05, 4.2), (s * 2.85, .1, 5.1), .28); spike(g, (s * 2.0, .3, 4.4), (s * 2.2, .7, 5.15), .2); spike(g, (s * 2.35, .4, 2.6), (s * 2.6, 1.0, 3.15), .2); slab(g, [(s * 2.27 + x, y, z) for x in (-.46, .46) for y, z in ((-.5, 1.7), (.32, 1.7), (-.55, 1.35), (.3, 1.3))]); [slab(g, [(s * 2.27 + (k - 1.5) * .25 + x, y, z) for x in (-.115, .115) for y, z in ((-.62, 1.5), (-.66, 1.22), (-.45, .98), (.1, .98), (.16, 1.3))]) for k in range(4)]; slab(g, [(s * 1.78 + x * s, y, z) for x, y, z in ((0, -.5, 1.62), (-.14, -.55, 1.3), (.1, -.72, 1.2), (.25, -.72, 1.42), (.1, -.2, 1.6), (0, -.2, 1.3))])
+    slab("body", [(x, y, z) for x in (-1, 1) for x, y, z in ((x * .36, -1.16, 4.3), (x * .3, -1.32, 4.12), (x * .16, -1.4, 4.42), (x * .44, -.8, 4.35), (x * .3, -.8, 4.0))]); slab("body", [(-.42, -1.05, 5.1), (.42, -1.05, 5.1), (0, -1.2, 5.05), (.45, -.45, 5.15), (-.45, -.45, 5.15), (.25, -.6, 5.42), (-.25, -.6, 5.42), (.4, -.5, 4.5), (-.4, -.5, 4.5)]); GROUP.append((smooth(egg("mask", (0, -.85, 4.7), (.46, .42, .4), black, line=0)), "body", Vector()))
     if dark:   # the silver knot crowns it, chains bind it
         for i in range(5): o = blade(f"crown{i}", 1.05, 2 * math.pi * i / 5, silver); GROUP.append((o, "crown", Vector()))
-        o = egg("crownlight", (0, -.1, 0), (.2, .15, .2), core, line=0); GROUP.append((o, "crown", Vector()))
-        for n, (z, tl) in enumerate(((2.15, .5), (2.7, -.55), (3.0, .2))):
+        for n, (z, tl) in enumerate(((2.35, .3), (2.75, -.35), (3.1, .15))):
             ln = link(f"wrap{n}", .15, .115, .042); per = 52
             for k in range(per):
-                a = 2 * math.pi * k / per; pt = lambda a: Vector((2.0 * max(-.93, min(.93, 1.25 * math.cos(a))), 1.45 * max(-.93, min(.93, 1.25 * math.sin(a))), z + tl * math.cos(a))); o = ln if k == 0 else ln.copy()
+                a = 2 * math.pi * k / per; pt = lambda a: (lambda h, w: Vector((w[0] + (w[3] + .16) * math.cos(a), w[1] + (w[4] + .3) * math.sin(a), h)))(z + tl * math.cos(a), section(TORSO, z + tl * math.cos(a))); o = ln if k == 0 else ln.copy()
                 if k: col.objects.link(o)
                 GROUP.append((o, "body", (Matrix.Translation(pt(a)) @ ((pt(a + .05) - pt(a - .05)).to_track_quat("Z", "Y") @ Quaternion((0, 0, 1), math.pi / 2 * (k % 2) + .4)).to_matrix().to_4x4())))
     GROUP[:] = GROUP + [(o, g, c) for o, g, c in CELLS]
@@ -78,7 +95,7 @@ def cmat(q, K):
     P, a, b, t = pose(K, q, CB); r = math.radians; T = Matrix.Translation(P("at")) @ Matrix.Rotation(r(P("turn")), 4, "Z") @ Matrix.Scale(P("size"), 4); hip = Matrix.Translation((0, 0, 1.5)); g = {"body": T @ hip @ Matrix.Rotation(r(P("tip")), 4, "X") @ Matrix.Rotation(r(P("roll")), 4, "Y") @ hip.inverted() @ Matrix.Translation((0, 0, .03 * math.sin(q * .2) + P("lift")))}
     for i, s in enumerate((-1, 1)):
         up, side = P("LR"[i]); p = Matrix.Translation((s * 2.2, 0, 3.8)); g[f"arm{s}"] = g["body"] @ p @ Matrix.Rotation(r(-s * side), 4, "Y") @ Matrix.Rotation(r(-up), 4, "X") @ Matrix.Diagonal((1, 1, P("reach")[i], 1)) @ p.inverted(); p = Matrix.Translation((s * .95, 0, 1.6)); g[f"leg{s}"] = T @ p @ Matrix.Rotation(r(-P("step")[i]), 4, "X") @ p.inverted()
-    g["crown"] = g["body"] @ Matrix.Translation((0, -.55, 5.75)) @ Matrix.Rotation(q * .03, 4, "Y"); return g
+    g["crown"] = g["body"] @ Matrix.Translation((0, -.3, 5.25)) @ Matrix.Rotation(q * .03, 4, "Y"); return g
 def giant(q, K):
     g = cmat(q, K)
     for o, grp, c in GROUP:
@@ -97,10 +114,25 @@ def shatter(K, at, t0, radius, push, groups=("body",), delay=2.2):   # stones ne
 ORB = []
 def build_orb():
     fur = cel("fur", "#a08c9c", "#e6d5bd", "#fff3dc", "#ffffff", hi=.35, lo=-.15, lit=.1); peach = cel("peach", "#d99a8a", "#ffd3b8", "#ffe6d2", "#ffffff", hi=.7, lo=-.5, lit=.05); ink_ = shine("eyes", "#140c14", 1); rose = shine("rose", "#ff8f8f", 1); moon = shine("moonmark", "#8a8fb8", 1); cord = cel("cord", "#3d1a3d", "#7a3a72", "#b06aa6", "#e0a8dc", lit=.1)
-    a = lambda *x, **k: ORB.append((egg(*x, **k), "in"))
-    a("obody", (0, 0, -.16), (.37, .3, .36), fur); a("ohead", (0, -.02, .28), (.31, .28, .27), fur); a("oface", (0, -.13, .27), (.225, .2, .19), peach, line=.006)
-    for s in (-1, 1): a(f"oarm{s}", (s * .38, -.06, -.08), (.1, .1, .2), fur, (0, s * -.5, 0)); a(f"ofoot{s}", (s * .17, -.08, -.5), (.13, .15, .1), fur); a(f"oeye{s}", (s * .095, -.325, .28), (.024, .016, .034), ink_, line=0); a(f"ochk{s}", (s * .145, -.305, .225), (.03, .012, .018), rose, line=0)
-    a("omark", (0, -.315, .385), (.032, .014, .02), moon, line=0); a("omouth", (0, -.332, .21), (.03, .01, .008), ink_, line=0)
+    a = lambda *x, **k: ORB.append((egg(*x, **k), "in")); R = random.Random(4); eyeglow = shine("eyeviolet", "#c04dff", 1.6)
+    form = [(0, .0, -.62, .2, .17), (0, 0, -.5, .33, .27), (0, 0, -.28, .36, .29), (0, 0, -.05, .29, .24), (0, 0, .1, .235, .2), (0, -.02, .24, .28, .25), (0, -.02, .4, .27, .25), (0, .0, .54, .17, .17), (0, .02, .64, .05, .05)]; ORB.append((loft("robe", form, fur, 28, .011), "in"))
+    def tufts(name, rows, count, l, keep=lambda p, d: True):   # locks of fur lying down the form; they break its outline like brush strokes
+        v, f = [], []
+        while len(f) < count * 3:
+            z = R.uniform(rows[0][2], rows[-1][2]); x, y, _, rx, ry = section(rows, z); t = R.uniform(0, 2 * math.pi); d = Vector((math.cos(t), math.sin(t), 0)); p = Vector((x + d.x * rx, y + d.y * ry, z))
+            if not keep(p, d): continue
+            w = Vector((-d.y, d.x, 0)); k = R.uniform(.7, 1.3) * l; n = len(v); v += [p - w * k * .3 - d * .01, p + w * k * .3 - d * .01, p + d * k * .22 - Vector((0, 0, k * .35)), p + d * k * .42 - Vector((0, 0, k)) + w * R.uniform(-.25, .25) * k]; f += [(n, n + 2, n + 3), (n + 2, n + 1, n + 3), (n, n + 1, n + 2)]
+        o = fixn(smooth(obj(name, v, f, fur))); o.rotation_mode = "QUATERNION"; ORB.append((o, "in"))
+    face = lambda p, d: not (d.y < -.35 and .08 < p.z < .47 and abs(p.x) < .23); tufts("locks", form, 420, .13, face)
+    for s in (-1, 1):
+        rows = [(s * .47, -.12, -.3, .05, .05), (s * .46, -.11, -.2, .1, .1), (s * .38, -.06, -.04, .1, .1), (s * .25, -.02, .1, .07, .07)]; ORB.append((loft(f"sleeve{s}", rows, fur, 18, .009), "in")); tufts(f"slocks{s}", rows, 70, .1); a(f"ofoot{s}", (s * .15, -.12, -.62), (.12, .16, .075), fur, line=.009)
+    a("hollow", (0, -.135, .275), (.225, .16, .2), shine("hoodshade", "#5b3a63", 1), line=.008); a("oface", (0, -.165, .265), (.19, .155, .165), peach, line=.005)
+    def flat(name, pts, m, y): o = obj(name, [(x, y + .55 * x * x * 2.2, z) for x, z in pts], [tuple(range(len(pts)))], m); o.rotation_mode = "QUATERNION"; ORB.append((o, "in"))
+    for s in (-1, 1):
+        E = lambda pts, k=1: [(s * (.082 + x * k), .272 + z * k) for x, z in pts]; flat(f"lid{s}", E([(-.052, -.012), (-.03, .004), (.02, .034), (.062, .05), (.05, .018), (.052, -.004), (.02, -.034), (-.02, -.036)]), ink_, -.328); flat(f"iris{s}", E([(-.026, -.01), (.0, .004), (.034, .018), (.038, -.004), (.018, -.026), (-.012, -.027)]), eyeglow, -.334); flat(f"glint{s}", E([(.0, -.002), (.014, .006), (.016, -.008), (.002, -.012)]), core, -.339); flat(f"obrow{s}", E([(-.05, .035), (.03, .078), (.066, .084), (.03, .066)]), ink_, -.325); a(f"ochk{s}", (s * .125, -.275, .2), (.03, .012, .012), rose, line=0)
+    flat("mooncut", [(.034 * math.cos(t), .388 + .034 * math.sin(t)) for t in (math.pi * (1.0 + k / 10) for k in range(11))] + [(.03 * math.cos(t), .396 + .024 * math.sin(t)) for t in (math.pi * (2 - k / 10) for k in range(11))], eyeglow, -.31); flat("smirk", [(-.034, .176), (.0, .168), (.045, .19), (.0, .176)], ink_, -.326)
+    obsid = cel("obsid", "#0c0818", "#2a1c4a", "#5c3f96", "#d9b3ff", hi=.4, lo=0, lit=.2)
+    for k in range(9): t = 2 * math.pi * k / 9 + .3; r_ = 1.08 + .1 * (k % 3); c = Vector((math.cos(t) * r_, .25 * math.sin(3 * t), math.sin(t) * r_)); d = Vector((-math.sin(t), .2, math.cos(t))); u = c.normalized(); l = .13 + .05 * (k % 2); ORB.append((chunk(f"shard{k}", [c + d * l * 1.4, c - d * l, c + u * l * .4, c - u * l * .35, c + Vector((0, l * .25, 0)), c - Vector((0, l * .25, 0))], obsid, "-", .008, .006), "shards"))
     m, N, L, S = mat("glass"); fz = N("LayerWeight", Blend=.5); tc = N("TexCoord"); vo = N("TexVoronoi", feature="DISTANCE_TO_EDGE", Scale=2.1); L(tc.outputs["Object"], vo.inputs["Vector"]); lt = N("Math", operation="LESS_THAN"); lt.inputs[1].default_value = .03; L(vo.outputs[0], lt.inputs[0]); gt = N("Math", operation="GREATER_THAN"); gt.inputs[1].default_value = .42; L(fz.outputs["Facing"], gt.inputs[0]); ck = N("Math", operation="MULTIPLY"); L(lt.outputs[0], ck.inputs[0]); L(gt.outputs[0], ck.inputs[1])
     r = N("ValToRGB"); r.color_ramp.interpolation = "CONSTANT"; e = r.color_ramp.elements; e.new(.5); e.new(.5)
     for k, p, v in zip(e, (0, .5, .74, .9), (.06, .3, .8, 1)): k.position = p; k.color = (v, v, v, 1)
@@ -113,14 +145,14 @@ def add_tassel(m, i): v, f = sweep(((0, 0, -.86), (.03 * (i - 1), 0, -1.05), (.0
 OB = dict(at=(0., 7., 2.2), turn=0., tilt=0., size=1.)
 def orb(q, K):
     P, a, b, t = pose(K, q, OB); r = math.radians; p = Vector(P("at")) + Vector((0, 0, .07 * math.sin(q * .13))); T = Matrix.Translation(p) @ Matrix.Rotation(r(P("turn")), 4, "Z") @ Matrix.Rotation(r(P("tilt")), 4, "X") @ Matrix.Scale(P("size"), 4); d = (cam.matrix_world.translation - p).normalized()
-    for o, k in ORB: o.matrix_basis = {"in": T @ Matrix.Rotation(.12 * math.sin(q * .16), 4, "Y"), "ball": T @ Matrix.Rotation(q * .015, 4, "Z"), "tail": T @ Matrix.Rotation(.15 * math.sin(q * .13 - 1), 4, "Y"), "back": Matrix.Translation(p - d * .4 * P("size")) @ d.to_track_quat("-Y", "Z").to_matrix().to_4x4() @ Matrix.Scale(P("size"), 4)}[k]
+    for o, k in ORB: o.matrix_basis = {"in": T @ Matrix.Rotation(.12 * math.sin(q * .16), 4, "Y"), "ball": T @ Matrix.Rotation(q * .015, 4, "Z"), "shards": T @ Matrix.Rotation(q * .02, 4, "Y"), "tail": T @ Matrix.Rotation(.15 * math.sin(q * .13 - 1), 4, "Y"), "back": Matrix.Translation(p - d * .4 * P("size")) @ d.to_track_quat("-Y", "Z").to_matrix().to_4x4() @ Matrix.Scale(P("size"), 4)}[k]
 
 # ---------- effects. HUES: needles, ring, light, puffs
 HUES = {"hot": (((0, "#ffb03a"), (.45, "#ffe9a8"), (.6, "#fffdf0")), "#ffb055"), "mint": (((0, "#35d9b8"), (.45, "#a6ffe9"), (.6, "#f4fffb")), "#4dffd0"), "violet": (((0, "#8a35ff"), (.45, "#cf9bff"), (.6, "#fbf2ff")), "#a050ff")}; EM = {}
 def hue(h): EM[h] = EM.get(h) or energy(h, HUES[h][0], 1.5, (3, 3, 3)); return EM[h]
 on2 = lambda t: t + (t + 1) % 2   # drawings change on odd frames
-def blast(K, t0, size=1., h="hot", axis=(.9, -.35, .15), n=90, lampk=700, smoke=8, life=14):   # one blow: star, needles, shock ring, lumps of smoke, a flash of light
-    t0 = on2(t0); K = Vector(K); o = obj("bang", star(1, 1, 0), [(0, i + 1, (i + 1) % 36 + 1) for i in range(36)], starm); o.location = K; c = o.constraints.new("TRACK_TO"); c.target = cam; c.track_axis, c.up_axis = "TRACK_NEGATIVE_Y", "UP_Z"; show(o, t0, t0 + life); sd = t0; TICK.append(lambda q: t0 <= q < t0 + life and reshape(o, star(q, size * (1.15 * math.exp(-(q - t0) / 5) + .08), sd)))
+def blast(K, t0, size=1., h="hot", axis=(.9, -.35, .15), n=90, lampk=700, smoke=4, life=14):   # one blow: star, needles, shock ring, lumps of smoke, a flash of light
+    t0 = on2(t0); K = Vector(K); o = obj("bang", star(1, 1, 0), [(0, i + 1, (i + 1) % 36 + 1) for i in range(36)], starm); o.location = K; c = o.constraints.new("TRACK_TO"); c.target = cam; c.track_axis, c.up_axis = "TRACK_NEGATIVE_Y", "UP_Z"; show(o, t0, t0 + life); sd = t0; TICK.append(lambda q: t0 <= q < t0 + life and reshape(o, star(q, size * 1.2 * max(0, 1 - (q - t0) / life) ** 2.2, sd)))
     R = random.Random(t0); nd = [(Vector((R.gauss(0, 1), R.gauss(-.2, .9), R.gauss(.25, .9))).normalized(), R.uniform(.6, 3.2) * size, R.uniform(.004, .013) * size, R.uniform(7, 22)) for _ in range(n)]
     def nv(q):
         v = []; u = max(0, q - t0 + 1); eye = cam.matrix_world.translation

@@ -107,11 +107,13 @@ def cel(name, dark, base, light, rim, hi=.62, lo=.02, face=None, lit=.22, vary=0
 def inked(o, t):
     o.data.materials.append(INK); q = o.modifiers.new("ink", "SOLIDIFY"); q.thickness = t; q.offset = 1; q.use_flip_normals = True; q.material_offset = 9; q.use_rim = False; return o
 smooth = lambda o: (o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)), o)[1]
-def sweep(pts, rad, n=18, k=16):   # round-ended tube along a curve through three points
+ARM = ((0, 1.02), (.26, 1.24), (.47, .8), (.68, 1.22), (1, .74)); LEG = ((0, 1.0), (.3, 1.12), (.52, .84), (.72, .98), (1, .74))   # shoulder to wrist, hip to ankle
+def along_limb(sh, t): a, b = next(((a, b) for a, b in zip(sh, sh[1:]) if t <= b[0]), sh[-2:]); u = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u * u * (3 - 2 * u)
+def sweep(pts, rad, n=18, k=16, shape=None):   # round-ended tube along a curve through three points
     a, b, c = map(Vector, pts); b = 2 * b - (a + c) / 2; v, x0 = [], None
     for j in range(k + 1):
         t = j / k; p = a * (1 - t) ** 2 + b * 2 * t * (1 - t) + c * t * t; d = ((b - a) * (1 - t) + (c - b) * t).normalized(); x = d.cross(Vector((.13, .2, 1))) if x0 is None else x0 - d * x0.dot(d); x0 = x.normalized(); y = d.cross(x0)
-        r = rad[0] + (rad[1] - rad[0]) * t; cap = min(t, 1 - t) * k; r *= (.05, .62, .9)[int(cap)] if cap < 3 else 1; v += [p + x0 * math.cos(q) * r + y * math.sin(q) * r for q in (2 * math.pi * i / n for i in range(n))]
+        r = (rad[0] + (rad[1] - rad[0]) * t) * (along_limb(shape, t) if shape else 1); cap = min(t, 1 - t) * k; r *= (.05, .62, .9)[int(cap)] if cap < 3 else 1; v += [p + x0 * math.cos(q) * r + y * math.sin(q) * r for q in (2 * math.pi * i / n for i in range(n))]
     return v, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n)]
 def reshape(o, v): o.data.vertices.foreach_set("co", [q for p in v for q in p]); o.data.update()
 import bmesh
@@ -124,7 +126,7 @@ root = bpy.data.objects.new("zado", None); col.objects.link(root); root.rotation
 def part(name, v, f, *ms, ink=.013): o = fixn(smooth(obj(name, v, f, ms[0]))); [o.data.materials.append(x) for x in ms[1:]]; o.parent = root; return inked(o, ink) if ink else o
 nu, nv = 72, 48; v = []
 for j in range(nv + 1):
-    a = math.pi * max(.004, min(.996, j / nv)); q = math.sin(a) ** .92 * .72 * (1 + .12 * math.cos(a)); v += [(q * math.sin(2 * math.pi * i / nu), -q * .93 * math.cos(2 * math.pi * i / nu), 1.02 - .78 * math.cos(a)) for i in range(nu)]
+    a = math.pi * max(.004, min(.996, j / nv)); q = math.sin(a) ** .8 * .7 * (1 + .17 * math.cos(a)) * (1 - .035 * math.exp(-((math.cos(a) + .3) / .16) ** 2)); v += [(q * math.sin(2 * math.pi * i / nu), -q * .93 * math.cos(2 * math.pi * i / nu), 1.02 - .78 * math.cos(a)) for i in range(nu)]
 f = [(j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i) for j in range(nv) for i in range(nu)]
 body = part("body", v, f, skinb, skinf, ink=.017); uvl = body.data.uv_layers.new()
 for p in body.data.polygons:
@@ -135,22 +137,22 @@ leg = [part(f"leg{i}", *sweep(((s * .3, 0, .5), (s * .36, 0, .3), (s * .42, -.05
 foot = []
 for i, s in enumerate((-1, 1)):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=16, radius=1); o = bpy.context.object
-    for q in o.data.vertices: q.co = Vector((q.co.x * .23, q.co.y * .29, max(-.13, q.co.z * .17)))
+    for q in o.data.vertices: q.co = Vector((q.co.x * (.21 + .05 * max(0, -q.co.y)), q.co.y * .29 - .05 * max(0, -q.co.y), max(-.12, q.co.z * (.17 - .05 * max(0, -q.co.y)))))
     o.data.materials.append(skin); o.parent = root; foot.append(inked(smooth(o), .013))
 def hand(name, fist):   # fingers point to -Y, back of the hand up; the pieces are fused like clay
     bits = []
     def ball(p, r): bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=1, location=p); o = bpy.context.object; o.scale = r; bits.append(o)
     def rod(a, b, c, r): v, f = sweep((a, b, c), (r, r * .85), 12, 10); bits.append(obj("rod", v, f, skin))
     if fist:
-        ball((0, 0, 0), (.175, .15, .15))
-        for i in range(4): x = -.12 + i * .08; rod((x * 1.05, -.07, .085), (x * 1.05, -.2, .03), (x * .95, -.1, -.06), .05)
-        rod((-.15, -.03, -.03), (-.13, -.19, -.045), (.01, -.215, -.035), .048)
+        ball((0, 0, 0), (.18, .16, .155))
+        for i in range(4): x = -.108 + i * .072; rod((x * 1.05, -.05, .09), (x * 1.05, -.205, .035), (x * .95, -.1, -.07), .06)
+        rod((-.16, -.02, -.03), (-.14, -.18, -.06), (.02, -.205, -.05), .052)
     else:
         ball((0, 0, 0), (.16, .15, .085))
         for i in range(4): x = -.125 + i * .083; rod((x * .8, -.08, 0), (x * 1.2, -.19, .012), (x * 1.55, -.3 + abs(i - 1.6) * .025, -.015), .044)
         rod((-.1, .02, 0), (-.2, -.03, 0), (-.25, -.12, -.01), .046)
     bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in bits]; bpy.context.view_layer.objects.active = bits[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = name; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    o.data.materials.clear(); o.data.materials.append(skin); q = o.modifiers.new("fuse", "REMESH"); q.mode = "VOXEL"; q.voxel_size = .011; q.use_smooth_shade = True; q = o.modifiers.new("soft", "SMOOTH"); q.iterations = 1; bpy.ops.object.convert(target="MESH"); smooth(o); o.parent = root; o.rotation_mode = "QUATERNION"; return inked(o, .011)
+    o.data.materials.clear(); o.data.materials.append(skin); q = o.modifiers.new("fuse", "REMESH"); q.mode = "VOXEL"; q.voxel_size = .011; q.use_smooth_shade = True; q = o.modifiers.new("soft", "SMOOTH"); q.iterations = 5; bpy.ops.object.convert(target="MESH"); smooth(o); o.parent = root; o.rotation_mode = "QUATERNION"; return inked(o, .011)
 hands = {(k, i): hand(f"hand{k}{i}", k == "fist") for k in ("fist", "open") for i in (0, 1)}
 for k in ("fist", "open"): hands[k, 1].data.transform(__import__("mathutils").Matrix.Scale(-1, 4, (1, 0, 0))); hands[k, 1].data.flip_normals()
 stem = part("stem", *sweep(((0, 0, 1.76), (.01, 0, 1.9), (0, 0, 2.02)), (.036, .03), 10), leaf, ink=.01)
@@ -216,7 +218,7 @@ for fc in rain.animation_data.action.fcurves:
 
 # ---------- light
 def lamp(name, kind, loc, colour, size, keys):
-    d = bpy.data.lights.new(name, kind); d.color = lin(colour)[:3]; o = bpy.data.objects.new(name, d); o.location = loc; col.objects.link(o)
+    d = bpy.data.lights.new(name, kind); d.color = lin(colour)[:3]; o = bpy.data.objects.new(name, d); o.location = loc; o.visible_glossy = False; col.objects.link(o)   # or its bulb shows as a ball in the puddles
     if kind == "SUN": d.angle = .05; o.rotation_euler = size
     else: d.shadow_soft_size = size
     for f, e in keys: d.energy = e; d.keyframe_insert("energy", frame=f)

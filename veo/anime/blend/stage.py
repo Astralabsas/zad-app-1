@@ -69,8 +69,10 @@ for ring, (r0, r1, n, hs, mt) in enumerate(((19, 27, 22, (-3, 8), towers("t0", "
         if ring < 2 and i % 4 == 1: s = 1 if y > 4 else -1; block(f"neon{ring}_{i}", (x - w * .36, y - s * (d / 2 + .25), h - 5.5), (x - w * .36 + .55 + ring * .5, y - s * (d / 2 + .1), h - .8), (pink, cyan, warm)[(i // 4) % 3], 0, 0)
 # storm: his painted sky wrapped all the way round
 m, N, L, S = mat("sky"); t = N("TexImage", image=img("city")[0], extension="MIRROR"); hs = N("HueSaturation"); hs.inputs["Saturation"].default_value = 1.35; hs.inputs["Value"].default_value = 1.0; L(t.outputs[0], hs.inputs["Color"]); em = N("Emission", Strength=1.0); L(hs.outputs[0], em.inputs[0]); L(em.outputs[0], S); na, nz_, R9 = 64, 14, 100
-v = [(R9 * math.sin(2 * math.pi * i / na), 4 + R9 * math.cos(2 * math.pi * i / na), R9 * math.tan(math.radians(-6 + 76 * j / nz_))) for j in range(nz_ + 1) for i in range(na + 1)]; uv = [(.5 + 2 * math.pi * i / na / (2 * math.pi / 3), 1 - (420 - math.tan(math.radians(-6 + 76 * j / nz_)) * 700) / 660) for j in range(nz_ + 1) for i in range(na + 1)]
-o = obj("sky", v, [(j * (na + 1) + i, j * (na + 1) + i + 1, (j + 1) * (na + 1) + i + 1, (j + 1) * (na + 1) + i) for j in range(nz_) for i in range(na)], m, uv); o.visible_shadow = False
+rows = 44; el = lambda j: math.radians(-6 + 95.5 * j / rows); up_ = lambda e: math.tan(e) if e < .7 else math.tan(.7) + (e - .7) * 1.4   # past the painting's top edge the clouds fold back on themselves, never as far as the painted city
+def fold(v): return v if v < 1 else 1 - (lambda k: k if k < .42 else .84 - k)((v - 1) % .84)
+v = [(R9 * 1.3 * math.cos(el(j)) * math.sin(2 * math.pi * i / na), 4 + R9 * 1.3 * math.cos(el(j)) * math.cos(2 * math.pi * i / na), R9 * 1.3 * math.sin(el(j))) for j in range(rows + 1) for i in range(na + 1)]; uv = [(.5 + 2 * math.pi * i / na / (2 * math.pi / 3), fold(1 - (420 - up_(el(j)) * 700) / 660)) for j in range(rows + 1) for i in range(na + 1)]
+o = obj("sky", v, [(j * (na + 1) + i, j * (na + 1) + i + 1, (j + 1) * (na + 1) + i + 1, (j + 1) * (na + 1) + i) for j in range(rows) for i in range(na)], m, uv); o.visible_shadow = False
 # rain rings on the floor
 rg = shine("rings", "#a8d4ea", .75); RP = random.Random(4); drops = [(RP.uniform(-5, 5), RP.uniform(1, 11), RP.randrange(9)) for _ in range(260)]
 def ringverts(q):
