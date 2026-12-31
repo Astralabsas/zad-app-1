@@ -4,7 +4,7 @@ JOBS = json.loads(base64.b64decode("@@JOBS@@"))
 W, H, STEPS, HIGH = 480, 832, 8, 3   # official: 8 steps, shift 5, guidance 1; high-noise expert until sigma 0.9 = 3 steps
 R, OUT = "/tmp/ComfyUI", "/kaggle/working"
 sh = lambda c: subprocess.run(c, shell=True, check=True)
-sh("nvidia-smi -L; free -g | head -2; df -h /tmp | tail -1")
+sh("nvidia-smi -L && free -g | head -2; df -h /tmp | tail -1")
 sh(f"git clone -q --depth 1 https://github.com/comfyanonymous/ComfyUI {R} && git clone -q --depth 1 https://github.com/city96/ComfyUI-GGUF {R}/custom_nodes/ComfyUI-GGUF")
 sh(f"grep -vE '^(torch|torchvision|torchaudio)([=<> ]|$)' {R}/requirements.txt > /tmp/r.txt; {sys.executable} -m pip install -q -r /tmp/r.txt gguf sentencepiece protobuf")
 HF, G, C = "https://huggingface.co/", "youcef079/Index-Anisora-V3.2-GGUF/resolve/main/", "Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/"

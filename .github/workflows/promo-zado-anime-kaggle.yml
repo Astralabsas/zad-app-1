@@ -4,7 +4,7 @@ name: Promo zado anime kaggle
 on:
   push:
     branches: [promo/zado-anime]
-    paths: ['veo/anime/anisora.json']
+    paths: ['veo/anime/anisora.json', 'veo/anime/anisora.py']
 
 concurrency: { group: promo-zado-anime-kaggle, cancel-in-progress: false }
 
