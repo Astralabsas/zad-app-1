@@ -3058,7 +3058,7 @@ async function handleAgentTurnInLane(
   if (!jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr" && mayBeShopAsk(said.message)) {
     const recent = (await loadSharedHistory(sb, userId)) ?? (Array.isArray(body.history) ? body.history as SharedTurn[] : []);
     const shopAsk = readShopAsk(said.message, recent);
-    if (shopAsk) {
+    if (shopAsk && !await isMinorAccount(sb, userId)) {
       const shop = await shopReport(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000), declaredSource === "telegram", {
         days: shopAsk.days, bare: shopAsk.bare,
       }).catch((e) => (console.error("shop plan failed:", (e as Error)?.message), null));
@@ -6214,14 +6214,11 @@ async function handleRequest(req: Request): Promise<Response> {
           // «خلص فعلاً؟» بدورة شرا البيت، مش الكمية ≤ الحد (بلاغ المالك ٦/١١: اللي اتشرى الصبح نزل القايمة بالليل).
           // واللي البيت بيعيد شراه بس: علبة كستناء اتشرت مرة ماتنزلش القايمة لوحدها.
           const verdict = await loadRestockVerdicts(sbDream, u.id, dreamFamily);
-          const isDue = (row: JudgedRow) => {
-            const v = verdict(row);
-            return v.due && buysAgain(row, v);
-          };
           const toAdd = lowStockToAdd(
             pantryItems, (openShop ?? []).map((r: { item_name: string | null }) => r.item_name),
             Array.isArray(occasional) ? (occasional as string[]) : [],
-            isDue,
+            (row: JudgedRow) => verdict(row).due,
+            (row: JudgedRow) => buysAgain(row, verdict(row)),
           );
           if (toAdd.length) {
             // من الباب (م٢.٥)، مصدره cron. المفتاح ثابت لكل (ليلة، صنف) فإعادة نفس الليلة مابتضيفش حاجة مرتين.

@@ -136,7 +136,9 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
     }
     case "read_house": {
       const section = String(input.section ?? "");
-      if (section === "shopping_report" && !isChildSnapshot(snap)) return await executeTool(sb, userId, section, {}, snap, ctx, scope);
+      if (section === "shopping_report" && !isChildSnapshot(snap) && !await isMinorAccount(sb, userId, snap?.family?.mine?.role)) {
+        return await executeTool(sb, userId, section, {}, snap, ctx, scope);
+      }
       if (!HOUSE_SECTIONS_ON_REQUEST.includes(section)) {
         return `مرفوض: الجزء ده مش موجود. الأجزاء: ${HOUSE_SECTIONS_ON_REQUEST.join("، ")}`;
       }

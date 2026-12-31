@@ -47,13 +47,15 @@ export function lowStockToAdd(
    * مابيتعرضش ناقص، وسلعة بأكتر من ماركة مش ناقصة لو ماركة منهم لسه متشرية.
    */
   isDue?: (row: PantryRow) => boolean,
+  /** هل البيت بيعيد شرا الصنف؟ في نفس عائلة المنتج بيتجمع بـOR، بينما `due` بيفضل AND. */
+  rebuys?: (row: PantryRow) => boolean,
 ): string[] {
   const openNames = openShoppingNames.filter((n): n is string => !!n?.trim());
   const open = new Set(openNames.map(normalizeItemName));
   const openStocks = new Set(openNames.map(productFamilyOf).filter((f) => f !== null));
   const skip = new Set([...occasional].filter((n) => !!n?.trim()).map(normalizeItemName));
   const out: string[] = [];
-  const families = new Map<string, { total: number; threshold: number; due: boolean; name: string; rows: number }>();
+  const families = new Map<string, { total: number; threshold: number; due: boolean; again: boolean; name: string; rows: number }>();
   const familyOrder: string[] = [];
   for (const row of pantry ?? []) {
     const name = row.item_name?.trim();
@@ -64,6 +66,7 @@ export function lowStockToAdd(
     const t = Number(row.low_stock_threshold);
     const threshold = Number.isFinite(t) && t > 0 ? t : 1;
     const due = isDue ? isDue(row) : qty <= threshold;
+    const again = rebuys ? rebuys(row) : true;
     const family = productFamilyOf(name);
     if (family) {
       const f = families.get(family);
@@ -71,14 +74,15 @@ export function lowStockToAdd(
         f.total += qty;
         f.threshold = Math.max(f.threshold, threshold);
         f.due = f.due && due;
+        f.again = f.again || again;
         f.rows += 1;
       } else {
-        families.set(family, { total: qty, threshold, due, name, rows: 1 });
+        families.set(family, { total: qty, threshold, due, again, name, rows: 1 });
         familyOrder.push(family);
       }
       continue;
     }
-    if (!due) continue;
+    if (!due || !again) continue;
     const key = normalizeItemName(name);
     if (open.has(key)) continue;
     open.add(key);
@@ -86,6 +90,7 @@ export function lowStockToAdd(
   }
   for (const family of familyOrder) {
     const f = families.get(family)!;
+    if (!f.again) continue;
     if (isDue ? !f.due : f.total > f.threshold) continue;
     if (openStocks.has(family)) continue;
     const said = f.rows === 1 ? f.name : family;
