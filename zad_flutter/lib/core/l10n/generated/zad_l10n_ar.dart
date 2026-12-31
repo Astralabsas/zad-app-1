@@ -10757,6 +10757,24 @@ class ZadL10nAr extends ZadL10n {
   String get discExampleAppointment => 'عندي ميعاد دكتور الخميس ٦ المغرب';
 
   @override
+  String get homePlanStartBody => 'قول لزاد مين عليه إيه، وهو يبلّغ كل واحد ويتابع لحد ما يخلص.';
+
+  @override
+  String get homePlanStart => 'وزّع شغل البيت';
+
+  @override
+  String get discExampleShare => 'بابا يجيب العيش واللبن، وسارة تودّي ماما الدكتور بكرة ٥';
+
+  @override
+  String get discForFamily => 'للعيلة';
+
+  @override
+  String get discExampleLeft => 'إيه اللي فاضل ومين عليه إيه؟';
+
+  @override
+  String get discExampleBillPaid => 'دفعت قسط العربية';
+
+  @override
   String get discExampleMonth => 'صرفت كام الشهر ده؟';
 
   @override
@@ -27277,6 +27295,24 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get discExampleAppointment => 'عندي موعد دكتور الخميس ٦ المغرب';
+
+  @override
+  String get homePlanStartBody => 'قل لزاد مين عليه وش، وهو يبلّغ كل واحد ويتابع لين يخلص.';
+
+  @override
+  String get homePlanStart => 'وزّع شغل البيت';
+
+  @override
+  String get discExampleShare => 'أبوي يجيب الخبز والحليب، وسارة تودي أمي الدكتور بكرة ٥';
+
+  @override
+  String get discForFamily => 'للعايلة';
+
+  @override
+  String get discExampleLeft => 'وش باقي ومين عليه وش؟';
+
+  @override
+  String get discExampleBillPaid => 'دفعت قسط السيارة';
 
   @override
   String get discExampleMonth => 'كم صرفت هالشهر؟';

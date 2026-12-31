@@ -10722,6 +10722,24 @@ class ZadL10nTr extends ZadL10n {
   String get discExampleAppointment => 'Perşembe 18:00’de doktor randevum var';
 
   @override
+  String get homePlanStartBody => 'Kimin ne yapacağını Zad’a söyle. Herkese haber verir ve bitene kadar takip eder.';
+
+  @override
+  String get homePlanStart => 'Ev işlerini paylaştır';
+
+  @override
+  String get discExampleShare => 'Babam ekmek ve süt alsın, Sara yarın 5’te annemi doktora götürsün';
+
+  @override
+  String get discForFamily => 'Aile için';
+
+  @override
+  String get discExampleLeft => 'Ne kaldı, kimde ne var?';
+
+  @override
+  String get discExampleBillPaid => 'Araba taksitini ödedim';
+
+  @override
   String get discExampleMonth => 'Bu ay ne kadar harcadım?';
 
   @override

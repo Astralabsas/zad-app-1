@@ -10165,6 +10165,30 @@
   "@discExampleAppointment": {
     "description": "Discovery (item 59)."
   },
+  "homePlanStartBody": "قول لزاد مين عليه إيه، وهو يبلّغ كل واحد ويتابع لحد ما يخلص.",
+  "@homePlanStartBody": {
+    "description": "Home plan card with no plan yet: what it does."
+  },
+  "homePlanStart": "وزّع شغل البيت",
+  "@homePlanStart": {
+    "description": "Home plan card: button that puts the example in the chat box."
+  },
+  "discExampleShare": "بابا يجيب العيش واللبن، وسارة تودّي ماما الدكتور بكرة ٥",
+  "@discExampleShare": {
+    "description": "Example message: the organiser shares out work."
+  },
+  "discForFamily": "للعيلة",
+  "@discForFamily": {
+    "description": "Heading over the family examples."
+  },
+  "discExampleLeft": "إيه اللي فاضل ومين عليه إيه؟",
+  "@discExampleLeft": {
+    "description": "Example question: what is left and who has it."
+  },
+  "discExampleBillPaid": "دفعت قسط العربية",
+  "@discExampleBillPaid": {
+    "description": "Example message: an instalment was paid."
+  },
   "discExampleMonth": "صرفت كام الشهر ده؟",
   "@discExampleMonth": {
     "description": "Discovery (item 59)."

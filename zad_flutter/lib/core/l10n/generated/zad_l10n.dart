@@ -18356,6 +18356,42 @@ abstract class ZadL10n {
   /// **'عندي ميعاد دكتور الخميس ٦ المغرب'**
   String get discExampleAppointment;
 
+  /// Home plan card with no plan yet: what it does.
+  ///
+  /// In ar, this message translates to:
+  /// **'قول لزاد مين عليه إيه، وهو يبلّغ كل واحد ويتابع لحد ما يخلص.'**
+  String get homePlanStartBody;
+
+  /// Home plan card: button that puts the example in the chat box.
+  ///
+  /// In ar, this message translates to:
+  /// **'وزّع شغل البيت'**
+  String get homePlanStart;
+
+  /// Example message: the organiser shares out work.
+  ///
+  /// In ar, this message translates to:
+  /// **'بابا يجيب العيش واللبن، وسارة تودّي ماما الدكتور بكرة ٥'**
+  String get discExampleShare;
+
+  /// Heading over the family examples.
+  ///
+  /// In ar, this message translates to:
+  /// **'للعيلة'**
+  String get discForFamily;
+
+  /// Example question: what is left and who has it.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي فاضل ومين عليه إيه؟'**
+  String get discExampleLeft;
+
+  /// Example message: an instalment was paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت قسط العربية'**
+  String get discExampleBillPaid;
+
   /// Discovery (item 59).
   ///
   /// In ar, this message translates to:

@@ -10722,6 +10722,24 @@ class ZadL10nEn extends ZadL10n {
   String get discExampleAppointment => 'I have a doctor’s appointment Thursday at 6 pm';
 
   @override
+  String get homePlanStartBody => 'Tell Zad who does what. It tells each person and follows up until it is done.';
+
+  @override
+  String get homePlanStart => 'Share the home’s work';
+
+  @override
+  String get discExampleShare => 'Dad gets bread and milk, and Sara takes Mum to the doctor tomorrow at 5';
+
+  @override
+  String get discForFamily => 'For the family';
+
+  @override
+  String get discExampleLeft => 'What’s left, and who has what?';
+
+  @override
+  String get discExampleBillPaid => 'I paid the car instalment';
+
+  @override
   String get discExampleMonth => 'How much did I spend this month?';
 
   @override

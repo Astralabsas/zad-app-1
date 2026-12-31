@@ -16,6 +16,9 @@ import 'package:zad/features/home/data/home_plan_remote.dart';
 import 'package:zad/features/home/presentation/home_plan_card.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/errands/data/errand_inbox.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family/data/family_repository.dart';
+import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 
 const _answer = <String, dynamic>{
@@ -53,8 +56,35 @@ Future<ProviderContainer> _pump(
   return ProviderScope.containerOf(tester.element(find.byType(HomePlanCard)));
 }
 
-List<Override> _with(HomePlan? plan) => <Override>[
+class _Family extends FamilyController {
+  new(this.members);
+
+  final int members;
+
+  @override
+  FamilyView build() => FamilyView(
+    userId: 'u0',
+    status: InFamily(
+      Family(
+        id: 'f1',
+        inviteCode: 'ZAD-1A2B3C4D5E',
+        members: <FamilyMember>[
+          for (var i = 0; i < members; i++)
+            FamilyMember(
+              id: 'm$i',
+              userId: 'u$i',
+              role: FamilyRole.admin,
+              alias: 'فرد $i',
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+List<Override> _with(HomePlan? plan, {int members = 1}) => <Override>[
   homePlanProvider.overrideWith((ref) async => plan),
+  familyControllerProvider.overrideWith(() => _Family(members)),
 ];
 
 void main() {
@@ -102,9 +132,20 @@ void main() {
     expect(container.read(shellNavigationProvider), ShellTab.chat);
   });
 
-  testWidgets('no plan and a failed read draw nothing', (tester) async {
+  testWidgets('no plan and nobody to share with draw nothing', (tester) async {
     await _pump(tester, overrides: _with(null));
     expect(find.byType(Text), findsNothing);
+  });
+
+  testWidgets('no plan yet: a family sees what it is for and how to start', (
+    tester,
+  ) async {
+    final container = await _pump(tester, overrides: _with(null, members: 2));
+    expect(find.text('خطة البيت'), findsOneWidget);
+    container.listen(chatPrefillProvider, (_, _) {});
+    await tester.tap(find.text('وزّع شغل البيت'));
+    expect(container.read(chatPrefillProvider), contains('وسارة تودّي'));
+    expect(container.read(shellNavigationProvider), ShellTab.chat);
   });
 
   testWidgets('an English 320 px screen with 2x text keeps Arabic lines', (

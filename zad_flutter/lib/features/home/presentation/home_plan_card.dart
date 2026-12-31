@@ -9,10 +9,12 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/data/home_plan_remote.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
-/// The home's plan; draws nothing while loading, on failure or with no plan.
+/// The home's plan. With no plan yet, a family of two or more is shown what it
+/// is for and how to start; anyone else sees nothing.
 class HomePlanCard extends ConsumerStatefulWidget {
   /// Creates the card.
   const new({super.key});
@@ -28,10 +30,47 @@ class _HomePlanCardState extends ConsumerState<HomePlanCard> {
   Widget _line(String text) =>
       Text(text, textDirection: TextDirection.rtl, style: ZadType.bodyMedium);
 
+  void _toChat(String text) {
+    ref.read(chatPrefillProvider.notifier).offer(text);
+    ref.read(shellNavigationProvider.notifier).open(ShellTab.chat);
+  }
+
+  Widget _start() {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
+      child: ZadWorldCard(
+        key: const ValueKey<String>('home-plan-start'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(l.homePlanTitle, style: ZadType.titleMedium),
+            const SizedBox(height: ZadSpacing.xs),
+            Text(l.homePlanStartBody, style: ZadType.bodyMedium),
+            const SizedBox(height: ZadSpacing.sm),
+            FilledButton.tonal(
+              onPressed: () => _toChat(l.discExampleShare),
+              child: Text(l.homePlanStart),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final plan = ref.watch(homePlanProvider).value;
-    if (plan == null) return const SizedBox.shrink();
+    final read = ref.watch(homePlanProvider);
+    final plan = read.value;
+    if (plan == null) {
+      if (!read.hasValue) return const SizedBox.shrink();
+      final family = ref.watch(
+        familyControllerProvider.select((v) => v.family),
+      );
+      return (family?.members.length ?? 0) < 2
+          ? const SizedBox.shrink()
+          : _start();
+    }
     final l = context.l10n;
     List<Widget> section(String title, List<String> lines) => <Widget>[
       if (lines.isNotEmpty) ...<Widget>[
@@ -73,14 +112,7 @@ class _HomePlanCardState extends ConsumerState<HomePlanCard> {
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
                 key: const ValueKey<String>('home-plan-ask'),
-                onPressed: () {
-                  ref
-                      .read(chatPrefillProvider.notifier)
-                      .offer(l.homePlanAskText);
-                  ref
-                      .read(shellNavigationProvider.notifier)
-                      .open(ShellTab.chat);
-                },
+                onPressed: () => _toChat(l.homePlanAskText),
                 child: Text(l.homePlanAsk),
               ),
             ),

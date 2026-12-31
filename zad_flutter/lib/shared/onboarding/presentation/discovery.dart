@@ -159,36 +159,50 @@ class _Tour extends ConsumerWidget {
 
 /// «أقدر أعمل إيه؟»: examples; the picked one comes back to be edited and
 /// sent by the customer.
-Future<String?> showWhatCanI(BuildContext context) {
+Future<String?> showWhatCanI(BuildContext context, {bool child = false}) {
   final l = context.l10n;
   return _sheet<String>(
     context,
     Builder(
-      builder: (sheet) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          _title(l.discWhatCanI),
-          const SizedBox(height: ZadSpacing.xs),
-          Text(
-            l.discSendAnything,
-            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-          ),
-          const SizedBox(height: ZadSpacing.sm),
-          for (final example in <String>[
-            l.discExampleExpense,
-            l.discExampleShopping,
-            l.discExampleMedicine,
-            l.discExampleMeal,
-            l.discExampleAppointment,
-            l.discExampleMonth,
-          ])
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(example),
-              onTap: () => Navigator.of(sheet).pop(example),
+      builder: (sheet) {
+        Widget example(String text) => ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(text),
+          onTap: () => Navigator.of(sheet).pop(text),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _title(l.discWhatCanI),
+            const SizedBox(height: ZadSpacing.xs),
+            Text(
+              l.discSendAnything,
+              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
-        ],
-      ),
+            const SizedBox(height: ZadSpacing.sm),
+            for (final e in <String>[
+              l.discExampleExpense,
+              l.discExampleBillPaid,
+              l.discExampleShopping,
+              l.discExampleMedicine,
+              l.discExampleMeal,
+              l.discExampleAppointment,
+              l.discExampleMonth,
+            ])
+              example(e),
+            if (!child) ...<Widget>[
+              const SizedBox(height: ZadSpacing.sm),
+              Text(l.discForFamily, style: ZadType.labelLarge),
+              for (final e in <String>[
+                l.discExampleShare,
+                l.familyAskStarter,
+                l.discExampleLeft,
+              ])
+                example(e),
+            ],
+          ],
+        );
+      },
     ),
   );
 }
