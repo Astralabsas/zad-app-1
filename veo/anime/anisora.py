@@ -13,15 +13,18 @@ files = {"unet/high.gguf": G + "High/Index-Anisora-V3.2-High-Q4_0.gguf", "unet/l
 ps = [subprocess.Popen(["curl", "-sSfL", "--retry", "5", "--create-dirs", "-o", f"{R}/models/{k}", HF + v]) for k, v in files.items()]
 assert not any([p.wait() for p in ps]), "model download failed"
 log = open(f"{OUT}/comfy.log", "w")
-srv = subprocess.Popen([sys.executable, "main.py", "--port", "8188", "--disable-auto-launch"], cwd=R, stdout=log, stderr=subprocess.STDOUT)
 def api(path, data=None):
     r = U.Request("http://127.0.0.1:8188" + path, json.dumps(data).encode() if data else None, {"Content-Type": "application/json"})
     return json.load(U.urlopen(r, timeout=60))
-for _ in range(90):
-    try: api("/queue"); break
-    except Exception:
-        assert srv.poll() is None, open(f"{OUT}/comfy.log").read()[-3000:]
-        time.sleep(2)
+def start(*extra):
+    p = subprocess.Popen([sys.executable, "main.py", "--port", "8188", "--disable-auto-launch", *extra], cwd=R, stdout=log, stderr=subprocess.STDOUT)
+    for _ in range(90):
+        try: api("/queue"); return p
+        except Exception:
+            assert p.poll() is None, open(f"{OUT}/comfy.log").read()[-3000:]
+            time.sleep(2)
+    raise SystemExit("ComfyUI did not start")
+srv = start()
 def graph(j):
     n = lambda t, **i: {"class_type": t, "inputs": i}
     ks = lambda m, lat, a, b, add: n("KSamplerAdvanced", model=[m, 0], add_noise=add, noise_seed=j["seed"], steps=STEPS, cfg=1.0, sampler_name="euler", scheduler="simple",
@@ -34,7 +37,7 @@ def graph(j):
         "k1": ks("hs", ["i2v", 2], 0, HIGH, "enable"), "k2": ks("ls", ["k1", 0], HIGH, 10000, "disable"),
         "dec": n("VAEDecodeTiled", samples=["k2", 0], vae=["vae", 0], tile_size=256, overlap=64, temporal_size=64, temporal_overlap=8),
         "save": n("SaveImage", images=["dec", 0], filename_prefix=j["id"])}
-bad = []
+bad, tries = [], {}
 for j in JOBS:
     t = time.time()
     open(f"{R}/input/{j['id']}.jpg", "wb").write(base64.b64decode(j["jpg"]))
@@ -48,6 +51,10 @@ for j in JOBS:
         sh(f"ffmpeg -v error -y -framerate 16 -i {R}/output/{j['id']}_%05d_.png -c:v libx264 -crf 12 -pix_fmt yuv420p {OUT}/{j['id']}.mp4")
         print(j["id"], "ok", round(time.time() - t), "s", flush=True)
     except Exception as e:
-        bad.append(j["id"]); print(j["id"], "FAILED", getattr(e, "read", lambda: b"")()[-1500:], e, flush=True)
+        print(j["id"], "FAILED", getattr(e, "read", lambda: b"")()[-1500:], e, flush=True)
+        srv.terminate(); srv.wait(); srv = start("--lowvram", "--cache-none")  # a clean, thriftier server for one more try
+        tries[j["id"]] = tries.get(j["id"], 0) + 1
+        if tries[j["id"]] < 2: JOBS.append(j)
+        else: bad.append(j["id"])
 srv.terminate()
 sys.exit(f"failed: {bad}" if bad else 0)

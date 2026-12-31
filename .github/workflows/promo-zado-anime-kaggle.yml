@@ -10,17 +10,37 @@ concurrency: { group: promo-zado-anime-kaggle, cancel-in-progress: false }
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: { b: "${{ steps.s.outputs.b }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: veo/anime }
+      - id: s
+        run: echo "b=$(jq -c 'map(.batch)|unique' veo/anime/anisora.json)" >> "$GITHUB_OUTPUT"
   clips:
+    needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
-    env: { KAGGLE_API_TOKEN: "${{ secrets.KAGGLE_API_TOKEN }}" }
+    timeout-minutes: 355
+    strategy: { fail-fast: false, max-parallel: 1, matrix: { b: "${{ fromJSON(needs.plan.outputs.b) }}" } }
+    env: { KAGGLE_API_TOKEN: "${{ secrets.KAGGLE_API_TOKEN }}", GH_TOKEN: "${{ github.token }}", B: "${{ matrix.b }}" }
     steps:
       - name: Key is there
         run: test -n "$KAGGLE_API_TOKEN" || { echo "::error::KAGGLE_API_TOKEN is empty or missing"; exit 1; }
       - uses: actions/checkout@v4
         with: { sparse-checkout: veo/anime }
+      - name: Collect drawings that are not in key/ yet (waits up to 80 minutes, then goes on without the missing ones)
+        run: |
+          for i in $(jq -r --arg b "$B" '.[]|select(.batch==$b)|.img' veo/anime/anisora.json); do
+            until [ -f "veo/anime/key/$i.png" ] || [ $SECONDS -gt 4800 ]; do
+              A=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=photo-$i" -q '.artifacts|map(select(.expired|not))|sort_by(.created_at)|last|.workflow_run.id // empty' || true)
+              if [ -n "$A" ]; then gh run download "$A" -R "$GITHUB_REPOSITORY" -n "photo-$i" -D veo/anime/key || sleep 30; else sleep 60; fi
+            done
+          done; ls veo/anime/key
       - name: Send
         run: |
           pip install -q kaggle pillow
@@ -32,16 +52,18 @@ jobs:
           user = a.config_values.get("username")
           assert user, "Kaggle accepted no username for this key"
           print("::add-mask::" + user)
-          jobs = json.load(open("veo/anime/anisora.json"))
+          jobs = [j for j in json.load(open("veo/anime/anisora.json")) if j["batch"] == os.environ["B"] and os.path.exists(f"veo/anime/key/{j['img']}.png")]
+          assert jobs, "no drawings"
+          name = "anime-" + os.environ["B"]
           for j in jobs:
               b = io.BytesIO()
               ImageOps.fit(Image.open(f"veo/anime/key/{j['img']}.png").convert("RGB"), (480, 832), Image.LANCZOS).save(b, "JPEG", quality=95)
               j["jpg"] = base64.b64encode(b.getvalue()).decode()
           os.makedirs("k")
           open("k/run.py", "w").write(open("veo/anime/anisora.py").read().replace("@@JOBS@@", base64.b64encode(json.dumps(jobs).encode()).decode()))
-          json.dump({"id": user + "/anime-clips", "title": "anime clips", "code_file": "run.py", "language": "python", "kernel_type": "script",
+          json.dump({"id": f"{user}/{name}", "title": name.replace("-", " "), "code_file": "run.py", "language": "python", "kernel_type": "script",
                      "is_private": True, "enable_gpu": True, "enable_internet": True, "machine_shape": "NvidiaTeslaT4"}, open("k/kernel-metadata.json", "w"))
-          open(os.environ["GITHUB_ENV"], "a").write(f"K={user}/anime-clips\n")
+          open(os.environ["GITHUB_ENV"], "a").write(f"K={user}/{name}\n")
           P
           ls -la k
           kaggle kernels push -p k --accelerator NvidiaTeslaT4 | tee push.txt
@@ -49,7 +71,7 @@ jobs:
       - name: Wait
         run: |
           sleep 60
-          for i in $(seq 200); do
+          for i in $(seq 265); do
             S=$(kaggle kernels status "$K" 2>&1 | tail -1); echo "$(date +%T) $S"
             case "${S^^}" in *COMPLETE*) exit 0;; *ERROR*|*CANCEL*) exit 1;; esac
             sleep 60
@@ -61,4 +83,4 @@ jobs:
           tail -c 3500 out/*.log || true; ls -la out
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: kaggle-clips, path: out/, retention-days: 14 }
+        with: { name: "kaggle-${{ matrix.b }}", path: out/, retention-days: 14 }
