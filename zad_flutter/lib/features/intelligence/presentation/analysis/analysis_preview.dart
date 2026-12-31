@@ -110,7 +110,7 @@ class _Month extends StatelessWidget {
                 ),
               ],
             ),
-            if (t.changePct case final change?)
+            if (t.changePct case final change? when change != 0)
               AnalysisChangePill(change: change),
           ],
         ),

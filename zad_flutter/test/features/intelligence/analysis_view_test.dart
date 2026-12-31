@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/intelligence/domain/analysis_view.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_findings.dart';
+import 'package:zad/features/intelligence/presentation/analysis/analysis_format.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_needs.dart';
 
 Map<String, dynamic> _fixture(String name) => jsonDecode(
@@ -103,5 +104,46 @@ void main() {
     expect(say(3.0), contains('3 مرات'));
     expect(say(3.2), contains('3.2 مرة'));
     expect(say(2.0), contains('مرتين'));
+  });
+
+  test('category_moved reads new from change_pct and gone from now', () {
+    final l = zadL10nArabic;
+    String title(Map<String, Object?> facts) => findingText(l, (
+      id: FindingId.categoryMoved,
+      link: const <AnalysisArea>[AnalysisArea.money],
+      facts: <String, Object?>{'category': 'البقالة', ...facts},
+      days: const <DateTime>[],
+    ), 'KWD').title;
+
+    expect(
+      title(<String, Object?>{'now': 0.4, 'prev': 0, 'change_pct': null}),
+      l.anCategoryNew('البقالة'),
+    );
+    expect(
+      title(<String, Object?>{'now': 0, 'prev': 0.4, 'change_pct': -100}),
+      l.anCategoryGone('البقالة'),
+    );
+    expect(
+      title(<String, Object?>{'now': 0.4, 'prev': 5, 'change_pct': -92}),
+      l.anCategoryDown('البقالة', 92),
+    );
+    expect(
+      title(<String, Object?>{'now': 0.4, 'prev': 0.2, 'change_pct': 100}),
+      l.anCategoryUp('البقالة', 100),
+    );
+  });
+
+  test('missing or null share_pct parses as zero', () {
+    final raw = _fixture('rich_7');
+    final categories = (raw['categories'] as List).cast<Map<String, dynamic>>();
+    categories[0].remove('share_pct');
+    categories[1]['share_pct'] = null;
+    final view = AnalysisView.tryParse(raw)!;
+    expect(view.categories[0].sharePct, 0);
+    expect(view.categories[1].sharePct, 0);
+  });
+
+  test('figure stays whole outside finding bars', () {
+    expect(figure(46.5), '47');
   });
 }

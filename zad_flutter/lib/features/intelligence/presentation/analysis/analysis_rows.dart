@@ -271,7 +271,7 @@ class AnalysisHero extends StatelessWidget {
                     ],
                   ),
                 )
-              else if (change != null)
+              else if (change != null && change != 0)
                 AnalysisChangePill(change: change),
             ],
           ),
@@ -340,6 +340,7 @@ class AnalysisChangePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (change == 0) return const SizedBox.shrink();
     final l = context.l10n;
     final color = change > 0
         ? ZadWorldColors.achievements

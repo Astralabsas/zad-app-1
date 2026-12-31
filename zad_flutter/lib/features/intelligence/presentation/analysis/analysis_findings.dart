@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
@@ -75,9 +76,10 @@ FindingText findingText(ZadL10n l, AnalysisFinding f, String currency) {
       ], l.anSince(date('start')));
     case FindingId.categoryMoved:
       final name = categoryShown(s('category'), l);
-      final pct = n('change_pct').round();
-      final fresh = n('prev') == 0;
-      final gone = n('now') == 0;
+      final rawPct = f.facts['change_pct'];
+      final pct = rawPct is num ? rawPct.round() : 0;
+      final fresh = rawPct == null;
+      final gone = f.facts['now'] == 0;
       final title = fresh
           ? l.anCategoryNew(name)
           : gone
@@ -287,7 +289,7 @@ class _Finding extends StatelessWidget {
                     ),
                     const SizedBox(width: ZadSpacing.sm),
                     Text(
-                      '${figure(b.value)}${b.suffix}',
+                      '${_barFigure(b.value)}${b.suffix}',
                       style: ZadType.labelLarge.copyWith(
                         color: ZadWorldColors.darkInk,
                       ),
@@ -301,15 +303,16 @@ class _Finding extends StatelessWidget {
               spacing: ZadSpacing.sm,
               runSpacing: ZadSpacing.sm,
               children: <Widget>[
-                TextButton(
-                  onPressed: onShow,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(0, 44),
-                    backgroundColor: ZadWorldColors.darkRaised,
-                    foregroundColor: ZadWorldColors.darkInk,
+                if (finding.days.isNotEmpty)
+                  TextButton(
+                    onPressed: onShow,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      backgroundColor: ZadWorldColors.darkRaised,
+                      foregroundColor: ZadWorldColors.darkInk,
+                    ),
+                    child: Text(on ? l.anResetPlot : l.anShowDays),
                   ),
-                  child: Text(on ? l.anResetPlot : l.anShowDays),
-                ),
                 TextButton(
                   onPressed: () => onAsk(l.anAskFinding(text.say)),
                   style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
@@ -323,3 +326,8 @@ class _Finding extends StatelessWidget {
     );
   }
 }
+
+String _barFigure(num value) =>
+    value.abs() < 100 && value != value.roundToDouble()
+    ? NumberFormat('#,##0.##', 'en').format(value)
+    : figure(value);

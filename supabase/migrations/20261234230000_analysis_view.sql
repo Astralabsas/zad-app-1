@@ -104,7 +104,7 @@ begin
      group by 1
   )
   select jsonb_agg(jsonb_build_object(
-           'd', v_lo + i, 'spent', round(coalesce(m.spent, 0), 2), 'n', coalesce(m.n, 0),
+           'd', v_lo + i, 'spent', coalesce(m.spent, 0), 'n', coalesce(m.n, 0),
            'items', coalesce(h.items, 0), 'trips', coalesce(h.trips, 0), 'small', coalesce(h.small, 0),
            'due', coalesce(o.due, 0), 'taken', coalesce(o.taken, 0),
            'visits', coalesce(v.names, '[]'::jsonb), 'tasks', coalesce(k.n, 0), 'zad', coalesce(z.n, 0), 'zad_said', z.said) order by i)
@@ -120,30 +120,45 @@ begin
   with d as (
     select (x.d - v_from) / v_step as b, x.* from jsonb_to_recordset(v_all) as x(d date, spent numeric, n int, items int, trips int, due int, taken int, visits jsonb, tasks int, zad int, zad_said text)
      where x.d >= v_from
+  ), top_ranked as (
+    select b, t, a, row_number() over (partition by b order by a desc, t) as r
+      from (
+        select (x.d - v_from) / v_step as b, x.t, sum(x.a) as a
+          from jsonb_to_recordset(v_tx) as x(d date, a numeric, t text)
+         where x.d >= v_from
+         group by 1, 2
+      ) s
+  ), top_by_bucket as (
+    select b, jsonb_agg(jsonb_build_object('t', t, 'a', public.zad_round_money(v_me, a)) order by r) as top
+      from top_ranked
+     where r <= 3
+     group by b
+  ), grouped as (
+    select d.b, sum(d.spent) as spent, sum(d.n) as n, sum(d.items) as items, sum(d.trips) as trips,
+           sum(d.due) as due, sum(d.taken) as taken, sum(d.tasks) as tasks, sum(d.zad) as zad,
+           (select coalesce(jsonb_agg(v.name order by e.d, v.i), '[]'::jsonb) from d e, jsonb_array_elements(e.visits) with ordinality v(name, i) where e.b = d.b) as visits,
+           (array_agg(d.zad_said order by d.d desc) filter (where d.zad_said is not null))[1] as zad_said
+      from d group by d.b
   )
-  select jsonb_agg(g.point order by g.b) into v_points
-    from (
-      select d.b, jsonb_build_object(
-               'd', v_from + d.b * v_step, 'to', v_from + d.b * v_step + v_step - 1, 'spent', sum(d.spent), 'n', sum(d.n),
-               'top', (select coalesce(jsonb_agg(jsonb_build_object('t', y.t, 'a', round(y.a, 2)) order by y.a desc, y.t), '[]'::jsonb)
-                         from (select x.t, sum(x.a) as a from jsonb_to_recordset(v_tx) as x(d date, a numeric, t text)
-                                where x.d >= v_from and (x.d - v_from) / v_step = d.b group by x.t order by 2 desc, 1 limit 3) y),
-               'items', sum(d.items), 'trips', sum(d.trips), 'due', sum(d.due), 'taken', sum(d.taken),
-               'visits', (select coalesce(jsonb_agg(v.name order by e.d, v.i), '[]'::jsonb) from d e, jsonb_array_elements(e.visits) with ordinality v(name, i) where e.b = d.b),
-               'tasks', sum(d.tasks), 'zad', sum(d.zad),
-               'zad_said', (array_agg(d.zad_said order by d.d desc) filter (where d.zad_said is not null))[1]) as point
-        from d group by d.b
-    ) g;
+  select jsonb_agg(jsonb_build_object(
+           'd', v_from + g.b * v_step, 'to', v_from + g.b * v_step + v_step - 1,
+           'spent', public.zad_round_money(v_me, g.spent), 'n', g.n,
+           'top', coalesce(tb.top, '[]'::jsonb),
+           'items', g.items, 'trips', g.trips, 'due', g.due, 'taken', g.taken,
+           'visits', g.visits, 'tasks', g.tasks, 'zad', g.zad, 'zad_said', g.zad_said) order by g.b)
+    into v_points
+    from grouped g
+    left join top_by_bucket tb on tb.b = g.b;
 
   select jsonb_build_object(
-           'spent', t.spent, 'txns', t.n, 'spending_days', t.spending, 'avg_day', round(t.spent / v_known, 2),
+           'spent', public.zad_round_money(v_me, t.spent), 'txns', t.n, 'spending_days', t.spending, 'avg_day', public.zad_round_money(v_me, t.spent / v_known),
            'change_pct', case when v_has_prev and p.n >= 3 and p.spent > 0 then round(100 * (t.spent - p.spent) / p.spent) end,
            'top_day', t.top_day, 'items', t.items, 'trips', t.trips, 'due', t.due, 'taken', t.taken, 'dose_pct', round(100.0 * t.taken / nullif(t.due, 0)),
            'visits', t.visits, 'tasks', t.tasks, 'zad', t.zad, 'zad_days', t.zad_days,
-           'prev', case when v_has_prev then jsonb_build_object('spent', p.spent, 'items', p.items, 'due', p.due, 'taken', p.taken,
+           'prev', case when v_has_prev then jsonb_build_object('spent', public.zad_round_money(v_me, p.spent), 'items', p.items, 'due', p.due, 'taken', p.taken,
                                                                'visits', p.visits, 'tasks', p.tasks, 'zad', p.zad) end)
     into v_totals
-    from (select agg.*, (select jsonb_build_object('d', y.d, 'spent', y.spent)
+    from (select agg.*, (select jsonb_build_object('d', y.d, 'spent', public.zad_round_money(v_me, y.spent))
                            from jsonb_to_recordset(v_all) as y(d date, spent numeric)
                           where y.d >= v_from and y.spent > 0 order by y.spent desc, y.d desc limit 1) as top_day
             from (select sum(x.spent) as spent, sum(x.n) as n, count(*) filter (where x.n > 0) as spending, sum(x.items) as items,
@@ -167,14 +182,14 @@ begin
     select x.*, case when r.r <= 6 then x.c else 'أخرى' end as name from tx x left join ranked r on r.c = x.c
   )
   select coalesce(jsonb_agg(jsonb_build_object(
-           'name', g.name, 'amount', round(g.amount, 2), 'prev', case when v_has_prev then round(g.before, 2) end,
-           'share_pct', round(100 * g.amount / nullif((v_totals ->> 'spent')::numeric, 0)), 'places', g.places, 'days', g.on_days)
+           'name', g.name, 'amount', public.zad_round_money(v_me, g.amount), 'prev', case when v_has_prev then public.zad_round_money(v_me, g.before) end,
+           'share_pct', coalesce(round(100 * g.amount / nullif((v_totals ->> 'spent')::numeric, 0)), 0), 'places', g.places, 'days', g.on_days)
          order by g.amount desc, g.name), '[]'::jsonb)
     into v_categories
     from (
       select f.name, sum(f.a) filter (where f.now_) as amount, coalesce(sum(f.a) filter (where not f.now_), 0) as before,
              jsonb_agg(distinct f.d) filter (where f.now_) as on_days,
-             (select jsonb_agg(jsonb_build_object('t', b.t, 'a', round(b.a, 2), 'n', b.n) order by b.a desc)
+             (select jsonb_agg(jsonb_build_object('t', b.t, 'a', public.zad_round_money(v_me, b.a), 'n', b.n) order by b.a desc)
                 from (select y.t, sum(y.a) as a, count(*) as n from folded y where y.name = f.name and y.now_ group by y.t order by 2 desc limit 3) b) as places
         from folded f group by f.name having bool_or(f.now_)
     ) g;
@@ -188,7 +203,7 @@ begin
     select dow, slot, sum(a) as amount, count(*) as n from cells group by dow, slot
   )
   select jsonb_build_object('from', v_wide, 'cells', coalesce(jsonb_agg(jsonb_build_object(
-           'dow', s.dow, 'slot', s.slot, 'amount', round(s.amount, 2), 'n', s.n, 'level', ceil(4.0 * s.rank_ / s.of_)::int,
+           'dow', s.dow, 'slot', s.slot, 'amount', public.zad_round_money(v_me, s.amount), 'n', s.n, 'level', ceil(4.0 * s.rank_ / s.of_)::int,
            'top', (select c.c from cells c where c.dow = s.dow and c.slot = s.slot group by c.c order by sum(c.a) desc, c.c limit 1)) order by s.dow, s.slot), '[]'::jsonb))
     into v_heat
     from (select summed.*, row_number() over (order by amount, dow, slot) as rank_, count(*) over () as of_ from summed) s;
@@ -203,7 +218,7 @@ begin
   ), found as (
     -- One day that took far more than its share.
     select 'dear_day' as id, array['money'] as link, least(1, 1.5 * x.spent / s.spent) as strength,
-           jsonb_build_object('date', x.d, 'amount', x.spent, 'share_pct', round(100 * x.spent / s.spent), 'avg_day', v_totals -> 'avg_day',
+           jsonb_build_object('date', x.d, 'amount', public.zad_round_money(v_me, x.spent), 'share_pct', round(100 * x.spent / s.spent), 'avg_day', v_totals -> 'avg_day',
                               'top', (select y.t from jsonb_to_recordset(v_tx) as y(d date, a numeric, t text) where y.d = x.d group by y.t order by sum(y.a) desc, y.t limit 1)) as facts, array[x.d] as days
       from sums s, lateral (select * from p where p.spent > 0 order by p.spent desc, p.d desc limit 1) x
      where s.n >= 5 and s.spending >= 4 and x.spent / s.spent >= greatest(0.15, 2.2 / s.spending)
@@ -213,7 +228,7 @@ begin
     (select 'peak_weekday', array['money'], least(1, w.mean / w.other / 4),
            jsonb_build_object('dow', w.dow, 'avg', round(w.mean), 'other_avg', round(w.other), 'ratio', round(w.mean / w.other, 1),
                               'since', greatest(v_wide, v_first)),
-           (select array_agg(p.d order by p.d) from p where extract(isodow from p.d) = w.dow and p.n > 0)
+           coalesce((select array_agg(p.d order by p.d) from p where extract(isodow from p.d) = w.dow and p.n > 0), array[]::date[])
       from (
         select q.dow, q.rest / nullif(q.dates - 1, 0) as mean,
                (sum(q.rest) over () - q.rest) / nullif(sum(q.dates - 1) over () - (q.dates - 1), 0) as other, q.spending, sum(q.spending) over () as all_spending
@@ -227,12 +242,12 @@ begin
     -- The week after pay day against the rest of the same cycle.
     select 'payday_week', array['money'], least(1, c.mean / c.later / 4),
            jsonb_build_object('start', c.start_, 'avg', round(c.mean), 'later_avg', round(c.later), 'ratio', round(c.mean / c.later, 1)),
-           (select array_agg(p.d order by p.d) from p where p.d >= c.start_ and p.d < c.start_ + 7 and p.n > 0)
+           coalesce((select array_agg(p.d order by p.d) from p where p.d >= c.start_ and p.d < c.start_ + 7 and p.n > 0), array[]::date[])
       from (select b.period_start as start_, (sum(d.spent) filter (where d.d < b.period_start + 7) - max(d.spent) filter (where d.d < b.period_start + 7)) / 6 as mean,
                    (sum(d.spent) filter (where d.d >= b.period_start + 7) - max(d.spent) filter (where d.d >= b.period_start + 7)) / nullif(count(*) filter (where d.d >= b.period_start + 7) - 1, 0) as later,
                    count(*) filter (where d.n > 0 and d.d < b.period_start + 7) as early, count(*) filter (where d.n > 0) as spending
               from public.zad_budget_period(now(), v_me) b join d on d.d >= b.period_start
-             where b.period_start between v_lo and v_today - 13 and b.period_start >= v_first group by b.period_start) c
+             where b.period_start between v_lo and v_today - 13 and b.period_start + 6 >= v_from and b.period_start >= v_first group by b.period_start) c
      where v_days > 7 and c.early >= 3 and c.spending >= 6 and c.later > 0 and c.mean >= 1.5 * c.later
 
     union all
@@ -245,9 +260,9 @@ begin
     union all
     -- The category that moved the total most, up or down.
     (select 'category_moved', array['money'], least(1, 1.5 * abs(c.now_ - c.before) / greatest(t.now_, t.before)),
-            jsonb_build_object('category', c.c, 'now', round(c.now_), 'prev', round(c.before),
+            jsonb_build_object('category', c.c, 'now', public.zad_round_money(v_me, c.now_), 'prev', public.zad_round_money(v_me, c.before),
                                'change_pct', case when c.before > 0 then round(100 * (c.now_ - c.before) / c.before) end),
-            c.on_days
+            coalesce(c.on_days, array[]::date[])
        from (select x.c, coalesce(sum(x.a) filter (where x.d >= v_from), 0) as now_, coalesce(sum(x.a) filter (where x.d < v_from), 0) as before,
                     array_agg(distinct x.d) filter (where x.d >= v_from) as on_days
                from jsonb_to_recordset(v_tx) as x(d date, a numeric, c text) where x.d >= v_prev and x.c <> 'أخرى' group by x.c) c,
@@ -262,28 +277,33 @@ begin
     union all
     -- The same name on two receipts at a higher unit price. Fresh food sold by the piece is left out: its weight is not on the receipt.
     (select 'price_rise', array['house', 'money'], 0.35 + least(0.4, r.now_ / r.was - 1),
-            jsonb_build_object('item', r.item, 'unit', r.unit, 'was', round(r.was, 2), 'now', round(r.now_, 2),
+            jsonb_build_object('item', r.item, 'unit', r.unit, 'was', public.zad_round_money(v_me, r.was), 'now', public.zad_round_money(v_me, r.now_),
                                'change_pct', round(100 * (r.now_ / r.was - 1)), 'was_date', r.was_d, 'now_date', r.now_d),
             case when r.was_d >= v_from then array[r.was_d, r.now_d] else array[r.now_d] end
        from (
-         select l.item, l.unit, l.d as now_d, l.price as now_, lag(l.price) over w as was, lag(l.d) over w as was_d, row_number() over (partition by l.key_, l.unit order by l.d desc) as latest
+         -- Quantity is part of the key because receipts mix unit prices and line totals.
+         select l.item, l.unit, l.d as now_d, l.price as now_, lag(l.price) over w as was, lag(l.d) over w as was_d,
+                row_number() over (partition by l.key_, l.unit, l.qty order by l.d desc) as latest
            from (
-             select min(k.item) as item, k.key_, k.unit, k.d, avg(k.price) as price
+             select min(k.item) as item, k.key_, k.unit, k.qty, k.d, avg(k.price) as price
                from (
                  select left(btrim(e ->> 'name'), 60) as item, lower(regexp_replace(btrim(e ->> 'name'), '\s+', ' ', 'g')) as key_,
                         case when u.unit in ('كجم', 'كيلو', 'كغ', 'kg', 'جرام', 'جم', 'g') then 'kg' else 'pc' end as unit,
+                        q.qty,
                         (b.created_at at time zone v_tz)::date as d,
-                        (e ->> 'price')::numeric / (q.qty * case when u.unit in ('جرام', 'جم', 'g') then 0.001 else 1 end) as price
+                        pr.price / q.qty as price
                    from public.zad_purchases b
                   cross join lateral jsonb_array_elements(case when jsonb_typeof(b.lines) = 'array' then b.lines else '[]'::jsonb end) e
                   cross join lateral (select lower(btrim(coalesce(e ->> 'unit', ''))) as unit) u
-                  cross join lateral (select case when jsonb_typeof(e -> 'quantity') = 'number' then (e ->> 'quantity')::numeric else 1 end as qty) q
+                  cross join lateral (select case when jsonb_typeof(e -> 'price') = 'number' then (e ->> 'price')::numeric end as price) pr
+                  cross join lateral (select case when jsonb_typeof(e -> 'quantity') = 'number' then (e ->> 'quantity')::numeric else 1 end
+                                             * case when u.unit in ('جرام', 'جم', 'g') then 0.001 else 1 end as qty) q
                   where b.user_id = v_me and b.created_at >= v_since and b.created_at < v_until
-                    and jsonb_typeof(e -> 'price') = 'number' and (e ->> 'price')::numeric > 0 and q.qty > 0 and length(btrim(coalesce(e ->> 'name', ''))) > 1
+                    and pr.price > 0 and q.qty > 0 and length(btrim(coalesce(e ->> 'name', ''))) > 1
                     and (u.unit in ('كجم', 'كيلو', 'كغ', 'kg', 'جرام', 'جم', 'g')
                          or (u.unit in ('قطعة', 'علبة', 'كيس', 'زجاجة', 'عبوة', 'ea') and coalesce(e ->> 'category', '') not in ('', 'الخضار', 'الفواكه', 'اللحوم')))
-               ) k group by k.key_, k.unit, k.d
-           ) l window w as (partition by l.key_, l.unit order by l.d)
+               ) k group by k.key_, k.unit, k.qty, k.d
+           ) l window w as (partition by l.key_, l.unit, l.qty order by l.d)
        ) r
       where r.latest = 1 and r.now_d >= v_from and r.now_ >= 1.08 * r.was and r.now_ <= 2 * r.was
       order by r.now_ / r.was desc, r.item limit 1)

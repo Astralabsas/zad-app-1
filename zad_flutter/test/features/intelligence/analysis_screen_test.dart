@@ -15,6 +15,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/intelligence/domain/category_shown.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_categories.dart';
+import 'package:zad/features/intelligence/presentation/analysis/analysis_findings.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_hours.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_needs.dart';
 import 'package:zad/features/intelligence/presentation/analysis/analysis_plot.dart';
@@ -321,6 +322,91 @@ void main() {
     await tester.tap(find.byType(AnalysisPreviewCard));
     await _settle(tester);
     expect(find.byType(IntelligenceScreen), findsOneWidget);
+  });
+
+  testWidgets('zero change hides the pill in hero, preview and directly', (
+    tester,
+  ) async {
+    final week = _fixture('rich_7');
+    (week['totals'] as Map<String, dynamic>)['change_pct'] = 0;
+    await open(tester, (_) => week);
+    expect(find.byType(AnalysisChangePill), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    final month = _fixture('rich_30');
+    (month['totals'] as Map<String, dynamic>)['change_pct'] = 0;
+    const hub = Scaffold(
+      body: Column(children: <Widget>[AnalysisPreviewCard()]),
+    );
+    await open(tester, (_) => month, home: hub);
+    expect(find.byType(AnalysisChangePill), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(
+      tester,
+      (_) => null,
+      home: const Scaffold(body: AnalysisChangePill(change: 0)),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(AnalysisChangePill),
+        matching: find.byType(Text),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('show days button is hidden when a finding has no days', (
+    tester,
+  ) async {
+    final raw = _fixture('rich_7');
+    final findings = (raw['findings'] as List).cast<Map<String, dynamic>>();
+    findings[0]['days'] = <Object?>[];
+    await open(tester, (_) => raw);
+    // Only the two remaining findings carry days.
+    expect(find.text(l.anShowDays), findsNWidgets(2));
+    expect(find.text(l.anAskZad), findsNWidgets(3));
+  });
+
+  testWidgets('finding bars show up to 2 decimals only under 100', (
+    tester,
+  ) async {
+    final raw = _fixture('rich_7');
+    raw['findings'] = <Map<String, Object?>>[
+      <String, Object?>{
+        'id': 'price_rise',
+        'link': <String>['house', 'money'],
+        'days': <String>['2026-12-30'],
+        'facts': <String, Object?>{
+          'item': 'لبن',
+          'now': 46.5,
+          'was': 0.45,
+          'change_pct': 100,
+          'now_date': '2026-12-30',
+          'was_date': '2026-12-20',
+        },
+      },
+      <String, Object?>{
+        'id': 'category_moved',
+        'link': <String>['money'],
+        'days': <String>['2026-12-30'],
+        'facts': <String, Object?>{
+          'category': 'المواصلات',
+          'now': 125.75,
+          'prev': 40.0,
+          'change_pct': 214,
+        },
+      },
+    ];
+    await open(tester, (_) => raw);
+    Finder inFindings(String text) => find.descendant(
+      of: find.byType(AnalysisFindings),
+      matching: find.text(text),
+    );
+    expect(inFindings('46.5'), findsOneWidget);
+    expect(inFindings('0.45'), findsOneWidget);
+    expect(inFindings('126'), findsOneWidget);
+    expect(inFindings('40'), findsOneWidget);
   });
 
   for (final (size, scale) in <(Size, double)>[

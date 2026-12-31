@@ -262,7 +262,7 @@ class AnalysisView {
               name: c['name'] as String,
               amount: c['amount'] as num,
               prev: c['prev'] as num?,
-              sharePct: _int(c['share_pct']),
+              sharePct: (c['share_pct'] as num?)?.round() ?? 0,
               places: _sums(c['places']),
             ),
         ],

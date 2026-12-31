@@ -24,11 +24,12 @@ declare
   k uuid := '00000000-0000-0000-0000-0000000000d4';  -- a child
   o uuid := '00000000-0000-0000-0000-0000000000e5';  -- one dear day, no pattern
   w uuid := '00000000-0000-0000-0000-0000000000f6';  -- paid twenty days ago
+  m uuid := '00000000-0000-0000-0000-0000000000a7';  -- three-decimal currency, text price, stopped category
   fam uuid := '00000000-0000-0000-0000-0000000000f1';
   i int;
 begin
-  insert into auth.users values (a), (b), (c), (k), (o), (w);
-  insert into public.zad_users (id, currency, timezone) values (a, 'EGP', 'Africa/Cairo'), (b, 'EGP', 'Africa/Cairo'), (c, 'EGP', 'Africa/Cairo'), (k, 'EGP', 'Africa/Cairo'), (o, 'EGP', 'Africa/Cairo');
+  insert into auth.users values (a), (b), (c), (k), (o), (w), (m);
+  insert into public.zad_users (id, currency, timezone) values (a, 'EGP', 'Africa/Cairo'), (b, 'EGP', 'Africa/Cairo'), (c, 'EGP', 'Africa/Cairo'), (k, 'EGP', 'Africa/Cairo'), (o, 'EGP', 'Africa/Cairo'), (m, 'KWD', 'Africa/Cairo');
   insert into public.zad_users (id, currency, timezone, test_cycle_start) values (w, 'EGP', 'Africa/Cairo', pg_temp.day(20)::date);
   insert into public.family_groups (id) values (fam);
   insert into public.family_members (family_id, user_id, role) values (fam, a, 'admin'), (fam, b, 'member'), (fam, k, 'child');
@@ -51,7 +52,7 @@ begin
     (a, 'receipt', '[{"name":"لبن 1 لتر","unit":"قطعة","category":"الألبان","quantity":2,"price":92},{"name":"طماطم","unit":"قطعة","category":"الخضار","quantity":1,"price":18}]', pg_temp.at(1)),
     (a, 'receipt', '[{"name":"عيش"},{"name":"بيض"},{"name":"جبنة","unit":"جرام","category":"الألبان","quantity":250,"price":28}]', pg_temp.at(4)),
     (a, 'telegram', '[{"name":"موز"}]', pg_temp.at(6)), (a, 'chat', '[{"name":"سكر"},{"name":"شاي"}]', pg_temp.at(11)),
-    (a, 'receipt', '[{"name":"لبن  1 لتر","unit":"قطعة","category":"الألبان","quantity":1,"price":40},{"name":"طماطم","unit":"قطعة","category":"الخضار","quantity":1,"price":10},
+    (a, 'receipt', '[{"name":"لبن  1 لتر","unit":"قطعة","category":"الألبان","quantity":2,"price":80},{"name":"طماطم","unit":"قطعة","category":"الخضار","quantity":1,"price":10},
                      {"name":"جبنة","unit":"جم","category":"الألبان","quantity":500,"price":50},{"name":"أ"},{"name":"ب"},{"name":"ج"},{"name":"د"},{"name":"هـ"}]', pg_temp.at(13)),
     (a, 'pharmacy', '[{"name":"دوا"}]', pg_temp.at(3)), (a, 'receipt', '[]', pg_temp.at(3));
 
@@ -80,6 +81,13 @@ begin
   foreach i in array array[20, 19, 18, 17] loop insert into public.zad_transactions (user_id, amount, title, category, created_at) values (w, 100, 'x' || i, 'البقالة', pg_temp.at(i)); end loop;
   insert into public.zad_transactions (user_id, amount, title, category, created_at) values (w, 400, 'y', 'البقالة', pg_temp.at(16)),
     (w, 30, 'z1', 'البقالة', pg_temp.at(10)), (w, 30, 'z2', 'البقالة', pg_temp.at(6)), (w, 30, 'z3', 'البقالة', pg_temp.at(2));
+
+  insert into public.zad_transactions (user_id, amount, title, category, created_at) values
+    (m, 0.125, 'سوق', 'البقالة', pg_temp.at(1)), (m, 0.125, 'سوق', 'البقالة', pg_temp.at(2)), (m, 0.125, 'مقهى', 'المطاعم', pg_temp.at(3)),
+    (m, 0.125, 'سوق', 'البقالة', pg_temp.at(55)), (m, 0.125, 'سوق', 'البقالة', pg_temp.at(50)), (m, 0.375, 'كهربا', 'الفواتير', pg_temp.at(40));
+  insert into public.zad_purchases (user_id, source_type, lines, created_at) values
+    (m, 'receipt', '[{"name":"زيت","unit":"علبة","category":"البقالة","quantity":1,"price":2.5},{"name":"ملح","unit":"علبة","category":"البقالة","quantity":1,"price":"bad"}]', pg_temp.at(10)),
+    (m, 'receipt', '[{"name":"زيت","unit":"علبة","category":"البقالة","quantity":2,"price":6.0}]', pg_temp.at(2));
 end $$;
 
 select pg_temp.who('00000000-0000-0000-0000-0000000000a1');
@@ -117,7 +125,7 @@ begin
   f := pg_temp.fact(r, 'dear_day');
   perform pg_temp.check(f -> 'facts' ->> 'date' = pg_temp.day(5) and (f -> 'facts' ->> 'share_pct')::int = 19 and f -> 'facts' ->> 'top' = 'كهربا', 'the dearest day, its share and what it was');
   f := pg_temp.fact(r, 'category_moved');
-  perform pg_temp.check(f -> 'facts' ->> 'category' = 'الفواتير' and (f -> 'facts' ->> 'now')::int = 400 and (f -> 'facts' ->> 'change_pct')::int = 300, 'the category that moved most');
+  perform pg_temp.check(f -> 'facts' ->> 'category' = 'الفواتير' and (f -> 'facts' ->> 'now')::numeric = 400 and (f -> 'facts' ->> 'change_pct')::int = 300, 'the category that moved most');
   perform pg_temp.check(pg_temp.fact(w, 'category_moved') is null, 'a monthly bill is not news in a week');
   f := pg_temp.fact(r, 'top_place');
   perform pg_temp.check(f -> 'facts' = '{"place": "سوق الندى", "times": 9, "amount": 540, "avg": 60}'::jsonb and jsonb_array_length(f -> 'days') = 9, 'where the home keeps going back');
@@ -173,6 +181,20 @@ insert into public.zad_transactions (user_id, amount, title, category, created_a
 select '00000000-0000-0000-0000-0000000000f6', a, 'n' || i, 'البقالة', pg_temp.at(i) from (values (11, 100), (9, 100), (8, 100), (1, 30)) v(i, a);
 select pg_temp.who('00000000-0000-0000-0000-0000000000f6');
 select pg_temp.check(pg_temp.fact(public.zad_view_analysis(30), 'payday_week') is null, 'twelve days into a cycle there is no rest to compare with');
+
+select pg_temp.who('00000000-0000-0000-0000-0000000000a7');
+do $$
+declare
+  r jsonb := public.zad_view_analysis(30);
+  f jsonb;
+begin
+  perform pg_temp.check(r -> 'period' ->> 'currency' = 'KWD' and (r -> 'totals' ->> 'spent')::numeric = 0.375, 'three-decimal currency keeps fils');
+  perform pg_temp.check((select sum((d ->> 'spent')::numeric) from jsonb_array_elements(r -> 'points') d) = (r -> 'totals' ->> 'spent')::numeric, 'the days add up to the fils total');
+  perform pg_temp.check((select sum((c ->> 'amount')::numeric) from jsonb_array_elements(r -> 'categories') c) = (r -> 'totals' ->> 'spent')::numeric, 'the categories add up to the fils total');
+  perform pg_temp.check(pg_temp.fact(r, 'price_rise') is null, 'a text price does not raise, and a changed quantity invents no rise');
+  f := pg_temp.fact(r, 'category_moved');
+  perform pg_temp.check(f -> 'facts' ->> 'category' = 'الفواتير' and (f -> 'facts' ->> 'now')::numeric = 0 and (f -> 'facts' ->> 'prev')::numeric = 0.375 and f -> 'days' = '[]'::jsonb, 'a stopped category keeps sub-unit prev and empty days');
+end $$;
 
 select pg_temp.who('00000000-0000-0000-0000-0000000000d4');
 select pg_temp.check(public.zad_view_analysis(30) = '{"ok": false, "reason": "minor_no_budget"}'::jsonb, 'a child gets no numbers');

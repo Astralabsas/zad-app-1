@@ -11,6 +11,16 @@ alter table public.zad_users add column if not exists timezone text;
 create or replace function public.zad_account_timezone(p_user uuid) returns text language sql stable as $$
   select coalesce((select u.timezone from public.zad_users u where u.id = p_user), 'Africa/Cairo') $$;
 alter table public.zad_users add column if not exists test_cycle_start date;
+create or replace function public.zad_money_decimals(p_currency text)
+returns int language sql immutable as $$
+  select case when upper(btrim(coalesce(p_currency, ''))) in ('KWD','BHD','OMR','JOD','TND','IQD','LYD') then 3 else 2 end
+$$;
+create or replace function public.zad_round_money(p_uid uuid, p_x numeric)
+returns numeric language sql stable set search_path = public as $$
+  select round(p_x, public.zad_money_decimals((select u.currency from public.zad_users u where u.id = p_uid)))
+$$;
+revoke all on function public.zad_round_money(uuid, numeric) from public, anon;
+grant execute on function public.zad_round_money(uuid, numeric) to authenticated, service_role;
 create or replace function public.zad_budget_period(p_at timestamptz default now(), p_user uuid default auth.uid()) returns table (period_start date) language sql stable as $$
   select u.test_cycle_start from public.zad_users u where u.id = p_user and u.test_cycle_start is not null $$;
 alter table public.zad_transactions add column if not exists title text not null default '';
