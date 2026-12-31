@@ -19,6 +19,7 @@ import { QUIET_CHANNEL_ID, isUrgentPush, shouldSendQuiet } from "./quietPush.ts"
 import { quietWindowOf } from "./shared.ts";
 import { arabicCurrencyWord } from "../_shared/arabicText.ts";
 import { wordFor } from "../_shared/notifyWording.ts";
+import type { DueBill } from "../_shared/dueBills.ts";
 
 export const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
 const TOKEN_CACHE_TTL_MS = 50 * 60 * 1000; // توكن OAuth2 صالح ساعة — نجدده قبلها بـ10 دقايق
@@ -318,6 +319,8 @@ export async function pushToTelegram(
   errandId?: string,
   // As in pushToDevice; the bot words the message only when this is sent.
   typed?: readonly string[],
+  // A bill reminder's bills: the bot puts «دفعته» per bill and «لسه» under it.
+  bills?: readonly DueBill[],
 ): Promise<TelegramDelivery> {
   // م٧.١٢: نفس حارس الاستنتاج الصحي على قناة تليجرام.
   title = guardGlucose(guardHealthInference(title).text, body).text;
@@ -339,6 +342,7 @@ export async function pushToTelegram(
         ...(attentionCounted ? { attention_counted: true } : {}),
         ...(errandId ? { errand_id: errandId } : {}),
         ...(typed ? { typed } : {}),
+        ...(bills?.length ? { bills } : {}),
         ...(dismissTaskId ? { dismiss_task_id: dismissTaskId } : {}),
         ...(voice ? { voice: true } : {}),
         ...(voice && moment ? { moment } : {}),

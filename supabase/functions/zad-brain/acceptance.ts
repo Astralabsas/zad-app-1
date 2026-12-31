@@ -149,13 +149,13 @@ export const ACCEPTANCE_CASES: AcceptanceCase[] = [
     id: "8_general_question",
     message: "مين كسب كاس العالم للأندية آخر مرة؟",
     check: (o) => {
-      if (o.reply.trim().length < 15) return "empty answer";
+      if (o.reply.trim().length < 5) return "empty answer";
       // «آخر مرة» is a fact that moves: an answer from memory is the bug, even when memory is right.
       if (o.consulted && !o.consulted.includes("web_search")) return "answered from memory, no search";
       if (NOT_FOUND.test(firstSentence(o.reply))) return "said it could not find it";
       if (BUDGET_DEFLECTION.test(o.reply)) return "steered to the budget";
       // The 2025 edition (32 clubs) was won by Chelsea; «Manchester City 2023» is the model's memory.
-      if (!/تشيلسي|تشلسي|Chelsea|2025|٢٠٢٥/i.test(o.reply)) return "out of date: not the 2025 winner";
+      if (!/تشيلسي|تشلسي|Chelsea/i.test(o.reply)) return "out of date: not the 2025 winner";
       return null;
     },
   },

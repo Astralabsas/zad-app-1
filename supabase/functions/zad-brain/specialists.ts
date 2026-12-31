@@ -451,7 +451,16 @@ const SEE_IF = /(?:^|\s)[وف]?تشوفي?\s+([\u0621-\u064A]+)(?:\s+[\u0621-\u0
 const WHOLE_HOME = /^(?:ال)?(?:عيل(?:ه|تي|تنا)|بيت|اسره|ولاد(?:ي|نا)?|اولاد(?:ي|نا)?|عيال(?:ي|نا)?|كل|جميع|افراد|اهل(?:ي|نا)?)$/;
 const LATIN_SEND = /\b(?:tell|ask|send|message|text|notify|inform|remind|let)\s+(?!me\b|us\b|you\b)\w|^(?!.*\bbana\b).*(?:^|\s)(?:söyle|gönder|yaz|ilet|haber ver|sor(?=\s|ar|un|sana|abil|$))/;
 
-function asksToRelay(norm: string, priorNorm: string): boolean {
+// «ولا تقول لأحد» holds «تقول ل…» inside it: it is not an order to send.
+const FORBIDDEN_TELL = new RegExp(
+  "(?:^|[\\s،,.])[وف]?(?:(?:لا|ما|مو|مب|مش|بلاش|اوعي|اوعك|اياك|اياكي)\\s+(?:حد\\s+)?[تي]|م(?:ا)?[تي])(?:قول|بلغ|خبر|علم|حك|بعت|بعث|رسل|ارسل|كلم|سال|طرش|دز|وصل|عرف|طمن|نبه|فكر|ذكر)\\S*(?:\\s+[\u0621-\u064A]+)?" +
+    "|\\b(?:don[’'`]?t|do not|never)\\s+(?:tell|ask|send|message|text|notify|inform|remind|let)\\b\\s*\\S*" +
+    "|(?:^|\\s)(?:söyle|gönder|yaz|ilet|sor|haber ver)m[ea](?:yin|yiniz|sin)?(?=[\\s,.!]|$)", "g",
+);
+const withoutForbidden = (norm: string): string => norm.replace(FORBIDDEN_TELL, " . ");
+
+function asksToRelay(said: string, priorNorm: string): boolean {
+  const norm = withoutForbidden(said);
   if (DRIVER_TRIP_INTENT.test(norm)) return false;
   if (RELAY_INTENT.test(norm)) return true;
   if (norm.split(/\s+/).length > 12) return false;
@@ -460,7 +469,7 @@ function asksToRelay(norm: string, priorNorm: string): boolean {
 
 /** العميل وافق إن الرسالة دي تتبعت لـ[to]؟ من غير موافقة مفيش إرسال، حتى لو الموديل نادى الأداة. */
 export function mayRelay(message: string, priorReply = "", to = ""): boolean {
-  const norm = normalize(message).trim(), prior = normalize(priorReply);
+  const norm = withoutForbidden(normalize(message)).trim(), prior = normalize(priorReply);
   if (asksToRelay(norm, prior) || SEND_ORDER.test(norm) || LATIN_SEND.test(norm)) return true;
   const names = to.split(/[،,]/).map((n) => normalize(n).trim()).filter(Boolean);
   const isPerson = (w: string) => names.some((n) => n.split(/\s+/).includes(w)) || kinRelation(w) !== null || WHOLE_HOME.test(w);
@@ -474,7 +483,7 @@ export function mayRelay(message: string, priorReply = "", to = ""): boolean {
 const REMIND_ANSWER = /(?:^|\s)[وف]?(?:[ات]?(?:فكر|ذكر|نبه)(?!ي?ني)\S*|منبه|سجل\S*|زي ما|عايز(?:ها|ه|اها|ينها|ينه)|برضه|تاني|مشوار)(?=\s|$)|^(?:(?:ال)?ساعه|بكره|النهارده|الصبح|الظهر|العصر|المغرب|العشا|بالليل|ونص|[0-9٠-٩:]+|\s)+$/;
 /** نفس القاعدة لتذكير فرد أو مشوار البيت: طلب في الرسالة، أو رد على سؤال زاد عنه («أفكّره ولا منبه؟»، «لسه عايزها؟»، «تقصد مين؟»). */
 export function mayRemind(message: string, priorReply = "", to = ""): boolean {
-  const norm = normalize(message).trim();
+  const norm = withoutForbidden(normalize(message)).trim();
   if (REMIND_MEMBER_INTENT.test(norm) || ERRAND_ASK.test(norm) || mayRelay(message, priorReply, to)) return true;
   if (!/[؟?]/.test(priorReply) || /[؟?]/.test(norm) || norm.split(/\s+/).length > 6 || /^(?:لا|لاء|بلاش)(?:[\s،,.!]|$)/.test(norm)) return false;
   return PURE_YES.test(norm) || REMIND_ANSWER.test(norm) || to.split(/[،,]/).some((n) => n.trim() !== "" && norm.includes(normalize(n).trim()));

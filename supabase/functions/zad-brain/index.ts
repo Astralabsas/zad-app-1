@@ -231,6 +231,7 @@ import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescuePla
 import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
+import { FACT_NOT_SAVED_REPLY, toldFact } from "./toldFact.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
 import { shopReport, withShopReport } from "./shopPlan.ts";
 import { mayBeShopAsk, readShopAsk } from "./shopAsk.ts";
@@ -257,7 +258,7 @@ import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } fro
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
 import { medicineAskResult, medicinePurchase } from "./medicinePurchase.ts";
 import { manasikStep } from "./manasikGuide.ts";
-import { forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
+import { FORCED_REPLIES, forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
 import { fixSaidWeekday, keepStated } from "./clearAppointment.ts";
 import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
 import { guardReply } from "./guardReplies.ts";
@@ -1870,15 +1871,17 @@ async function householdName(sb: SupabaseClient, userId: string, name: string): 
  */
 async function addLinesThroughDoor(
   sb: SupabaseClient, userId: string, scope: AuditScope, tool: string, input: unknown,
-  lines: Array<{ item_name: string; quantity: number }>,
+  lines: Array<{ item_name: string; quantity: number; automatic?: boolean }>,
 ): Promise<{ added: Array<{ id: string | null; item_name: string; quantity: number }>; refusal: string | null }> {
   const added: Array<{ id: string | null; item_name: string; quantity: number }> = [];
   let refusal: string | null = null;
   for (const line of lines) {
     const r = await commitIntent(sb, userId, scope, tool, { input, line: line.item_name }, "shopping.added", {
       item_name: line.item_name, quantity: line.quantity,
+      ...(line.automatic ? { automatic: true } : {}),
     });
     if (!r.ok) {
+      if (r.reason === "recently_removed" || r.reason === "already_on_list") continue;
       refusal ??= refusalText(r.reason);
       continue;
     }
@@ -4129,6 +4132,23 @@ async function handleAgentTurnInLane(
     }
   }
 
+  // A plain fact the customer told, and nothing was saved (toldFact.ts): `remember` saves it, with every check it has.
+  // A sensitive one is parked by the tool and asked about. No model call.
+  const fact = !kept && executed.length === 0 && proposals.length === 0 && lastRemember === null && !relayProblem &&
+      !jokeTurn && !said.confirmWrites && !matter?.kept
+    ? toldFact(said.message, modelText, ctx.rejections.some((r) => r.tool === "save_trusted_technician"))
+    : null;
+  if (fact) {
+    lastRemember = await runTool(sb, userId, "remember", { scope: "general", note: fact, confidence: 0.8 }, snap, ctx, scope);
+    if (recordCall(executed, consulted, "remember", lastRemember, rememberSaved("remember", lastRemember))) {
+      modelText = FORCED_REPLIES.remember;
+    } else {
+      modelText = rememberOutcome(lastRemember) === "conflict" ? CONFLICT_REPLY
+        : sensitiveTopic(fact) ? `أفتكر إن «${fact}»؟ صح؟`
+        : FACT_NOT_SAVED_REPLY;
+    }
+  }
+
   if (matter) modelText = matter.clean(modelText);
   // «ملحوظه الشاي خلص» ⇒ ادعاء من غير أداة حتى بعد الإعادة، والعميل كان بياخد «ابعتلي طلبك تاني» (إنتاج ديسمبر).
   // محاولة أخيرة والنداء إجباري: أدوات الكتابة من غير المسح والفلوس (دول ليهم كارت وطريقهم فوق).
@@ -4355,7 +4375,7 @@ async function handleAgentTurnInLane(
     afterResponse("food taste", commitIntent(sb, userId, scope, "food_taste", food, "trait.taste_set", { ...food, source: "said" }));
   }
 
-  if (!matter?.kept && (ctx.mutationCount > 0 || mentionsLifeFact(message))) {
+  if (!matter?.kept && !fact && (ctx.mutationCount > 0 || mentionsLifeFact(message))) {
     afterResponse("post-turn fact/skill extraction", (async () => {
       const extraction = await callModel({
         model: MODEL_ROUTINE,
@@ -4423,7 +4443,7 @@ async function handleAgentTurnInLane(
         }
       }
       const offer = await needOffer(userId, said.message, familyPort) ??
-        (executed.some((e) => /relay_to_partner|ask_member_agent/.test(e.tool)) ? null : await newsOffer(userId, said.message, familyPort));
+        (executed.some((e) => /relay_to_partner|ask_member_agent/.test(e.tool)) ? null : await newsOffer(userId, said.message, familyPort, gulf));
       if (offer) lines.push(offer);
     } catch (e) {
       console.error("open plan step failed:", (e as Error)?.message);
@@ -6225,7 +6245,7 @@ async function handleRequest(req: Request): Promise<Response> {
             const night = new Date().toISOString().slice(0, 10);
             const dreamScope: AuditScope = { source: "daily", runId: `dream-${night}` };
             const put = await addLinesThroughDoor(
-              sbDream, u.id, dreamScope, "nightly_dream", { night }, toAdd.map((item_name) => ({ item_name, quantity: 1 })),
+              sbDream, u.id, dreamScope, "nightly_dream", { night }, toAdd.map((item_name) => ({ item_name, quantity: 1, automatic: true })),
             );
             if (put.refusal) console.error(`[dream] low-stock line refused for ${u.id}:`, put.refusal);
           }

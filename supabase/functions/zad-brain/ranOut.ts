@@ -33,7 +33,7 @@ export async function listWhatRanOut(
       Array.isArray(occasional.data) ? (occasional.data as string[]) : [],
     );
     if (!line) return null;
-    const put = await add(sb, userId, scope, tool, input, [{ item_name: line, quantity: 1 }]);
+    const put = await add(sb, userId, scope, tool, input, [{ item_name: line, quantity: 1, automatic: true }]);
     return put.added.length > 0 ? line : null;
   } catch (e) {
     console.warn("[ran_out] not listed:", (e as Error)?.message);

@@ -22,6 +22,9 @@ Deno.test("the replies the owner asked for pass", () => {
   assertEquals(run("8_general_question", "مانشستر سيتي كسب آخر كاس عالم للأندية بنظامها القديم، وتشيلسي كسب نسخة 2025."), null);
   // The live probe's answer on 2026-10-01, from the model's memory.
   assertEquals(run("8_general_question", "آخر مرة كسب كأس العالم للأندية كان نادي مانشستر سيتي الإنجليزي في نسخة 2023."), "out of date: not the 2025 winner");
+  // The live probe on 2026-12-31: the year alone passed with the wrong club, and a short right answer failed.
+  assertEquals(run("8_general_question", "ريال مدريد هو اللي كسبها آخر مرة سنة 2025."), "out of date: not the 2025 winner");
+  assertEquals(run("8_general_question", "تشيلسي كسبوها."), null);
   assertEquals(run("8_general_question", "معرفش، تعالى نبص على ميزانيتك"), "said it could not find it");
 });
 
