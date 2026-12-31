@@ -235,7 +235,7 @@ import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { FACT_NOT_SAVED_REPLY, toldFact } from "./toldFact.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
-import { shopReport, withShopReport } from "./shopPlan.ts";
+import { PRICE_SEARCH_MS, shopReport, withShopReport } from "./shopPlan.ts";
 import { mayBeShopAsk, readShopAsk } from "./shopAsk.ts";
 import { answerAbility, mayAskAbility } from "./abilityAnswer.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
@@ -515,7 +515,7 @@ dealSource.search = (payload, userId) => callCoreIntel("fetch_live_deals", paylo
 linkCheck.fetcher = fetch;
 nearbySource.search = (payload, userId) => callCoreIntel("nearby_pois", payload, userId);
 
-async function callCoreIntel(action: string, payload: unknown, userId: string, timeoutMs = 25_000): Promise<any | null> {
+async function callCoreIntel(action: string, payload: unknown, userId: string, timeoutMs = action === "estimate_price" ? PRICE_SEARCH_MS : 25_000): Promise<any | null> {
   try {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-core-intelligence`, {
       method: "POST",
@@ -3086,7 +3086,7 @@ async function handleAgentTurnInLane(
     const recent = (await loadSharedHistory(sb, userId)) ?? (Array.isArray(body.history) ? body.history as SharedTurn[] : []);
     const shopAsk = readShopAsk(said.message, recent);
     if (shopAsk && !await isMinorAccount(sb, userId)) {
-      const shop = await shopReport(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000), declaredSource === "telegram", {
+      const shop = await shopReport(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, action === "estimate_price" ? PRICE_SEARCH_MS : 12_000), declaredSource === "telegram", {
         days: shopAsk.days, bare: shopAsk.bare,
       }).catch((e) => (console.error("shop plan failed:", (e as Error)?.message), null));
       if (shop) {
