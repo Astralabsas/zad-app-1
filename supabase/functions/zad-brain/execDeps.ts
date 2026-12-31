@@ -13,7 +13,7 @@ export interface ToolDeps {
   callCoreIntel: (action: string, payload: unknown, userId: string, timeoutMs?: number) => Promise<any | null>;
   addLinesThroughDoor: (
     sb: SupabaseClient, userId: string, scope: AuditScope, tool: string, input: unknown,
-    lines: Array<{ item_name: string; quantity: number }>,
+    lines: Array<{ item_name: string; quantity: number; automatic?: boolean }>,
   ) => Promise<{ added: Array<{ id: string | null; item_name: string; quantity: number }>; refusal: string | null }>;
   executeTool: (sb: SupabaseClient, userId: string, name: string, input: any, snap: any, ctx: RunContext, scope: AuditScope) => Promise<string>;
   clashCandidates: (sb: SupabaseClient, userId: string, startsAt: string) => Promise<ScheduledLike[]>;

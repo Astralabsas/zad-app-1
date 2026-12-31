@@ -127,6 +127,8 @@ const REASONS: Record<string, string> = {
   rating_unknown: "التصنيف لازم يكون ضروري أو شهوة أو ما عجبنيش",
   restock_mode_unknown: "النوع يا staple يا occasional",
   already_purchased: "السطر ده اتشطب من القايمة قبل كده",
+  recently_removed: "الصنف ده اتمسح من القايمة قريب — مش هيتضاف لوحده لمدة ١٤ يوم",
+  already_on_list: "الصنف ده موجود بالفعل في قايمة البيت",
   member_not_granted: "الفرد ده مش في العيلة أو مش موافق إنك تتابع أدويته",
   patch_empty: "مفيش حاجة تتعدل",
   patch_field_unknown: "الحقل ده مايتعدلش من هنا",
