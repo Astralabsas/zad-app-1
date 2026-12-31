@@ -72,6 +72,41 @@ export function silentWriteFallback(reply: string, executed: readonly { tool: st
   return "تمام";
 }
 
+const BARE_DONE_REPLY = /^(?:تمام|اتعملت|تم|حاضر|أبشر|ابشر|ماشي|ok|done)(?:[\s،,.!؟]+(?:اتعملت|تم|تمام))?[\s،,.!؟]*$/i;
+
+/** A bare «تمام، اتعملت.» when actions were executed or proposed hides what was done: list the real summaries instead. */
+export function substantiveReply(
+  reply: string,
+  executed: readonly { tool: string; summary: string }[],
+  proposals: readonly { summary: string }[],
+): string {
+  const trimmed = reply.trim();
+  const shown = visibleReceipts(executed).map((e) => e.summary).filter(Boolean);
+  if (!trimmed) {
+    const lines = shown.length ? shown : proposals.map((p) => p.summary).filter(Boolean);
+    return lines.length ? lines.join("\n") : reply;
+  }
+  if (!BARE_DONE_REPLY.test(trimmed)) return reply;
+  if (shown.length + proposals.length >= 2 || (/اتعملت/.test(trimmed) && shown.length >= 1)) {
+    const lines = shown.length ? shown : proposals.map((p) => p.summary).filter(Boolean);
+    if (lines.length) return lines.join("\n");
+  }
+  return reply;
+}
+
+const TRAILING_FEE_ASK = /\n{2,}([^\n]*الكشف\s+بك(?:ا)?م[^\n]*)\s*$/;
+
+/** Keeps the answer/offer to what the customer said ahead of a trailing «الكشف بكام؟» question. */
+export function appendBeforeFeeAsk(reply: string, extra: string): string {
+  const add = extra.trim();
+  if (!add) return reply;
+  const trimmed = reply.trim();
+  const fee = TRAILING_FEE_ASK.exec(trimmed);
+  if (!fee) return trimmed ? `${trimmed}\n\n${add}` : add;
+  const head = trimmed.slice(0, fee.index).trim();
+  return [head, add, fee[1].trim()].filter(Boolean).join("\n\n");
+}
+
 /**
  * لفة نادت أدوات قراية بس (بحث على النت، قراية أسعار…) والموديل رجع بعد النتايج من غير ولا كلمة:
  * «كم سعر الذهب اليوم» على تليجرام ٢٠٢٦-١٠-٠١ ١١:٥٢ — web_search اتنده والرد فضي، فالبوت وقع

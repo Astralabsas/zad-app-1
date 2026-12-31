@@ -593,7 +593,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       "سجّل ميعاد أو مشوار أو التزام غير مالي وزاد هتفكّره بيه: «فكّريني بكرة ٥ أروح البنك»، «عندي دكتور الخميس ١١». " +
       "احسب starts_at من now_local واكتبه ISO بنفس utc_offset. " +
       "مش للفلوس (إيجار/قسط → add_obligation) ومش لتحليل مؤجل («راجعلي مصاريف الأسبوع بكرة» → schedule_task). " +
-      "ميعاد دكتور (kind = medical) من غير تكلفة: بعد التسجيل اسأله سؤال واحد «الكشف بكام؟ أحجزه من المتاح» — جوابه ⇒ update_appointment بـexpected_cost.",
+      "ميعاد دكتور (kind = medical) من غير تكلفة: بعد التسجيل اسأله سؤال واحد «الكشف بكام؟ أحجزه من المتاح» في آخر الرد بعد ما ترد على كلامه — جوابه ⇒ update_appointment بـexpected_cost.",
     input_schema: {
       type: "object",
       properties: {

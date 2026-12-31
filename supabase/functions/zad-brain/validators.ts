@@ -2,6 +2,7 @@
 // failure returns a reason string that becomes the tool_result the model reads back.
 // Kept in their own module (no Deno.serve here) so they're importable by tests directly.
 
+import { correctedStart } from "./saidTime.ts";
 import { mayRelay, mayRemind } from "./specialists.ts";
 import { normalizeDigits } from "./fastPath.ts";
 import { statedCash } from "./statedCash.ts";
@@ -1380,7 +1381,7 @@ function expectedCostRejection(input: any, ctx: RunContext): string | null {
   return null;
 }
 
-export const validateAddAppointment: Validator = (input, _snap, ctx) => {
+export const validateAddAppointment: Validator = (input, snap, ctx) => {
   if ((ctx.counts["add_appointment"] ?? 0) >= 5) return { ok: false, reason: "وصلت لحد أقصى ٥ مواعيد في المرة" };
   const title = String(input.title ?? "").trim();
   if (title.length < 2) return { ok: false, reason: "اسم الميعاد قصير أوي" };
@@ -1389,7 +1390,8 @@ export const validateAddAppointment: Validator = (input, _snap, ctx) => {
   if (!ISO_WITH_ZONE_RE.test(startsAt) || Number.isNaN(new Date(startsAt).getTime())) {
     return { ok: false, reason: "starts_at لازم ISO 8601 فيه المنطقة الزمنية (مثال 2026-09-15T17:00:00+03:00) — احسبه من now_local" };
   }
-  const t = new Date(startsAt).getTime();
+  // The day the customer said wins over the model's («بكرة» written with today's date), so judge the past on that one.
+  const t = new Date(correctedStart(startsAt, ctx.said, snap?.now_local)).getTime();
   if (t < Date.now() - PAST_GRACE_MINUTES * 60_000) return { ok: false, reason: "الميعاد ده فات بالفعل — اتأكد من اليوم والساعة" };
   if (t > Date.now() + MAX_APPOINTMENT_DAYS_AHEAD * 86_400_000) return { ok: false, reason: "أبعد ميعاد مسموح سنة" };
   if (input.kind !== undefined && !APPOINTMENT_KINDS.includes(String(input.kind))) {

@@ -94,7 +94,7 @@ const HOUSEHOLD_WORD = /(مخزن|مخزون|قايم|قائم|موعد|ميعا
 
 /** Matching text only: one spelling per letter. */
 export function fold(s: string): string {
-  return stripTashkeel(s).replace(/ـ/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+  return stripTashkeel(s).replace(/ـ/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/چ/g, "ج").toLowerCase();
 }
 /** Whole words, with the article and the one-letter prepositions glued to them. */
 const words = (list: string) => new RegExp(`(?:^|\\s)(?:[وبفل]?ال|لل|عال|[وبفل])?(?:${list})(?=\\s|$)`);
@@ -112,7 +112,7 @@ const RELATIVE_WORD = words(
 const FOR_SOMEONE = /(?:^|\s)ل(?!حم|حوم|بن|يمون|انشون|عبه|لشغل|لبيت|لعربيه|لمطار|لمكتب|لسوق)/;
 /** Not a finished, simple fact: negation, another day, a wish, a refund, a loss, somebody's loan or gift. */
 const NOT_SIMPLE = new RegExp(
-  "(?:^|\\s)(?:مش|ما|لا|لاء|لو|اذا|امبارح|امس|اول|بكره|بكرا|غدا|يوم|الاسبوع|الشهر|(?:ال)?شهري|كل|ادتني|اداني|اديت|اديته|خدت|اخدت|هات|عايز|عاوز|محتاج|لازم|نفسي|ممكن|" +
+  "(?:^|\\s)(?:مش|ما|لا|لاء|لو|اذا|امبارح|امس|اول|بكره|بكرا|غدا|يوم|الاسبوع|الشهر|(?:ال)?شهري|كل|ادتني|اداني|اديت|اديته|خدت|اخدت|هات|اديني|ادينا|عطني|اعطني|عايز|عاوز|محتاج|لازم|نفسي|ممكن|" +
     "خد|اخد|ادي|ادالي|ادوني|المفروض|ضاع|ضاعت|اتسرق|اتسرقت|سرقوا|سرقوني|خسرت|اتنصب|" +
     "سعر|قصدي|غلط|امسح|احذف|الغي|رجع|رجعت|رجعلي|رجعولي|رجعتلي|استرد|استرديت|استرجعت|استرجاع|خصم|باقي|فاضل|معايا|عندي|ليا|عليا|سلف|سلفت|استلفت|كسبت|وفرت|حوشت|ميزانيه|هدف|خلصت|خلص)(?=\\s|$)",
 );

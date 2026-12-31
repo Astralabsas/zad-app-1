@@ -66,7 +66,7 @@ export function spoilsSurprise(text: string, names: readonly (string | null | un
   // الترقيم بيتشال: «مفاجأة لأحمد!» لازم تتمسك زي «مفاجأة لأحمد».
   const t = ` ${plain(text.replace(/[^\p{L}\p{M}\p{N}\s]/gu, " "))} `;
   return names.map((n) => plain(n ?? "")).filter(Boolean).some((n) =>
-    ["عيد ميلاد ", "عيد ميلاد ل", "مفاجاه ", "مفاجاه ل", "سربرايز ل"].some((p) => t.includes(`${p}${n} `)));
+    ["عيد ميلاد ", "عيد ميلاد ل", "مفاجاه ", "مفاجاه ل", "سربرايز ل", "هديه ", "هديه ل"].some((p) => t.includes(`${p}${n} `)));
 }
 
 /** «العيلة»، «أفراد الأسرة»، «كلهم»: البيت كله، مش فرد اسمه كده. «أولادي» = الولاد بس. */
@@ -178,7 +178,7 @@ async function relayOne(
   }
   const partner = resolution.partner;
   const surprise = isSurprise(text);
-  if (surprise && spoilsSurprise(text, [String(input.to), partner.alias, partner.label, ...(partner.aliases ?? [])])) {
+  if ((surprise || /هدي[ةه]/.test(plain(text))) && spoilsSurprise(text, [String(input.to), partner.alias, partner.label, ...(partner.aliases ?? [])])) {
     return `surprise: الرسالة عن مفاجأة ${input.to} ورايحة له هو — مااتبعتتش. اسأل العميل يقصد مين.`;
   }
   const err = surprise ? await port.insertPrivate({

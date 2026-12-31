@@ -172,7 +172,7 @@ export function fixWeekdays(reply: string, today: string): string {
     .replace(DATE_DAY, (_, date: string, gap: string, day: string) => date + gap + right(day, date));
 }
 
-const REL_DAY = "(?:بعد\\s+(?:بكرة|بكره|بكرا|غدا)|بكرة|بكره|بكرا|غدا|النهارده|النهاردة|اليوم|الليلة|الليله)";
+const REL_DAY = "(?:بعد\\s+(?:بكرة|بكره|بكرا|باجر|باچر|باكر|غدا)|بكرة|بكره|بكرا|باجر|باچر|باكر|غدا|النهارده|النهاردة|اليوم|الليلة|الليله)";
 const NAMED_DAY = "ال(?:أحد|احد|حد|إثنين|اثنين|إتنين|اتنين|ثلاثاء|تلاتاء|تلات|أربعاء|اربعاء|أربع|اربع|خميس|جمعة|جمعه|سبت)";
 // «بكرة (يوم) الأحد» أو «(يوم) الأحد بكرة». «الأحد الجاي» و«بكرة أو الأحد» مش لازقين في بعض.
 const BESIDE = new RegExp(
@@ -186,7 +186,7 @@ export function fixRelativeDay(reply: string, today: string): string {
   const right = (rel: string, name: string, yom: boolean): string => {
     // «الحد» is also «the limit» and «الاتنين» «both»: days only after «يوم».
     if (!yom && /^ال(حد|اتنين|إتنين)$/.test(name)) return name;
-    const offset = rel.startsWith("بعد") ? 2 : /^(بكر|غدا)/.test(rel) ? 1 : 0;
+    const offset = rel.startsWith("بعد") ? 2 : /^(بكر|با[جچك]ر|غدا)/.test(rel) ? 1 : 0;
     const actual = (new Date(`${today}T12:00:00Z`).getUTCDay() + offset) % 7;
     return actual === dayIndex(name) ? name : AR_DAYS[actual];
   };

@@ -17,7 +17,7 @@ import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import type { RelayPort } from "./execFamilyRelay.ts";
 import { answerNews, changedNews, ordersIt, plain, sameMatter, shareable } from "./familyQuestion.ts";
-import { pushToDevice, pushToTelegram } from "./push.ts";
+import { tellMember } from "./push.ts";
 
 const DOMAINS: readonly Domain[] = ["tasks", "goals", "spending", "budget_total", "medicines", "inventory", "memory", "schedule"];
 const QUESTION_MAX = 300;
@@ -34,6 +34,8 @@ export interface AskRow {
     question?: string; domain?: string; answer?: string; free?: boolean; from_alias?: string; to_alias?: string;
     /** What was said about it since, by whoever did some of it (familyWork.ts). */
     notes?: WorkNote[];
+    /** Proposed move to a shared outing awaiting the owner's yes (outingChange.ts). */
+    move?: { appointment_id: string; starts_at: string; title?: string; place_label?: string | null };
   };
 }
 
@@ -241,8 +243,7 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       );
     },
     async notify(userId, title, body, typed) {
-      await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }, undefined, typed).catch(() => {});
-      await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, undefined, typed).catch(() => {});
+      await tellMember(sb, userId, title, body, typed);
     },
   };
 }
