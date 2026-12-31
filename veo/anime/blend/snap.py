@@ -16,7 +16,7 @@ ZK = [(1, (-.45, 5.0, 0), 22, 3, .03, (-.86, -.5, 1.05), (.88, -.42, 1.0), 1, "s
       (HIT, (-.3, 4.98, .34), 44, 13, -.17, (-.95, .25, .85), K, 1.75, "shout"), (HIT + 8, (-.18, 4.96, .42), 50, 16, -.1, (-1.0, .32, .8), K + Vector((.42, -.12, .12)), 1.65, "shout"), (HIT + 22, (-.14, 4.96, 0), 38, 11, .16, (-.95, -.1, .85), K + Vector((.2, -.2, -.3)), 1.2, "grit"), (END, (-.14, 4.96, 0), 30, 6, .03, (-.88, -.3, .95), K + Vector((.12, -.25, -.35)), 1.08, "grit")]
 def zado(q):
     a, b, t, mix = track(ZK, q); R = random.Random(q); sq = mix(a[4], b[4]) + .012 * math.sin(q * .5); sh = .012 * min(1, q / 26) if q < HIT else 0; p = mix(a[1], b[1])
-    root.location = (p[0] + R.uniform(-sh, sh), p[1], p[2]); root.rotation_euler = (math.radians(mix(a[3], b[3])), 0, math.radians(mix(a[2], b[2]))); root.scale = (1 + sq * .6, 1 + sq * .6, 1 - sq)
+    root.location = (p[0] + R.uniform(-sh, sh), p[1], p[2]); root.rotation_euler = (math.radians(mix(a[3], b[3])), 0, math.radians(mix(a[2], b[2]))); root.scale = (.88 * (1 + sq * .6), .88 * (1 + sq * .6), .88 * (1 - sq))
     M = Matrix.LocRotScale(root.location, root.rotation_euler, root.scale); inv = M.inverted(); face = b[8] if t > .5 else a[8]; face = "blink" if q in (25, 27) else face; skinf.node_tree.nodes[skinf["face"]].image = FACE[face]
     for i, s in enumerate((-1, 1)):
         h = [inv @ x[5 + i] if isinstance(x[5 + i], Vector) else Vector(x[5 + i]) for x in (a, b)]; h = h[0].lerp(h[1], t); w = Vector((s * .56, -.12, 1.0)); out = (h - w).normalized(); mid = (w + h) / 2 + Vector((s * .1, .05, -.12)) * max(0, 1.1 - (h - w).length)
@@ -50,7 +50,7 @@ def held(q):   # the stump stays in his fist and whips
         an = sw * math.sin((q - HIT) * .5 - k * .5) + 1.1 * math.exp(-(q - HIT) / 9); d = Vector((-math.sin(an) * .6, -math.sin(an) * .8, -math.cos(an))); e = e + d * .1; o.location = e; e = e + d * .1; o.rotation_quaternion = d.to_track_quat("Z", "Y") @ Matrix.Rotation(math.pi / 2 * (k % 2), 3, "Z").to_quaternion()
 for o in tail: o.animation_data.action.fcurves and [fc.keyframe_points.remove(kp) for fc in o.animation_data.action.fcurves for kp in reversed(fc.keyframe_points[:]) if kp.co.x > HIT]
 
-# the blow: a star at the fist, hot needles, a shock ring and a mint crescent behind the arm
+# the blow: a star at the fist, hot needles, a shock ring
 burst = obj("bang", star(1, 1, 0), [(0, i + 1, (i + 1) % 36 + 1) for i in range(36)], starm); burst.location = K; c = burst.constraints.new("TRACK_TO"); c.target = cam; c.track_axis, c.up_axis = "TRACK_NEGATIVE_Y", "UP_Z"; show(burst, HIT, HIT + 14)
 RS = random.Random(3); needles = [(Vector((RS.gauss(0, 1), RS.gauss(-.35, .9), RS.gauss(.25, .9))).normalized(), RS.uniform(.6, 3.4), RS.uniform(.004, .013), RS.uniform(5, 16)) for _ in range(130)]
 def needleverts(q):
@@ -62,13 +62,7 @@ hot = energy("hot", ((0, "#ffb03a"), (.45, "#ffe9a8"), (.6, "#fffdf0")), 1.5, (3
 wave = torus("wave", 1, .012, fire); wave.rotation_quaternion = Vector((.9, -.35, .15)).to_track_quat("Z", "Y"); show(wave, HIT, HIT + 14); wave.location = K
 for f in range(HIT, HIT + 15, 2): s = .3 + 1.25 * (1 - math.exp(-(f - HIT) / 5)); key(wave, "scale", f, (s, s, s * .4))
 step(wave)
-mint = energy("mint", ((0, "#4fe3c6"), (.45, "#a6ffe9"), (.62, "#f4fffb")), 1.15, (2, 2, 2)); P0, P1, P2 = Vector((-1.35, 4.0, .55)), Vector((-.1, 3.35, .7)), K + Vector((0, -.2, 0))
-def swoosh(q):
-    lo, hi = max(0, (q - HIT) / 9), min(1, max(.02, (q - HIT + 6) / 6)); v = []
-    for j in range(25):
-        x = lo + (hi - lo) * j / 24; p = P0 * (1 - x) ** 2 + P1 * 2 * x * (1 - x) + P2 * x * x; w = .13 * math.sin(math.pi * (j / 24) ** 1.6) * (1 - lo); v += [p + Vector((0, 0, w)), p - Vector((0, 0, w * .55))]
-    return v
-trail = obj("trail", swoosh(HIT), [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(24)], mint); trail.visible_shadow = False; show(trail, HIT - 4, HIT + 9)
+mint = energy("mint", ((0, "#4fe3c6"), (.45, "#a6ffe9"), (.62, "#f4fffb")), 1.15, (2, 2, 2))
 aura = [torus(f"aura{i}", 1, .02, mint) for i in range(2)]   # power winds round the fist while he pulls it back
 for o in aura: show(o, 13, HIT - 1)
 for i in range(3):   # the push-off tears rings from the wet floor
@@ -87,6 +81,6 @@ lamp("rim", "AREA", (3.2, 9.4, 4.5), "#9fc4ff", 1, [(1, 260), (END, 260)]).rotat
 lamp("bolt", "SUN", (0, 0, 9), "#cfe4ff", (.9, .35, .2), [(1, .25), (5, 4.5), (7, .6), (9, 3), (11, .25), (HIT + 15, 4), (HIT + 17, .4), (HIT + 19, 2.4), (HIT + 21, .25)])
 
 def act(f):
-    q = f - (f - 1) % 2; M = zado(q); foe(q); held(q); reshape(burst, star(q, 1.15 * math.exp(-max(0, q - HIT) / 6) + .12, 9)); reshape(sparks, needleverts(q)); reshape(trail, swoosh(q)); h = M @ hands["fist", 1].location; g = max(0, min(1, (q - 12) / 14))
+    q = f - (f - 1) % 2; M = zado(q); foe(q); held(q); reshape(burst, star(q, 1.15 * math.exp(-max(0, q - HIT) / 6) + .12, 9)); reshape(sparks, needleverts(q)); h = M @ hands["fist", 1].location; g = max(0, min(1, (q - 12) / 14))
     for i, o in enumerate(aura): o.location = h; o.rotation_quaternion = Vector((math.sin(q * .7 + i * 2), math.cos(q * .7 + i * 2), .5)).to_track_quat("Z", "Y"); o.scale = (.24 + .1 * g + .03 * math.sin(q + i),) * 3
 render(act)
