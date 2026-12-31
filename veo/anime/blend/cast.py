@@ -43,6 +43,7 @@ ZPARTS = [arcs, body, stem, *arm, *leg, *foot, *leaves, *hands.values()]
 # ---------- the armoured one: L and R like Zado's hands, feet (x, y, z)
 FB = dict(at=(0., 7., 0.), turn=0., back=0., L=(-.75, -.35, 1.7), R=(.75, -.35, 1.7), feet=((-.35, -.1, .1), (.35, .1, .1)), nod=0., blow=0.)
 def fmat(q, at, turn, back): return Matrix.Translation(at) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Translation((0, 0, 1.5)) @ Matrix.Rotation(math.radians(-back), 4, "X") @ Matrix.Translation((0, 0, -1.6 + .012 * math.sin(q * .3)))
+def fhand(q, F, n): P, a, b, t = pose(F, q, FB); M = fmat(q, P("at"), P("turn"), P("back")); return M @ own(M, a[n]).lerp(own(M, b[n]), t)   # where his fist is in the world
 def foe(q, F): P, a, b, t = pose(F, q, FB); at, tu, bk = P("at"), P("turn"), P("back"); M = fmat(q, at, tu, bk); hs = [own(M, a[n]).lerp(own(M, b[n]), t) for n in "LR"]; SWAY[:] = M.to_3x3().inverted() @ swing(lambda k: Vector(pose(F, max(1, k), FB)[0]("at")), q); pose_villain(q, at, tu, bk, M @ hs[0], tuple(hs[1]), P("feet"), P("nod"), P("blow"))
 
 # ---------- the stone one, and what the three become (dark=True)
