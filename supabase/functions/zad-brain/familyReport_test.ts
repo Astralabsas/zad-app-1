@@ -424,3 +424,13 @@ Deno.test("B.5: reminder skipped when already covered by open next/answer; sent 
   assertEquals(sent2, [{ to: "كريم", text: "تقدر تجيب العيش والجبنة؟" }]);
   assert(r2 && !r2.reply.includes("لسه على"), r2?.reply);
 });
+
+Deno.test("whole-row takeover preserves linked appointment day and tasks", async () => {
+  const h = home(["منى", "وليد", "سما"], "منى", [["وليد", "تقدر تودي ماما للدكتور؟", "أيوه"]]);
+  const tasks = [{ id: "a1", title: "دكتور ماما", start: "2026-12-27T13:00:00.000Z", end: "2026-12-27T14:00:00.000Z" }];
+  h.rows[0].payload = { ...h.rows[0].payload, day: "2026-12-27", tasks };
+  assert(await h.say("سما", "خلاص أنا هودي ماما للدكتور بدل وليد"));
+  assertEquals(h.rows.length, 2);
+  assertEquals(h.rows[1].payload.day, "2026-12-27");
+  assertEquals(h.rows[1].payload.tasks, tasks);
+});

@@ -19,6 +19,8 @@ import { AT_A_TIME, partPhrase, partsOf, standing, workSaid } from "./familyWork
 import { commitIntent } from "./commitIntent.ts";
 import { outingRemainder, type StatedOuting, statedVisits } from "./outingChange.ts";
 import type { LocalNow } from "./saidTime.ts";
+import { isSurprise } from "./execFamilyRelay.ts";
+import { sensitiveTopic } from "./sensitiveMemory.ts";
 
 export interface FamilyTurnPort {
   /** The relay_to_partner tool, with its own checks and log. */
@@ -373,8 +375,21 @@ async function tell({ to, text }: { to: FamilyAsk["to"]; text: string }, { names
   return answer(lines.join("\n"), [{ tool: "relay_to_partner", ok: true, summary: SAY.toldReceipt(who) }]);
 }
 
-/** «ما بروم اجيب حمودي», which nobody asked about: the offer to tell, for the end of the reply. */
-export async function newsOffer(userId: string, said: string, port: FamilyTurnPort, gulf?: () => Promise<boolean>): Promise<string | null> {
+export interface NewsOfferContext {
+  /** Offer appended after the model reply if the turn did not already ask/relay. */
+  offer: string;
+  /** Server facts given to the model before it writes (non-empty for a handover ask). */
+  block: string;
+}
+
+/** «ما بروم اجيب حمودي» / handover: computes the trailing offer and, for a handover, the server facts the model needs first. */
+export async function newsOfferContext(
+  userId: string,
+  said: string,
+  port: FamilyTurnPort,
+  gulf?: () => Promise<boolean>,
+  nowMs = Date.now(),
+): Promise<NewsOfferContext | null> {
   if (!mayBeNews(said)) return null;
   const { book } = await homeOf(userId, port);
   const first = readNews(said, book);
@@ -386,10 +401,34 @@ export async function newsOffer(userId: string, said: string, port: FamilyTurnPo
   if (!scope || !self || scope.degraded || self.minor) return null;
   if (news.ask) {
     const who = scope.members.find((m) => m.id === news.ask!.to.id && m.id !== userId && !m.minor);
-    return who ? offerToAsk([who.alias], news.ask.text) : null;
+    if (!who) return null;
+    const offer = offerToAsk([who.alias], news.ask.text);
+    let scheduleLine = `جدول ${who.alias} خاص ومش متشارك — ماتنسبش ليه شغل أو مواعيد من عندك.`;
+    if (scope.can(who.id, "schedule")) {
+      const facts = await port.asks.facts(who.id, me.familyId, "schedule", nowMs)
+        .then((rows) => rows.filter((f) => f.note.trim() && !sensitiveTopic(f.note) && !isSurprise(f.note)))
+        .catch(() => null);
+      scheduleLine = facts === null
+        ? `جدول ${who.alias} ماتقراش دلوقتي — ماتنسبش ليه شغل أو مواعيد من عندك.`
+        : facts.length
+        ? `المواعيد المشتركة المسجلة لـ${who.alias}: ${facts.map((f) => f.note.trim()).join("، ")}.`
+        : `مواعيد ${who.alias} المشتركة مفيهاش حاجة مسجلة في اليومين الجايين — ماتنسبش ليه شغل أو ارتباط من عندك.`;
+    }
+    const block =
+      `\n=== طلب لسه ماتسألش (حقيقة من السيرفر) ===\n` +
+      `- اللي بيكلمك هو ${self.alias}: أي كلام عن «أنا/شغلي/مش هقدر» يخص ${self.alias} مش ${who.alias}.\n` +
+      `- ${who.alias} لسه ماتسألش ولا وافق على «${news.ask.text}» — السيرفر هيعرض في آخر الرد يسأله، فماتقولش إنه هيعملها كأنها خلصت، وماتكررش عرض السؤال.\n` +
+      `- ${scheduleLine}\n` +
+      `=== نهاية الطلب ===\n`;
+    return { offer, block };
   }
   const adults = scope.members.filter((m) => m.id !== userId && !m.minor && !news.about.includes(m.id)).map((m) => m.alias);
-  return adults.length ? SAY.offerTell(joinNames(adults), news.text) : null;
+  return adults.length ? { offer: SAY.offerTell(joinNames(adults), news.text), block: "" } : null;
+}
+
+/** «ما بروم اجيب حمودي», which nobody asked about: the offer to tell, for the end of the reply. */
+export async function newsOffer(userId: string, said: string, port: FamilyTurnPort, gulf?: () => Promise<boolean>): Promise<string | null> {
+  return (await newsOfferContext(userId, said, port, gulf))?.offer ?? null;
 }
 
 /** «هالة فاضية…؟» and «مين فينا…؟»: what they already answered, what they let the asker see, or an offer to ask. Never a guess. */
