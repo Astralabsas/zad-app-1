@@ -105,11 +105,15 @@ export interface ShopPlan {
   days?: number;
   /** True when user asked a bare/ambiguous "plan" question. */
   bare?: boolean;
+  /** Prices are still being looked up after this reply. */
+  searching?: boolean;
 }
 
 export interface ShopPlanOptions {
   days?: number | null;
   bare?: boolean;
+  /** How long the reply waits for price searches. */
+  waitMs?: number;
 }
 
 export interface SelectedPlanEntry {
@@ -796,6 +800,11 @@ function itemLine(i: PlanItem, at: PlanOffer | null, money: (n: number) => strin
   return `• ${itemName(i)}${said.length ? `: ${said.join("، ")}` : ""}`;
 }
 
+const SITE = "موقع ";
+const onSite = (shop: string) => shop.startsWith(SITE);
+/** How long one price search may take before it is given up. */
+export const PRICE_SEARCH_MS = 45_000;
+
 /** [telegram]: how this person can send where they are. Always stays under 3000 characters and never drops medicines. */
 export function shopPlanText(p: ShopPlan, telegram: boolean): string {
   const all = [...p.low, ...p.listed];
@@ -844,12 +853,18 @@ export function shopPlanText(p: ShopPlan, telegram: boolean): string {
     const shops = [...new Set([...stops, ...detailed.flatMap((x) => x.shop ? [x.shop] : [])])];
     for (const shop of shops) {
       const here = detailed.filter((x) => x.shop === shop);
-      if (!here.length) continue;
+      if (!here.length || onSite(shop)) continue;
       const sum = here.reduce((s, x) => s + costAt(x.item, x.at!), 0);
       out.push([
         `من ${shop}${isNear(shop) ? " (فيه فرع قريب منك)" : ""}، حوالي ${money(Math.round(sum))}:`,
         ...here.map((x) => itemLine(x.item, x.at, money, compact)),
       ].join("\n"));
+    }
+    // A site is where the price was read, not a shop to go to.
+    const web = detailed.filter((x) => x.shop && onSite(x.shop));
+    if (web.length) {
+      const sites = [...new Set(web.map((x) => x.shop!.slice(SITE.length)))].join("، ");
+      out.push([`سعر تقريبي من النت (${sites})، من أي محل قريب:`, ...web.map((x) => itemLine(x.item, x.at, money, compact))].join("\n"));
     }
     const unknown = detailed.filter((x) => !x.shop);
     if (unknown.length) out.push(["مش عارف سعرهم:", ...unknown.map((x) => itemLine(x.item, null, money, compact))].join("\n"));
@@ -862,6 +877,7 @@ export function shopPlanText(p: ShopPlan, telegram: boolean): string {
       ).filter(([, names]) => names.length);
       out.push([`وباقي القايمة (${rest.length}):`, ...kinds.map(([title, names]) => `• ${title}: ${names.join("، ")}`)].join("\n"));
     }
+    if (p.searching && unknown.length) out.push("بدوّر على أسعارهم دلوقتي. اسألني تاني بعد دقيقة وهتلاقي اللي لقيته.");
     if (p.canWait?.length) out.push(`لسه في البيت ويستنى: ${p.canWait.join("، ")}.`);
     if (all.length) out.push("توفر الأصناف في المحلات النهارده مش معروف عندي.");
 
@@ -935,7 +951,7 @@ function webShopName(r: WebPriceRow): string {
   const store = String(r.store ?? "").replace(/[^\p{L}\p{M}\p{N} .&'-]/gu, "").trim().slice(0, 40);
   if (store) return `${store} أونلاين`;
   const host = URL.parse(r.sources?.[0]?.url ?? "")?.hostname.replace(/^www\./, "");
-  return host ? `موقع ${host}` : "";
+  return host ? `${SITE}${host}` : "";
 }
 
 /** Read cached web prices with both `price_low` and `price_high` so range sanity checks work. */
@@ -1048,21 +1064,25 @@ export async function loadShopPlan(
     };
   });
 
-  // The customer is waiting: three searches at most, and none is waited for beyond ten seconds.
-  await Promise.race([
-    new Promise((done) => setTimeout(done, 10_000)),
-    Promise.all(items.filter((i) => !i.best).slice(0, 3).map(async (i) => {
+  // The customer waits ten seconds at most. A search takes about 27 (measured 2026-12-31): it goes on after the reply and
+  // saves the price, so the next ask in this country has it.
+  let searching = false;
+  const searches = Promise.all(items.filter((i) => !i.best).slice(0, 6).map(async (i) => {
       const found = await webPrice(sb, {
         item: i.name, country, currency: currency || null, now, search: (p) => search("estimate_price", p),
       }).catch(() => null);
       const host = found && URL.parse(found.sources?.[0]?.url ?? "")?.hostname.replace(/^www\./, "");
       if (found && host && found.currency === currency && validWebPrice(found.low, found.high, ownRefs.get(i.name))) {
-        const offer: PlanOffer = { shop: found.store ?? `موقع ${host}`, price: found.high, from: "من بحث النت دلوقتي", comparable: true };
+        const offer: PlanOffer = { shop: found.store ?? `${SITE}${host}`, price: found.high, from: "من بحث النت دلوقتي", comparable: true };
         i.best = offer;
         i.offers = [offer];
       }
-    })),
-  ]);
+  }));
+  const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+  runtime?.waitUntil?.(searches);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([searches, new Promise<void>((done) => timer = setTimeout(() => (searching = true, done()), opts?.waitMs ?? 10_000))]);
+  clearTimeout(timer);
 
   const near = ((pois as { stores?: NearShop[] } | null)?.stores ?? []).filter((s) => s?.name && Number.isFinite(s.distance_meters));
   return {
@@ -1077,6 +1097,7 @@ export async function loadShopPlan(
     pointHours: known ? hours : null,
     days,
     bare,
+    searching,
   };
 }
 

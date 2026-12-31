@@ -43,7 +43,7 @@ import { householdUserIds, loadRestockVerdicts } from "./restockJudge.ts";
 import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, latestRatings, type PricePaid, purchasePrices, type RatingRow, medicinesDue, planMedicineFirst } from "./restockBudget.ts";
 import { householdMedicines } from "./householdMedicines.ts";
 import { choosePlan } from "./layeredWiring.ts";
-import { loadWhere, SHOP_REPORT_NOTE, shopReport } from "./shopPlan.ts";
+import { loadWhere, PRICE_SEARCH_MS, SHOP_REPORT_NOTE, shopReport } from "./shopPlan.ts";
 import { describeWhereToBuy, whereToBuy } from "./whereToBuy.ts";
 import { describeSafeSpend } from "./safeSpendTool.ts";
 import { describeConflicts, parseConflictInput } from "./constraintConflicts.ts";
@@ -867,7 +867,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
         return "مرفوض: ده حساب طفل — الفلوس والميزانية والالتزامات لولي الأمر بس. قول له بلطف يطلبها من بابا أو ماما، واعرض تساعده في حاجة تانية.";
       }
       try {
-        ctx.shopReport = await shopReport(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000), scope.source === "telegram", {
+        ctx.shopReport = await shopReport(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, action === "estimate_price" ? PRICE_SEARCH_MS : 12_000), scope.source === "telegram", {
           days: Number(input?.days) || null,
         });
         return `${ctx.shopReport.text}\n\n[${SHOP_REPORT_NOTE}]`;
