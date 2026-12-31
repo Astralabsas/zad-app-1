@@ -29,7 +29,7 @@ import { type CoverageReport, decideForecastReport } from "../_shared/forecastRe
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
 import { type ForecastInput, lastAskedDaysAgo, weeklyGateClosed, weeklyPick } from "./weeklyCheckin.ts";
 import { proactiveTurn, recordConversation, trimProactive } from "../_shared/conversationLog.ts";
-import { nextRenewal } from "../_shared/nextRenewal.ts";
+import { claimBill, dueBills, formatRenewalAlert } from "../_shared/dueBills.ts";
 import { Bot, type Context, InlineKeyboard, webhookCallback } from "npm:grammy@1";
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { mediaGate } from "./entitlement.ts";
@@ -51,7 +51,7 @@ import { estimateTtsCostUsd, loadUserAdGate, pgBudgetStore } from "../_shared/bu
 import { azureSpeechConfig } from "../_shared/azureVoice.ts";
 import { detectDialectFromText } from "../_shared/dialect.ts";
 import {
-  type BotDialect, chatBotDialect, formatRenewalAlert, lastWordsOf, localizeBotText, localizeRealtimePush,
+  type BotDialect, chatBotDialect, lastWordsOf, localizeBotText, localizeRealtimePush,
 } from "./botDialect.ts";
 import { countryKeyboard, COUNTRY_QUESTION, countrySavedReply, parseCountryCallback, shouldAskCountry } from "./countryAsk.ts";
 import { COMMUNITY_MARKETS, type CheapestRow, formatCommunityPricesPost } from "./communityPrices.ts";
@@ -816,76 +816,34 @@ async function runDailyCheckins(sb: SupabaseClient, run: RunPart = {}): Promise<
 }
 
 /**
- * Daily cron: DMs any Telegram-bound user whose active subscription/bill renews within
- * the next 3 days (same window as the in-app renewal reminder — ZadCentralBrain.fullAnalysis
- * / ZadViewModel.generateSmartNotifications, which do daysLeft in 0..3). This is the piece
- * that was entirely missing: those two only ever produce an in-app row or a local Android
- * notification, nothing reaches Telegram. Same net.http_post + secret-header pattern as
- * runDailyCheckins (see telegram_checkin_pipeline migration) — no per-day dedup table like
- * check-ins have, since a subscription only enters the 0..3 day window once per renewal
- * cycle, so a user gets at most ~4 daily pings per bill, not an unbounded repeat.
- *
- * Also covers zad_obligations (rent/installments incl. تابي/تمارة/فاليو/utilities) — these
- * had NO due-date reminder anywhere at all until now (unlike subscriptions, which at least
- * had the in-app/local-notification version). Next-due-date math reuses
- * zad_obligation_next_due() (SQL, SECURITY INVOKER, pure function) instead of a third
- * reimplementation of the same recurrence rules already in BudgetMath.kt and zad-brain.
+ * Daily cron: DMs any Telegram-bound user one message ahead of each bill (subscription or
+ * obligation due within 3 days) and one on its day. The reader, the sentence and the claim are
+ * shared with the bill_reminder agent task (_shared/dueBills.ts), so a bill is said once per stage
+ * whichever path gets there first. Obligations use zad_obligation_next_due() (SQL) for the date.
+ * Same net.http_post + secret-header pattern as runDailyCheckins.
  */
 async function runDailySubscriptionAlerts(sb: SupabaseClient, run: RunPart = {}): Promise<{ usersChecked: number; alertsSent: number }> {
   const rows = await listBoundChats(sb, run);
   let alertsSent = 0;
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const todayStr = today.toISOString().slice(0, 10);
+  const todayStr = new Date().toISOString().slice(0, 10);
 
   for (const b of rows) {
-    const [{ data: subs }, { data: obligations }, { data: userRow }] = await Promise.all([
-      // No `currency` column exists on zad_subscriptions — asking for it made PostgREST
-      // 400 the whole select (seen live 2026-08-16), so `subs` was always null and the
-      // renewal reminders below have never fired once. The user's currency is already
-      // fetched from zad_users in this same Promise.all.
-      sb.from("zad_subscriptions")
-        .select("id,title,amount,renewal_date,due_day,billing_cycle")
-        .eq("user_id", b.user_id)
-        .eq("is_active", true),
-      sb.from("zad_obligations")
-        .select("id,title,amount,kind,recurrence,due_day,due_date")
-        .eq("user_id", b.user_id)
-        .eq("active", true),
-      sb.from("zad_users").select("currency").eq("id", b.user_id).maybeSingle(),
-    ]);
-    const currency = (userRow as { currency: string | null } | null)?.currency ?? null;
-    const dialect = await accountDialect(sb, b.user_id);
-
-    for (const sub of (subs ?? []) as Array<{ id: string; title: string; amount: number; renewal_date: string | null; due_day: number | null; billing_cycle: string | null }>) {
-      // التجديد الجاي، مش التاريخ المتخزن (المراجعة الشاملة ٢٠٢٦-١٠-٠٥): التاريخ اللي فات كان بيتخطى للأبد، فالتنبيه بيرن أول
-      // شهر بس. نفس zad_subscription_next_renewal اللي الميزانية بتستخدمها.
-      const next = nextRenewal(sub.renewal_date, sub.due_day, sub.billing_cycle, todayStr);
-      if (!next) continue;
-      const renewal = new Date(`${next}T00:00:00Z`);
-      const daysLeft = Math.round((renewal.getTime() - today.getTime()) / 86400000);
-      if (daysLeft < 0 || daysLeft > 3) continue;
-      if (!await claimSend(sb, "subscription_alerts", b.user_id, `sub:${sub.id}`, todayStr)) continue;
-      const alertText = formatRenewalAlert("subscription", sub.title, sub.amount, currency, daysLeft, dialect);
-      await sendTelegramMessage(b.chat_id, alertText);
-      await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
-      alertsSent++;
-    }
-
-    for (const ob of (obligations ?? []) as Array<{ id: string; title: string; amount: number; kind: string; recurrence: string; due_day: number | null; due_date: string | null }>) {
-      const { data: nextDue } = await sb.rpc("zad_obligation_next_due", {
-        p_recurrence: ob.recurrence, p_due_day: ob.due_day, p_due_date: ob.due_date, p_asof: todayStr,
-      });
-      if (!nextDue) continue;
-      const dueDate = new Date(nextDue as string);
-      if (isNaN(dueDate.getTime())) continue;
-      const daysLeft = Math.round((dueDate.getTime() - today.getTime()) / 86400000);
-      if (daysLeft < 0 || daysLeft > 3) continue;
-      if (!await claimSend(sb, "subscription_alerts", b.user_id, `ob:${ob.id}`, todayStr)) continue;
-      const alertText = formatRenewalAlert("obligation", ob.title, ob.amount, currency, daysLeft, dialect);
-      await sendTelegramMessage(b.chat_id, alertText);
-      await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
-      alertsSent++;
+    // One customer's failed read must not stop the others.
+    try {
+      const bills = await dueBills(sb, b.user_id, todayStr);
+      if (!bills.length) continue;
+      const { data: userRow } = await sb.from("zad_users").select("currency").eq("id", b.user_id).maybeSingle();
+      const currency = (userRow as { currency: string | null } | null)?.currency ?? null;
+      const dialect = await accountDialect(sb, b.user_id);
+      for (const bill of bills) {
+        if (!await claimBill(sb, b.user_id, bill)) continue;
+        const alertText = formatRenewalAlert(bill.kind, bill.title, bill.amount, currency, bill.daysLeft, dialect);
+        await sendTelegramMessage(b.chat_id, alertText);
+        await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
+        alertsSent++;
+      }
+    } catch (e) {
+      console.error("runDailySubscriptionAlerts: customer skipped", b.user_id, e);
     }
   }
 

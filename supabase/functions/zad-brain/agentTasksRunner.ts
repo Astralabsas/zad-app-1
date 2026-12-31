@@ -28,7 +28,8 @@ import { noteShown, type ShownChoice, settleIgnoredNotifications, settleOpenedNo
 import { banditEnabled } from "./banditWiring.ts";
 import { recentOutbound } from "../_shared/outbound.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
-import { wordFor } from "../_shared/notifyWording.ts";
+import { accountDialect, wordFor } from "../_shared/notifyWording.ts";
+import { billsText, claimBill, dueBills } from "../_shared/dueBills.ts";
 
 export type AgentTaskDeps = {
   modelRoutine: string;
@@ -304,13 +305,28 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
     await sb.from("agent_tasks").update({ status: "running", updated_at: new Date().toISOString() }).eq("id", task.id);
     try {
       const snap = await buildSnapshot(sb, task.user_id);
+      // تذكير الفواتير: التاريخ والمبلغ من الداتابيز مش من الموديل. اللي اتقال قبل يومه أو في يومه (claimBill) مايتقالش تاني.
+      let billsFixed: string | null = null;
+      if (task.kind === "bill_reminder") {
+        const today = String(snap?.now_local?.date ?? new Date().toISOString().slice(0, 10));
+        const fresh = [];
+        for (const bill of await dueBills(sb, task.user_id, today, 2)) {
+          if (await claimBill(sb, task.user_id, bill)) fresh.push(bill);
+        }
+        if (!fresh.length) {
+          await sb.from("agent_tasks").update({ status: "done", result: "مفيش فاتورة جديدة تتقال النهارده.", updated_at: new Date().toISOString() }).eq("id", task.id);
+          processed++;
+          continue;
+        }
+        billsFixed = billsText(fresh, snap?.currency ?? null, await accountDialect(sb, task.user_id));
+      }
       const systemPrompt = soulBlock(snap?.customer?.zad_voice) + buildChatSystemPrompt(snap);
       const groqSystem = groqSystemFor(snap);
       const ctx: RunContext = freshContext(task.user_id);
       const scope: AuditScope = { source: "event", runId: null };
       const history: Turn[] = [{ role: "user", text: task.task_description }];
       // الموديل كان بيعيد صياغته كإنه هيصلّحها بنفسه («هقوم حالا أظبط الإعدادات»)، والحل خطوات على موبايل العميل.
-      const fixed = fixedTaskText(task.kind, task.task_description);
+      const fixed = billsFixed ?? fixedTaskText(task.kind, task.task_description);
       let resultText = fixed ?? "";
 
       for (let turn = 0; !fixed && turn < MAX_AGENT_TURNS; turn++) {
