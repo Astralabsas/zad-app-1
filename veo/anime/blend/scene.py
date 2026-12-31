@@ -6,7 +6,7 @@ out, pct, spp, fr = sys.argv[sys.argv.index("--") + 1:]; pct, spp = int(pct), in
 if "-" in fr: rng, st = fr.split("/"); a, b = map(int, rng.split("-")); st, off = map(int, st.split("+")); FR = list(range(a + off, b + 1, st))
 else: FR = [int(x) for x in fr.split(",")]
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art"); random.seed(7)
-END, FIRE, HIT = 120, 58, 66
+END, FIRE, HIT = 120, 62, 72
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, END; sc.render.fps = 24
 col = sc.collection
 lin = lambda h: tuple((c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))) + (1,)
@@ -81,7 +81,7 @@ grid("city", m, lambda u, v: Vector((-90 + 180 * u, D, -16 + 90 * v)), 2, 2, lam
 # ---------- camera
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); aim = bpy.data.objects.new("aim", None); col.objects.link(cam); col.objects.link(aim); sc.camera = cam
 c = cam.constraints.new("TRACK_TO"); c.target = aim; c.track_axis, c.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"; cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24
-for f, p, q, fov in ((1, (-1.95, 3.35, .42), (-.95, 6.2, 1.0), 46), (48, (-1.25, 3.75, .5), (-.88, 6.2, 1.02), 40), (54, (-1.2, 3.85, .5), (-.86, 6.2, .98), 40), (60, (-2.45, 1.7, .72), (.45, 8, 1.85), 56), (66, (-2.4, 1.75, .72), (.55, 8, 1.95), 55), (END, (-1.35, 1.95, .95), (.65, 8, 2.05), 50)):
+for f, p, q, fov in ((1, (-1.95, 3.35, .42), (-.95, 6.2, 1.0), 46), (50, (-1.3, 3.6, .5), (-.88, 6.2, 1.05), 43), (58, (-1.25, 3.7, .5), (-.86, 6.2, 1.0), 42), (65, (-2.3, 1.5, .7), (.4, 8, 1.85), 58), (72, (-2.25, 1.55, .7), (.42, 8, 1.95), 57), (END, (-1.55, 1.35, .95), (.42, 8, 2.05), 55)):
     key(cam, "location", f, p); key(aim, "location", f, q); cam.data.lens = 12 / math.tan(math.radians(fov / 2)); cam.data.keyframe_insert("lens", frame=f)
 for o in (cam, aim, cam.data):
     for fc in o.animation_data.action.fcurves:
@@ -95,10 +95,10 @@ def card(n, x, y, h, foot, glow=.86, lit=.4):
     o = obj(n, [(-w / 2, 0, -foot * h), (w / 2, 0, -foot * h), (w / 2, 0, (1 - foot) * h), (-w / 2, 0, (1 - foot) * h)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)])
     o.location = (x, y, 0); c = o.constraints.new("LOCKED_TRACK"); c.target = cam; c.track_axis, c.lock_axis = "TRACK_NEGATIVE_Y", "LOCK_Z"; return o
 Z = (-.9, 6.2); C = (2.05, 9.6)
-z1, z2, c1, c2 = card("zado", *Z, 2.15, .08), card("zado_blast", *Z, 2.25, .15), card("col", *C, 4.9, .035), card("col_hit", *C, 5.3, .095)
+z1, z2, c1, c2 = card("zado", *Z, 2.15, .08, .97, .05), card("zado_blast", *Z, 2.25, .15, .97, .05), card("col", *C, 4.9, .035, .85, .16), card("col_hit", *C, 5.3, .095, .85, .16)
 show(z1, 1, FIRE); show(z2, FIRE); show(c1, 1, HIT); show(c2, HIT)
 for f in range(1, FIRE, 2):   # charging: breath gets faster, then a held squash before the shot
-    p = f / FIRE; s = .025 * math.sin(f * (.35 + p)) * (1 + p); sq = .13 if f >= 50 else 0
+    p = f / FIRE; s = .025 * math.sin(f * (.35 + p)) * (1 + p); sq = .13 if f >= 54 else 0
     key(z1, "scale", f, (1 - s + sq, 1, 1 + s - sq)); key(z1, "location", f, (Z[0] + random.uniform(-.018, .018) * p * 2, Z[1], 0))
 for f in range(FIRE, END + 1, 2):
     k = math.exp(-(f - FIRE) / 7); j = .012 * math.sin(f * 2.1)
@@ -109,7 +109,7 @@ for f in range(HIT, END + 1, 2):
 for o in (z1, z2, c1, c2): step(o)
 
 # ---------- energy
-A, B = Vector((-.32, 6.0, .95)), Vector((2.0, 9.3, 2.35)); AX = (B - A).normalized(); LEN = (B - A).length; ROT = AX.to_track_quat("Z", "Y")
+A, B = Vector((-.42, 5.85, .93)), Vector((2.0, 9.3, 2.35)); AX = (B - A).normalized(); LEN = (B - A).length; ROT = AX.to_track_quat("Z", "Y")
 def energy(name, stops, strength, scale, cut=None, flow=.5):
     m, N, L, S = mat(name); tc = N("TexCoord"); mp = N("Mapping"); mp.inputs["Scale"].default_value = scale; L(tc.outputs["Object"], mp.inputs["Vector"]); nz = N("TexNoise", Detail=2.0, Scale=1.0); L(mp.outputs[0], nz.inputs["Vector"])
     cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements
@@ -129,24 +129,24 @@ def tube(name, r0, r1, m, wob=0):
     for f in range(FIRE + 1, END + 1, 2):
         w = random.uniform(.88, 1.14) * (1.35 if HIT <= f < HIT + 6 else 1) * (1 if f < 108 else max(.05, (END - f) / 12)); key(o, "scale", f, w, 0); key(o, "scale", f, w, 1)
     step(o); return o
-tube("core", .1, .34, energy("core", ((0, "#c9fff0"), (.48, "#ffffff")), 1.6, (3, 3, .6)))
-tube("mid", .17, .5, energy("mid", ((0, "#2fd6b4"), (.5, "#7bf5d6"), (.6, "#d8fff4")), 1.15, (4, 4, .5), .47), .02)
-tube("skin", .25, .68, energy("skin", ((0, "#0f9f8c"), (.56, "#4ae8c8"), (.63, "#b8ffee")), 1.0, (3.2, 3.2, .45), .54), .04)
-ringm = energy("ringm", ((0, "#59ecd0"), (.5, "#dffff6")), 1.3, (2, 2, 2), .4)
+tube("core", .17, .3, energy("core", ((0, "#d9fff4"), (.5, "#ffffff")), 1.0, (5, 5, .18)))
+tube("mid", .27, .46, energy("mid", ((0, "#35d9b8"), (.47, "#86f5da"), (.6, "#dcfff5")), .95, (6, 6, .16), .4, .25))
+tube("skin", .36, .66, energy("skin", ((0, "#17a893"), (.6, "#48e0c2"), (.68, "#a8ffe9")), .9, (6.5, 6.5, .2), .53, .3), .02)
+ringm = energy("ringm", ((0, "#4fe3c6"), (.55, "#c8fff0")), .95, (1.5, 1.5, 1.5), .36)
 def torus(name, r, t, m):
     n, k = 64, 6; v = [((r + t * math.cos(b)) * math.cos(a), (r + t * math.cos(b)) * math.sin(a), t * .5 * math.sin(b)) for a in [2 * math.pi * i / n for i in range(n)] for b in [2 * math.pi * j / k for j in range(k)]]
     f = [(i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k)]; o = obj(name, v, f, m); o.rotation_mode = "QUATERNION"; return o
-for i in range(5):   # rings run down the beam
-    o = torus(f"ring{i}", 1, .09, ringm); o.rotation_quaternion = ROT; show(o, FIRE + 2)
+for i in range(3):   # rings run down the beam
+    o = torus(f"ring{i}", 1, .045, ringm); o.rotation_quaternion = ROT; show(o, FIRE + 2)
     for f in range(FIRE + 1, END + 1, 2):
-        p = ((f - FIRE) * .035 + i / 5) % 1; s = (.35 + .75 * p) * (1 if f < 106 else max(.01, (END - f) / 14)); key(o, "location", f, A + AX * LEN * p); key(o, "scale", f, (s, s, s))
+        p = ((f - FIRE) * .035 + i / 3) % 1; s = (.35 + .75 * p) * (1 if f < 106 else max(.01, (END - f) / 14)); key(o, "location", f, A + AX * LEN * p); key(o, "scale", f, (s, s, s))
     step(o)
 for i in range(3):   # charge: rings close in on Zado along the floor
-    o = torus(f"charge{i}", 1, .045, ringm); show(o, 1, FIRE)
-    for f in range(1, FIRE, 2): p = (f / 22 + i / 3) % 1; s = 2.3 - 1.35 * p; key(o, "location", f, (Z[0], Z[1], .05 + .5 * p * p)); key(o, "scale", f, (s, s, s * .8))
+    o = torus(f"charge{i}", 1, .012, ringm); show(o, 1, FIRE)
+    for f in range(1, FIRE, 2): p = (f / 22 + i / 3) % 1; s = 2.3 - 1.35 * p; key(o, "location", f, (Z[0], Z[1], .04 + .12 * p * p)); key(o, "scale", f, (s, s, s * .8))
     step(o)
 fire = energy("fire", ((0, "#ff7a1c"), (.5, "#ffc65a"), (.58, "#fff3c4")), 1.5, (2, 2, 2), .36)
-o = torus("wave", 1, .1, fire); o.rotation_quaternion = ROT; show(o, HIT, HIT + 14)
+o = torus("wave", 1, .035, fire); o.rotation_quaternion = ROT; show(o, HIT, HIT + 14)
 for f in range(HIT, HIT + 15, 2): s = .4 + 4.2 * (1 - math.exp(-(f - HIT) / 5)); key(o, "location", f, B - AX * .2); key(o, "scale", f, (s, s, s * .4))
 step(o)
 
@@ -168,14 +168,14 @@ bpy.ops.rigidbody.world_add(); rw = sc.rigidbody_world; rw.point_cache.frame_end
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0)); pl = bpy.context.object; pl.hide_render = True; bpy.ops.rigidbody.object_add(type="PASSIVE"); pl.rigid_body.friction = .8; pl.rigid_body.restitution = .35
 lava, grey = toon("lava", "#8f3a26", .55, "#ff9a2e"), toon("grey", "#4a5a66", .5)
 for i in range(64):   # Bullet flies them: carried for three frames, then let go
-    big = i < 42; r = random.choice((.07, .1, .14, .2, .28)) if big else random.uniform(.04, .1); o = solid(f"rock{i}", r, lava if big else grey, .35); p = (B + Vector((random.uniform(-.7, .7), .1, random.uniform(-.7, .7)))) if big else Vector((Z[0] + random.uniform(-1, 1), Z[1] + random.uniform(-.8, .9), .1))
-    t0 = HIT if big else FIRE; v = Vector((random.uniform(-3.6, 3.2), random.uniform(-6, -1.2), random.uniform(1, 7.5))) if big else Vector((random.uniform(-2, 1.2), random.uniform(-2.2, 1), random.uniform(1.6, 4.4)))
+    big = i < 42; r = random.choice((.07, .1, .14, .2, .28)) if big else random.uniform(.04, .1); o = solid(f"rock{i}", r, lava if big else grey, .35); p = (B + Vector((random.uniform(-.7, .7), .1, random.uniform(-.7, .7)))) if big else Vector((Z[0] + random.uniform(-1, 1), Z[1] + random.uniform(.2, 1.3), .1))
+    t0 = HIT if big else FIRE; v = Vector((random.uniform(-3.6, 3.2), random.uniform(-6, -1.2), random.uniform(1, 7.5))) if big else Vector((random.uniform(-2, 1.2), random.uniform(-.4, 1.4), random.uniform(1.6, 4.4)))
     bpy.ops.rigidbody.object_add(type="ACTIVE"); b = o.rigid_body; b.mass = r * 20; b.restitution = .35; b.friction = .7; b.collision_shape = "CONVEX_HULL"; show(o, t0)
     for f, k in ((1, True), (t0 + 2, True), (t0 + 3, False)): b.kinematic = k; b.keyframe_insert("kinematic", frame=f)
     for f, d in ((1, 0), (t0 - 1, 0), (t0 + 3, 4)): key(o, "location", f, p + v * d / 24); key(o, "rotation_euler", f, tuple(random.uniform(0, 1) + d * w for w in (.2, .3, .15)))
     for fc in o.animation_data.action.fcurves:
         for kp in fc.keyframe_points: kp.interpolation = "LINEAR" if fc.data_path in ("location", "rotation_euler") else "CONSTANT"
-puff = [toon("puffh", "#ffb347", .9), toon("puffs", "#54424a", .55)]
+puff = [toon("puffh", "#ffb347", .9), toon("puffs", "#6a4a48", .6)]
 for i in range(20):   # smoke balls burst, slow down, shrink
     d = Vector((random.uniform(-1, 1), random.uniform(-.9, .1), random.uniform(-.5, 1))).normalized(); t0 = HIT + (i % 5) * 2; o = solid(f"puff{i}", 1, puff[i % 3 != 0], .3, 3, .035); show(o, t0, t0 + 34); R = random.uniform(.3, .7) * (.7 if i % 3 == 0 else 1); bpy.ops.object.shade_smooth()
     for f in range(t0, t0 + 35, 2): u = (f - t0) / 34; q = 1 - math.exp(-u * 5); s = max(.01, R * (q * 1.2 - u ** 3 * 1.2)); key(o, "location", f, B + d * 2.0 * q + Vector((.4 * q, .5 * q, .7 * u))); key(o, "scale", f, (s, s, s)); key(o, "rotation_euler", f, (u, u * 1.5, i))
@@ -190,10 +190,24 @@ for i in range(34):
         g = 0 if f < HIT else 2.4 * (1 - math.exp(-(f - HIT) / 9)); away = (p - B); away.z *= .4; away = away.normalized(); key(o, "location", f, p + Vector((-.012 * f, 0, .22 * math.sin(f * .07 + i))) + away * g); key(o, "rotation_euler", f, tuple(i + s * f * (1.6 if f > HIT else 1) for s in sp))
     step(o)
 
+# ---------- sparks lifting off the floor while he charges, and mist with light in it
+sm = energy("spark", ((0, "#7dffe0"), (.5, "#e4fff8")), 1.0, (1, 1, 1))
+for i in range(46):
+    a, q, s = random.uniform(0, 6.28), random.uniform(.5, 1.9), random.uniform(.008, .02); o = obj(f"spark{i}", [(0, 0, -s * 5), (s, 0, 0), (0, 0, s * 5), (-s, 0, 0)], [(0, 1, 2, 3)], sm); c = o.constraints.new("LOCKED_TRACK"); c.target = cam; c.track_axis, c.lock_axis = "TRACK_NEGATIVE_Y", "LOCK_Z"; show(o, 1, FIRE + 6)
+    for f in range(1, FIRE + 7, 2): u = (f * random.uniform(.028, .03) + i / 46) % 1; key(o, "location", f, (Z[0] + math.cos(a) * q * (1 - .4 * u), Z[1] + math.sin(a) * q * .7, 2.6 * u)); key(o, "scale", f, (1 - u * .7,) * 3)
+    step(o)
+def mist(i, y, h, colour, k):
+    m, N, L, S = mat(f"mist{i}"); tc = N("TexCoord"); mp = N("Mapping"); L(tc.outputs["Object"], mp.inputs[0]); mp.inputs["Scale"].default_value = (.35, 1, .8); nz = N("TexNoise", Detail=4.0, Scale=1.0); L(mp.outputs[0], nz.inputs["Vector"]); sx = N("SeparateXYZ"); L(tc.outputs["UV"], sx.inputs[0])
+    r = N("MapRange"); [r.inputs[q].__setattr__("default_value", v) for q, v in ((1, .38), (2, .72), (3, 0), (4, k))]; L(nz.outputs[0], r.inputs[0]); inv = N("Math", operation="SUBTRACT"); inv.inputs[0].default_value = 1; L(sx.outputs[1], inv.inputs[1]); mu = N("Math", operation="MULTIPLY"); L(r.outputs[0], mu.inputs[0]); L(inv.outputs[0], mu.inputs[1])
+    d = N("BsdfTranslucent", Color=lin(colour)); e = N("Emission", Color=lin(colour), Strength=.45); a = N("AddShader"); L(d.outputs[0], a.inputs[0]); L(e.outputs[0], a.inputs[1]); x = N("MixShader"); L(mu.outputs[0], x.inputs[0]); L(N("BsdfTransparent").outputs[0], x.inputs[1]); L(a.outputs[0], x.inputs[2]); L(x.outputs[0], S)
+    o = obj(f"mist{i}", [(-9, y, 0), (9, y, 0), (9, y, h), (-9, y, h)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False
+    for f, v in ((1, 0), (END, .9 + .5 * i)): mp.inputs["Location"].default_value = (v, i * 7, 0); mp.inputs["Location"].keyframe_insert("default_value", frame=f)
+mist(0, 7.4, 1.5, "#8fb4c8", .55); mist(1, 8.8, 2.4, "#86a9c0", .6); mist(2, 11.5, 4.5, "#7f9fb8", .7)
+
 # ---------- rain
 rm, N, L, S = mat("rain"); x = N("MixShader"); x.inputs[0].default_value = .3; L(N("BsdfTransparent").outputs[0], x.inputs[1]); L(N("Emission", Color=lin("#b9d6ea"), Strength=.9).outputs[0], x.inputs[2]); L(x.outputs[0], S); v, f = [], []
 for i in range(9000):
-    X, Y, Q, l = random.uniform(-6, 6), random.uniform(2.6, 12), random.uniform(0, 100), random.uniform(.25, .6); n = len(v); v += [(X, Y, Q), (X + .005, Y, Q), (X + .005 + l * .12, Y, Q + l), (X + l * .12, Y, Q + l)]; f.append((n, n + 1, n + 2, n + 3))
+    X, Y, Q, l = random.uniform(-6, 6), random.uniform(3.8, 12), random.uniform(0, 100), random.uniform(.25, .6); n = len(v); v += [(X, Y, Q), (X + .005, Y, Q), (X + .005 + l * .12, Y, Q + l), (X + l * .12, Y, Q + l)]; f.append((n, n + 1, n + 2, n + 3))
 rain = obj("rain", v, f, rm); key(rain, "location", 1, (0, 0, -.5)); key(rain, "location", END, (-10, 0, -86)); rain.visible_shadow = False
 for fc in rain.animation_data.action.fcurves:
     for k in fc.keyframe_points: k.interpolation = "LINEAR"
@@ -207,16 +221,16 @@ def lamp(name, kind, loc, colour, size, keys):
     if kind == "SUN": step(d)
     return o
 flick = lambda a, b, e: [(f, e * random.uniform(.75, 1.2)) for f in range(a, b, 2)]
-lamp("aura", "POINT", (Z[0], Z[1] - .7, .9), "#4dffd0", .3, [(1, 20), (30, 60), (50, 150), (57, 260), (60, 220), (END, 160)])
-lamp("beam", "POINT", A.lerp(B, .45) + Vector((0, -.5, .3)), "#5dffd8", .4, [(1, 0), (FIRE, 0)] + flick(FIRE + 1, 106, 420) + [(END, 20)])
+lamp("aura", "POINT", (Z[0], Z[1] - .7, .9), "#4dffd0", .3, [(1, 20), (30, 60), (50, 110), (61, 190), (64, 120), (END, 90)])
+lamp("beam", "POINT", A.lerp(B, .45) + Vector((0, -.5, .3)), "#5dffd8", .4, [(1, 0), (FIRE, 0)] + flick(FIRE + 1, 106, 230) + [(END, 20)])
 lamp("burst", "POINT", B - AX * .7, "#ff9440", .4, [(1, 0), (HIT - 1, 0), (HIT, 2200), (HIT + 6, 900), (HIT + 30, 300), (END, 120)])
-lamp("bolt", "SUN", (0, 0, 9), "#cfe4ff", (.9, .35, .2), [(1, .25), (17, 5), (19, .6), (21, 3.4), (23, .25), (FIRE - 4, 4.5), (FIRE - 2, .25), (92, 4), (94, .4), (96, 2.4), (98, .25)])
+lamp("bolt", "SUN", (0, 0, 9), "#cfe4ff", (.9, .35, .2), [(1, .25), (17, 5), (19, .6), (21, 3.4), (23, .25), (FIRE - 6, 4.5), (FIRE - 4, .25), (98, 4), (100, .4), (102, 2.4), (104, .25)])
 wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = lin("#1b2735"); wd.node_tree.nodes["Background"].inputs[1].default_value = .5
 
 # ---------- render
 r = sc.render; r.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .04; cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"; cy.max_bounces = 4; cy.diffuse_bounces = 1; cy.glossy_bounces = 2; cy.transparent_max_bounces = 24; cy.caustics_reflective = cy.caustics_refractive = False
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, pct; r.use_persistent_data = True; sc.view_settings.view_transform = "Standard"; r.image_settings.file_format = "JPEG"; r.image_settings.quality = 96
-sc.use_nodes = True; t = sc.node_tree; rl = next(n for n in t.nodes if n.type == "R_LAYERS"); co = next(n for n in t.nodes if n.type == "COMPOSITE"); gl = t.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.threshold = .95; gl.size = 7; gl.mix = -.55; gl.quality = "MEDIUM"; t.links.new(rl.outputs[0], gl.inputs[0]); t.links.new(gl.outputs[0], co.inputs[0])
+sc.use_nodes = True; t = sc.node_tree; rl = next(n for n in t.nodes if n.type == "R_LAYERS"); co = next(n for n in t.nodes if n.type == "COMPOSITE"); gl = t.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.threshold = .95; gl.size = 7; gl.mix = -.55; gl.quality = "MEDIUM"; t.links.new(rl.outputs[0], gl.inputs[0]); cb = t.nodes.new("CompositorNodeColorBalance"); cb.correction_method = "LIFT_GAMMA_GAIN"; cb.lift = (.965, .985, 1.01); cb.gamma = (.98, .985, 1.0); cb.gain = (1.05, 1.03, 1.0); t.links.new(gl.outputs[0], cb.inputs["Image"]); t.links.new(cb.outputs[0], co.inputs[0])
 os.makedirs(out, exist_ok=True); last = 0
 for f in FR:
     for k in range(last + 1, f + 1): sc.frame_set(k)   # Bullet needs every frame in order

@@ -24,7 +24,7 @@ o.append(cut('col_hit','12.jpg',B(1288,1683,570,1800,692),110))
 o.append(cut('col','12.jpg',B(1288,1300,398,1566,690),110,white=1))
 h=800;o=[cv2.resize(i,(int(i.shape[1]*h/i.shape[0]),h)) for i in o];cv2.imwrite('cutchk.jpg',np.hstack(o))
 r=cv2.imread(A+'9.jpg');x=[int((860-847.5)*k)+6,int(12*k)+8,int((1315-847.5)*k)-8,int(256*k)-8];r=r[x[1]:x[3],x[0]:x[2]];print(r.shape);cv2.imwrite('cut/roof.png',r)
-m=cv2.imread('cut/zado_blast.png',-1).astype(np.float32);w=m.shape[1];f=np.clip((w-np.arange(w))/45,0,1);m[...,3]*=f;cv2.imwrite('cut/zado_blast.png',m.astype(np.uint8))
+m=cv2.imread('cut/zado_blast.png',-1).astype(np.float32);w=m.shape[1];f=np.clip((w-np.arange(w))/85,0,1);f=f*f*(3-2*f);m[...,3]*=f;cv2.imwrite('cut/zado_blast.png',m.astype(np.uint8))
 m=cv2.imread('cut/col_hit.png',-1);print([cv2.imread(f'cut/{n}.png',-1).shape for n in('zado','zado_blast','col_hit','col')])
 D=os.environ['D']+'/art/'
 for n,s in (('zado',1),('zado_blast',2),('col_hit',2),('col',1)):
