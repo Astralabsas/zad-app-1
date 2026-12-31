@@ -33,6 +33,9 @@ async function ringPhone(sb: SupabaseClient, userId: string, ctx: RunContext, tz
   return await ringAt(sb, userId, tz, startsAt, label) ? " وبعتّ المنبه لموبايلك." : ` ${NOT_RUNG}`;
 }
 
+/** Must equal the keys of APP_COMMAND_LINKS in zad-telegram-bot/telegram.ts (test: appCommandTelegram_test.ts). */
+export const TELEGRAM_OPENABLE_SCREENS: ReadonlySet<string> = new Set(["companion", "pet", "offers", "deals", "rewards", "bank"]);
+
 export async function execCalendarGoals(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
   const { callCoreIntel, clashCandidates, appointmentMemory } = deps;
   switch (name) {
@@ -66,6 +69,10 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       // أمر واجهة بس — مفيش أي كتابة في الداتابيز هنا. الأمر بيرجع للكلاينت جوه رد
       // agent_turn (agentAppCommands) وZadViewModel هو اللي بينفذه محلياً: يفتح الشاشة،
       // يجهّز الفورم، أو يظلّل العنصر. الـ audit بيسجل الأمر كقراءة.
+      // تليجرام مالوش غير الشاشات اللي البوت بيحوّلها لزرار؛ غيرها ماتتفتحش، فمايتقالش إنها اتفتحت.
+      if (scope.source === "telegram" && !TELEGRAM_OPENABLE_SCREENS.has(input.screen)) {
+        return "مرفوض: العميل بيكلمك على تليجرام ومفيش شاشة تتفتح من هنا. ماتقولش إنك فتحت شاشة: جاوبه هنا من البيانات، ولو الحاجة في التطبيق بس قوله يفتحها بنفسه.";
+      }
       const cmd = { screen: input.screen, action: input.action, highlight_name: input.highlight_name ?? null };
       ctx.observations.push({ item: `app_command:${input.screen}:${input.action}`, qty: 0, samples: 1, rateKnown: true });
       await recordAction(sb, userId, scope, {

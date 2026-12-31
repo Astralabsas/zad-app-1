@@ -192,7 +192,7 @@ export interface AppCommandInput {
   highlight_name?: string;
 }
 
-const APP_COMMAND_LINKS: Record<string, { to: AppLinkTarget; label: string }> = {
+export const APP_COMMAND_LINKS: Record<string, { to: AppLinkTarget; label: string }> = {
   companion: { to: "pet", label: "افتح الرفيق في زاد" },
   pet: { to: "pet", label: "افتح الرفيق في زاد" },
   offers: { to: "deals", label: "افتح العروض في زاد" },

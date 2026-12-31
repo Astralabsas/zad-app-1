@@ -1004,7 +1004,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const from = out ? minuteOf(localNowContext(zone ?? "Africa/Cairo", new Date(out.starts_at!)).time) : NaN;
       const along = meds.find((m) => !m.for_person && doseTimes(m).some((t) => minuteOf(t) >= from && minuteOf(t) <= from + 90));
       const carry = out && along ? `ميعاد ${str(along.name, 80)} قريب من ميعاد ${str(out.title, 80)}، ${g("فخده", "فخديه")} معاك.` : "";
-      const ask = str(facts.daily_question, 120);
+      const ask = str(facts.daily_question, 240);
       const occasion = occasionLine(facts.occasions);
       const alert = str((facts.weather_alert as { line?: string } | undefined)?.line, 200);
       const clothes = str((facts.weather_clothes as { line?: string } | undefined)?.line, 120);
