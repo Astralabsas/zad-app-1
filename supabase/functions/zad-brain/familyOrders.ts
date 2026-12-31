@@ -5,7 +5,7 @@
 // A wrong reading sends a relative something nobody said, so in doubt it is null, and the model takes the message as before.
 
 import {
-  about, ASK_VERB, asked, type Book, type FamilyAsk, FILLER, is, LEADS_WITH_ORDER, NO_LAM, peopleAt, type Person, personAt, plain, PRIVATE, rawOf, SMALL, SPENT,
+  about, ASK_VERB, asked, type Book, type FamilyAsk, FILLER, forZad, is, LEADS_WITH_ORDER, NO_LAM, peopleAt, type Person, personAt, plain, PRIVATE, rawOf, SMALL, SPENT,
   TELL_VERB, THEN_TELL_ME, type Token, tokens, WHEN, ZAD_VERB,
 } from "./familyQuestion.ts";
 import { parseFastPath } from "./fastPath.ts";
@@ -162,6 +162,23 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
   const said_ = rest.flatMap((r) => r.split(" ")).filter((w) => w && ![SMALL, WHEN, FILLER, NOW].some((r) => r.test(w)) && !/^(?:لل|ال|ب)?\S{0,2}$/.test(w));
   const whole = !more && said_.length <= 2 && !rest.some((r) => SPENT.test(r) || parseFastPath(r));
   return { orders, whole };
+}
+
+/** What Zad is asked to do himself: «وتضيف لبن للقايمة» may be said to him. */
+const ZAD_DOES = is("ضيف|لغي|بعت|رسل|رتب|شوف|حجز|تابع|راجع|شغل|غير|بدل|حول|وقف|جدد|صور|قدر|عرف|رد|كلم|سال|اتصل|تصل");
+
+/**
+ * «وتعمل الغدا» right after «سألت هالة: «تقدري تجيبي العيال؟»» is one more thing for her: the same words as an order with her name in
+ * it. null = nobody was asked just before, or it may be said to Zad.
+ */
+export function moreForThem(said: string, last: string): string | null {
+  const [, who, you] = /^سألت ([^:\n]{2,60}): «(?:[^»\n]*\s)?(تقدر\S*) [^»\n]*»/.exec(last) ?? [];
+  const more = /^\s*و\s*(?=[يت])/u.exec(said), rest = more ? said.slice(more[0].length).trim() : "";
+  const verb = VERB.exec(plain(rest).split(" ")[0]);
+  if (!who || !verb || (last.match(/سألت /g) ?? []).length > 1 || forZad(rest)) return null;
+  const toHer = verb[3] === "ت";
+  if (toHer !== /^تقدر(?:ي|ين)$/.test(you) || (toHer && ZAD_DOES.test(verb[4]))) return null;
+  return `خلي ${who} ${rest}`;
 }
 
 /** The words before the orders without the money in hand, as they were typed. */
