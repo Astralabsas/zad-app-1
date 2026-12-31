@@ -10,7 +10,7 @@ export interface SaidRow { id: string; role: string; text: string; created_at: s
 const words = (list: string) => new RegExp(`(?:^| )[وفب]?(?:${list})(?= |$)`);
 const REMEMBER = words("فاكر|فاكره|فاكرين|فاكرني|متذكر|متذكره|تتذكر|تتذكرين|تذكر|تذكرين|do you remember|hatirliyor musun");
 const TALKED = words(
-  "قلتلك|قولتلك|قلتهولك|قلتهالك|قلت لك|قلت لكم|قلتلكم|حكيتلك|حكيت لك|كلمتك|اتكلمنا|تكلمنا|قايلك|قايللك|قايلهالك|قايل لك|" +
+  "قلتلك|قولتلك|قلتهولك|قلتهالك|قلت لك|قلت لكم|قلتلكم|حكيتلك|حكيت لك|كلمتك|اتكلمنا|تكلمنا|اتفقنا|متفقين|اتفقناش|قايلك|قايللك|قايلهالك|قايل لك|" +
     "بلغتك|خبرتك|سالتك|قلتلي|قولتلي|قلتيلي|قلت لي|قلتي لي|نصحتني|وعدتني|told you|you told me|you said|we talked",
 );
 const ASKS = words("ايه|ايش|وش|شو|شنو|مين|منو|فين|وين|امتي|متي|كام|كم|ليه|ليش|هل|انهي|انهو|اي|what|when|where|who|how|which|did");
@@ -29,7 +29,7 @@ const PERIOD: Array<[RegExp, number, number]> = [
 
 const STOP = new Set((
   "فاكر فاكره فاكرين فاكرني متذكر متذكره تتذكر تتذكرين تذكر تذكرين قلتلك قولتلك قلتهولك قلتهالك قلتلكم حكيتلك حكيت كلمتك " +
-  "اتكلمنا تكلمنا قايلك قايللك قايلهالك قايل بلغتك خبرتك سالتك قلتلي قولتلي قلتيلي قلتي نصحتني وعدتني قلت قولت قلنا كلام كلامي كلامنا " +
+  "اتكلمنا تكلمنا اتفقنا متفقين اتفقناش اتفق قايلك قايللك قايلهالك قايل بلغتك خبرتك سالتك قلتلي قولتلي قلتيلي قلتي نصحتني وعدتني قلت قولت قلنا كلام كلامي كلامنا " +
   "لك لكم لي ايه ايش وش شو شنو مين منو فين وين امتي متي كام كم ليه ليش هل انهي انهو اي لما يوم ان اني انك انه انها اللي الي " +
   "علي عليه عليها عن عنه عنها من منه منها في فيه فيها مع معاه بتاع بتاعت بتاعي بتاعتي حق حقي كان كانت كنت كنا هو هي انا انت انتي احنا " +
   "اسم اسمه اسمها رقم رقمه رقمها هم ده دي دا دول هذا هذي هذه ذا كده كذا يا زاد زادو طب طيب بس مش مو ما لا او و ولا قبل بعد كل حاجه حاجات شي شيء موضوع حكايه " +
@@ -56,8 +56,9 @@ export function topicStems(message: string, max = 5): string[] {
   return [...new Set(seen)].slice(0, max);
 }
 
-/** الكلام متخزن زي ما اتكتب، فالحرف اللي بيتكتب بأكتر من شكل بيبقى «_». */
-const pattern = (s: string): string => `%${s.replace(/[ايه]/g, "_")}%`;
+/** الكلام متخزن زي ما اتكتب، فالحرف اللي بيتكتب بأكتر من شكل بيبقى «_»، وأحرف البحث الخاصة بتتهرّب الأول. */
+export const pattern = (s: string): string =>
+  `%${s.replace(/[\\%_]/g, "\\$&").replace(/[ايه]/g, "_")}%`;
 
 const has = (text: string, s: string): boolean =>
   text.split(" ").some((w) => w === s || (s.length >= 4 ? w.includes(s) : stem(w) === s));
@@ -82,12 +83,21 @@ export function pickSaid(rows: SaidRow[], stems: string[], max = 6): SaidRow[] {
 
 const COLS = "id,role,text,created_at";
 
-async function rowsWith(sb: SupabaseClient, userId: string, stems: string[], each = 40): Promise<SaidRow[]> {
+async function rowsWith(sb: SupabaseClient, userId: string, stems: string[], each = 80): Promise<SaidRow[]> {
   // قراية لكل كلمة: قراية واحدة بـ«أو» كانت هتتملي بالكلمة اللي بتتقال كل يوم وتسيب النادرة.
-  const reads = await Promise.all(stems.map((s) =>
+  const queries = stems.map((s) =>
     sb.from("zad_chat_turns").select(COLS).eq("user_id", userId).ilike("text", pattern(s))
       .order("created_at", { ascending: false }).limit(each)
-  ));
+  );
+  // لو فيه كلمتين أو أكتر وكل واحدة لوحدها متكررة فوق limit، بحث مشترك بأول كلمتين بيجيب القديم من غير ضغط على القاعدة.
+  if (stems.length >= 2) {
+    queries.push(
+      sb.from("zad_chat_turns").select(COLS).eq("user_id", userId)
+        .ilike("text", pattern(stems[0])).ilike("text", pattern(stems[1]))
+        .order("created_at", { ascending: false }).limit(each),
+    );
+  }
+  const reads = await Promise.all(queries);
   const failed = reads.find((r) => r.error);
   if (failed) throw new Error(failed.error!.message);
   return reads.flatMap((r) => (r.data ?? []) as SaidRow[]);
