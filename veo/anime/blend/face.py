@@ -40,3 +40,8 @@ if __name__ == "__main__":
         im = Image.new("RGBA", (S, S), (150, 228, 200, 0)); cheeks(im)
         for s in (-1, 1): shut(im, s) if lid is None else eye(im, s, lid, 6, tiny); brow(im, s, drop)
         mouth(im, m); im.resize((N, N), Image.LANCZOS).save(f"{HERE}/art/face_{n}.png")
+    im = Image.new("RGBA", (360, 512), (238, 240, 232, 255)); d = ImageDraw.Draw(im); g = (92, 104, 118, 255); d.rectangle((30, 30, 190, 62), fill=g); d.rectangle((250, 30, 330, 100), outline=g, width=8)   # a household bill
+    for i in range(7): d.rectangle((30, 130 + i * 34, 210 - i % 3 * 28, 140 + i * 34), fill=(150, 160, 170, 255)); d.rectangle((270, 130 + i * 34, 330, 140 + i * 34), fill=(150, 160, 170, 255))
+    d.rectangle((30, 384, 330, 426), fill=(214, 74, 58, 255))
+    for i, w in enumerate((6, 3, 9, 4, 3, 8, 5, 3, 7, 4, 9, 3, 5)): d.rectangle((34 + i * 23, 446, 34 + i * 23 + w, 490), fill=g)
+    im.save(f"{HERE}/art/bill.png")

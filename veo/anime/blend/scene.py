@@ -81,15 +81,15 @@ grid("city", m, lambda u, v: Vector((-90 + 180 * u, D, -16 + 90 * v)), 2, 2, lam
 # ---------- camera
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); aim = bpy.data.objects.new("aim", None); col.objects.link(cam); col.objects.link(aim); sc.camera = cam
 c = cam.constraints.new("TRACK_TO"); c.target = aim; c.track_axis, c.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"; cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24
-for f, p, q, fov in ((1, (-1.95, 3.35, .42), (-.95, 6.2, 1.0), 46), (50, (-1.3, 3.6, .5), (-.88, 6.2, 1.05), 43), (58, (-1.25, 3.7, .5), (-.86, 6.2, 1.0), 42), (65, (-2.3, 1.5, .7), (.4, 8, 1.85), 58), (72, (-2.25, 1.55, .7), (.42, 8, 1.95), 57), (END, (-1.55, 1.35, .95), (.42, 8, 2.05), 55)):
+for f, p, q, fov in ((1, (-1.75, 1.35, .5), (-.62, 6.2, 1.42), 47), (40, (-1.3, 1.7, .5), (-.66, 6.2, 1.35), 45), (62, (-1.1, 2.15, .5), (-.72, 6.2, 1.25), 43), (63, (.75, .5, .55), (.22, 6.2, 1.75), 60), (72, (.7, .75, .55), (.26, 6.2, 1.85), 58), (END, (.35, .1, .8), (.3, 6.2, 2.0), 60)):
     key(cam, "location", f, p); key(aim, "location", f, q); cam.data.lens = 12 / math.tan(math.radians(fov / 2)); cam.data.keyframe_insert("lens", frame=f)
 for o in (cam, aim, cam.data):
     for fc in o.animation_data.action.fcurves:
-        for k in fc.keyframe_points: k.interpolation = "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
+        for k in fc.keyframe_points: k.interpolation = "CONSTANT" if k.co.x == 62 else "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
 for f in range(HIT, HIT + 18):   # shake dies out
     k = .1 * (1 - (f - HIT) / 18) ** 2; cam.delta_location = (0, 0, 0) if f == HIT + 17 else (random.uniform(-k, k), random.uniform(-k, k) * .5, random.uniform(-k, k)); cam.keyframe_insert("delta_location", frame=f)
 
-Z = (-.9, 6.2); C = (2.05, 10.7)
+CUT = FIRE + 1; Z = (-.9, 6.2); C = (2.05, 10.7); Z2 = (-.75, 5.7); C2 = (2.44, 8.16)
 # ---------- energy
 def energy(name, stops, strength, scale, cut=None, flow=.5):
     m, N, L, S = mat(name); tc = N("TexCoord"); mp = N("Mapping"); mp.inputs["Scale"].default_value = scale; L(tc.outputs["Object"], mp.inputs["Vector"]); nz = N("TexNoise", Detail=2.0, Scale=1.0); L(mp.outputs[0], nz.inputs["Vector"])
@@ -146,7 +146,7 @@ def fixn(o): b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals
 
 # Zado: front is -Y, feet on the ground
 FACE = {n: bpy.data.images.load(f"{ART}/face_{n}.png") for n in ("grit", "set", "shout", "blink")}
-SK = ("#57b79d", "#8fe3c5", "#b5f3dc", "#dcfff4"); skin = cel("skinz", *SK); skinf = cel("skinface", *SK, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
+SK = ("#3b9485", "#76d0b2", "#9fe9cd", "#d6fff2"); skin = cel("skinz", *SK, lit=.09); skinf = cel("skinface", *SK, lit=.09, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
 root = bpy.data.objects.new("zado", None); col.objects.link(root); root.rotation_mode = "XYZ"
 def part(name, v, f, *ms, ink=.013): o = fixn(smooth(obj(name, v, f, ms[0]))); [o.data.materials.append(x) for x in ms[1:]]; o.parent = root; return inked(o, ink) if ink else o
 nu, nv = 72, 48; v = []
@@ -184,7 +184,7 @@ stem = part("stem", *sweep(((0, 0, 1.76), (.01, 0, 1.9), (0, 0, 2.02)), (.036, .
 def leafverts(s, lift, sway):
     v = []
     for j in range(13):
-        t = j / 12; w = .15 * math.sin(math.pi * t ** .8) ** .8; bx, bz = s * .47 * t, lift * .5 * t - .3 * t * t + .1 * t
+        t = j / 12; w = .15 * math.sin(math.pi * t ** .8) ** .8; bx, bz = s * .4 * t, lift * .5 * t - .3 * t * t + .1 * t
         for i in range(7): u = i / 3 - 1; v.append((bx + sway * t, u * w * .55 - .03, 2.0 + bz + abs(u) * w * .5 + u * w * .72))
     return v
 lf = [(j * 7 + i, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7) for j in range(12) for i in range(6)]
@@ -193,13 +193,14 @@ for i, s in enumerate((-1, 1)):
     o = smooth(obj(f"leaf{i}", leafverts(s, .9, 0), lf, leaf)); o.data.materials.append(vein); o.parent = root; q = o.modifiers.new("thick", "SOLIDIFY"); q.thickness = .022; inked(o, .012); leaves.append(o)
     for p in o.data.polygons: p.material_index = 0
 # poses: frame, stands at, turns to, leans, squash, left hand, right hand, hand shape, face (hands in his own space; None = on the beam)
-POSES = [(1, (0, 0), 14, 4, .02, (-.86, -.36, .98), (.86, -.36, .98), "fist", "grit"), (24, (0, 0), 10, 7, .06, (-.92, -.3, .92), (.92, -.3, .92), "fist", "grit"),
+POSES = [(1, (0, 0), 14, 4, .02, (-.98, -.24, .9), (.98, -.24, .9), "fist", "grit"), (24, (0, 0), 10, 7, .06, (-1.02, -.18, .84), (1.02, -.18, .84), "fist", "grit"),
          (34, (0, 0), 4, 2, 0, (.02, -.92, 1.0), (.4, -.86, .84), "open", "set"), (50, (-.05, 0), -22, 5, .08, (.42, -.82, .84), (.72, -.6, .7), "open", "grit"), (58, (-.12, -.05), -32, 10, .16, (.5, -.76, .78), (.78, -.52, .64), "open", "blink"),
-         (FIRE, (.12, .12), 84, 14, -.12, None, None, "open", "shout"), (HIT, (0, 0), 82, 6, .03, None, None, "open", "shout"), (104, (-.3, -.3), 80, 9, .05, None, None, "open", "shout"), (END, (-.32, -.32), 78, 3, 0, None, None, "open", "grit")]
-A, B = Vector((-.05, 6.95, 1.02)), Vector((1.32, 9.55, 3.0)); AX = (B - A).normalized(); LEN = (B - A).length; ROT = AX.to_track_quat("Z", "Y")
+         (FIRE, (.1, .05), 74, 14, -.12, None, None, "open", "shout"), (HIT, (0, 0), 72, 6, .03, None, None, "open", "shout"), (104, (-.2, -.12), 70, 9, .05, None, None, "open", "shout"), (END, (-.22, -.14), 68, 3, 0, None, None, "open", "grit")]
+A, B = Vector((-.08, 6.2, 1.0)), Vector((1.45, 7.4, 2.55)); AX = (B - A).normalized(); LEN = (B - A).length; ROT = AX.to_track_quat("Z", "Y")
 def pose(f):
     q = f - (f - 1) % 2; k = max(i for i, p in enumerate(POSES) if p[0] <= q); a = POSES[k]; b = POSES[min(k + 1, len(POSES) - 1)]; t = (q - a[0]) / max(1, b[0] - a[0]); t = 1 if b is a else (t ** 3 if b[0] == FIRE else t * t * (3 - 2 * t)); mix = lambda x, y: x + (y - x) * t; R = random.Random(q)
-    if b[0] == FIRE and t < .5: t = 0
+    if b[0] == FIRE: t = 0
+    Z = globals()["Z"] if q < CUT else Z2
     sh = (.004 + .016 * min(1, q / FIRE)) * (1 if q < FIRE else .8); sq = mix(a[4], b[4]) + .014 * math.sin(q * .5)
     root.location = (Z[0] + mix(a[1][0], b[1][0]) + R.uniform(-sh, sh), Z[1] + mix(a[1][1], b[1][1]), 0); root.rotation_euler = (math.radians(mix(a[3], b[3])), 0, math.radians(mix(a[2], b[2]))); root.scale = (1 + sq * .6, 1 + sq * .6, 1 - sq)
     M = __import__("mathutils").Matrix.LocRotScale(root.location, root.rotation_euler, root.scale).inverted(); kind = b[7] if t > .5 else a[7]; face = b[8] if t > .5 else a[8]
@@ -211,7 +212,7 @@ def pose(f):
         for kk in ("fist", "open"): hands[kk, i].hide_render = kk != kind
         o = hands[kind, i]; o.location = h
         d = (h - mid).normalized() if kind == "fist" else ((M.to_3x3() @ AX).normalized() if a[5 + i] is None else Vector((s * -.5, -.75, .35)).normalized())
-        if kind == "fist": d = (d * .4 + Vector((-s * .35, -.5, .75))).normalized()
+        if kind == "fist": d = Vector((-s * .25, -1, .22)).normalized()
         o.rotation_quaternion = d.to_track_quat("-Y", "Z")
         if kind == "open" and a[5 + i] is None: o.rotation_quaternion = (d.lerp(Vector((0, 0, 1)), .62)).normalized().to_track_quat("-Y", "Z")
         fx = s * (.42 + sq * .5 + (.06 if q >= FIRE else 0)); fy = -.06 + (s * -.2 if q >= FIRE else 0); reshape(leg[i], sweep(((s * .3, 0, .52), (s * .39, fy / 2, .32), (fx, fy, .13)), (.25, .19))[0]); foot[i].location = (fx * 1.03, fy - .07, .13)
@@ -219,10 +220,12 @@ def pose(f):
 
 # the colossus: every stone is its own convex block cut from a box, over a core of lava
 from mathutils import Matrix
-rock3 = [cel(f"stone{i}", *c, None or "#ff9a5a", hi=.6, lo=.1, vary=.55, lit=.3) for i, c in enumerate((("#5e2119", "#a5402a", "#c95a38"), ("#54201a", "#973a28", "#bd5234"), ("#6a271b", "#b34a2d", "#d76a41")))]; edge = cel("edge", "#7c3020", "#d9704a", "#f39a68", "#ffc08c", vary=.2)
-fissure = energy("fissure", ((0, "#e0480f"), (.42, "#ff8a1e"), (.56, "#ffd45c"), (.66, "#fff4c0")), 1.25, (1.1, 1.1, 1.1), flow=.012); black, glow = mat("black"), mat("eyeglow")
+rock3 = [cel(f"stone{i}", *c, None or "#ff9a5a", hi=.6, lo=.1, vary=.55, lit=.3) for i, c in enumerate((("#3d1512", "#85301f", "#a9452a"), ("#351312", "#762a1e", "#9a3d27"), ("#451a14", "#933722", "#b85030")))]; edge = cel("edge", "#5a2118", "#b5553a", "#dc8052", "#ffb07a", vary=.2)
+fissure, N, L, S = mat("fissure"); tc = N("TexCoord"); vo = N("TexVoronoi", feature="DISTANCE_TO_EDGE", Scale=1.7); L(tc.outputs["Object"], vo.inputs["Vector"]); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; [e.new(.5) for _ in range(3)]
+for k, p, h in zip(e, (0, .05, .11, .17, .24), ("#fff0b0", "#ffc043", "#ff7a1a", "#a5300f", "#4a1710")): k.position = p; k.color = lin(h)
+L(vo.outputs[0], cr.inputs[0]); em = N("Emission", Strength=1.3); L(cr.outputs[0], em.inputs[0]); L(em.outputs[0], S); black, glow = mat("black"), mat("eyeglow")
 for (m, N, L, S), h, e in ((black, "#1a0b08", 1), (glow, "#ffb02e", 1.7)): L(N("Emission", Color=lin(h), Strength=e).outputs[0], S)
-black, glow = black[0], glow[0]; GROUP = {}; G0 = Matrix.Translation((C[0], C[1], 0)) @ Matrix.Rotation(math.radians(-26), 4, "Z")
+black, glow = black[0], glow[0]; GROUP = {}; G2 = Matrix.Translation((C2[0], C2[1], 0)) @ Matrix.Rotation(math.radians(-52), 4, "Z"); G0 = Matrix.Translation((C[0], C[1], 0)) @ Matrix.Rotation(math.radians(-26), 4, "Z")
 def box(name, lo, hi, m, grp):
     x, y, z = zip(lo, hi); o = fixn(obj(name, [(a, b, c) for a in x for b in y for c in z], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m)); GROUP[o.name] = (grp, Vector((0, 0, 0))); return o
 cells = []
@@ -247,7 +250,7 @@ for s in (-1, 1):
     g = f"arm{s}"; x = s * 2.2; stones(g, (x - .4, -.5, 2.6), (x + .4, .45, 4.1), 6, .03); stones(g, (x - .5, -.75, 1.65), (x + .5, .45, 2.62), 7, .03); box(f"armcore{s}", (x - .3, -.36, 1.85), (x + .3, .34, 4.0), fissure, g)
     box(f"socket{s}", (s * .82 - .24, -1.34, 3.2), (s * .82 + .24, -1.0, 4.35), black, "body"); box(f"eye{s}", (s * .82 - .1, -1.37, 3.36), (s * .82 + .1, -1.2, 4.2), glow, "body")
 def colossus(q):   # breathes, lifts the near fist to strike, then is thrown back by the hit
-    w = max(0, min(1, (q - 14) / 44)); w = w * w * (3 - 2 * w); h = max(0, q - HIT); k = 1 - math.exp(-h / 7) if h else 0; back = Matrix.Translation((.25 * k, .8 * k, 0)) @ Matrix.Rotation(math.radians(-9 * k), 4, "X"); br = Matrix.Translation((0, 0, .025 * math.sin(q * .2))) if not h else Matrix(); g = {"body": Matrix.Translation((.8 * k * .5, .8 * k, 0)) @ G0 @ Matrix.Rotation(math.radians(9 * k - 4 * w * (1 - k)), 4, "X").inverted() @ br}
+    w = max(0, min(1, (q - 14) / 44)); w = w * w * (3 - 2 * w); h = max(0, q - HIT); k = 1 - math.exp(-h / 7) if h else 0; br = Matrix.Translation((0, 0, .025 * math.sin(q * .2))) if not h else Matrix(); g = {"body": Matrix.Translation((.7 * k, .55 * k, 0)) @ (G0 if q < CUT else G2) @ Matrix.Rotation(math.radians(9 * k - 4 * w * (1 - k)), 4, "X").inverted() @ br}
     for s, up in ((-1, 118), (1, 14)): p = Matrix.Translation((s * 2.2, 0, 3.8)); g[f"arm{s}"] = g["body"] @ p @ Matrix.Rotation(math.radians(-up * w * (1 - .55 * k)), 4, "X") @ Matrix.Rotation(math.radians(s * -14 * k), 4, "Y") @ p.inverted()
     return g
 bpy.ops.object.select_all(action="DESELECT")
@@ -288,7 +291,7 @@ for n, at in (("flash", A), ("bang", B - AX * .3)): o = obj(n, star(1, 1, 0), [(
 def powers(f):
     q = f - (f - 1) % 2
     if q > FIRE: reshape(beam, beamverts(q)); [reshape(o, ribverts(i, q)) for i, o in enumerate(ribs)]
-    held = q < FIRE; ball.hide_render = q < 30; g = max(0, min(1, (q - 30) / 28)); r = (.05 + .2 * g + .02 * math.sin(q * 1.9)) if held else .24 * (1 if q < 108 else max(.02, (END - q) / 12)) * (1 + .1 * math.sin(q * 2.3)); ball.scale = (r,) * 3
+    held = q < FIRE; ball.hide_render = q < 30; g = max(0, min(1, (q - 30) / 28)); r = (.04 + .13 * g + .012 * math.sin(q * 1.9)) if held else .24 * (1 if q < 108 else max(.02, (END - q) / 12)) * (1 + .1 * math.sin(q * 2.3)); ball.scale = (r,) * 3
     k = "open"; ball.location = root.matrix_basis @ ((hands[k, 0].location + hands[k, 1].location) / 2 + Vector((-.08, -.2, .04))) if held else A
     fl, ba = stars; fl.hide_render = not (FIRE <= q < FIRE + 5 or 32 <= q < FIRE); fl.location = ball.location; reshape(fl, star(q, .75 if q >= FIRE else r * 1.7, 3)); u = q - HIT; ba.hide_render = u < 0 or u > 34; reshape(ba, star(q, 1.75 * math.exp(-u / 9) + .45 if u >= 0 else .1, 9))
 ringm = energy("ringm", ((0, "#4fe3c6"), (.55, "#c8fff0")), .95, (1.5, 1.5, 1.5), .36)
@@ -301,7 +304,7 @@ for i in range(3):   # rings run down the beam
         p = ((f - FIRE) * .035 + i / 3) % 1; s = (.35 + .75 * p) * (1 if f < 106 else max(.01, (END - f) / 14)); key(o, "location", f, A + AX * LEN * p); key(o, "scale", f, (s, s, s))
     step(o)
 for i in range(3):   # charge: rings close in on Zado along the floor
-    o = torus(f"charge{i}", 1, .012, ringm); show(o, 1, FIRE)
+    o = torus(f"charge{i}", 1, .012, ringm); show(o, 1, CUT)
     for f in range(1, FIRE, 2): p = (f / 22 + i / 3) % 1; s = 2.3 - 1.35 * p; key(o, "location", f, (Z[0], Z[1], .04 + .12 * p * p)); key(o, "scale", f, (s, s, s * .8))
     step(o)
 fire = energy("fire", ((0, "#ff7a1c"), (.5, "#ffc65a"), (.58, "#fff3c4")), 1.5, (2, 2, 2), .36)
@@ -323,16 +326,16 @@ def loose(o, t0, p, v, spin):   # carried for three frames, then Bullet takes ov
         for kp in fc.keyframe_points:
             if t0 <= kp.co.x and fc.data_path in ("location", "rotation_quaternion"): kp.interpolation = "LINEAR"
 for i in range(26):
-    o = solid(f"rock{i}", random.uniform(.03, .1), grey, .35); t0 = FIRE if i < 13 else HIT; p = Vector((Z[0] + random.uniform(-1, 1), Z[1] + random.uniform(.2, 1.3), .1)) if i < 13 else Vector((random.uniform(.2, 2.4), random.uniform(8, 9.3), .1)); show(o, t0); loose(o, t0, p, Vector((random.uniform(-2, 1.2), random.uniform(-1.4, 1.4), random.uniform(1.6, 4.4))), Vector((1, 2, 1)))
+    o = solid(f"rock{i}", random.uniform(.03, .1), grey, .35); t0 = FIRE if i < 13 else HIT; p = Vector((Z2[0] + random.uniform(-1, 1), Z2[1] + random.uniform(.2, 1.3), .1)) if i < 13 else Vector((random.uniform(0, 2), random.uniform(6, 7), .1)); show(o, t0); loose(o, t0, p, Vector((random.uniform(-2, 1.2), random.uniform(-1.4, 1.4), random.uniform(1.6, 4.4))), Vector((1, 2, 1)))
 g = colossus(HIT + 1); freed = []
 for o in cells:
     grp, c0 = GROUP[o.name]; M = g[grp] @ Matrix.Translation(c0); p = M.translation; d = (p - (B + AX * .5)); far = d.length
-    if far > 2.15 or (grp != "body"): continue
+    if far > 1.85 or (grp != "body"): continue
     t0 = HIT + int(far * 2.2) // 2 * 2; M = colossus(t0)[grp] @ Matrix.Translation(c0); o.rotation_quaternion = M.to_quaternion()
     for fc in o.animation_data.action.fcurves:
         for kp in reversed(fc.keyframe_points[:]):
             if kp.co.x >= t0: fc.keyframe_points.remove(kp)
-    loose(o, t0, M.translation.copy(), d.normalized() * random.uniform(3, 6) + Vector((random.uniform(-1.6, .6), random.uniform(-5, -2), random.uniform(1, 4.5))), Vector(random.uniform(-7, 7) for _ in range(3))); freed.append((o, M.translation.copy()))
+    loose(o, t0, M.translation.copy(), d.normalized() * random.uniform(3, 6) + Vector((random.uniform(-1.6, 1.2), random.uniform(-3, .4), random.uniform(1, 4.5))), Vector(random.uniform(-7, 7) for _ in range(3))); freed.append((o, M.translation.copy()))
 puff = [toon("puffh", "#ffb347", .9), toon("puffs", "#6a4a48", .6)]
 for i in range(20):   # smoke balls burst, slow down, shrink
     d = Vector((random.uniform(-1, 1), random.uniform(-.9, .1), random.uniform(-.5, 1))).normalized(); t0 = HIT + (i % 5) * 2; o = solid(f"puff{i}", 1, puff[i % 3 != 0], .3, 3, .035); show(o, t0, t0 + 34); R = random.uniform(.3, .7) * (.7 if i % 3 == 0 else 1); bpy.ops.object.shade_smooth()
@@ -340,10 +343,10 @@ for i in range(20):   # smoke balls burst, slow down, shrink
     step(o)
 
 # ---------- bills in the wind
-pm, N, L, S = mat("paper"); tc = N("TexCoord"); w = N("TexWave", Scale=3.2, bands_direction="Y"); L(tc.outputs["UV"], w.inputs["Vector"]); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; e[0].color = lin("#8d97a3"); e[1].position = .2; e[1].color = lin("#eef0ea"); L(w.outputs[0], cr.inputs[0]); em = N("Emission", Strength=.55); d = N("BsdfDiffuse"); L(cr.outputs[0], em.inputs[0]); L(cr.outputs[0], d.inputs[0]); a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); L(a.outputs[0], S)
+pm, N, L, S = mat("paper"); cr = N("TexImage", image=img("bill")[0]); em = N("Emission", Strength=.55); d = N("BsdfDiffuse"); L(cr.outputs[0], em.inputs[0]); L(cr.outputs[0], d.inputs[0]); a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); L(a.outputs[0], S)
 for i in range(34):
     v = [(-.09 + .06 * a, -.13 + .13 * b, .035 * math.sin(a * 1.4 + b)) for b in range(3) for a in range(4)]; o = obj(f"bill{i}", v, [(b * 4 + a, b * 4 + a + 1, b * 4 + a + 5, b * 4 + a + 4) for b in range(2) for a in range(3)], pm, [(a / 3, b / 2) for b in range(3) for a in range(4)])
-    p = Vector((random.uniform(-4, 3.5), random.uniform(3.6, 11), random.uniform(.3, 4.2))); sp = [random.uniform(-.25, .25) for _ in range(3)]
+    p = Vector((random.uniform(-4, 3.5), random.uniform(4.6, 11), random.uniform(.3, 4.2))); sp = [random.uniform(-.25, .25) for _ in range(3)]
     for f in range(1, END + 1, 2):
         g = 0 if f < HIT else 2.4 * (1 - math.exp(-(f - HIT) / 9)); away = (p - B); away.z *= .4; away = away.normalized(); key(o, "location", f, p + Vector((-.012 * f, 0, .22 * math.sin(f * .07 + i))) + away * g); key(o, "rotation_euler", f, tuple(i + s * f * (1.6 if f > HIT else 1) for s in sp))
     step(o)
@@ -351,8 +354,8 @@ for i in range(34):
 # ---------- sparks lifting off the floor while he charges, and mist with light in it
 sm = energy("spark", ((0, "#7dffe0"), (.5, "#e4fff8")), 1.0, (1, 1, 1))
 for i in range(46):
-    a, q, s = random.uniform(0, 6.28), random.uniform(.5, 1.9), random.uniform(.008, .02); o = obj(f"spark{i}", [(0, 0, -s * 5), (s, 0, 0), (0, 0, s * 5), (-s, 0, 0)], [(0, 1, 2, 3)], sm); c = o.constraints.new("LOCKED_TRACK"); c.target = cam; c.track_axis, c.lock_axis = "TRACK_NEGATIVE_Y", "LOCK_Z"; show(o, 1, FIRE + 6)
-    for f in range(1, FIRE + 7, 2): u = (f * random.uniform(.028, .03) + i / 46) % 1; key(o, "location", f, (Z[0] + math.cos(a) * q * (1 - .4 * u), Z[1] + math.sin(a) * q * .7, 2.6 * u)); key(o, "scale", f, (1 - u * .7,) * 3)
+    a, q, s = random.uniform(0, 6.28), random.uniform(.5, 1.9), random.uniform(.008, .02); o = obj(f"spark{i}", [(0, 0, -s * 5), (s, 0, 0), (0, 0, s * 5), (-s, 0, 0)], [(0, 1, 2, 3)], sm); c = o.constraints.new("LOCKED_TRACK"); c.target = cam; c.track_axis, c.lock_axis = "TRACK_NEGATIVE_Y", "LOCK_Z"; show(o, 1, CUT)
+    for f in range(1, CUT + 1, 2): u = (f * random.uniform(.028, .03) + i / 46) % 1; key(o, "location", f, (Z[0] + math.cos(a) * q * (1 - .4 * u), Z[1] + math.sin(a) * q * .7, 2.6 * u)); key(o, "scale", f, (1 - u * .7,) * 3)
     step(o)
 def mist(i, y, h, colour, k):
     m, N, L, S = mat(f"mist{i}"); tc = N("TexCoord"); mp = N("Mapping"); L(tc.outputs["Object"], mp.inputs[0]); mp.inputs["Scale"].default_value = (.35, 1, .8); nz = N("TexNoise", Detail=4.0, Scale=1.0); L(mp.outputs[0], nz.inputs["Vector"]); sx = N("SeparateXYZ"); L(tc.outputs["UV"], sx.inputs[0])
@@ -379,7 +382,8 @@ def lamp(name, kind, loc, colour, size, keys):
     if kind == "SUN": step(d)
     return o
 flick = lambda a, b, e: [(f, e * random.uniform(.75, 1.2)) for f in range(a, b, 2)]
-lamp("aura", "POINT", (Z[0], Z[1] - .7, .9), "#4dffd0", .3, [(1, 20), (30, 60), (50, 110), (61, 190), (64, 120), (END, 90)])
+au = lamp("aura", "POINT", (Z[0], Z[1] - .7, .9), "#4dffd0", .3, [(1, 20), (30, 60), (50, 110), (61, 190), (64, 120), (END, 90)])
+key(au, "location", 1, (Z[0], Z[1] - .7, .9)); key(au, "location", CUT, A + Vector((0, -.6, .2))); step(au)
 lamp("beam", "POINT", A.lerp(B, .45) + Vector((0, -.5, .3)), "#5dffd8", .4, [(1, 0), (FIRE, 0)] + flick(FIRE + 1, 106, 230) + [(END, 20)])
 lamp("burst", "POINT", B - AX * .7, "#ff9440", .4, [(1, 0), (HIT - 1, 0), (HIT, 2200), (HIT + 6, 900), (HIT + 30, 300), (END, 120)])
 lamp("bolt", "SUN", (0, 0, 9), "#cfe4ff", (.9, .35, .2), [(1, .25), (17, 5), (19, .6), (21, 3.4), (23, .25), (FIRE - 6, 4.5), (FIRE - 4, .25), (98, 4), (100, .4), (102, 2.4), (104, .25)])
