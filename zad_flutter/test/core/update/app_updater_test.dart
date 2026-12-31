@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:zad/core/update/app_updater.dart';
@@ -8,17 +10,20 @@ class _Play implements PlayUpdates {
     this.priority = 0,
     this.installStatus = InstallStatus.unknown,
     this.error,
+    this.gate,
   });
 
   final UpdateAvailability availability;
   final int priority;
-  final InstallStatus installStatus;
+  InstallStatus installStatus;
   final Exception? error;
+  final Completer<void>? gate;
   final List<String> calls = <String>[];
 
   @override
   Future<AppUpdateInfo> check() async {
     calls.add('check');
+    if (gate case final Completer<void> g) await g.future;
     if (error case final Exception e) throw e;
     return AppUpdateInfo(
       updateAvailability: availability,
@@ -100,5 +105,41 @@ void main() {
     await updater.check();
     await updater.check();
     expect(play.calls, <String>['check', 'immediate']);
+  });
+
+  test('short absence does not trigger a second check', () async {
+    final play = _Play();
+    final updater = AppUpdater(play);
+    await updater.check();
+    await updater.onResume(away: const Duration(minutes: 29));
+    expect(play.calls, <String>['check', 'flexible']);
+  });
+
+  test('30 minutes away checks again', () async {
+    final play = _Play();
+    final updater = AppUpdater(play);
+    await updater.check();
+    await updater.onResume(away: AppUpdater.minAbsence);
+    expect(play.calls, <String>['check', 'flexible', 'check', 'flexible']);
+  });
+
+  test('a downloaded update installs on a long resume', () async {
+    final play = _Play();
+    final updater = AppUpdater(play);
+    await updater.check();
+    play.installStatus = InstallStatus.downloaded;
+    await updater.onResume(away: AppUpdater.minAbsence);
+    expect(play.calls, <String>['check', 'flexible', 'check', 'complete']);
+  });
+
+  test('two overlapping calls run only one check', () async {
+    final gate = Completer<void>();
+    final play = _Play(gate: gate);
+    final updater = AppUpdater(play);
+    final first = updater.check();
+    final second = updater.onResume(away: AppUpdater.minAbsence);
+    gate.complete();
+    await Future.wait<void>(<Future<void>>[first, second]);
+    expect(play.calls, <String>['check', 'flexible']);
   });
 }

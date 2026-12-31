@@ -65,6 +65,7 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
   late final GlobalKey<NavigatorState> _navigator = ref.read(
     rootNavigatorProvider,
   );
+  DateTime? _pausedAt;
 
   @override
   void initState() {
@@ -107,6 +108,23 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _pausedAt = ref.read(nowProvider)();
+    } else if (state == AppLifecycleState.resumed) {
+      final pausedAt = _pausedAt;
+      _pausedAt = null;
+      if (pausedAt != null) {
+        unawaited(
+          ref
+              .read(appUpdaterProvider)
+              .onResume(away: ref.read(nowProvider)().difference(pausedAt)),
+        );
+      }
+    }
   }
 
   bool get _systemIsDark =>
