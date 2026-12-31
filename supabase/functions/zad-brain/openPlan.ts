@@ -9,7 +9,7 @@ import { productFamilyOf } from "../_shared/productKind.ts";
 import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import type { AskRow } from "./execAgentAsk.ts";
 import { about, agree, joinNames, plain, repliesOn, sameMatter, verdictOf } from "./familyQuestion.ts";
-import { medical, standing } from "./familyWork.ts";
+import { AT_A_TIME, medical, standing, workSaid } from "./familyWork.ts";
 import { openNotes } from "./homeMatter.ts";
 import { oneTrip, tripLine } from "./oneTrip.ts";
 
@@ -127,7 +127,11 @@ export async function loadPlan(
     // Done by somebody else, or taken over by a later question.
     if (!now.left.some((l) => same.some((r) => r.id === l.row))) continue;
     const people = repliesOn(same, m.payload.question ?? "");
-    const yes = people.filter((p) => p.answer && verdictOf(p.answer) === "yes"), no = people.filter((p) => p.answer && !yes.includes(p));
+    const isYes = (ans: string) => {
+      const v = verdictOf(ans);
+      return v === "yes" || (v === null && workSaid(ans).some((s) => s.kind === "next" && AT_A_TIME(s.text)));
+    };
+    const yes = people.filter((p) => p.answer && isYes(p.answer)), no = people.filter((p) => p.answer && !yes.includes(p));
     const waiting = people.filter((p) => !p.answer).map((p) => p.name);
     const words = [...yes, ...no].map((p) => `${p.name} «${p.answer}»`);
     const line = `${q(m.payload.question ?? "")}: ${[...words, ...(waiting.length ? [`مستنيين رد ${joinNames(waiting)}`] : [])].join("، ")}`;
@@ -141,6 +145,12 @@ export async function loadPlan(
   for (const l of now.left) {
     const r = mine.find((r) => r.id === l.row), who = r?.payload.to_alias ?? "فرد من البيت";
     if (!r?.payload.notes?.length) continue;
+    const rNext = r.payload.notes.findLast((n) => n.by === r.to_user_id && n.next && now.next.some((x) => x.text === n.next))?.next;
+    const rLeft = now.left.filter((x) => x.row === l.row && !x.own && x.state !== "no");
+    if (
+      rNext && !l.own && l.state !== "no" && !quiet(r) &&
+      (about(l.part).some((w) => about(rNext).some((nw) => agree(w, nw))) || rLeft.length === 1)
+    ) continue;
     if (l.own) out.set.push(`${q(l.part)}: عليك`);
     else if (l.state === "no") (medical(l.part) ? out.now : out.left).push(`${q(l.part)}: محتاج حد تاني${medical(l.part) ? " دلوقتي، ومايتأجلش" : ""}`);
     else if (quiet(r)) out.left.push(`${q(l.part)}: ${who}، حصل؟`);
@@ -219,7 +229,7 @@ export function planText(ask: PlanAsk, plan: OpenPlan, today: string): string | 
   const cash = moneyLine(plan, ask.money);
   const text = [
     ...head, ...block("خد بالك:", plan.now), ...(later ? [] : block("خلص:", plan.done)), ...block("مترتب:", plan.set), ...block("لسه فاضل:", plan.left),
-    ...(!plan.left.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []), ...(plan.trip && !later && !ask.money ? [plan.trip] : []),
+    ...(!plan.left.length && !plan.set.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []), ...(plan.trip && !later && !ask.money ? [plan.trip] : []),
   ];
   return text.join("\n");
 }

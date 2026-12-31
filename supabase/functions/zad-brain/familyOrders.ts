@@ -18,6 +18,10 @@ export interface FamilyOrders {
   whole: boolean;
   /** True when the orders came from a who-has-what statement («سعد عليه … وفيصل عليه …») rather than an explicit ask/tell/imperative. */
   statement?: boolean;
+  /** Preamble before the first order. */
+  around?: string;
+  /** True when something after an order belongs to Zad or is a non-reminder negation. */
+  more?: boolean;
 }
 
 /** «شوف/كلم/خلي/فكر فهد …», with no «ل» before the name; «دز حق دلال». */
@@ -50,6 +54,10 @@ const STATEMENT_BLOCK = has("كان|كانت|كانوا|كنت|امس|امبار
 const HABITUAL = /(?:^|\s)(?:كل يوم|كل اسبوع|دايما|دائما|عاده|يوميا)(?=\s|$)/;
 const ON_ME = is("عليه|عليها|عليهم");
 const NEG = is("لا|ما|مش|مو");
+const REMIND_NEG = is("لا|ما");
+const FORGET_VERB = /^تنس(?:ي|ين|وا|ون|اش|يش|وش)?$/;
+const DONT_FORGET = /^(?:ما|م)تنس(?:ي|اش|يش|وش)$/;
+const KIN_POSS = /^([وفبكل]?(?:جدت|عمت|خالت|والدت|زوجت|أخت|اخت|بنت|مرات|أبو|ابو|أخو|اخو|والد|ابن|جوز|زوج|عيال|ولاد|أم|ام))(ها|ه|هم)$/u;
 const NOT_CHORE = is("(?:ال)?(?:دين|قسط|فلوس|سلف|امتحان|اختبار|مخالفه|قضيه|قرض|حراره|سخونه|تعب|ضغط|سكر|ميعاد|موعد|حق|غالي|صعب|تقيل|كتير|شغل|زحمه)");
 const TAKES_OBJ = is("[وف]?[هحب]?[يتن]?(?:ودي|وصل|اخد|اخذ|جيب|ييب|زور|قابل|ساعد|شوف|كلم|ستلم|سلم|خلي|عطي|ادي|جلس|قعد)(?:ها|هم|ه)?|مع|عند|ويا");
 const POLITE_ONE = is("تكفي|تكفين|بالله|لاهنت|لاهنتي|معلش");
@@ -105,7 +113,7 @@ export function words(body: readonly Token[], several: boolean, wish: boolean, b
   const can = known?.[4] === "قدر";
   const mine = known?.[3] ?? (woman ? "ت" : "ي");
   const out = [...when.map((x) => x.raw), toYou(first, woman, gulf)];
-  let goes = !known || GOES.test(known[4]), other: string | null = null, sub = false;
+  let goes = !known || GOES.test(known[4]), other: string | null = null, sub = false, seenPerson = false;
   for (let j = i + 1; j < body.length; j++) {
     const x = body[j], v = VERB.exec(x.word);
     if (/^وه[وي]$/.test(x.word) && other === null) { // «وهو جاي»
@@ -124,7 +132,20 @@ export function words(body: readonly Token[], several: boolean, wish: boolean, b
         continue;
       }
       other = v[3];
-    } else if (personAt(body, j, book, false, true)) goes = false;
+    } else if (personAt(body, j, book, false, true)) {
+      goes = false;
+      seenPerson = true;
+    } else if (!seenPerson && other === null) {
+      const core = /^([\p{L}]+)([^\p{L}]*)$/u.exec(x.raw);
+      const km = core && KIN_POSS.exec(core[1]);
+      const expect = several ? "هم" : woman ? "ها" : "ه";
+      if (km && km[2] === expect && !(/(?:^|[وفبكل])[أا]م$/.test(km[1]) && km[2] === "ه")) {
+        out.push(`${km[1]}${several ? "كم" : "ك"}${core[2]}`);
+        seenPerson = true;
+        goes = false;
+        continue;
+      }
+    }
     out.push(x.raw);
   }
   const you = several ? (gulf ? "تقدرون" : "تقدروا") : woman ? (gulf ? "تقدرين" : "تقدري") : "تقدر";
@@ -149,7 +170,7 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
   const t = tokens(said.replace(THEN_TELL_ME, ""));
   const plainAll = plain(said);
   const statementBlocked = STATEMENT_BLOCK.test(plainAll) || HABITUAL.test(plainAll) || PRIVATE.test(plainAll) || sensitiveTopic(said);
-  type Mode = "explicit" | "on" | "stmt_verb" | "imp";
+  type Mode = "explicit" | "on" | "stmt_verb" | "imp" | "remind";
   interface Found { at: number; from: number; to: Person[]; group: string | null; wish: boolean; mode: Mode; fem?: boolean; plural?: boolean; impWord?: string }
   const found: Found[] = [];
   for (let i = 0; i < t.length; i++) {
@@ -216,6 +237,25 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
         i = impAt;
         continue;
       }
+      // «وسعد لا تنسى اللحم والخضار» / «كريم ماتنساش العيش»
+      const remNext = t[impAt + 1]?.word ?? "";
+      const twoWordRem = REMIND_NEG.test(impW) && FORGET_VERB.test(remNext);
+      const oneWordRem = DONT_FORGET.test(impW);
+      if (twoWordRem || oneWordRem) {
+        const bodyStart = twoWordRem ? impAt + 2 : impAt + 1;
+        const verbTok = t[twoWordRem ? impAt + 1 : impAt];
+        const rawVerb = verbTok.raw.replace(/[^\p{L}]+$/gu, "");
+        if (t[bodyStart]?.word) {
+          const plural = /(?:وا|ون|وش)$/.test(verbTok.word);
+          const fem = !plural && (politeFem || /(?:ي|ين|يش)$/.test(rawVerb));
+          found.push({
+            at: i, from: bodyStart, to: [person.person], group: null, wish: false,
+            mode: "remind", fem, plural,
+          });
+          i = bodyStart - 1;
+          continue;
+        }
+      }
       // «نورة تجلس مع جدتها…»: bare present verb (no و/ف prefix, no ه/ح/ب future prefix).
       // A person right after «تودي/يودي/مع…» is the object of the clause before it, not a new order.
       const startsClause = found.length === 0 || w.startsWith("و") || /[،,.:؛!]\s*$/.test(t[i - 1]?.raw ?? "");
@@ -244,8 +284,9 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
   const ends = (x: Token) => /[.!\n]$/.test(x.raw);
   // «… وسجل ٥٠ جنيه قهوة»: from there on it is said to Zad, not to them.
   const toZad = ({ word }: Token) => [word, word.replace(/لي$/, "")].some((w) => ZAD_VERB.test(w) || (w.startsWith("و") && LEADS_WITH_ORDER.test(w.slice(1))));
-  const msgSecondPerson = found.some((f) => f.mode === "imp" || (f.mode === "stmt_verb" && is2ndFem(VERB.exec(t[f.from]?.word ?? ""))));
+  const msgSecondPerson = found.some((f) => f.mode === "imp" || f.mode === "remind" || (f.mode === "stmt_verb" && is2ndFem(VERB.exec(t[f.from]?.word ?? ""))));
   const orders: FamilyAsk[] = [], around: Token[][] = [t.slice(0, found[0].at)];
+  const aroundText = rawOf(around[0]).trim();
   let more = false;
   for (const [k, o] of found.entries()) {
     const part = t.slice(o.from, found[k + 1]?.at), last = part.findIndex(ends), own = part.findIndex(toZad);
@@ -260,7 +301,7 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
     more ||= own >= 0 || negRem >= 0;
     while (body.length && is("و|كمان|برضه|برضو").test(body.at(-1)!.word)) body.pop();
     const several = !!o.group || o.to.length > 1;
-    let text: string | null = null;
+    let text: string | null = null, reminder = false, aboutText: string | undefined;
     if (o.mode === "on") {
       if (about(rawOf(body)).length >= 1) {
         const prefix = o.plural ? "عليكم" : o.fem && !gulf ? "عليكي" : "عليك";
@@ -272,6 +313,20 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
         const verb = o.fem ? (gulf ? forms[2] : forms[1]) : forms[0];
         const you = o.fem ? (gulf ? "تقدرين" : "تقدري") : "تقدر";
         text = asked(`${you} ${verb} ${rawOf(body)}`);
+      }
+    } else if (o.mode === "remind") {
+      if (about(rawOf(body)).length >= 1) {
+        const plural = several || !!o.plural;
+        const clauseSecondPerson = true;
+        if (VERB.exec(body[0].word)) {
+          text = words(body, plural, false, book, gulf, clauseSecondPerson);
+        } else {
+          const verb = plural ? (gulf ? "تجيبون" : "تجيبوا") : o.fem ? (gulf ? IMP_TO_YOU.جب[2] : IMP_TO_YOU.جب[1]) : IMP_TO_YOU.جب[0];
+          const you = plural ? (gulf ? "تقدرون" : "تقدروا") : o.fem ? (gulf ? "تقدرين" : "تقدري") : "تقدر";
+          text = asked(`${you} ${verb} ${rawOf(body)}`);
+        }
+        reminder = true;
+        aboutText = rawOf(body);
       }
     } else {
       const clauseSecondPerson = msgSecondPerson || (o.at > 0 && t[o.at - 1]?.word === "يا") || body.some((x) => /^(?:انت|انتي|معك|عندك|عليك|لك)$/.test(x.word));
@@ -289,12 +344,15 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
       if (!context && barePronoun) return null;
       if (context) around[0] = [];
     }
-    orders.push({ to: o.to, group: o.group, text: context ? `${context}، ${text}` : text });
+    orders.push({
+      to: o.to, group: o.group, text: context ? `${context}، ${text}` : text,
+      ...(reminder ? { reminder: true, about: aboutText } : {}),
+    });
   }
   const rest = around.map((c) => plain(rawOf(c)).replace(IN_HAND, " ").trim()).filter(Boolean);
   const said_ = rest.flatMap((r) => r.split(" ")).filter((w) => w && ![SMALL, WHEN, FILLER, NOW].some((r) => r.test(w)) && !/^(?:لل|ال|ب)?\S{0,2}$/.test(w));
   const whole = !more && said_.length <= 2 && !rest.some((r) => SPENT.test(r) || parseFastPath(r));
-  return statement ? { orders, whole, statement: true } : { orders, whole };
+  return { orders, whole, ...(statement ? { statement: true } : {}), ...(aroundText ? { around: aroundText } : {}), ...(more ? { more: true } : {}) };
 }
 
 /** What Zad is asked to do himself: «وتضيف لبن للقايمة» may be said to him. */
@@ -332,7 +390,7 @@ export function mayOrder(said: string): boolean {
   if (w.some((x, i) => ORDER.test(x) || (WISH.test(x) && w.slice(i + 2, i + 5).some((v) => VERB.test(v))))) return true;
   if (w.some((x) => /^[وف]?(?:عليه|عليها|عليهم)$/.test(x)) || w.filter((x) => /^[وف]?علي$/.test(x)).length >= 2) return true;
   if (w.filter((x) => { const v = VERB.exec(x); return !!v && v[2] === ""; }).length >= 2) return true;
-  if (w.some((x) => POLITE_ONE.test(x))) return true;
+  if (w.some((x, i) => POLITE_ONE.test(x) || DONT_FORGET.test(x) || (REMIND_NEG.test(x) && FORGET_VERB.test(w[i + 1] ?? "")))) return true;
   if (t.some((x, i) => IMP_UNAMB.test(x.word) && !/^[أإ]/.test(x.raw) && !(i > 0 && WISH.test(w[i - 1])))) return true;
   return /(?:^|\s)(?:لو سمحت|لو سمحتي|من فضلك|بعد اذنك)(?=\s|$)/.test(p);
 }

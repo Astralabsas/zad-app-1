@@ -2944,8 +2944,15 @@ async function handleAgentTurnInLane(
     }), { headers: CORS_HEADERS });
   }
   // سؤال لفرد من البيت، أو رد عليه، أو «ردوا عليك؟»، أو «هالة فاضية؟» (familyQuestionTurn.ts): قبل المسار السريع والسقف والموديل.
-  const familyPort = supabaseFamilyTurnPort(sb, userId, (to, text) =>
-    runTool(sb, userId, "relay_to_partner", { to, text }, {}, freshContext(userId), { source: declaredSource, runId: null }));
+  const familyPort = {
+    ...supabaseFamilyTurnPort(sb, userId, (to, text) =>
+      runTool(sb, userId, "relay_to_partner", { to, text }, {}, freshContext(userId), { source: declaredSource, runId: null })),
+    async addAppointment(input: { title: string; starts_at: string; kind: "personal"; place_label: string | null }, now: { date: string; time: string; utc_offset: string; time_zone?: string }) {
+      const apptCtx = freshContext(userId);
+      const result = await runTool(sb, userId, "add_appointment", { ...input, confirm_conflict: true }, { now_local: now }, apptCtx, { source: declaredSource, runId: null });
+      return { wrote: apptCtx.mutationCount > 0, duplicate: result.includes("ماكررتوش") || result === DUPLICATE_REPLY, summary: result };
+    },
+  };
   const familyOn = familyMeshEnabled() && !jokeTurn && !said.confirmWrites && !nonArabic;
   // «آه اتصلحت» لفرد سأل، و«قول لهالة إن التلاجة عطلت»، ورسالة بعد ما الرصيد خلص: موضوع البيت بيتسجل في الردود اللي قبل الموديل كمان (homeMatter.ts).
   const withMatter = async (reply: string, answered: readonly string[] = []): Promise<string> => {
@@ -2997,11 +3004,12 @@ async function handleAgentTurnInLane(
       tool_attempted: true, rejections: [], observations: [], fast_path: "family:report",
     }), { headers: CORS_HEADERS });
   }
+  const familyNow = familyOn && !waits && mayOrder(said.message) ? localNowContext(await accountTimeZone(sb, userId)) : undefined;
   const family = !familyOn || waits ? null : await familyQuestionTurn(userId, {
     said: said.message,
     last: String(((Array.isArray(body.history) ? body.history : []) as SharedTurn[]).findLast((t) => t?.role === "assistant")?.text ?? ""),
     quoted: /=== الرسالة اللي العميل بيرد عليها ===\n(.+)\n/.exec(message)?.[1] ?? null,
-    open: openQuestions, answered: askedMe.filter((r) => r.status === "done"), gulf, reported: !!report,
+    open: openQuestions, answered: askedMe.filter((r) => r.status === "done"), gulf, reported: !!report, now: familyNow,
   }, familyPort).catch((e) => (console.error("family question failed:", (e as Error)?.message), null));
   if (family) {
     const dialect = await customerDialect(sb, userId, said.message);
@@ -4318,7 +4326,10 @@ async function handleAgentTurnInLane(
     (familyOn && !relayProblem && reachers.length === relayedSummaries.length && mayOrder(said.message))
   ) {
     const asked = familyOn && !relayProblem
-      ? await askAfterClaim(userId, said.message, familyPort, gulf, relayedSummaries).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
+      ? await askAfterClaim(
+        userId, said.message, familyPort, gulf, relayedSummaries,
+        snap?.now_local, executed.some((e) => e.tool === "add_appointment"),
+      ).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
       : null;
     if (asked) {
       const done = executed.length > 0 ? `${visibleReceipts(executed).map((e) => e.summary).join("\n")}\n` : "";

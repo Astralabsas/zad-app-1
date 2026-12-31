@@ -93,13 +93,28 @@ const offsetMs = (utc: string): number => {
   return (utc.startsWith("-") ? -1 : 1) * ((h || 0) * 60 + (m || 0)) * 60_000;
 };
 
-function namedDay(text: string): { days: number[]; tomorrow: boolean; later: number; rest: string } | null {
+const TOMORROW_TRAP_DAY = /(?:^| )(?:[وف]?بعد )?[وفل]?(?:بكره|بكرا|باجر|باكر|غدا) [وف]?ال(اتنين|اثنين|حد)(?= |$)/;
+
+function namedDay(text: string, nowDate?: string): { days: number[]; tomorrow: boolean; later: number; rest: string } | null {
   if (UNSURE.test(text) || [...text.matchAll(RELATIVE)].length) return null;
   const later = text.match(AFTER_TOMORROW)?.length ?? 0;
   const rest = text.replace(AFTER_TOMORROW, " ").replace(/ +/g, " ").trim();
   const days = WEEKDAYS.flatMap((re, day) => re.test(rest) ? [day] : []);
+  const trap = TOMORROW_TRAP_DAY.exec(text);
+  if (trap) {
+    const d = trap[1] === "حد" ? 0 : 1;
+    if (!days.includes(d)) days.push(d);
+  }
   const tomorrow = TOMORROW.test(rest);
-  if (days.length + Number(tomorrow) + later !== 1 || TODAY.test(rest)) return null;
+  if (TODAY.test(rest)) return null;
+  if (days.length === 1 && Number(tomorrow) + later === 1 && nowDate) {
+    const todayMs = Date.parse(`${nowDate}T00:00:00Z`);
+    if (!Number.isNaN(todayMs) && (new Date(todayMs).getUTCDay() + (tomorrow ? 1 : 2)) % 7 === days[0]) {
+      return { days: [], tomorrow, later, rest };
+    }
+    return null;
+  }
+  if (days.length + Number(tomorrow) + later !== 1) return null;
   return { days, tomorrow, later, rest };
 }
 
@@ -121,7 +136,7 @@ const DAYTIME = /(^| )(ال)?(امتحان|اختبار|مقابله|انترف�
  * null = not certain enough to write without the model.
  */
 export function statedStart(words: string, now: LocalNow): string | null {
-  const day = namedDay(plain(words).replace(/ـ/g, "").replace(/بعد (الضهر|الظهر)/g, "العصر"));
+  const day = namedDay(plain(words).replace(/ـ/g, "").replace(/بعد (الضهر|الظهر)/g, "العصر"), now.date);
   if (!day) return null;
   const range = day.rest.match(RANGE);
   const rest = range ? day.rest.replace(RANGE, " ") : day.rest;
@@ -154,7 +169,7 @@ export function statedStart(words: string, now: LocalNow): string | null {
  * فالعميل بيشاور عليه، مش بينقل ليه.
  */
 function saidDay(model: string, words: string, now: LocalNow, existing?: string): string | null {
-  const said = namedDay(plain(words));
+  const said = namedDay(plain(words), now.date);
   if (!said) return null;
   const { days, tomorrow, rest } = said;
   const offset = offsetMs(now.utc_offset || "+00:00");

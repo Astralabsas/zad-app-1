@@ -11,9 +11,9 @@ import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { commitIntent } from "./commitIntent.ts";
 import { isSurprise } from "./execFamilyRelay.ts";
 import { mayOrder } from "./familyOrders.ts";
-import { about, agree, medical, plain, PRIVATE, SPENT } from "./familyQuestion.ts";
+import { about, agree, FILLER, medical, plain, PRIVATE, rawOf, SMALL, SPENT, tokens, type Token, WHEN } from "./familyQuestion.ts";
 import { parseFastPath } from "./fastPath.ts";
-import { type LocalNow, saidTime } from "./saidTime.ts";
+import { type LocalNow, saidTime, statedStart } from "./saidTime.ts";
 import { samePerson } from "./scheduleGuard.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 
@@ -23,6 +23,13 @@ export interface OutingChangeParsed {
   newPlace: string | null;
   oldPlace: string | null;
   outingWord: string;
+}
+
+export interface StatedOuting {
+  title: string;
+  starts_at: string;
+  place_label: string | null;
+  kind: "personal";
 }
 
 export interface OutingAppt {
@@ -91,6 +98,176 @@ const cleanPlace = (s: string) => s.trim().replace(/^[،,.:\s]+|[،,.:\s]+$/g, "
 const INSTEAD_WORD = /(?:^|\s)(?:بدل|بدال|بدله|بدلها|بداله|بدالها|مش|مو)(?=\s|$)/;
 const BECAME_MOVE = /(?:^|\s)[وف]?(?:ال)?(?:ميعاد|موعد|كشف|متابعه|مراجعه|جلسه|زياره|طلعه|كشته|رحله|خروجه|عزومه|نزهه)\s+(?:صار|صارت|بقي|بقت)(?=\s|$)/;
 const BECAME_WORD = /(?:^|\s)[وف]?(?:صار|صارت|بقي|بقت)(?=\s|$)/;
+
+const IN_HAND_NUM = "(?:\\d[\\d,.]*|الف|الفين|ميه|ميتين)";
+/** «معنا ١٢٠٠ ريال» / «عندنا ٥٠٠ ريال كاش»: stripped before statedStart so cash digits do not break oneClock. */
+const IN_HAND = new RegExp(
+  `(?:^|\\s)[وف]?(?:معايا|معاي|معي|وياي|معانا|معنا|ويانا|عندي|عندنا|فاضل|فاضلي|فاضلنا|باقي|باقيلي)(?:\\s(?:معايا|معانا|معنا|بس|حوالي|كاش|مبلغ|(?:في|ف)\\s\\S+))*\\s${IN_HAND_NUM}` +
+    "(?:\\s(?:الف|الاف|و\\S*ميه|جنيه|ريال|درهم|دينار|كاش|بس|(?:في|ف) (?:الدرج|المحفظه|البوك|الجيب|جيبي|ايدي)|بال(?:درج|محفظه|بوك|جيب)))*(?=\\s|$)",
+  "g",
+);
+
+const OUTING_BLOCK =
+  /(?:^|\s)[وف]?(?:كان|كانت|كانوا|فات|فاتت|رحت|رحنا|روحت|خلص|خلصت|اتلغي|اتلغت|ملغي|ملغيه|مفيش|مافيش|مافي|مافيه|ماكو|مش|مو|معندناش|ماعندناش)(?=\s|$)|(?:^|\s)[وف]?كل\s+(?:يوم|اسبوع|سبت|احد|حد|اتنين|اثنين|تلات|اربع|خميس|جمعه)(?=\s|$)/;
+const OUTING_TRIGGER =
+  /(?:^|\s)[وف]?(?:عندنا|عندي|ورانا|ورايا|معادنا|ميعادنا|موعدنا|طالعين|رايحين|نازلين|عاملين|مسوين|فيه)(?=\s|$)/;
+const OUTING_NOUN_WORD = /^[وف]?(?:ال|لل|ل|ب)?(?:طلعه|كشته|رحله|خروجه|عزومه|نزهه)$/;
+const APPT_NOUN_WORD = /^[وف]?(?:ال|لل|ل|ب)?(?:ميعاد|موعد|كشف|متابعه|مراجعه|جلسه|زياره)$/;
+const BARE_APPT_WORD = /^[وف]?(?:ال|لل|ل|ب)?(?:ميعاد|موعد)$/;
+const MED_DOSE_PHRASE =
+  /(?:^|\s)[وف]?(?:تعطي|يعطي|اعطي|تدي|يدي|ياخد|تاخد|يشرب|تشرب)(?:ها|ه|هم)?\s.{0,20}(?:دوا|دواء|علاج|جرعه|حبوب|برشام|مضاد|كبسول|انسولين|شراب|بخاخ|قطره|مرهم)/;
+const OUTING_PLACE_PLAIN =
+  /^(?:ال)?(?:روضه|شعيب|حديقه|منتزه|مزرعه|استراحه|شاليه|فرع|عياده|مستشفي|مستوصف|مركز|مول|مطعم|كافيه|وادي|نادي|بر|شاطي|شاطئ|بحر|بيت)$/;
+const ATTACHED_PLACE = /^([^\p{L}]*)(لل|بـ?|لـ?)(.+)$/u;
+const PLACE_STOP_WORD =
+  /^(?:و\p{L}+|ف\p{L}+|الساعه|ساعه|بكره|بكرا|باجر|باكر|غدا|اليوم|النهارده|الليله|يوم|السبت|الاحد|الحد|الاتنين|الاثنين|التلات|الثلاثاء|الثلاثا|الاربع|الاربعاء|الاربعا|الخميس|الجمعه|معنا|معانا|معايا|معاي|معي|عندنا|عندي|ورانا|ورايا|بدل|بدال|مش|مو|عشان|علشان|لان|الصبح|الصباح|صباحا|الظهر|الضهر|ضهرا|ظهرا|العصر|المغرب|العشاء|العشا|مساءا|مساء|المسا|بالليل|بليل|ليلا|الفجر|ونص|ونصف|وربع|وتلت|من|الي|علي|في|ب|ل)$/u;
+const TOPIC_STOP_WORD =
+  /^(?:و\p{L}*|ف\p{L}*|الساعه|ساعه|بكره|بكرا|باجر|باكر|غدا|اليوم|النهارده|الليله|يوم|السبت|الاحد|الحد|الاتنين|الاثنين|التلات|الثلاثاء|الثلاثا|الاربع|الاربعاء|الاربعا|الخميس|الجمعه|معنا|معانا|معايا|معاي|معي|عندنا|عندي|ورانا|ورايا|بدل|بدال|مش|مو|عشان|علشان|لان|الصبح|الصباح|صباحا|الظهر|الضهر|العصر|المغرب|العشاء|العشا|مساءا|مساء|بالليل|بليل|ليلا|الفجر|من|الي|علي|في|ب|ل)$/u;
+const DEPART_OR_SMALL =
+  /^[وف]?(?:نمشي|نطلع|ننزل|نروح|نتحرك|هنمشي|هننزل|هنطلع|بنطلع|بنمشي|رايحين|طالعين|نازلين|عاملين|مسوين|عندنا|عندي|ورانا|ورايا|معادنا|ميعادنا|موعدنا|فيه|في|ب|ل|معنا|معانا|و)$/;
+
+const trimPunct = (s: string) => s.replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}\p{N}]+$/gu, "");
+
+function stripInHand(text: string): string {
+  const raw = tokens(text);
+  const nonEmpty = raw.filter((t) => t.word);
+  if (!nonEmpty.length) return text;
+  const p = nonEmpty.map((t) => t.word).join(" ");
+  const starts: number[] = [];
+  let pos = 0;
+  for (const t of nonEmpty) {
+    starts.push(pos);
+    pos += t.word.length + 1;
+  }
+  const drop = new Set<Token>();
+  for (const m of p.matchAll(IN_HAND)) {
+    const start = (m.index ?? 0) + (m[0].startsWith(" ") ? 1 : 0);
+    const end = (m.index ?? 0) + m[0].length;
+    for (let i = 0; i < nonEmpty.length; i++) {
+      const tEnd = starts[i] + nonEmpty[i].word.length;
+      if (starts[i] < end && tEnd > start) drop.add(nonEmpty[i]);
+    }
+  }
+  if (!drop.size) return text;
+  return rawOf(raw.filter((t) => !drop.has(t))).trim();
+}
+
+function matchPlaceAt(list: readonly Token[], idx: number): { titlePart: string; placeLabel: string; endIdx: number } | null {
+  const tok = list[idx];
+  if (!tok?.word) return null;
+  let headTitle = "";
+  let headRaw = "";
+  let headIdx = idx;
+  if (tok.word === "في" && list[idx + 1]?.word) {
+    const nextRaw = trimPunct(list[idx + 1].raw);
+    if (!OUTING_PLACE_PLAIN.test(plain(nextRaw))) return null;
+    headTitle = `في ${nextRaw}`;
+    headRaw = nextRaw;
+    headIdx = idx + 1;
+  } else {
+    const m = ATTACHED_PLACE.exec(trimPunct(tok.raw));
+    if (!m) return null;
+    const rawPrep = m[2];
+    const rest = m[3];
+    if (!OUTING_PLACE_PLAIN.test(plain(rest))) return null;
+    headTitle = `${rawPrep}${rest}`;
+    headRaw = rawPrep === "لل" && !rest.startsWith("ال") ? `ال${rest}` : rest;
+  }
+  const tail: string[] = [];
+  let endIdx = headIdx + 1;
+  while (endIdx < list.length && tail.length < 2) {
+    if (/[،,.!؟?;:]$/.test(list[endIdx - 1].raw)) break;
+    const next = list[endIdx];
+    if (!next.word || /\d/.test(next.word) || PLACE_STOP_WORD.test(next.word)) break;
+    tail.push(trimPunct(next.raw));
+    endIdx++;
+  }
+  const suffix = tail.length ? ` ${tail.join(" ")}` : "";
+  return { titlePart: `${headTitle}${suffix}`, placeLabel: `${headRaw}${suffix}`, endIdx };
+}
+
+/**
+ * Reads a clearly stated outing or non-medical appointment and returns the outing plus leftover words.
+ * null = ambiguous, past/cancelled/negated/recurring, move request, medical, private, or missing day/hour.
+ */
+export function outingRemainder(
+  text: string,
+  now: LocalNow & { time_zone?: string },
+): { outing: StatedOuting; leftWords: string[] } | null {
+  if (!text || text.length > 350 || /[؟?]/.test(text) || JOKE.test(text)) return null;
+  const p = plain(text);
+  if (PRIVATE.test(p) || sensitiveTopic(text) || COND_OR_PAST.test(p) || OUTING_BLOCK.test(p)) return null;
+  if (readOutingChange(text) !== null) return null;
+
+  const cleaned = stripInHand(text);
+  const cp = plain(cleaned);
+  if (!OUTING_TRIGGER.test(cp) && !OUTING_NOUN.test(cp)) return null;
+  if (MED_DOSE_PHRASE.test(cp)) return null;
+
+  const list = tokens(cleaned);
+  let nounIdx = list.findIndex((t) => OUTING_NOUN_WORD.test(t.word));
+  const isOuting = nounIdx >= 0;
+  if (!isOuting) {
+    nounIdx = list.findIndex((t) => APPT_NOUN_WORD.test(t.word));
+    if (nounIdx < 0 || medical(cleaned)) return null;
+  }
+
+  const startsAt = statedStart(cleaned, now);
+  if (!startsAt) return null;
+
+  const nounRaw = trimPunct(list[nounIdx].raw).replace(/^[وف]?(?:ال|لل|بـ?|لـ?)?/, "");
+  if (!nounRaw) return null;
+
+  const bareAppt = !isOuting && BARE_APPT_WORD.test(list[nounIdx].word);
+  const consumed = new Set<number>([nounIdx]);
+  let place: { titlePart: string; placeLabel: string; endIdx: number } | null = null;
+  let placeStart = -1;
+  const topicWords: string[] = [];
+
+  for (let i = nounIdx + 1; i < list.length; i++) {
+    if (/[،,.!؟?;:]$/.test(list[i - 1].raw)) break;
+    const found = matchPlaceAt(list, i);
+    if (found) {
+      place = found;
+      placeStart = i;
+      break;
+    }
+    const tok = list[i];
+    if (!tok.word || /\d/.test(tok.word) || TOPIC_STOP_WORD.test(tok.word)) break;
+    if (bareAppt && topicWords.length < 2) {
+      topicWords.push(trimPunct(tok.raw));
+      consumed.add(i);
+      continue;
+    }
+    if (i > nounIdx + 1) break;
+  }
+
+  if (place && placeStart >= 0) {
+    for (let i = placeStart; i < place.endIdx; i++) consumed.add(i);
+  }
+
+  let title = [nounRaw, ...topicWords].join(" ");
+  if (place) {
+    const withPlace = `${title} ${place.titlePart}`;
+    if (withPlace.length <= 60) title = withPlace;
+  }
+  if (title.length > 60) title = nounRaw.slice(0, 60);
+
+  const leftWords = list
+    .filter((_, i) => !consumed.has(i))
+    .map((t) => t.word)
+    .filter((w) => w && !FILLER.test(w) && !SMALL.test(w) && !WHEN.test(w) && !DEPART_OR_SMALL.test(w));
+
+  return {
+    outing: { title, starts_at: startsAt, place_label: place?.placeLabel ?? null, kind: "personal" },
+    leftWords,
+  };
+}
+
+/** Pure parser for a clearly stated personal outing or non-medical appointment. null = do not save. */
+export function readStatedOuting(text: string, now: LocalNow & { time_zone?: string }): StatedOuting | null {
+  return outingRemainder(text, now)?.outing ?? null;
+}
 
 /** Pure parser for a shared outing or appointment time/place change statement. null = not such a message. */
 export function readOutingChange(said: string): OutingChangeParsed | null {

@@ -9,6 +9,7 @@ import { freeAskTracker } from "./execAgentAsk.ts";
 import { mayOrder, readOrders } from "./familyOrders.ts";
 import { askAfterClaim, type FamilyTurnPort, familyQuestionTurn, homeOf } from "./familyQuestionTurn.ts";
 import { familyReport } from "./familyReport.ts";
+import { standing } from "./familyWork.ts";
 import { loadPlan, planQuestion, planText } from "./openPlan.ts";
 import { handleOutingChange, type OutingChangePort } from "./outingChange.ts";
 import { substantiveReply } from "./receipts.ts";
@@ -312,6 +313,11 @@ function makeFakeHome(opts: { scheduleGrants?: Array<[string, string]>; minors?:
       if (move.place_label !== undefined) target.place_label = move.place_label;
       return Promise.resolve(true);
     },
+    addAppointment: async (input, nowLocal) => {
+      const ctx = freshContext(me);
+      const result = await runTool(makeSb(me), me, "add_appointment", { ...input, confirm_conflict: true }, { now_local: nowLocal }, ctx, { source: "app_chat", runId: null });
+      return { wrote: ctx.mutationCount > 0, duplicate: result.includes("ماكررتوش"), summary: result };
+    },
   });
 
   const outingPort = (me: string): OutingChangePort => ({
@@ -343,6 +349,7 @@ function makeFakeHome(opts: { scheduleGrants?: Array<[string, string]>; minors?:
       answered,
       gulf: () => Promise.resolve(true),
       reported: !!report,
+      now: NOW_LOCAL,
     }, port(me), now);
     if (family) {
       replies.push({ who: me, reply: family.reply, kind: `family:${family.kind}` });
@@ -403,6 +410,9 @@ Deno.test("p7 step 1: organiser statement creates 3 ask rows with medicine time 
   assertEquals(h.rows.map((r) => r.to_user_id).toSorted(), ["سعد", "فيصل", "نورة"].toSorted());
   const nouraQ = h.rows.find((r) => r.to_user_id === "نورة")!.payload.question ?? "";
   assert(/[٩9]/.test(nouraQ), `expected medicine time 9 in "${nouraQ}"`);
+  assertStringIncludes(nouraQ, "جدتك");
+  assertStringIncludes(nouraQ, "دواها");
+  assert(!nouraQ.includes("جدتها"), nouraQ);
   assertStringIncludes(asked.reply, "سعد");
   assertStringIncludes(asked.reply, "فيصل");
   assertStringIncludes(asked.reply, "نورة");
@@ -412,29 +422,40 @@ Deno.test("p7 step 1: organiser statement creates 3 ask rows with medicine time 
 
 Deno.test("p7 steps 2-6: full replay with schedule grant", async () => {
   const h = makeFakeHome({ scheduleGrants: [["سعد", "منيرة"]] });
-  // Stub model's Turn 1 appointment call + cash count confirmation
-  await runTool(h.makeSb("منيرة"), "منيرة", "add_appointment", {
-    title: "كشتة بروضة التنهات",
-    starts_at: FRI_7AM,
-    kind: "personal",
-    confirm_conflict: true,
-  }, { now_local: NOW_LOCAL }, freshContext("منيرة"), { source: "app_chat", runId: null });
+  // Step 1: T1 creates the outing automatically (no manual planting) + sends the 3 asks.
+  const t1 = await h.say("منيرة", T1_MUNIRA);
+  assertEquals(t1.family?.kind, "ask", `Step 1 failed: ${JSON.stringify(t1)}`);
+  assertEquals(h.rows.length, 3, `Step 1 failed: expected 3 ask rows, got ${h.rows.length}`);
+  assertEquals(h.appts.length, 1, `Step 1 failed: expected 1 saved outing, got ${h.appts.length}`);
+  assertEquals(h.appts[0].title, "كشتة بروضة التنهات");
+  assertEquals(h.appts[0].place_label, "روضة التنهات");
+  assertEquals(h.appts[0].starts_at, new Date(FRI_7AM).toISOString());
+  assertStringIncludes(t1.family!.reply, "كشتة بروضة التنهات");
+  assertStringIncludes(t1.family!.reply, "7:00");
+  // Repeating the outing save does not create a duplicate.
+  const dupTry = await h.say("منيرة", T1_MUNIRA);
+  assertEquals(h.appts.length, 1, "repeating T1 must not create a second outing");
+  assert(!dupTry.family?.executed.some((e) => e.tool === "add_appointment"), "duplicate must not claim new save");
+  h.rows.splice(3); // keep only the first 3 asks for the rest of the replay
   h.confirmCashCount("منيرة", 1200);
-
-  // Step 1
-  const t1 = await askAfterClaim("منيرة", T1_MUNIRA, h.port("منيرة"), () => Promise.resolve(true));
-  assert(t1 && h.rows.length === 3, `Step 1 failed: expected 3 ask rows, got ${h.rows.length}`);
 
   // Step 2: سعد partial report (220 SAR)
   const t2 = await h.say("سعد", T2_SAAD);
   assert(t2.report, "Step 2 failed: سعد report was null");
   assertEquals(t2.report.spent?.amount, 220, "Step 2 failed: سعد spent amount");
-  h.confirmSpend("سعد", 220, "موية وخبز وتمر");
+  assertEquals(t2.report.spent?.title, "الموية والخبز والتمر", "Step 2 failed: سعد spent title");
+  const saadNote = h.rows.find((r) => r.to_user_id === "سعد")!.payload.notes!.at(-1)!;
+  assert(!/فيصل|توي/.test(saadNote.did ?? ""), saadNote.did);
+  assertStringIncludes(saadNote.next ?? "", "اللحم والخضار");
+  h.confirmSpend("سعد", 220, "الموية والخبز والتمر");
 
   // Step 2b: فيصل partial report (180 SAR)
   const t3 = await h.say("فيصل", T3_FAISAL);
   assert(t3.report, "Step 2b failed: فيصل report was null");
   assertEquals(t3.report.spent?.amount, 180, "Step 2b failed: فيصل spent amount");
+  assertEquals(t3.report.spent?.title, "الحطب", "Step 2b failed: فيصل spent title");
+  const faisalNote = h.rows.find((r) => r.to_user_id === "فيصل")!.payload.notes!.at(-1)!;
+  assert(!/تراي/.test(faisalNote.did ?? ""), faisalNote.did);
   h.confirmSpend("فيصل", 180, "حطب");
 
   // Step 3: نورة private refusal on medicine
@@ -444,7 +465,8 @@ Deno.test("p7 steps 2-6: full replay with schedule grant", async () => {
   const nouraNotice = h.news.filter((n) => n.to === "منيرة").at(-1);
   assert(nouraNotice, "Step 3 failed: منيرة was not notified");
   assertStringIncludes(nouraNotice.body, "مايتأجلش");
-  assertStringIncludes(nouraNotice.body, "الليلة");
+  assertStringIncludes(nouraNotice.body, "ما أقدر الليلة ولا بكرة");
+  assert(!nouraNotice.body.includes("لا، الليلة، بكرة"), nouraNotice.body);
   assert(!/مقابلة|وظيفة|سر/.test(JSON.stringify(h.news)), "Step 3 failed: private reason leaked");
 
   // Step 5a: سعد moves shared outing (has schedule grant)
@@ -464,11 +486,14 @@ Deno.test("p7 steps 2-6: full replay with schedule grant", async () => {
   assertStringIncludes(faisalNew.payload.question ?? "", "شاي وقهوة");
   assert(!(faisalNew.payload.question ?? "").includes("سعد"), faisalNew.payload.question);
   assertEquals(h.rows.filter((r) => r.to_user_id === "سعد").length, 1, "Step 4 failed: سعد should not get duplicate ask");
+  assertStringIncludes(t6.family.reply, "اللحم والخضار");
+  assertStringIncludes(t6.family.reply, "لسه على سعد");
 
-  // Turn 7: فيصل completes العزبة + gas (90 SAR)
+  // Turn 7: فيصل completes العزبة + gas (90 SAR) and accepts tea & coffee
   const t7 = await h.say("فيصل", T7_FAISAL);
   assert(t7.report, "Turn 7 failed: فيصل report was null");
   assertEquals(t7.report.spent?.amount, 90, "Turn 7 failed: فيصل spent amount");
+  assertStringIncludes(faisalNew.payload.answer ?? "", "الشاي والقهوة");
   h.confirmSpend("فيصل", 90, "تعبئة دبة الغاز وترتيب العزبة");
 
   // Step 6: منيرة asks summary from records
@@ -486,33 +511,42 @@ Deno.test("p7 steps 2-6: full replay with schedule grant", async () => {
   assertStringIncludes(donePart, "الحطب");
   assertStringIncludes(donePart, "الموية");
   assertStringIncludes(donePart, "العزبة");
-  assertStringIncludes(leftPart, "التموين");
-  assertStringIncludes(leftPart, "شاي وقهوة");
+  assertStringIncludes(t8.plan, "اللحم والخضار");
+  assert(!t8.plan.includes("«عليك التموين»: لسه على سعد") && !t8.plan.includes("«التموين»: لسه على سعد"), t8.plan);
+  assert(standing(h.rows, PEOPLE).left.some((l) => l.part.includes("التموين")), "التموين must never be marked finished");
+  assertStringIncludes(t8.plan, "الشاي والقهوة");
+  assert(!t8.plan.includes("مستنيين رد فيصل"), t8.plan);
   assert(!leftPart.includes("الحطب") && !leftPart.includes("الموية"), t8.plan);
   assertStringIncludes(t8.plan, "دواها");
 });
 
 Deno.test("p7 step 5b & 5c: without schedule grant offers to owner; child and private untouched", async () => {
-  // 5b: no grant -> offer first, then owner accepts -> updated
+  // 5b: no grant -> T1 creates outing, Saad's T5 offers first, then owner accepts -> updated, summary reflects it
   const h = makeFakeHome();
-  await runTool(h.makeSb("منيرة"), "منيرة", "add_appointment", {
-    title: "كشتة بروضة التنهات",
-    starts_at: FRI_7AM,
-    kind: "personal",
-    confirm_conflict: true,
-  }, { now_local: NOW_LOCAL }, freshContext("منيرة"), { source: "app_chat", runId: null });
+  const t1 = await h.say("منيرة", T1_MUNIRA);
+  assertEquals(t1.family?.kind, "ask");
+  assertEquals(h.appts.length, 1, "T1 must save outing without manual planting");
+  assertEquals(h.appts[0].starts_at, new Date(FRI_7AM).toISOString());
 
   const offer = await h.say("سعد", T5_SAAD);
   assert(offer.outing);
   assertEquals(offer.outing.kind, "offered");
   assertEquals(h.appts[0].starts_at, new Date(FRI_7AM).toISOString(), "must NOT mutate before owner approves");
   assert(!offer.outing.reply.includes("كشتة بروضة التنهات"), "must not leak unshared title");
-  assertEquals(h.rows.length, 1);
+  assertStringIncludes(offer.outing.reply, "من غير موافقة منيرة");
+  assert(h.news.some((n) => n.to === "منيرة" && n.body.includes("شعيب الطوقي")), "owner must receive the offer");
+  assertEquals(h.rows.length, 4);
 
   const accept = await h.say("منيرة", "موافقة");
   assertEquals(accept.family?.kind, "answer");
   assertEquals(h.appts[0].starts_at, new Date(FRI_10AM).toISOString());
   assertStringIncludes(h.appts[0].title, "شعيب الطوقي");
+
+  const summary = await h.say("منيرة", T8_MUNIRA);
+  assert(summary.plan);
+  assertStringIncludes(summary.plan, "شعيب الطوقي");
+  assertStringIncludes(summary.plan, "10:00");
+  assert(!/روضة التنهات|7:00/.test(summary.plan), summary.plan);
 
   // A job for somebody or money in the same message is not swallowed by the move: the model reads it all.
   for (const more of ["وسعد يجيب الفحم وفيصل يجيب الموية", "ودفعت ٥٠ ريال فحم"]) {

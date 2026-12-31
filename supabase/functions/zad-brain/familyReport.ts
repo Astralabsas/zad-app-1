@@ -92,13 +92,17 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
     ? open.filter((r) => r.id === chat.row.id).map((row) => ({ row, note: { ...by, did: q(NEWS_BODY.replace("{what}", chat.part)).slice(1, -1), parts: [chat.index] } }))
     : mayReport(news) ? reportsOn(news, by, open, names, { last: saysPaidIt(news) ? (await port.lastSaid())?.text ?? "" : "" }) : [];
   for (const { row, note } of reported as ReturnType<typeof reportsOn>) {
-    if (row.payload.notes?.some((n) => n.by === userId && n.did === note.did)) continue; // said twice
+    if (row.payload.notes?.some((n) => n.by === userId && (note.did ? n.did === note.did : !!note.next && n.next === note.next && !n.did))) continue; // said twice
     const next: AskRow = { ...row, payload: { ...row.payload, notes: [...row.payload.notes ?? [], note] } };
     const left = standing(next, names).left, asked = row.to_user_id === userId;
     const was = standing(row, names).left.filter((l) => l.state !== "no").map((l) => l.part);
     // A part nobody has done yet keeps the question open for them.
-    const to = row.status === "done" || !left.some((l) => l.state !== "no") ? "done" as const : "delivered" as const;
+    let to = row.status === "done" || !left.some((l) => l.state !== "no") ? "done" as const : "delivered" as const;
     if (asked && to === "done" && !next.payload.answer && note.did) next.payload.answer = note.did;
+    if (asked && !next.payload.answer && note.next && !note.cant?.length && !note.did) {
+      next.payload.answer = note.next;
+      to = "done";
+    }
     if (!await port.asks.settle(row.id, row.status, to, { ...next.payload })) continue;
     hit.push({ row: { ...next, status: to }, was, now: left.map((l) => l.part), note });
   }
@@ -160,19 +164,24 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
     return standing(all.filter((r) => r.from_user_id === asker), names).left.filter((l) => ids.has(l.row))
       .map((l) => (l.state !== "no" ? SAY.left : medical(l.part) ? SAY.urgent : SAY.someone)(q(l.part)));
   };
+  const uniq = (xs: Array<string | undefined>) => [...new Set(xs.filter((s): s is string => !!s))];
   const currency = /جنيه|ريال|درهم|دينار/.exec(news)?.[0], told: string[] = [];
   for (const asker of new Set([...hit.map((h) => h.row.from_user_id), ...takenHit.map((h) => h.row.from_user_id)])) {
     if (asker === userId) continue;
     const theirs = hit.filter((h) => h.row.from_user_id === asker), took = takenHit.filter((h) => h.row.from_user_id === asker);
-    const note = theirs[0]?.note, first = theirs[0]?.row ?? took[0].row;
+    const first = theirs[0]?.row ?? took[0].row;
+    const dids = uniq(theirs.map((h) => h.note.did));
+    const opens = uniq(theirs.map((h) => h.note.open));
+    const nexts = uniq(theirs.map((h) => h.note.next));
+    const paidAmt = theirs.find((h) => h.note.paid)?.note.paid ?? 0;
     const lines = [
-      ...(note?.did ? [q(note.did)] : []), ...(note?.paid ? [SAY.paid(`${note.paid}${currency ? ` ${currency}` : ""}`)] : []),
-      ...(note?.open ? [SAY.open(q(note.open))] : []), ...(note?.next ? [SAY.next(q(note.next))] : []),
+      ...dids.map(q), ...(paidAmt ? [SAY.paid(`${paidAmt}${currency ? ` ${currency}` : ""}`)] : []),
+      ...opens.map((o) => SAY.open(q(o))), ...nexts.map((x) => SAY.next(q(x))),
       ...took.flatMap((t) => t.parts.map((p) => SAY.taken(q(p), name))),
       ...leftOf(asker, [...theirs.map((h) => h.row), ...took.map((t) => t.row)]),
     ];
     await port.asks.notify(asker, SAY.news(name), lines.join("\n"), [
-      name, ...names, ...[note?.did, note?.open, note?.next].filter((s): s is string => !!s),
+      name, ...names, ...dids, ...opens, ...nexts,
       ...theirs.flatMap((h) => h.now), ...took.flatMap((t) => t.parts),
     ]);
     told.push(first.payload.from_alias ?? scope.members.find((m) => m.id === asker)?.alias ?? SAY_FAMILY);
@@ -207,7 +216,8 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
       .filter((l) => ids.has(l.row) && (!nextWords.length || !about(l.part).some((w) => nextWords.some((nw) => agree(w, nw)))))
       .map((l) => (l.state !== "no" ? SAY.left : medical(l.part) ? SAY.urgent : SAY.someone)(q(l.part)));
   }))];
-  const paid = hit[0].note.paid ?? 0;
+  const paidHit = hit.find((h) => h.note.paid);
+  const paid = paidHit?.note.paid ?? 0;
   return {
     did: [...new Set(hit.flatMap(({ row, note }) => {
       if (!note.did) return [];
@@ -216,7 +226,7 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
       return [note.did, ...(mayBuy(note.did) ? (note.parts ?? []).map((i) => `شريت ${asked[i].text}`) : [])];
     }))],
     reply: [told.length ? (woman ? SAY.toldFem : SAY.told)(who) : (woman ? SAY.notedFem : SAY.noted), ...rest, ...(takenHit.length ? [SAY.onYou(whatTaken)] : [])].join("\n"), whole,
-    spent: paid ? { amount: paid, title: spentOn(news) || partsOf(hit[0].row.payload.question ?? "", names)[0]?.text || SAY_HOME } : null,
+    spent: paid ? { amount: paid, title: spentOn(news) || partsOf((paidHit ?? hit[0]).row.payload.question ?? "", names)[0]?.text || SAY_HOME } : null,
     executed: told.length ? [{ tool: "answer_member_agent", ok: true, summary: SAY.receipt(who) }] : [], names: [...names, ...told],
   };
 }

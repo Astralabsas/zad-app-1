@@ -6,7 +6,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type AgentAskPort, type AskRow, changeAnswer, execAskMemberAgent, passAnswerOn, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { ASK_OPEN, groupOf, relayFailureReply, relayMissed, type RelayPort, supabaseRelayPort } from "./execFamilyRelay.ts";
 import {
-  answersIt, askedAbout, askedFirst, asksForReplies, type Book, changedAnswer, type FamilyAsk, joinNames, matchAnswer, mayAgreeToOffer, mayAgreeToSent,
+  about, agree, answersIt, askedAbout, askedFirst, asksForReplies, type Book, changedAnswer, type FamilyAsk, joinNames, matchAnswer, mayAgreeToOffer, mayAgreeToSent,
   mayAgreeToTell, mayAsk, mayAskFreeTime, mayChangeAnswer, nameBook, namedIn, offerToAsk, plain, QUESTION_WORD, readAsk, readFreeTime, readNeed, readYesToOffer,
   readYesToTell, repliesAnswer, repliesOn, repliesText, SPENT, verdictOf, whoGoes, whoText, ZAD_VERB,
 } from "./familyQuestion.ts";
@@ -15,8 +15,10 @@ import { mayBeNews, readNews } from "./familyNews.ts";
 import { type FamilyOrders, mayOrder, moreForThem, readOrders } from "./familyOrders.ts";
 import { loadSharedHistory } from "./sharedConversation.ts";
 import { type HappenedPort, supabaseHappenedPort } from "./askHappened.ts";
-import { partPhrase, partsOf } from "./familyWork.ts";
+import { AT_A_TIME, partPhrase, partsOf, standing, workSaid } from "./familyWork.ts";
 import { commitIntent } from "./commitIntent.ts";
+import { outingRemainder, type StatedOuting } from "./outingChange.ts";
+import type { LocalNow } from "./saidTime.ts";
 
 export interface FamilyTurnPort {
   /** The relay_to_partner tool, with its own checks and log. */
@@ -31,6 +33,8 @@ export interface FamilyTurnPort {
   happened?: HappenedPort;
   /** Applies an approved shared outing move for the appointment owner (outingChange.ts). */
   applyMove?(userId: string, move: NonNullable<AskRow["payload"]["move"]>): Promise<boolean>;
+  /** Saves a clearly stated outing via the existing add_appointment tool (one door). */
+  addAppointment?(input: StatedOuting, now: LocalNow & { time_zone?: string }): Promise<{ wrote: boolean; duplicate?: boolean; summary: string }>;
 }
 
 export interface FamilyTurn {
@@ -75,7 +79,31 @@ const SAY = {
   moveDone: (who: string) => `تمام، عدّلت الميعاد وبلّغت ${who}.`,
   moveFailed: "ماقدرتش أعدّل الميعاد دلوقتي.",
   moveReceipt: "اتعدّل الميعاد",
+  alreadyOn: (who: string, what: string) => `«${what}»: لسه على ${who}.`,
+  savedOuting: (title: string, day: string, clock: string) => `سجّلت «${title}» يوم ${day} الساعة ${clock}.`,
 };
+
+async function saveOutingIfAny(
+  orders: FamilyOrders | null,
+  now: (LocalNow & { time_zone?: string }) | undefined,
+  port: FamilyTurnPort,
+): Promise<{ line: string; executed: FamilyTurn["executed"][number]; names: string[] } | null> {
+  if (!orders?.around || !now || !port.addAppointment) return null;
+  const rem = outingRemainder(orders.around, now);
+  if (!rem) return null;
+  const res = await port.addAppointment(rem.outing, now);
+  if (!res.wrote) return null;
+  const tz = now.time_zone ?? "UTC";
+  const when = new Date(rem.outing.starts_at);
+  const day = when.toLocaleDateString("ar-EG", { timeZone: tz, weekday: "long" });
+  const clock = when.toLocaleTimeString("ar-EG-u-nu-latn", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+  const line = SAY.savedOuting(rem.outing.title, day, clock);
+  return {
+    line,
+    executed: { tool: "add_appointment", ok: true, summary: line.slice(0, -1) },
+    names: rem.outing.place_label ? [rem.outing.place_label] : [],
+  };
+}
 
 interface Home { book: Book; names: string[] }
 export async function homeOf(userId: string, port: FamilyTurnPort): Promise<Home> {
@@ -85,11 +113,40 @@ export async function homeOf(userId: string, port: FamilyTurnPort): Promise<Home
 }
 
 /** Sends each question to the people it names. Who could not get it is said, never left out. */
-async function send(asks: readonly FamilyAsk[], home: Home, port: FamilyTurnPort): Promise<FamilyTurn | null> {
+async function send(asks: readonly FamilyAsk[], home: Home, port: FamilyTurnPort, userId?: string, nowMs = Date.now()): Promise<FamilyTurn | null> {
   const names = [...home.names, ...asks.flatMap((a) => a.to.map((p) => p.name))], lines: string[] = [], without: string[] = [];
   const executed: FamilyTurn["executed"] = [];
+  const hasReminder = !!userId && asks.some((a) => a.reminder && a.to.length === 1 && a.to[0].id && a.to[0].id !== "?");
+  const mySent = hasReminder ? await port.asks.freeRows("from_user_id", userId, nowMs) : [];
   let waiting = false;
   for (const ask of asks) {
+    if (ask.reminder && ask.to.length === 1 && ask.to[0].id && ask.to[0].id !== "?") {
+      const toId = ask.to[0].id;
+      const what = (ask.about ?? ask.text).replace(/[\s؟?.،,]+$/, "");
+      const reqWords = about(what);
+      const already = reqWords.length > 0 && mySent.some((r) => {
+        if (r.to_user_id !== toId) return false;
+        const st = standing(r, home.names);
+        const openParts = st.left.filter((l) => !l.own && l.state !== "no");
+        if (!openParts.length) return false;
+        const noteNexts = (r.payload.notes ?? [])
+          .filter((n) => n.by === toId && n.next && st.next.some((x) => x.text === n.next))
+          .flatMap((n) => about(n.next!));
+        const answer = r.payload.answer ?? "";
+        const isPosAnswer = !!answer && (
+          verdictOf(answer) === "yes" ||
+          (verdictOf(answer) === null && workSaid(answer).some((s) => s.kind === "next" && AT_A_TIME(s.text)))
+        );
+        const positiveAnswer = isPosAnswer ? about(answer) : [];
+        const yesPartWords = isPosAnswer ? openParts.filter((l) => l.state === "yes").flatMap((l) => about(l.part)) : [];
+        const covered = [...noteNexts, ...positiveAnswer, ...yesPartWords];
+        return covered.length > 0 && reqWords.every((w) => covered.some((c) => agree(w, c)));
+      });
+      if (already) {
+        lines.push(SAY.alreadyOn(ask.to[0].name, what));
+        continue;
+      }
+    }
     const reach = ask.to.filter((p) => p.id !== null).map((p) => p.name);
     without.push(...ask.to.filter((p) => p.id === null).map((p) => SAY.noAccount(p.name)));
     if (!reach.length && !ask.group) {
@@ -130,6 +187,8 @@ export interface FamilyTurnInput {
   gulf?: () => Promise<boolean>;
   /** True when familyReport already handled part of this message (e.g. a takeover in the same turn). */
   reported?: boolean;
+  /** Caller's local date/time/timezone, used to save a clearly stated outing alongside orders. */
+  now?: LocalNow & { time_zone?: string };
 }
 
 async function ordersIn(
@@ -155,7 +214,7 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
 
   if (mayAgreeToOffer(said, last)) {
     const ask = readYesToOffer(said, last, (await atHome()).book);
-    if (ask) return await send([ask], await atHome(), port);
+    if (ask) return await send([ask], await atHome(), port, userId, nowMs);
   }
 
   if (mayAgreeToTell(said, last)) {
@@ -215,11 +274,25 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
   const orders = await ordersIn(userId, moreForThem(said, last) ?? said, atHome, port, turn.gulf);
   const preferOrders = !!orders?.whole && !QUESTION_WORD.test(plain(said));
   const ask = !preferOrders && (orders?.orders.length ?? 0) < 2 && mayAsk(said) ? readAsk(said, (await atHome()).book, groupOf, askedFirst(said)) : null;
-  if (ask) return await send([ask], await atHome(), port);
+  if (ask) return await send([ask], await atHome(), port, userId, nowMs);
   const reportedOnly = !!turn.reported && !!orders && !orders.whole &&
     !ZAD_VERB.test(plain(said)) && !SPENT.test(plain(said)) && !parseFastPath(said) &&
     !/(?:^|\s)(?:كشته|طلعه|رحله|خروجه|عزومه)(?=\s|$)/.test(plain(said));
-  if (orders?.whole || reportedOnly) return await send(orders!.orders, await atHome(), port);
+  const outingRem = !orders?.whole && !orders?.more && orders?.around && turn.now ? outingRemainder(orders.around, turn.now) : null;
+  const outingWhole = !!outingRem && outingRem.leftWords.length <= 2 &&
+    !ZAD_VERB.test(plain(orders!.around!)) && !SPENT.test(outingRem.leftWords.join(" ")) && !parseFastPath(orders!.around!);
+  if (orders?.whole || reportedOnly || outingWhole) {
+    const sent = await send(orders!.orders, await atHome(), port, userId, nowMs);
+    if (!sent) return null;
+    const saved = await saveOutingIfAny(orders, turn.now, port);
+    if (!saved) return sent;
+    return {
+      ...sent,
+      reply: [saved.line, sent.reply].filter(Boolean).join("\n"),
+      executed: [saved.executed, ...sent.executed],
+      names: [...saved.names, ...sent.names],
+    };
+  }
   const who = whoGoes(said);
   if (who) {
     const reply = await whoTakesIt(userId, who, await atHome(), port, nowMs);
@@ -355,16 +428,29 @@ export function sentTo(receipts: readonly string[], name: string, home: readonly
 /** The model said «هسأل هالة ومريم» and ran nothing: the question goes now when the customer's own words name them. null = they do not. */
 export async function askAfterClaim(
   userId: string, said: string, port: FamilyTurnPort, gulf?: () => Promise<boolean>, alreadySentTo: readonly string[] = [],
+  now?: LocalNow & { time_zone?: string }, alreadySavedAppt = false,
 ): Promise<FamilyTurn | null> {
   const home = await homeOf(userId, port);
-  const rawOrders = (await ordersIn(userId, said, () => Promise.resolve(home), port, gulf))?.orders ?? [];
+  const fullOrders = await ordersIn(userId, said, () => Promise.resolve(home), port, gulf);
+  const rawOrders = fullOrders?.orders ?? [];
   const orders = alreadySentTo.length
     ? rawOrders.filter((o) => !o.to.length || o.to.some((p) => !sentTo(alreadySentTo, p.name, home.names)))
     : rawOrders;
-  if (alreadySentTo.length && rawOrders.length) return orders.length ? await send(orders, home, port) : null;
+  const withOuting = async (res: FamilyTurn | null): Promise<FamilyTurn | null> => {
+    if (!res || alreadySavedAppt) return res;
+    const saved = await saveOutingIfAny(fullOrders, now, port);
+    if (!saved) return res;
+    return {
+      ...res,
+      reply: [saved.line, res.reply].filter(Boolean).join("\n"),
+      executed: [saved.executed, ...res.executed],
+      names: [...saved.names, ...res.names],
+    };
+  };
+  if (alreadySentTo.length && rawOrders.length) return orders.length ? await withOuting(await send(orders, home, port, userId)) : null;
   const preferOrders = orders.length > 0 && !QUESTION_WORD.test(plain(said));
   const ask = !preferOrders && orders.length < 2 ? readAsk(said, home.book, groupOf, true) : null;
-  return ask ? await send([ask], home, port) : orders.length ? await send(orders, home, port) : null;
+  return await withOuting(ask ? await send([ask], home, port, userId) : orders.length ? await send(orders, home, port, userId) : null);
 }
 
 export function supabaseFamilyTurnPort(sb: SupabaseClient, userId: string, relay: FamilyTurnPort["relay"]): FamilyTurnPort {
