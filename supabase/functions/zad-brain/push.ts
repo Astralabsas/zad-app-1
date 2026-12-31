@@ -397,3 +397,27 @@ export const tellPerson = (
     );
     return phone !== "sent" && tg === "delivered" ? "sent" : phone;
   };
+
+/**
+ * The app's own notifications page. Most relatives have no push permission and no Telegram, so without this row
+ * «كريم وافق» never reached the person who asked. No Telegram copy: bot_push stays false.
+ */
+export async function toInbox(sb: SupabaseClient, userId: string, title: string, body: string, typed: readonly string[] = []): Promise<boolean> {
+  try {
+    const safeTitle = guardGlucose(guardHealthInference(title).text, body).text;
+    const said = await wordFor(sb, userId, safeTitle, guardGlucose(guardHealthInference(body).text, safeTitle).text, typed);
+    const { error } = await sb.from("app_notifications").insert({ user_id: userId, title: said.title, message: said.message });
+    if (error) console.error("[inbox] not saved:", error.message);
+    return !error;
+  } catch (e) {
+    console.error("[inbox] not saved:", e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+
+/** News from home for one person: the app's page, then the phone, then Telegram. One that fails does not stop the next. */
+export async function tellMember(sb: SupabaseClient, userId: string, title: string, body: string, typed?: readonly string[]): Promise<void> {
+  await toInbox(sb, userId, title, body, typed);
+  await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }, undefined, typed).catch(() => {});
+  await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, undefined, typed).catch(() => {});
+}

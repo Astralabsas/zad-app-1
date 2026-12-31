@@ -1,6 +1,7 @@
 // Small pure decision functions extracted out of the Deno.serve handler purely so
 // Task 16.4's tests #11/#12 don't need a live server or a live database to verify.
 
+import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import { seasonFor } from "../_shared/season.ts";
 import { planMessages } from "../_shared/or/attentionBudget.ts";
 import { confidenceOf, importanceOfPriority, interruptCostOf, speakDecision } from "../_shared/or/speakDecision.ts";
@@ -943,6 +944,14 @@ export function resolveLocalIso(raw: unknown, utcOffset: string): string | null 
   }
   const parsed = new Date(candidate);
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
+/** The same instant written in the account's own time: «2027-01-01T08:00:00Z» in Cairo is «2027-01-01T10:00:00+02:00». Anything else comes back as it is. */
+export function localStamp(raw: unknown, tz: string): unknown {
+  const at = new Date(typeof raw === "string" ? raw : NaN);
+  if (Number.isNaN(at.getTime())) return raw;
+  const min = tzOffsetMin(at, tz), abs = Math.abs(min), two = (n: number) => String(n).padStart(2, "0");
+  return `${new Date(at.getTime() + min * 60_000).toISOString().slice(0, 19)}${min < 0 ? "-" : "+"}${two(Math.floor(abs / 60))}:${two(abs % 60)}`;
 }
 
 /**
