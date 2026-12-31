@@ -65,3 +65,12 @@ Deno.test("the hours of a cut", () => {
   assertEquals(at("من ١٠ بالليل ل ٢"), ["2026-12-27T20:00", "2026-12-28T00:00"]);
   assertEquals(at("هتتقطع النهارده من ٦ لـ٩ الصبح"), null);
 });
+
+Deno.test("B.4: planText hides «مفيش حاجة فاضلة» while set has items", () => {
+  const base: OpenPlan = { now: [], done: [], set: [], left: [], spent: 0, cash: null, currency: "SAR" };
+  const withSet = planText({ day: null, money: false }, { ...base, set: ["سعد: «اللحم والخضار باخذها بكرة»"] }, "2026-12-27")!;
+  assert(withSet.includes("مترتب:") && !withSet.includes("مفيش حاجة فاضلة"), withSet);
+
+  const onlyDone = planText({ day: null, money: false }, { ...base, done: ["العيش"] }, "2026-12-27")!;
+  assert(onlyDone.includes("مفيش حاجة فاضلة متسجلة عندي."), onlyDone);
+});

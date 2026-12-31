@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { asksToRing, correctedStart, saidTime } from "./saidTime.ts";
+import { asksToRing, correctedStart, saidTime, statedStart } from "./saidTime.ts";
 
 const at = (time: string) => ({ date: "2026-03-10", time, utc_offset: "+02:00" });
 /** الوقت بتوقيت العميل: "10 14:00". */
@@ -109,4 +109,15 @@ Deno.test("an update moves to the day said, not away from the day that names it"
   assertEquals(moved("خليه الخميس الساعة ٥", "2026-12-30T17:00:00+02:00", monday), "2026-12-31T15:00:00.000Z");
   // «ميعاد الاتنين» هو الميعاد نفسه، والموديل نقله ليوم تاني.
   assertEquals(moved("ميعاد يوم الاتنين خليه متأخر", wednesday, monday), wednesday);
+});
+
+Deno.test("tomorrow paired with the matching weekday is one unambiguous day", () => {
+  const thursday = { date: "2026-12-31", time: "16:00", utc_offset: "+03:00" };
+  assertEquals(statedStart("بكرة الجمعة الساعة ٧ الصبح", thursday), "2027-01-01T04:00:00.000Z");
+  assertEquals(statedStart("بعد بكرة السبت الساعة ٩ الصبح", thursday), "2027-01-02T06:00:00.000Z");
+  // Egyptian variant on Monday -> Tuesday 08:00.
+  const monday = { date: "2026-03-09", time: "10:00", utc_offset: "+02:00" };
+  assertEquals(statedStart("بكرة التلات الساعة ٨ الصبح", monday), "2026-03-10T06:00:00.000Z");
+  // Contradicting weekday -> null.
+  assertEquals(statedStart("بكرة الاثنين الساعة ٧ الصبح", thursday), null);
 });

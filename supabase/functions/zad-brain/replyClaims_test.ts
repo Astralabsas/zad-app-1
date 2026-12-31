@@ -37,3 +37,21 @@ Deno.test("Gulf words for «I saved it» are claims, and a real question before 
     ]
   ) assertEquals(unbackedWriteClaim(said, r), false, r);
 });
+
+Deno.test("outing change claim with no tool is caught, questions and hedges are not", () => {
+  const exam = "شباب توي شفت التوقعات فيه ريح وغبار قوي الصبح بروضة التنهات خلونا نأخر الطلعة للساعة ١٠ الصبح ونروح شعيب الطوقي بدالها";
+  assert(unbackedWriteClaim(exam, "أجل نأجلها لعشرة ونغير الوجه لشعيب الطوقي"));
+
+  const egyptian = "خلونا نأخر الخروجة للساعة ٩ الصبح ونروح الحديقة بدل المول";
+  assert(unbackedWriteClaim(egyptian, "تمام هنأجلها لتسعة ونغير المكان للحديقة"));
+
+  for (
+    const r of [
+      "ما عندي طلعة مسجلة عشان أعدّلها، تحب أسجلها؟",
+      "تحب نأجلها للساعة ١٠ ونغير المكان؟",
+      "ممكن نأجلها لو منيرة وافقت.",
+      "مفيش ميعاد اتعدل.",
+      "ما قدرت أعدلها دلوقتي.",
+    ]
+  ) assertEquals(unbackedWriteClaim(exam, r), false, r);
+});
