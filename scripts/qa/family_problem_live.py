@@ -17,6 +17,8 @@ Public API only: the publishable key and each person's own JWT. Made-up people, 
   ... change                                                  the day changes and nobody asks: does Zad come by himself
   ... problem <file> <id>                                     a whole problem from scripts/qa/family_problems.json: its own family,
                                                               every turn, what reached the others, then bye
+  ... home <file> <id>                                        opens a home from scripts/qa/simulated_homes.json and leaves it open:
+                                                              somebody plays its people with say, for days. Then bye
 
 Accounts and the full log are kept in ~/.zad_family_problem/ (passwords inside), outside any worktree. Two problems at the same
 time need two folders: ZAD_QA_HOME. ZAD_QA_TG=<name> puts one member of a problem on Telegram only.
@@ -338,6 +340,26 @@ def problem(path, pid):
     return (not leaked) and cleaned
 
 
+def home(path, hid):
+    if not _clear_leftovers():
+        return False
+    h = next(x for x in json.load(open(path, encoding="utf-8")) if x["id"] == hid)
+    PEOPLE.clear()
+    PEOPLE.update({f"p{i}": (m["name"], m["kind"]) for i, m in enumerate(h["family"])})
+    s = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}
+    try:
+        setup(s, h["country"].upper(), h["currency"], fridge=False)
+        for fact in h["known"]:
+            calm(PAUSE, s)
+            say(s, "p0", fact, "telegram" if h["telegram"] == h["family"][0]["name"] else None)
+    except BaseException:
+        bye(s)
+        raise
+    for who, (alias, _) in PEOPLE.items():
+        print(who, alias, "telegram: add --tg" if alias == h["telegram"] else "app")
+    return True
+
+
 def _parse_iso(ts):
     if not ts:
         return None
@@ -638,6 +660,12 @@ def selfcheck():
             assert all(t["who"] in names for t in p["turns"]), p["id"]
             if p.get("telegram"):
                 assert p["telegram"] in names, p["id"]
+    homes = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "simulated_homes.json"), encoding="utf-8"))
+    for h in homes:
+        names = [m["name"] for m in h["family"]]
+        assert h["family"][0]["kind"] is None and all(m["kind"] for m in h["family"][1:]), h["id"]
+        assert h["telegram"] is None or h["telegram"] in names, h["id"]
+        assert h["secret"] is None or (h["secret"]["who"] in names and h["secret"]["words"]), h["id"]
     import contextlib, io, tempfile
     global http, calm, STATE, LOG
     orig_http, orig_calm, orig_sleep = http, calm, time.sleep
@@ -717,6 +745,20 @@ def selfcheck():
             with contextlib.redirect_stdout(io.StringIO()):
                 assert bye(load()) is True
             assert load()["users"] == {}
+
+            # A simulated home stays open until bye(), and closes itself when opening it fails.
+            home_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "simulated_homes.json")
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert home(home_file, "h2") is True and len(load()["users"]) == 4
+                assert bye(load()) is True
+            cfg["signup_timeout"] = "created"
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    home(home_file, "h1")
+                raise AssertionError("home() hid a failed sign-up")
+            except TimeoutError:
+                assert load()["users"] == {}
+            cfg["signup_timeout"] = None
 
             # 3. bye() keeps the account whose deletion failed and drops the deleted one, without printing passwords.
             pw_keep, pw_drop = "ZqKeepSecretPw9!", "ZqDropSecretPw9!"
@@ -806,4 +848,5 @@ if __name__ == "__main__":
     elif a[0] == "see": see(st, a[1])
     elif a[0] == "bye": sys.exit(0 if bye(st) else 1)
     elif a[0] == "problem": sys.exit(0 if problem(a[1], a[2]) else 1)
+    elif a[0] == "home": sys.exit(0 if home(a[1], a[2]) else 1)
     elif a[0] == "change": sys.exit(0 if change() else 1)
