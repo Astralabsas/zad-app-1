@@ -570,7 +570,9 @@ export function readFreeTime(said: string, book: Book): { who: Person | null; te
 
 export const offerToAsk = (names: readonly string[], text: string): string => `أسأل ${joinNames(names)}: «${text}»؟`;
 const OFFER = /(?:^|\s)أسأل ([^«»:؟?\n]{2,120}): «([^»]{2,400})»\s*؟/;
-const AGREED = new RegExp(`^(?:${YES}|يلا|ياريت|يا ريت|اسال(?:ي|هم|ها|ه|يهم|يها|يه)?)(?: (?:اسال(?:ي|هم|ها|ه|يهم|يها|يه)?|يا زاد|زاد|لو سمحت|من فضلك|ياريت|يا ريت|كلهم|دلوقتي))*$`);
+const SEND_IT = "(?:ابعت|ابعث|ارسل|دز|طرش)(?:ي?(?: ?ل(?:ه|ها|هم)|ها? ?ل(?:ه|ها|هم)|ه|ها|هم)|ي)?";
+const POLITE_YES = "يا زاد|زاد|لو سمحت|لو سمحتي|من فضلك|ياريت|يا ريت|كلهم|دلوقتي|الحين";
+const AGREED = new RegExp(`^(?:${YES}|يلا|ياريت|يا ريت|اسال(?:ي|هم|ها|ه|يهم|يها|يه)?|${SEND_IT})(?: (?:اسال(?:ي|هم|ها|ه|يهم|يها|يه)?|${SEND_IT}|${POLITE_YES}))*$`);
 
 /** «آه» or «أيوه اسألهم» to Zad's own offer: who to ask, and what. */
 export function readYesToOffer(said: string, last: string, book: Book): FamilyAsk | null {
@@ -583,7 +585,7 @@ export const mayAgreeToOffer = (said: string, last: string): boolean => OFFER.te
 
 // «تحب أبلّغ هالة: «…»؟»: the offer to tell news nobody asked for (familyNews.ts). The shadda may be dropped on the way back.
 const TELL_OFFER = /(?:^|\s)أبل\u0651?غ ([^«»:؟?\n]{2,120}): «([^»]{2,400})»\s*؟/;
-const AGREED_TELL = new RegExp(`^(?:${YES}|يلا|ياريت|يا ريت|بلغ(?:ي|هم|ها|ه)?)(?: (?:بلغ(?:ي|هم|ها|ه)?|يا زاد|زاد|لو سمحت|من فضلك|ياريت|يا ريت|كلهم|دلوقتي))*$`);
+const AGREED_TELL = new RegExp(`^(?:${YES}|يلا|ياريت|يا ريت|بلغ(?:ي|هم|ها|ه)?|${SEND_IT})(?: (?:بلغ(?:ي|هم|ها|ه)?|${SEND_IT}|${POLITE_YES}))*$`);
 /** «آه» with no question in what the app shows as Zad's last words: it may answer a line Zad sent by himself, which only the server holds. */
 export const mayAgreeToSent = (said: string, last: string): boolean => !/[؟?]/.test(last) && (AGREED.test(plain(said)) || AGREED_TELL.test(plain(said)));
 export const mayAgreeToTell = (said: string, last: string): boolean => TELL_OFFER.test(last) && AGREED_TELL.test(plain(said));

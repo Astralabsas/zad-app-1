@@ -42,7 +42,7 @@ const OF_THEMSELF = is("[وب]?(?:بال|نفس|حساب|صحت|روح)(?:ه|ه�
 const NOW = is("الحين|الحينه|دلوقتي|دلوقت|حالا|فورا|بسرعه|ضروري|النهارده|اليوم|بكره|بكرا|باجر");
 
 /** «يجيب» → «تجيب», «تجيب» → «تجيبي» (Gulf «تجيبين»), and nothing before the verb after «تقدر». */
-function toYou({ raw, word }: Token, woman: boolean, gulf: boolean): string {
+export function toYou({ raw, word }: Token, woman: boolean, gulf: boolean): string {
   const bare = raw.replace(/^([وف]?)[هحب]?[يت](?=\p{L})/u, "$1ت"), v = VERB.exec(word);
   if (!woman || !v) return bare;
   const core = /^([\p{L}]+)([^\p{L}]*)$/u.exec(bare), [, , , , stem, tail] = v;
@@ -52,7 +52,7 @@ function toYou({ raw, word }: Token, woman: boolean, gulf: boolean): string {
 }
 
 /** One order in the words its reader sees: «تقدر تجيب التمر والحلا وتمر الخياط تاخذ الثياب؟». null = no verb there. */
-function words(body: readonly Token[], several: boolean, wish: boolean, book: Book, gulf: boolean): string | null {
+export function words(body: readonly Token[], several: boolean, wish: boolean, book: Book, gulf: boolean): string | null {
   let i = 0;
   while (i < body.length && LEADS.test(body[i].word)) i++;
   // «يشوف لو يقدر يحضر»: what they are asked is whether they can.
@@ -151,9 +151,12 @@ export function readOrders(said: string, book: Book, groupOf: (to: string) => st
     // «اسأل بدر يخلصهم», «الفني جاي الاتنين، شوف هالة تستنى»: they have to read what it is about.
     let context = "";
     if (about(rawOf(body)).length < 2) {
+      const barePronoun = body.some((x) => /^(?:ها|هم|ه|هولي|هالي|هوله|هاله|هالها)$/.test(VERB.exec(x.word)?.[5] ?? ""));
+      const hasZadBefore = k === 0 && (around[0].some(toZad) || SPENT.test(plain(rawOf(around[0])).replace(IN_HAND, " ")));
+      if (hasZadBefore && barePronoun) return null;
       context = k === 0 ? tidy(rawOf(around[0])) : "";
       if (context && (PRIVATE.test(plain(context)) || sensitiveTopic(context))) return null;
-      if (!context && body.some((x) => /^(?:ها|هم|ه|هولي|هالي|هوله|هاله|هالها)$/.test(VERB.exec(x.word)?.[5] ?? ""))) return null;
+      if (!context && barePronoun) return null;
       if (context) around[0] = [];
     }
     orders.push({ to: o.to, group: o.group, text: context ? `${context}، ${text}` : text });
