@@ -218,6 +218,47 @@ def spikes(shots, h="violet"):   # black shards: (from, to, leaves at, arrives a
         p, q = Vector(p), Vector(q); d = (q - p).normalized(); o = fixn(obj(f"shard{i}", [(0, 0, .75), (.075, 0, 0), (0, .075, 0), (-.075, 0, 0), (0, -.075, 0), (0, 0, -.35)], [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (5, 2, 1), (5, 3, 2), (5, 4, 3), (5, 1, 4)], m)); inked(o, .012); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = d.to_track_quat("Z", "Y"); show(o, a, b); key(o, "location", a, p); key(o, "location", b, q)
         for fc in o.animation_data.action.fcurves:
             for k in fc.keyframe_points: k.interpolation = "LINEAR" if fc.data_path == "location" else "CONSTANT"
+def beam(A, tip, fire, hit, stop, k=1.):   # the great blast from A to tip: white heart, mint skin, dark rim, a halo and three ribbons, its outline boiling on twos
+    A, tip = Vector(A), Vector(tip); LEN = (tip - A).length; rot = (tip - A).to_track_quat("Z", "Y"); n, J = 40, 60; m, N, L, S = mat("beam"); fz = N("LayerWeight", Blend=.5); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; [e.new(.5) for _ in range(2)]
+    for x, p, h in zip(e, (0, .3, .52, .78), ("#ffffff", "#c4fff0", "#52ecca", "#18a590")): x.position = p; x.color = lin(h)
+    L(fz.outputs["Facing"], cr.inputs[0]); em = N("Emission"); L(cr.outputs[0], em.inputs[0]); L(em.outputs[0], S)
+    hm, N, L, S = mat("halo"); fz = N("LayerWeight", Blend=.5); g = N("MapRange"); [g.inputs[a].__setattr__("default_value", v) for a, v in ((1, .1), (2, .95), (3, .34), (4, 0))]; L(fz.outputs["Facing"], g.inputs[0]); x = N("MixShader"); L(g.outputs[0], x.inputs[0]); L(N("BsdfTransparent").outputs[0], x.inputs[1]); L(N("Emission", Color=lin("#4df0cf"), Strength=.8).outputs[0], x.inputs[2]); L(x.outputs[0], S)
+    fade = lambda q: 1 if q < stop - 12 else max(.04, (stop - q) / 12)
+    def bv(q):
+        grow = max(.05, min(1, (q - fire + 1) / (hit - fire))); v = []
+        for j in range(J + 1):
+            t = j / J; r = k * (.15 + .3 * t ** .6) * fade(q) * (1.3 if hit <= q < hit + 6 else 1) * (1 + .06 * math.sin(t * 13 - q * 1.7) + .05 * math.sin(t * 41 - q * 2.9)) * min(1, .25 + t * 14) * (min(1, ((1 - t) * 9) ** .5 + .02) if grow < 1 else 1)
+            v += [(math.cos(x) * r * (1 + .1 * math.sin(3 * x + t * 14 - q)), math.sin(x) * r * (1 + .1 * math.sin(3 * x + t * 14 - q)), LEN * grow * t) for x in (2 * math.pi * i / n for i in range(n))]
+        return v
+    def rv(i, q):
+        v = []; g = min(1, (q - fire + 1) / (hit - fire))
+        for j in range(61): t = j / 60; an = i * 2.094 + t * 9 - q * .55; r = k * (.3 + .42 * t ** .6) * fade(q); w = .05 * k * math.sin(math.pi * min(1, t * 1.02)) + .001; v += [(math.cos(an) * r, math.sin(an) * r, LEN * g * t - w), (math.cos(an) * (r + .02), math.sin(an) * (r + .02), LEN * g * t + w)]
+        return v
+    bf = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(J) for i in range(n)]; all_ = [(smooth(obj("beam", bv(hit), bf, m)), bv, 1), (smooth(obj("halo", bv(hit), bf, hm)), bv, 2.4)] + [(obj(f"rib{i}", rv(i, hit), [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(60)], hue("mint")), lambda q, i=i: rv(i, q), 1) for i in range(3)]
+    for o, fn, w in all_: o.location = A; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = rot; o.scale = (w, w, 1); o.visible_shadow = False; show(o, on2(fire), stop); TICK.append(lambda q, o=o, fn=fn: fire <= q < stop and reshape(o, fn(q)))
+    lamp("beamlight", "POINT", A.lerp(tip, .45) + Vector((0, -.6, .8)), "#4dffd0", .8, [(1, 0), (fire - 1, 0), (fire, 500 * k), (stop - 10, 420 * k), (stop, 0), (max(END, stop + 1), 0)]); lamp("muzzle", "POINT", A + Vector((0, -.5, .5)), "#aaffe8", .3, [(1, 0), (fire - 1, 0), (fire, 90 * k), (stop, 0), (max(END, stop + 1), 0)])
+SUNAT = Vector((-10, 56, 13))
+def sunrise(a, b):   # between frames a and b the storm opens into morning (a = b = 1: it already has)
+    m = bpy.data.objects["sky"].data.materials[0]; t = m.node_tree; em = next(n for n in t.nodes if n.type == "EMISSION"); im = next(n for n in t.nodes if n.type == "TEX_IMAGE"); src = em.inputs[0].links[0].from_socket; N = lambda k, **w: t.nodes.new("ShaderNode" + k); L = t.links.new
+    g = N("NewGeometry"); vd = N("VectorMath"); vd.operation = "NORMALIZE"; L(g.outputs["Position"], vd.inputs[0]); sx = N("SeparateXYZ"); L(vd.outputs[0], sx.inputs[0]); cr = N("ValToRGB"); e = cr.color_ramp.elements; [e.new(.5) for _ in range(3)]
+    for k, p, h in zip(e, (0, .14, .3, .52, .9), ("#ffb469", "#ffcf8f", "#ffb7a0", "#a9b6e0", "#5b8fd0")): k.position = p; k.color = lin(h)
+    L(sx.outputs[2], cr.inputs[0]); bw = N("RGBToBW"); L(im.outputs[0], bw.inputs[0]); mr = N("MapRange"); [mr.inputs[k].__setattr__("default_value", v) for k, v in ((1, .0), (2, .22), (3, .8), (4, 1.12))]; L(bw.outputs[0], mr.inputs[0]); mu = N("VectorMath"); mu.operation = "SCALE"; L(cr.outputs[0], mu.inputs[0]); L(mr.outputs[0], mu.inputs["Scale"]); mx = N("Mix"); mx.data_type = "RGBA"; L(src, mx.inputs[6]); L(mu.outputs[0], mx.inputs[7]); L(mx.outputs[2], em.inputs[0])
+    ks = [(1, 1.), (max(2, END), 1.)] if a >= b else [(1, 0.), (a, 0.), (b, 1.), (max(END, b + 1), 1.)]
+    for f, v in ks: mx.inputs[0].default_value = v; mx.inputs[0].keyframe_insert("default_value", frame=f)
+    wd.node_tree.nodes["Background"].inputs[0].default_value = lin("#5a4a58" if a >= b else "#33343f"); s = lamp("sun", "SUN", (0, 0, 20), "#ffc07a", (-1.25, 0, .2), [(1, 0)]); s.data.animation_data_clear()
+    for f, v in ks: s.data.energy = 4.2 * v; s.data.keyframe_insert("energy", frame=f)
+    disc = egg("sundisc", tuple(SUNAT), (4.6, .4, 4.6), shine("sunm", "#fff2cc", 3.0), line=0); disc.visible_shadow = False; wet = [rain, rings0]
+    if a >= b: hide(wet, True); [o.animation_data_clear() for o in wet]; hide(wet, True)
+    else:
+        for f, v in ks: key(disc, "location", f, (0, 0, -16 * (1 - v)))
+        [show(o, 1, (a + b) // 2 | 1) for o in wet]
+def person(x, y, h, m, kind="man", z=0., arm=0.):   # a member of the family, only ever an outline against the light
+    P = lambda *r: [(x + dx * h, y, z + hz * h, w * h, w * h * .6) for hz, w, dx in r]; out = [egg("ph", (x, y, z + .915 * h), (.062 * h, .062 * h, .08 * h), m, line=0)]
+    if kind == "man": out.append(loft("pb", P((.45, .085, 0), (.6, .09, 0), (.78, .125, 0), (.82, .09, 0), (.86, .035, 0)), m, line=0)); out += [pipe_((( x + s * .05 * h, y, z + .5 * h), (x + s * .055 * h, y, z + .25 * h), (x + s * .06 * h, y, z)), .048 * h, m) for s in (-1, 1)]
+    else: out.append(loft("pb", P((.02, .15, 0), (.3, .13, 0), (.58, .075, 0), (.78, .1, 0), (.83, .05, 0), (.86, .03, 0)), m, line=0)); out.append(egg("hair", (x, y + .01, z + (.9 if kind == "woman" else .92) * h), (.085 * h, .07 * h, .12 * h if kind == "woman" else .09 * h), m, line=0))
+    if kind == "girl": out += [egg("tail", (x + s * .13 * h, y, z + .87 * h), (.04 * h, .04 * h, .1 * h), m, (0, s * -.5, 0), line=0) for s in (-1, 1)]
+    out += [pipe_(((x + s * .11 * h, y, z + .78 * h), (x + s * (.17 + .03 * arm) * h, y, z + (.64 + .1 * arm) * h), (x + s * (.14 + .1 * arm) * h, y - .05 * h, z + (.48 + .32 * arm) * h)), .03 * h, m) for s in (-1, 1)]; return out
+def pipe_(p, r, m): v, f = sweep(p, (r, r), 10, 8); return smooth(obj("gp", v, f, m))
 def night(bolts=(), door=170, moon=160, mint=20, neon=120, rimk=420):   # the storm's own light, and lightning at given frames
     lamp("door", "POINT", (4.2, 7.9, 1.7), "#ffa64d", .4, [(1, door), (END, door)]); lamp("neon", "POINT", (-5.5, 5.0, 2.6), "#ff4f8b", .6, [(1, neon), (END, neon)]); lamp("moon", "POINT", (2.5, 1.0, 6), "#7fb0ff", 1.0, [(1, moon), (END, moon)]); lamp("backc", "POINT", (-4.5, 12.0, 4.6), "#46d9ff", .5, [(1, rimk), (END, rimk)]); lamp("backw", "POINT", (5.5, 11.5, 4.2), "#ff8a4d", .5, [(1, rimk * .8), (END, rimk * .8)]); lamp("front", "AREA", (-3.4, .6, 4.6), "#bfe0ff", 2.5, [(1, 16), (END, 16)]).rotation_euler = (.75, 0, -.55)   # two coloured lights from behind cut everybody out of the night, a soft one keeps the faces readable
     ks = {1: .25, END: .25}

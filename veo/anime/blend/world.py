@@ -128,7 +128,7 @@ import bmesh
 def fixn(o): b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free(); return o
 
 # Zado: front is -Y, feet on the ground
-FACE = {n: bpy.data.images.load(f"{ART}/face_{n}.png") for n in ("grit", "set", "shout", "blink")}
+FACE = {n: bpy.data.images.load(f"{ART}/face_{n}.png") for n in ("grit", "set", "shout", "blink", "smile")}
 SK = ("#35a08f", "#74ddba", "#aaf5d8", "#e2fff6"); skin = cel("skinz", *SK, lit=.14, gloss=.16, rough=.3); skinb = cel("skinback", *SK, lit=.14, soft=1, gloss=.16, rough=.3); skinf = cel("skinface", *SK, lit=.14, soft=1, gloss=.16, rough=.3, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5, grain=.35, streak=(6, 1, 1), gloss=.15); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
 root = bpy.data.objects.new("zado", None); col.objects.link(root); root.rotation_mode = "XYZ"
 def part(name, v, f, *ms, ink=.013): o = fixn(smooth(obj(name, v, f, ms[0]))); [o.data.materials.append(x) for x in ms[1:]]; o.parent = root; return inked(o, ink) if ink else o

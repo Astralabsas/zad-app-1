@@ -33,12 +33,18 @@ def mouth(im, kind):
         for x in (452, 492, 532, 572): d.line(P((x, 556), (x - 2, 624)), fill=INK, width=4 * K)
     if kind == "shout":
         m = Image.new("L", (S, S), 0); q = ImageDraw.Draw(m); shape = P((408, 556), (460, 540), (566, 540), (618, 556), (606, 660), (560, 724), (512, 738), (464, 724), (418, 660)); q.polygon(shape, fill=255); e = Image.new("RGBA", (S, S), (92, 22, 34, 255)); q = ImageDraw.Draw(e); q.ellipse([v * K for v in (440, 668, 584, 790)], fill=(238, 112, 112, 255)); q.polygon(P((400, 530), (626, 530), (610, 576), (512, 584), (414, 576)), fill=(252, 255, 254, 255)); im.paste(e, (0, 0), m); d.line(shape + shape[:2], fill=INK, width=13 * K, joint="curve")
+    if kind == "smile":
+        m = Image.new("L", (S, S), 0); q = ImageDraw.Draw(m); q.chord([v * K for v in (412, 452, 612, 676)], 8, 172, fill=255); e = Image.new("RGBA", (S, S), (92, 22, 34, 255)); q = ImageDraw.Draw(e); q.ellipse([v * K for v in (446, 620, 578, 730)], fill=(238, 112, 112, 255)); im.paste(e, (0, 0), m); d.arc([v * K for v in (412, 452, 612, 676)], 8, 172, fill=INK, width=12 * K); line(d, ((408, 580), (512, 584), (616, 580)), 14)
     if kind == "set": line(d, ((440, 602), (512, 578), (588, 594)), 15)
-FACES = {"grit": (34, 1, "grit", 0), "set": (30, 1, "set", 0), "shout": (22, .92, "shout", -8), "blink": (None, 1, "grit", 18)}
+def happy(im, s):   # a closed smiling eye
+    line(ImageDraw.Draw(im), ((512 + s * 178 - 74, 428), (512 + s * 178, 318), (512 + s * 178 + 74, 428)), 24)
+FACES = {"grit": (34, 1, "grit", 0), "set": (30, 1, "set", 0), "shout": (22, .92, "shout", -8), "blink": (None, 1, "grit", 18), "smile": ("happy", 1, "smile", 0)}
 if __name__ == "__main__":
     for n, (lid, tiny, m, drop) in FACES.items():
         im = Image.new("RGBA", (S, S), (150, 228, 200, 0)); cheeks(im)
-        for s in (-1, 1): shut(im, s) if lid is None else eye(im, s, lid, 6, tiny); brow(im, s, drop)
+        for s in (-1, 1):
+            if lid == "happy": happy(im, s); line(ImageDraw.Draw(im), ((512 + s * 110, 268), (512 + s * 180, 236), (512 + s * 246, 262)), 16); continue
+            shut(im, s) if lid is None else eye(im, s, lid, 6, tiny); brow(im, s, drop)
         mouth(im, m); im.resize((N, N), Image.LANCZOS).save(f"{HERE}/art/face_{n}.png")
     im = Image.new("RGBA", (360, 512), (238, 240, 232, 255)); d = ImageDraw.Draw(im); g = (92, 104, 118, 255); d.rectangle((30, 30, 190, 62), fill=g); d.rectangle((250, 30, 330, 100), outline=g, width=8)   # a household bill
     for i in range(7): d.rectangle((30, 130 + i * 34, 210 - i % 3 * 28, 140 + i * 34), fill=(150, 160, 170, 255)); d.rectangle((270, 130 + i * 34, 330, 140 + i * 34), fill=(150, 160, 170, 255))
