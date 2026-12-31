@@ -15,8 +15,7 @@
    "Charon"
   ],
   "style": "A colossal anime villain. Very deep, cold, arrogant voice. One continuous sentence with no pauses, about two seconds. Arabic.",
-  "text": "أنا أعرف كل شَي.",
-  "redo": 2
+  "text": "أنا أعرف كل شَي."
  },
  {
   "id": "girl",
@@ -26,8 +25,7 @@
    "Aoede"
   ],
   "style": "A small 7-year-old Saudi girl calling softly to her fallen friend Zaado, voice trembling but every word clear and voiced, not whispered. Natural Saudi dialect.",
-  "text": "زَادو... نِحتاجَك!",
-  "redo": 2
+  "text": "زَادو... نِحتاجَك!"
  },
  {
   "id": "zado1",
@@ -56,7 +54,35 @@
    "Orus"
   ],
   "style": "A Saudi man with a deep warm voice closing a cinematic film. Clear diction, the brand name Zaad (long aa, crisp final d) pronounced slowly and proudly, then one smooth sentence without long pauses. Natural Saudi dialect.",
-  "text": "زَادْ. تَدبير ذكي، لبيت هادِي.",
-  "redo": 2
+  "text": "زَادْ. تَدبير ذكي، لبيت هادِي."
+ },
+ {
+  "id": "land",
+  "voices": [
+   "Fenrir"
+  ],
+  "style": "A young anime hero, youthful voice, natural Saudi dialect. He has just landed between giants and the home he protects. Firm, brave, challenging.",
+  "text": "هالبيت... وراه أنا!",
+  "redo": 3
+ },
+ {
+  "id": "unite",
+  "voices": [
+   "Charon",
+   "Algenib"
+  ],
+  "style": "Three merged anime villains speaking as one colossal monster. Extremely deep, slow, crushing, arrogant. Arabic.",
+  "text": "انتهى أمرك... يا صغير!",
+  "redo": 3
+ },
+ {
+  "id": "gag",
+  "voices": [
+   "Fenrir",
+   "Puck"
+  ],
+  "style": "A young anime hero, youthful voice, natural Saudi dialect. After saving the world he relaxes, short sigh, then asks his family with dry comic timing, amused and accusing.",
+  "text": "خلصنا... الحين، مين عليه المواعين؟",
+  "redo": 3
  }
 ]
