@@ -88,7 +88,7 @@ const SPENT_PREFIX = /^(?:صرفت|دفعت|سددت|اشتريت|شريت|جب�
 const INCOME_VERB = /^(?:قبضت|دخلي|(?:استلمت|جالي|نزلي)(?=.*(?:مرتب|راتب|مكاف|حافز|عمول)))\s+/;
 
 const ADD_VERB = /^(ضيف|أضف|add)\s+/;
-const MONEY_WORD = new RegExp(AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|مصروف|egp|sar|aed|kwd)" + AR_END);
+const MONEY_WORD = new RegExp(AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|مصروف|egp|sar|aed|kwd|tl)" + AR_END);
 /** A list, shelf or appointment the customer named: a job for the tools, so for the model. */
 const HOUSEHOLD_WORD = /(مخزن|مخزون|قايم|قائم|موعد|ميعاد|pantry|inventory|shopping|list)/;
 
@@ -144,8 +144,8 @@ const CARD_HINT = new RegExp(AR_START + "(?:بالكارت|كارت|فيزا|car
 
 /** Words that carry no meaning for the title once the amount and verb are removed. */
 const TITLE_NOISE = new RegExp(
-  AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|egp|sar|aed|kwd|على|علي|بتاع|من|في)" + AR_END,
-  "g",
+  AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|egp|sar|aed|kwd|tl|على|علي|بتاع|من|في)" + AR_END,
+  "gi",
 );
 const MONEY_NOISE = new RegExp(
   AR_START + "(?:جنيها|جنيهات|ريالات|دراهم|دنانير|geneh|pounds?|for|ع|ب|بـ|فى|حق|النهارده|النهرده|دلوقتي)" + AR_END,

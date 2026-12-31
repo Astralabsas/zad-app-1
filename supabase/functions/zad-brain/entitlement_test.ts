@@ -167,7 +167,7 @@ Deno.test("both quota gates skip the test accounts — the eval was measuring th
 Deno.test("no cap refuses what the system answers without the model: logging an expense stays free", async () => {
   const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
   const cap = src.indexOf("openDailyCapCharge(sb, userId");
-  for (const free of ["handleFactAnswer(sb, userId, message)", "answerFastPath(sb, userId, fast", "answerAsk(ask, facts)"]) {
+  for (const free of ["handleFactAnswer(sb, userId, message", "answerFastPath(sb, userId, fast", "answerAsk(ask, facts)"]) {
     const at = src.indexOf(free);
     assertEquals(at > 0 && at < cap, true, `${free} runs before the daily cap`);
   }

@@ -1124,8 +1124,19 @@ export function billDueWithoutAmount(message: string): boolean {
   return !/[\d٠-٩]/.test(withoutDay);
 }
 
-export function writeNotDoneReply(message: string): string {
-  return billDueWithoutAmount(message) ? BILL_NO_AMOUNT_REPLY : WRITE_NOT_DONE_REPLY;
+export function writeNotDoneReply(message: string, lang: "ar" | "en" | "tr" = "ar"): string {
+  const noAmount = billDueWithoutAmount(message);
+  if (lang === "en") {
+    return noAmount
+      ? "I haven't **recorded** this bill yet. Tell me the amount to add it to obligations, or ask me to remind you about its due date."
+      : "I haven't **done** that yet, and nothing changed. What would you like me to do: add it to the shopping list, set a reminder, or log it in the pharmacy?";
+  }
+  if (lang === "tr") {
+    return noAmount
+      ? "Bu faturayı henüz **kaydetmedim**. Yükümlülüklere eklemem için tutarı söyleyin veya sadece tarihi hatırlatmamı isteyin."
+      : "Bunu henüz **yapmadım** ve hiçbir şey değişmedi. Ne yapmamı istersiniz: alışveriş listesine ekleyeyim mi, hatırlatma kurayım mı, yoksa eczaneye mi kaydedeyim?";
+  }
+  return noAmount ? BILL_NO_AMOUNT_REPLY : WRITE_NOT_DONE_REPLY;
 }
 
 /** رد من غير أداة بيوجّه العميل لشاشة، أو بيدّعي تنفيذ (أو تجهيز) ماحصلش ⇒ يتعاد بكل الأدوات. */
