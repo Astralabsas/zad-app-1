@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { ownPriceAnswer, ownPriceReply, ownPricesFor, ownShopPrices, type PaidRow, usualBuy } from "./ownPurchasePrice.ts";
+import { ownPriceAnswer, ownPriceReply, ownPricesFor, ownShopPrices, paidBefore, type PaidRow, unweighedPaid, usualBuy } from "./ownPurchasePrice.ts";
 
 const rows = [
   { created_at: "2026-11-20T10:00:00Z", shop: "بشاير للخضراوات والفاكهة", lines: [
@@ -173,4 +173,63 @@ Deno.test("usualBuy: odd/even median, does not mix units, ignores missing qty an
   assertEquals(usualBuy([{ created_at: "2026-11-01", lines: [{ name: "سكر", price: 40 }] }], "سكر"), null);
   assertEquals(usualBuy([{ created_at: "2026-11-01", lines: [{ name: "سكر", quantity: null, price: 40 }] }], "سكر"), null);
   assertEquals(usualBuy([{ created_at: "2026-11-01", by_house: true, lines: [{ name: "سكر", quantity: 2, unit: "كجم", price: 80 }] }], "سكر"), null);
+});
+
+Deno.test("item 3: weighedFirst ignores by_house, skips weighed lines without real qty > 0, converts grams even without counted lines", () => {
+  const withByHouse: PaidRow[] = [
+    { created_at: "2026-11-10T10:00:00Z", currency: "EGP", shop: "سوق الأمل", lines: [{ name: "جبنة", quantity: 2, unit: "علبة", price: 100 }] },
+    { created_at: "2026-11-12T10:00:00Z", currency: "EGP", shop: "سوق النور", by_house: true, lines: [{ name: "جبنة", quantity: 500, unit: "جم", price: 90 }] },
+  ];
+  assertEquals(ownShopPrices(withByHouse, "جبنة", "EGP").map((x) => [x.shop, x.unitPrice, x.unit]), [["سوق الأمل", 50, "علبة"]]);
+  assertEquals(usualBuy(withByHouse, "جبنة"), { quantity: 2, unit: "علبة", samples: 1 });
+
+  const missingQty: PaidRow[] = [
+    { created_at: "2026-11-10T10:00:00Z", currency: "EGP", shop: "سوق الأمل", lines: [{ name: "جبنة", unit: "كيلو", price: 180 }] },
+    { created_at: "2026-11-11T10:00:00Z", currency: "EGP", shop: "سوق الأمل", lines: [{ name: "جبنة", quantity: 0, unit: "جم", price: 90 }] },
+    { created_at: "2026-11-12T10:00:00Z", currency: "EGP", shop: "سوق الأمل", lines: [{ name: "جبنة", quantity: null, unit: "كجم", price: 90 }] },
+  ];
+  assertEquals(ownShopPrices(missingQty, "جبنة", "EGP"), []);
+  assertEquals(usualBuy(missingQty, "جبنة"), null);
+
+  // Grams-only receipt (no counted line) still converts to kilos
+  const gramsOnly: PaidRow[] = [
+    { created_at: "2026-11-12T10:00:00Z", currency: "EGP", shop: "سوق الأمل", lines: [{ name: "جبنة", quantity: 500, unit: "جم", price: 90 }] },
+  ];
+  assertEquals(ownShopPrices(gramsOnly, "جبنة", "EGP").map((x) => [x.unitPrice, x.unit]), [[180, "كيلو"]]);
+  assertEquals(usualBuy(gramsOnly, "جبنة"), { quantity: 0.5, unit: "كيلو", samples: 1 });
+});
+
+Deno.test("item 4: paidBefore prices grams and kilo lines per kilo and skips weighed lines without real qty", () => {
+  const gRow: PaidRow[] = [
+    { created_at: "2026-11-12T10:00:00Z", currency: "EGP", lines: [{ name: "جبنة", quantity: 500, unit: "جم", price: 90 }] },
+  ];
+  const fromG = paidBefore(gRow, "جبنة", 0, "EGP");
+  assertEquals(fromG?.price, 180);
+  assertEquals(fromG?.unit, "كيلو");
+
+  const kgFracRow: PaidRow[] = [
+    { created_at: "2026-11-12T10:00:00Z", currency: "EGP", lines: [{ name: "جبنة", quantity: 0.5, unit: "كيلو", price: 90 }] },
+  ];
+  const fromKg = paidBefore(kgFracRow, "جبنة", 0, "EGP");
+  assertEquals(fromKg?.price, 180);
+  assertEquals(fromKg?.unit, "كيلو");
+
+  const noQtyWeighed: PaidRow[] = [
+    { created_at: "2026-11-12T10:00:00Z", currency: "EGP", lines: [{ name: "جبنة", unit: "جم", price: 90 }] },
+  ];
+  assertEquals(paidBefore(noQtyWeighed, "جبنة", 0, "EGP"), null);
+});
+
+Deno.test("item 7: unweighedPaid rejects blank currency and non-finite or non-positive prices", () => {
+  const nullCur: PaidRow[] = [{ created_at: "2026-11-12T10:00:00Z", currency: null, lines: [{ name: "طماطم", quantity: 1, price: 37 }] }];
+  assertEquals(unweighedPaid(nullCur, "طماطم", ""), null);
+  assertEquals(unweighedPaid(nullCur, "طماطم", "   "), null);
+
+  for (const bad of [Infinity, -Infinity, NaN, 0, -5]) {
+    const row: PaidRow[] = [{ created_at: "2026-11-12T10:00:00Z", currency: "EGP", lines: [{ name: "طماطم", quantity: 1, price: bad }] }];
+    assertEquals(unweighedPaid(row, "طماطم", "EGP"), null, `expected null for price=${bad}`);
+  }
+
+  const good: PaidRow[] = [{ created_at: "2026-11-12T10:00:00Z", currency: "EGP", lines: [{ name: "طماطم", quantity: 1, price: 37 }] }];
+  assertEquals(unweighedPaid(good, "طماطم", "egp")?.price, 37);
 });

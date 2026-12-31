@@ -89,11 +89,18 @@ function shopFromTx(
   return title;
 }
 
-function canonicalUnit(unit: string | null | undefined): string {
+export function canonicalUnit(unit: string | null | undefined): string {
   const k = unitKey(unit).replace(/ة/g, "ه");
   if (["جم", "جرام", "غرام", "غ", "g", "gm", "gms", "gr", "gram", "grams"].includes(k)) return "g";
   if (["مل", "ملل", "مللي", "ملليلتر", "ml", "mls"].includes(k)) return "ml";
   return k;
+}
+
+function realQty(raw: unknown): number | null {
+  if (raw === null || raw === undefined || typeof raw === "boolean") return null;
+  if (typeof raw === "string" && raw.trim() === "") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 function extractPackSize(name: string): string | null {
@@ -221,13 +228,15 @@ export function dropUnweighed(rows: readonly PaidRow[]): PaidRow[] {
 
 /** The latest amount this home paid for [item] on a line with no weight. */
 export function unweighedPaid(rows: readonly PaidRow[], item: string, currency: string): { price: number; at: string | null } | null {
+  const cur = String(currency ?? "").trim().toUpperCase();
+  if (!cur) return null;
   const found: Array<{ price: number; at: string | null }> = [];
   for (const r of rows) {
     if (r.by_house === true || !Array.isArray(r.lines)) continue;
-    if (String(r.currency ?? "").trim().toUpperCase() !== currency.trim().toUpperCase()) continue;
+    if (String(r.currency ?? "").trim().toUpperCase() !== cur) continue;
     for (const raw of r.lines as Array<Record<string, unknown>>) {
       const name = lineName(raw), price = Number(raw?.price);
-      if (name && price > 0 && unweighed(raw) && matchesLineItem(name, item)) found.push({ price, at: r.created_at ?? null });
+      if (name && Number.isFinite(price) && price > 0 && unweighed(raw) && matchesLineItem(name, item)) found.push({ price, at: r.created_at ?? null });
     }
   }
   return found.sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")))[0] ?? null;
@@ -235,23 +244,31 @@ export function unweighedPaid(rows: readonly PaidRow[], item: string, currency: 
 
 /** Lines of one item with both weighed and piece receipts: only the weighed ones count, per kilo. */
 function weighedFirst(rows: readonly PaidRow[], item: string): PaidRow[] {
+  const own = dropUnweighed(rows.filter((r) => r.by_house !== true));
   const mine = (l: Record<string, unknown>) => {
     const name = lineName(l);
     return !!name && matchesLineItem(name, item);
   };
-  const lines = rows.flatMap((r) => Array.isArray(r.lines) ? (r.lines as Array<Record<string, unknown>>).filter(mine) : []);
-  const weighed = (l: Record<string, unknown>) => ["g", "kg"].includes(canonicalUnit(typeof l?.unit === "string" ? l.unit : null));
-  const mixed = lines.some(weighed) && lines.some((l) => counted(l?.unit));
-  return dropUnweighed(rows).map((r) => {
-    if (!mixed || !Array.isArray(r.lines)) return r;
-    return {
-      ...r,
-      lines: (r.lines as Array<Record<string, unknown>>).filter((l) => mine(l) && weighed(l)).map((l) => ({
-        ...l,
-        unit: "كيلو",
-        quantity: (Number(l.quantity) > 0 ? Number(l.quantity) : 1) / (canonicalUnit(String(l.unit)) === "g" ? 1000 : 1),
-      })),
-    };
+  const weightUnit = (l: Record<string, unknown>) => canonicalUnit(typeof l?.unit === "string" ? l.unit : null);
+  const weighed = (l: Record<string, unknown>) => ["g", "kg"].includes(weightUnit(l));
+  const validWeighed = (l: Record<string, unknown>) => weighed(l) && realQty(l?.quantity) !== null;
+  const lines = own.flatMap((r) => Array.isArray(r.lines) ? (r.lines as Array<Record<string, unknown>>).filter(mine) : []);
+  const dropCounted = lines.some(validWeighed) && lines.some((l) => counted(l?.unit));
+  return own.map((r) => {
+    if (!Array.isArray(r.lines)) return r;
+    const out: Array<Record<string, unknown>> = [];
+    for (const l of r.lines as Array<Record<string, unknown>>) {
+      if (!mine(l)) continue;
+      if (weighed(l)) {
+        const qty = realQty(l.quantity);
+        if (qty === null) continue;
+        out.push(weightUnit(l) === "g" ? { ...l, unit: "كيلو", quantity: qty / 1000 } : l);
+        continue;
+      }
+      if (dropCounted && counted(l?.unit)) continue;
+      out.push(l);
+    }
+    return { ...r, lines: out };
   });
 }
 
@@ -265,6 +282,8 @@ export interface PaidBefore {
   name: string;
   price: number;
   at: string | null;
+  /** الوحدة اللي السعر محسوب عليها لما تكون بالوزن («كيلو»). */
+  unit?: string;
   /** الفرق لصالح العرض، أو null لو المقارنة مش أكيدة. */
   cheaper_by: number | null;
   by_house?: boolean;
@@ -275,19 +294,29 @@ export function paidBefore(rows: readonly PaidRow[], item: string, price: number
   const cur = String(currency ?? "").trim().toUpperCase();
   if (!cur || !item.trim()) return null;
   const mine = rows.filter((r) => String(r.currency ?? "").trim().toUpperCase() === cur);
-  const found: Array<OwnPrice & { same: boolean; by_house: boolean }> = [];
+  const found: Array<OwnPrice & { same: boolean; by_house: boolean; perUnit?: string }> = [];
   for (const r of mine) {
     if (!Array.isArray(r.lines)) continue;
     for (const raw of r.lines as Array<Record<string, unknown>>) {
       const name = [raw?.name, raw?.product].find((n): n is string => typeof n === "string" && n.trim().length > 0);
       const total = Number(raw?.price);
-      if (!name || !(total > 0)) continue;
+      if (!name || !Number.isFinite(total) || !(total > 0)) continue;
       const same = samePantryItem(name, item);
       if (!same && !offerMatchesNeed(name, item)) continue;
-      const qty = Number(raw.quantity) > 0 ? Number(raw.quantity) : 1;
+      const cu = canonicalUnit(typeof raw.unit === "string" ? raw.unit : null);
+      let qty: number;
+      let perUnit: string | undefined;
+      if (cu === "g" || cu === "kg") {
+        const rq = realQty(raw.quantity);
+        if (rq === null) continue;
+        qty = cu === "g" ? rq / 1000 : rq;
+        perUnit = "كيلو";
+      } else {
+        qty = Number(raw.quantity) > 0 ? Number(raw.quantity) : 1;
+      }
       found.push({
         name, same, total, quantity: qty, by_house: r.by_house === true, unitPrice: Math.round((total / qty) * 100) / 100,
-        unit: typeof raw.unit === "string" ? raw.unit : null, at: r.created_at ?? null, shop: null,
+        unit: typeof raw.unit === "string" ? raw.unit : null, perUnit, at: r.created_at ?? null, shop: null,
       });
     }
   }
@@ -299,6 +328,7 @@ export function paidBefore(rows: readonly PaidRow[], item: string, price: number
   const diff = Math.round((best.unitPrice - price) * 100) / 100;
   return {
     name: best.name, price: best.unitPrice, at: best.at,
+    ...(best.perUnit ? { unit: best.perUnit } : {}),
     cheaper_by: comparable && price > 0 && diff > 0 ? diff : null,
     ...(best.by_house ? { by_house: true } : {}),
   };

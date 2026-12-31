@@ -342,9 +342,91 @@ Deno.test("the report replaces a retelling, and keeps the answer to anything els
 Deno.test("read_house, offered on every message, reaches the report too, but not for a child", async () => {
   const asked: string[] = [];
   const deps = { HOUSE_SECTIONS_ON_REQUEST: ["stock"], executeTool: (_: unknown, __: string, name: string) => (asked.push(name), Promise.resolve("report")) } as unknown as ToolDeps;
-  const read = (snap: unknown) => execStoresPlans("read_house", {} as SupabaseClient, USER_ID, { section: "shopping_report" }, snap, freshContext(USER_ID), { source: "voice", runId: null }, deps);
+  const read = (snap: unknown) => execStoresPlans("read_house", { rpc: () => Promise.resolve({ data: false, error: null }) } as unknown as SupabaseClient, USER_ID, { section: "shopping_report" }, snap, freshContext(USER_ID), { source: "voice", runId: null }, deps);
   assertEquals(await read({}), "report");
   assertStringIncludes((await read({ family: { mine: { role: "child" } } }))!, "مرفوض");
   assertEquals(asked, ["shopping_report"]);
   assertStringIncludes(CHAT_TOOLS.find((t) => t.name === "read_house")!.description, "shopping_report");
+});
+
+Deno.test("item 1: minor accounts are refused on shop_plan fast path, shopping_report, and read_house shopping_report", async () => {
+  const minorSb = (data: boolean, error: unknown = null) => {
+    const rpcCalls: Array<{ fn: string; args: unknown }> = [];
+    const sb = {
+      rpc: (fn: string, args: unknown) => {
+        rpcCalls.push({ fn, args });
+        return Promise.resolve({ data, error });
+      },
+      from: () => {
+        throw new Error("minor guard must refuse before reading tables");
+      },
+    } as unknown as SupabaseClient;
+    return { sb, rpcCalls };
+  };
+
+  // shopping_report: isChildSnapshot, zad_is_minor_user=true with empty snap, and RPC error (fail closed)
+  const ctxChild = freshContext("kid-1");
+  const childSnapOut = await execHouseholdLookups(
+    "shopping_report",
+    minorSb(false).sb,
+    "kid-1",
+    { days: 7 },
+    { family: { mine: { role: "child" } } },
+    ctxChild,
+    { source: "voice", runId: null },
+    { callCoreIntel: () => Promise.resolve(null), bumpAffinity: () => Promise.resolve() } as unknown as ToolDeps,
+  );
+  assertStringIncludes(childSnapOut!, "حساب طفل");
+  assertEquals(ctxChild.shopReport, undefined);
+
+  const minorCase = minorSb(true);
+  const ctxMinor = freshContext("minor-1");
+  const minorOut = await execHouseholdLookups(
+    "shopping_report",
+    minorCase.sb,
+    "minor-1",
+    { days: 7 },
+    {},
+    ctxMinor,
+    { source: "voice", runId: null },
+    { callCoreIntel: () => Promise.resolve(null), bumpAffinity: () => Promise.resolve() } as unknown as ToolDeps,
+  );
+  assertStringIncludes(minorOut!, "حساب طفل");
+  assertEquals(ctxMinor.shopReport, undefined);
+  assertEquals(minorCase.rpcCalls[0]?.fn, "zad_is_minor_user");
+
+  const errCase = minorSb(false, { message: "rpc down" });
+  const ctxErr = freshContext("minor-err");
+  const errOut = await execHouseholdLookups(
+    "shopping_report",
+    errCase.sb,
+    "minor-err",
+    { days: 7 },
+    {},
+    ctxErr,
+    { source: "voice", runId: null },
+    { callCoreIntel: () => Promise.resolve(null), bumpAffinity: () => Promise.resolve() } as unknown as ToolDeps,
+  );
+  assertStringIncludes(errOut!, "حساب طفل");
+  assertEquals(ctxErr.shopReport, undefined);
+
+  // read_house shopping_report: zad_is_minor_user=true with empty snap and RPC error
+  const asked: string[] = [];
+  const deps = {
+    HOUSE_SECTIONS_ON_REQUEST: ["stock"],
+    executeTool: (_: unknown, __: string, name: string) => (asked.push(name), Promise.resolve("report")),
+  } as unknown as ToolDeps;
+  const readHouse = (sb: SupabaseClient, id: string) =>
+    execStoresPlans("read_house", sb, id, { section: "shopping_report" }, {}, freshContext(id), { source: "voice", runId: null }, deps);
+  assertStringIncludes((await readHouse(minorSb(true).sb, "minor-1"))!, "مرفوض");
+  assertStringIncludes((await readHouse(minorSb(false, { message: "rpc down" }).sb, "minor-err"))!, "مرفوض");
+  assertEquals(asked, []);
+
+  // index.ts shop_plan fast path checks isMinorAccount(sb, userId) only after readShopAsk matched and before shopReport
+  const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  const readAt = src.indexOf("const shopAsk = readShopAsk(said.message, recent);");
+  assert(readAt > 0, "readShopAsk call not found in index.ts");
+  const block = src.slice(readAt, src.indexOf("const fast =", readAt));
+  assertStringIncludes(block, "if (shopAsk && !await isMinorAccount(sb, userId))");
+  assert(block.indexOf("isMinorAccount(sb, userId)") < block.indexOf("shopReport("));
 });

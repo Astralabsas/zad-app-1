@@ -1,4 +1,5 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { isMinorAccount } from "../_shared/minor.ts";
 import { forgetSaid } from "./saidBefore.ts";
 import { moneyFrom, buyTalkEnabled, sendsFromRows } from "./quietBuyTools.ts";
 import { quietReason } from "../_shared/quietReason.ts";
@@ -14,7 +15,7 @@ import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { DECISION_KINDS, type DecisionKind, decisionExperience, type OwnDecision } from "./decisionMemory.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
-import type { RunContext } from "./validators.ts";
+import { isChildSnapshot, type RunContext } from "./validators.ts";
 import type { ToolDeps } from "./execDeps.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
 import { crossRate, describeRate, rankDeals, summarizePriceTrend } from "./prices.ts";
@@ -862,6 +863,9 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
     }
 
     case "shopping_report": {
+      if (isChildSnapshot(snap) || await isMinorAccount(sb, userId, snap?.family?.mine?.role)) {
+        return "مرفوض: ده حساب طفل — الفلوس والميزانية والالتزامات لولي الأمر بس. قول له بلطف يطلبها من بابا أو ماما، واعرض تساعده في حاجة تانية.";
+      }
       try {
         ctx.shopReport = await shopReport(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000), scope.source === "telegram", {
           days: Number(input?.days) || null,

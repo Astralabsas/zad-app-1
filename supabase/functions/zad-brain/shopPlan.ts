@@ -15,6 +15,7 @@ import { identifyProduct } from "../_shared/productKind.ts";
 import { medicineKey, type MedicinePrice } from "./medicinePrice.ts";
 import { medicineLow, type MedicineRow } from "./medicineStock.ts";
 import {
+  canonicalUnit,
   loadPaidRows,
   dropUnweighed,
   type OwnShopPrice,
@@ -61,7 +62,7 @@ export interface PlanItem {
   /** A receipt amount for an unknown weight: never a unit price, never in a total. */
   lump?: { price: number; at: string | null } | null;
   /** What this home paid last, in the same currency. */
-  paid?: { price: number; at: string | null; stale?: boolean; shop?: string | null; /** The receipt's own name, when it is another one. */ what?: string } | null;
+  paid?: { price: number; at: string | null; unit?: string | null; stale?: boolean; shop?: string | null; /** The receipt's own name, when it is another one. */ what?: string } | null;
   /** The cheapest price known in a shop, with what it was read from. */
   best?: PlanOffer | null;
   /** Valid priced shop candidates for 1-or-2-shop planning. */
@@ -564,10 +565,12 @@ export function pickBestPrice(input: {
 
   const paidPrice = before?.price ?? latestOwn?.unitPrice ?? null;
   const paidAt = before?.at ?? latestOwn?.at ?? null;
+  const paidUnit = before ? (before.unit ?? null) : (latestOwn?.unit ?? null);
   const paid: PlanItem["paid"] = paidPrice !== null
     ? {
       price: paidPrice,
       at: paidAt,
+      ...(paidUnit ? { unit: paidUnit } : {}),
       ...(isStaleDate(paidAt, now) ? { stale: true } : {}),
       ...(latestOwn?.shop ? { shop: latestOwn.shop } : {}),
     }
@@ -586,7 +589,8 @@ const WEIGHED_SMALL = /^(?:g|gm|gr|gram|grams|ml|جم|جرام|غرام|غ|مل|
 function costAt(item: PlanItem, o: PlanOffer): number {
   const trips = item.priceMultiplier ?? 1;
   const total = item.qty ? item.qty.amount * (item.qty.everyDays ? item.qty.times ?? 1 : 1) : trips;
-  const perPack = !o.from.startsWith("من فاتورتك") && WEIGHED_SMALL.test(item.qty?.unit?.trim() ?? "");
+  const unit = item.qty?.unit?.trim() ?? "";
+  const perPack = !o.from.startsWith("من فاتورتك") && (WEIGHED_SMALL.test(unit) || (MEASURED.test(unit) && (item.qty?.amount ?? 0) < 1));
   return o.price * (perPack ? trips : total);
 }
 
@@ -747,10 +751,17 @@ function offerAt(item: PlanItem, shop: string): PlanOffer | null {
 
 /** At least 10% cheaper in another shop, and priced the same way. */
 function cheaperElsewhere(item: PlanItem, at: PlanOffer): PlanOffer | null {
-  const perKind = (u?: string | null) => u && MEASURED.test(u.trim()) ? norm(u) : "";
-  if (at.comparable === false) return null;
+  const unitOf = (u?: string | null) => {
+    const s = u?.trim() ?? "";
+    if (!s) return "";
+    if (KILO.test(s)) return "kg";
+    if (LITRE.test(s)) return "l";
+    return canonicalUnit(s);
+  };
+  const atUnit = unitOf(at.unit);
+  if (at.comparable === false || !atUnit) return null;
   return (item.offers ?? []).filter((o) =>
-    o.comparable !== false && !sameStore(o.shop, at.shop) && o.price <= at.price * 0.9 && perKind(o.unit) === perKind(at.unit)
+    o.comparable !== false && !sameStore(o.shop, at.shop) && o.price <= at.price * 0.9 && unitOf(o.unit) === atUnit
   ).sort((a, b) => a.price - b.price)[0] ?? null;
 }
 
@@ -774,10 +785,11 @@ function itemLine(i: PlanItem, at: PlanOffer | null, money: (n: number) => strin
     const last = i.lump ?? i.paid;
     if (last) {
       const when = last.at ? ` يوم ${shortDay(day(last.at))}` : "";
+      const per = i.paid?.unit && KILO.test(i.paid.unit) ? " للكيلو" : "";
       said.push(
         i.lump
           ? `آخر مرة دفعت ${money(last.price)} من غير وزن في الفاتورة${when}`
-          : `آخر مرة اتدفع ${i.paid?.what ? `في «${i.paid.what}»` : "فيه"} ${money(last.price)}${when}${i.paid?.stale ? " (ممكن يكون اتغيّر)" : ""}`,
+          : `آخر مرة اتدفع ${i.paid?.what ? `في «${i.paid.what}»` : "فيه"} ${money(last.price)}${per}${when}${i.paid?.stale ? " (ممكن يكون اتغيّر)" : ""}`,
       );
     }
   }
@@ -886,15 +898,16 @@ type Search = (action: string, payload: Record<string, unknown>) => Promise<unkn
 
 /** Reports and offers that say where a thing is sold, for the customer's country, currency and city. */
 export async function loadWhere(sb: SupabaseClient, userId: string, currency: string, country: string) {
+  const cur = currency.trim().toUpperCase();
   const [{ data: profile }, { data: reports, error }, { data: deals }] = await Promise.all([
     sb.from("zad_customer_profile").select("city").eq("user_id", userId).maybeSingle(),
     sb.from("zad_crowd_price_index").select("item_name,store_name,price,timestamp,user_id,location")
       .eq("source", "crowdsource").eq("currency", currency).not("store_name", "is", null)
       .gte("timestamp", new Date(Date.now() - WHERE_WINDOW_DAYS * DAY_MS).toISOString())
       .order("timestamp", { ascending: false }).limit(1500),
-    /^[A-Z]{2}$/.test(country)
+    cur && /^[A-Z]{2}$/.test(country)
       ? sb.from("zad_deals").select("store,item_name,price,price_before,valid_until,source_kind,source_url")
-        .eq("country", country).gt("expires_at", new Date().toISOString()).limit(400)
+        .eq("country", country).eq("currency", cur).gt("expires_at", new Date().toISOString()).limit(400)
       : Promise.resolve({ data: [] as WhereDeal[] }),
   ]);
   const rows = (reports ?? []) as WhereReport[];
