@@ -1,6 +1,6 @@
 """The black armoured villain with the silver knot head, built from drawn-light solids. pose_villain() sets one drawing of him; front is -Y, 3.3 m tall."""
 from world import *
-suit = cel("suit", "#07080e", "#141722", "#2c3144", "#8ea6cf", hi=.58, lo=.12, lit=.3); plate = cel("plate", "#0d0f18", "#232838", "#4c5570", "#b4c8e8", hi=.5, lo=.05, lit=.4); silver = cel("silver", "#454d60", "#97a2b8", "#e8eef8", "#ffffff", hi=.3, lo=-.2, lit=.3); cloth = cel("cloth", "#08070e", "#171425", "#2a2440", "#6f7fb0", hi=.7, lo=.1, lit=.3)
+suit = cel("suit", "#07080e", "#141722", "#2c3144", "#8ea6cf", hi=.58, lo=.12, lit=.3); plate = cel("plate", "#0d0f18", "#232838", "#4c5570", "#b4c8e8", hi=.5, lo=.05, lit=.4); silver = cel("silver", "#363d4e", "#7c879d", "#c3cddf", "#f4f8ff", hi=.45, lo=-.05, lit=.16); cloth = cel("cloth", "#08070e", "#171425", "#2a2440", "#6f7fb0", hi=.7, lo=.1, lit=.3)
 core, N, L, S = mat("core"); L(N("Emission", Color=lin("#f6fbff"), Strength=2.2).outputs[0], S); dark, N, L, S = mat("darkball"); L(N("Emission", Color=lin("#05060a")).outputs[0], S)
 V = []   # (object, bone): bone None = trunk
 def loft(name, rows, m, n=22, line=.014):   # rows of centre x, y, height, half width, half depth
@@ -9,10 +9,10 @@ def loft(name, rows, m, n=22, line=.014):   # rows of centre x, y, height, half 
 def egg(name, p, r, m, rot=(0, 0, 0), line=.011):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=22, ring_count=14, radius=1); o = bpy.context.object; o.name = name; o.data.transform(Matrix.LocRotScale(Vector(p), __import__("mathutils").Euler(rot), Vector(r))); o.data.materials.append(m); o.rotation_mode = "QUATERNION"; return inked(smooth(o), line) if line else smooth(o)
 def add(o, bone=None): V.append((o, bone)); return o
-def blade(name, r, a0, m, turn=2.5, wide=.2, back=0, k=20, n=8):   # one curved blade of the knot, sharp at both ends, domed towards -Y
+def blade(name, r, a0, m, turn=2.9, wide=.23, back=0, k=20, n=8):   # one curved blade of the knot, sharp at both ends, domed towards -Y
     v = []
     for j in range(k + 1):
-        t = j / k; a = a0 + turn * t; q = r * (.42 + .62 * math.sin(math.pi * min(1, t * .92 + .04)) ** .8); p = Vector((math.cos(a) * q, back + .55 * q * q / r - .16 * r * math.cos(math.pi * 1.6 * t), math.sin(a) * q)); w = wide * r * math.sin(math.pi * (.03 + .94 * t)) ** .6; side = Vector((math.cos(a), .35, math.sin(a))).normalized(); up = Vector((-.35 * math.cos(a), 1, -.35 * math.sin(a))).normalized()
+        t = j / k; a = a0 + turn * t; q = r * (.2 + .82 * math.sin(math.pi * min(1, t * .8 + .06)) ** .9); p = Vector((math.cos(a) * q, back + .22 * q * q / r - .2 * r * math.cos(math.pi * 1.5 * t), math.sin(a) * q)); w = wide * r * math.sin(math.pi * (.03 + .94 * t)) ** .6; side = Vector((math.cos(a), .35, math.sin(a))).normalized(); up = Vector((-.35 * math.cos(a), 1, -.35 * math.sin(a))).normalized()
         v += [p + side * math.cos(b) * w + up * math.sin(b) * w * .5 for b in (2 * math.pi * i / n for i in range(n))]
     f = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n)] + [tuple(range(n - 1, -1, -1)), tuple(range(k * n, k * n + n))]
     o = fixn(smooth(obj(name, v, f, m))); o.rotation_mode = "QUATERNION"; return inked(o, .009 if r > .25 else .007)
@@ -33,7 +33,7 @@ for s in (-1, 1):
     add(egg(f"trap{s}", (s * .2, .05, 2.64), (.16, .1, .07), plate, (0, s * .45, 0)))
 add(loft("belt", [(0, .0, 1.56, .225, .165), (0, 0, 1.6, .235, .175), (0, 0, 1.67, .222, .162)], silver, line=.01)); [add(x) for x in (egg("buckle", (0, -.185, 1.615), (.07, .03, .055), silver, line=.008),)]
 # head: knot round a white light
-knot("kn", .4, 5, "head"); add(egg("skull", (0, .05, 0), (.19, .16, .19), dark, line=0), "head"); add(egg("eye", (0, -.12, 0), (.062, .05, .062), core, line=0), "head")
+knot("kn", .44, 5, "head"); add(egg("skull", (0, .16, 0), (.2, .14, .2), dark, line=0), "head"); add(egg("eye", (0, -.06, 0), (.085, .06, .085), core, line=0), "head")
 # limbs: every piece runs along +Z from its joint
 UA, FA, TH, SH = .62, .6, .8, .82
 for i in (0, 1):
@@ -67,7 +67,7 @@ def fist_at(i): return BONE[f"hand{i}"].translation.copy()
 def pose_villain(q, at, turn, back, grip, free, feet, nod, blow):
     """grip is the left-hand target in the world, free the right-hand target in his own space, feet two spots on the floor around him"""
     Rz = Matrix.Rotation(math.radians(turn), 4, "Z"); T = Matrix.Translation(at) @ Rz; low = Matrix.Translation((0, 0, -.1)); hip = Matrix.Translation((0, 0, 1.6)); M = T @ low @ hip @ Matrix.Rotation(math.radians(-back), 4, "X") @ hip.inverted() @ Matrix.Translation((0, 0, .012 * math.sin(q * .3))); f3 = lambda v: (M.to_3x3() @ Vector(v)).normalized(); BONE[None] = M
-    BONE["head"] = M @ Matrix.Translation((0, -.03, 3.16)) @ Matrix.Rotation(math.radians(-nod), 4, "X") @ Matrix.Rotation(q * .02, 4, "Y")
+    BONE["head"] = M @ Matrix.Translation((0, -.05, 3.2)) @ Matrix.Rotation(.35, 4, "Z") @ Matrix.Rotation(math.radians(-nod), 4, "X") @ Matrix.Rotation(q * .02, 4, "Y")
     for i, s in enumerate((-1, 1)):
         a = M @ Vector((s * .42, .02, 2.5)); tgt = Vector(grip) if i == 0 else M @ Vector(free); e, h = bend(a, tgt, UA, FA, f3((s * .8, .5, -.5))); fr = f3((s * .3, -1, 0)); BONE[f"ua{i}"] = along(a, e, fr); BONE[f"fa{i}"] = along(e, h, fr); BONE[f"hand{i}"] = Matrix.Translation(h + (h - e).normalized() * .1) @ (h - e).to_track_quat("-Y", "Z").to_matrix().to_4x4() @ Matrix.Scale(.86, 4)
         BONE[f"sh{i}"] = M @ Matrix.Translation((s * .47, -.03, 2.62)) @ Matrix.Rotation(s * .75, 4, "Z") @ Matrix.Rotation(-.35, 4, "X")
