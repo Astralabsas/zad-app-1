@@ -4,7 +4,7 @@
 
 import type { AskRow } from "./execAgentAsk.ts";
 import { VERB } from "./familyOrders.ts";
-import { about, agree, has, is, medical, plain, PRIVATE, rawOf, SMALL, type Token, tokens, verdictOf, WHEN } from "./familyQuestion.ts";
+import { about, agree, GENERIC_HEAD, has, is, medical, plain, PRIVATE, rawOf, SMALL, type Token, tokens, verdictOf, WHEN } from "./familyQuestion.ts";
 export { medical };
 import { normalizeDigits } from "./fastPath.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
@@ -145,9 +145,16 @@ export function workSaid(said: string): Said[] {
 
 /** «خلصتهم», «تم»: all of it, with no word of what. */
 const ALL_DONE = /^(?:(?:تمام|خلاص|الحمد لله|الحمدلله|ايوه|اه|انا|ابشر|ابشري|يا \S+) )*(?:تم|تمت|اتعمل|اتعملت|(?:خلص|عمل|سوي|جب|شري|اشتري)(?:ت|نا)(?:ها|هم|ه|هالك|هولك)|خلصت|خلصنا)(?: (?:خلاص|كله|كلها|كلهم|كل حاجه|كل شي|الحمد لله|الحمدلله|والحمد لله|بدري|من بدري))*$/;
+/** «دفعته», «سددتها»: closes a single open payment ask. */
+const PAID_IT = /^(?:(?:تمام|خلاص|الحمد لله|الحمدلله|ايوه|اه|انا|ابشر|ابشري|يا \S+) )*(?:دفع|سدد|حاسب)(?:ت|نا)(?:ها|هم|ه)(?: (?:خلاص|الحمد لله|الحمدلله|والحمد لله|بدري|من بدري))*$/;
+const PAY_NOUN = /^(?:ال)?(?:فاتوره|قسط|ايجار|اشتراك)$/;
+const isPaymentPart = (p: Part): boolean =>
+  p.verbs.some((v) => /^(?:دفع|سدد)$/.test(v)) || p.things.some((w) => PAY_NOUN.test(w));
 
+/** «دفعته» alone: what it is about depends on what Zad said last. */
+export const saysPaidIt = (said: string): boolean => PAID_IT.test(plain(said));
 /** Cheap, before any read of the database. */
-export const mayReport = (said: string): boolean => ALL_DONE.test(plain(said)) || workSaid(said).some((s) => s.kind === "did");
+export const mayReport = (said: string): boolean => ALL_DONE.test(plain(said)) || PAID_IT.test(plain(said)) || workSaid(said).some((s) => s.kind === "did");
 /** «شريت التمر والحلا ودفعت ٣٦٠ ريال» was spent on «التمر والحلا». */
 export function spentOn(said: string): string {
   const drop = (w: string) => didWord(w) || PART_DID.test(w) || /^\S?\d/.test(w) || is(`[وب]?${CURRENCY}|ب|كلها|كله|كلهم|اونلاين|كاش|امس|امبارح|النهارده|اليوم|احتياط`).test(w);
@@ -272,6 +279,14 @@ const hits = (words: readonly string[], list: readonly string[]) => words.filter
 const clash = (a: readonly string[], b: readonly string[]) => a.length > 0 && b.length > 0 && !hits(a, b);
 const names_ = (words: readonly string[], p: Part) => hits([...p.things, ...p.who], words) > 0;
 
+/** True when [didWords] hits [part] and, if both name specifics beyond a generic head word («فاتورة», «قسط»), shares a specific. */
+function hitsPart(didWords: readonly string[], part: Part, isHome: (w: string) => boolean): boolean {
+  if (!names_(didWords, part)) return false;
+  const partSpec = part.things.filter((w) => !GENERIC_HEAD.test(w));
+  const didSpec = didWords.filter((w) => !GENERIC_HEAD.test(w) && !isHome(w));
+  return !(partSpec.length > 0 && didSpec.length > 0 && !hits(partSpec, didSpec));
+}
+
 /** Does [work] close [part]? Somebody who was not asked has to name all of it, or two words of it, and speak of what they know. */
 function closes(work: readonly Said[], part: Part, asked: boolean, isHome: (w: string) => boolean): boolean {
   const all = [...part.things, ...part.who];
@@ -285,6 +300,8 @@ function closes(work: readonly Said[], part: Part, asked: boolean, isHome: (w: s
   const named = (list: readonly Said[]) => hits(all, list.flatMap((s) => s.words));
   const n = named(did), solid = did.filter((s) => !s.went || part.goes);
   if (!named(solid) || !(asked || n >= 2 || (n === all.length && part.things.length > 0))) return false;
+  // «دفعت قسط الغسالة» must not close «قسط الموبايل» on the generic word «قسط» alone.
+  if (!hitsPart(solid.flatMap((s) => s.words), part, isHome)) return false;
   // «… بس ما استلمت الثياب» said after it takes it back.
   const last = Math.max(...solid.filter((s) => names_(s.words, part)).map((s) => s.i)), of = about(part.text).filter((w) => !isHome(w));
   return !work.some((s) => s.kind === "not" && s.i > last && hits(of, s.words) > 0);
@@ -306,11 +323,27 @@ function quote(work: readonly Said[]): string {
 /** The rows [said] reports on, and what it adds to each. A private message reports nothing. */
 export function reportsOn(
   said: string, who: { by: string; name: string; at: string }, rows: readonly AskRow[], names: readonly string[] = [],
-  opts: { includeNext?: boolean } = {},
+  opts: { includeNext?: boolean; last?: string } = {},
 ): Array<{ row: AskRow; note: WorkNote }> {
   const work = workSaid(said), all = ALL_DONE.test(plain(said));
-  if (!(all || work.length) || PRIVATE.test(plain(said)) || sensitiveTopic(said)) return [];
+  const paidIt = !all && !work.length && PAID_IT.test(plain(said));
+  if (!(all || paidIt || work.length) || PRIVATE.test(plain(said)) || sensitiveTopic(said)) return [];
   const isHome = homeOf(names), mine = rows.filter((r) => r.to_user_id === who.by);
+  if (paidIt) {
+    const openPay = mine.flatMap((row) => {
+      const done = new Set((row.payload.notes ?? []).flatMap((n) => n.parts ?? []));
+      const handed = new Set((row.payload.notes ?? []).filter((n) => n.by !== row.from_user_id).flatMap((n) => n.handed?.parts ?? []));
+      return partsOf(row.payload.question ?? "", names).flatMap((p, i) =>
+        !done.has(i) && !handed.has(i) && isPaymentPart(p) ? [{ row, i }] : []
+      );
+    });
+    if (openPay.length !== 1) return [];
+    const { row, i } = openPay[0];
+    // «دفعته» right under a reminder of another bill is about that bill.
+    const under = about(opts.last ?? ""), part = partsOf(row.payload.question ?? "", names)[i];
+    if (under.some((w) => PAY_NOUN.test(w)) && !hitsPart(under, part, isHome)) return [];
+    return [{ row, note: { ...who, did: said.trim(), parts: [i] } }];
+  }
   const did = work.filter((s) => s.kind === "did"), cannot = work.filter((s) => s.kind === "not" && CANNOT.test(plain(s.raw)));
   const paid = work.reduce((sum, s) => sum + s.paid, 0), next = work.filter((s) => s.kind === "next" && AT_A_TIME(s.text)).map((s) => s.text).join("، ");
   const blocked = work.filter((s) => s.blocked);
@@ -329,7 +362,7 @@ export function reportsOn(
       cant = (named.length ? named : done.length ? parts.map((_, i) => i) : []).filter((i) => !done.includes(i) && !handedAll.has(i));
     }
     // Asked, and working on it: part of it is paid or in the way, and nothing is closed.
-    const working = asked && parts.some((p) => !clash(p.who, did.flatMap((s) => s.words).filter(isHome)) && did.some((s) => !s.went && names_(s.words, p)));
+    const working = asked && parts.some((p) => !clash(p.who, did.flatMap((s) => s.words).filter(isHome)) && did.some((s) => !s.went && hitsPart(s.words, p, isHome)));
     const planned = !!opts.includeNext && asked && !!next && parts.some((p) =>
       !clash(p.who, work.filter((s) => s.kind === "next").flatMap((s) => s.words).filter(isHome)) &&
       work.some((s) => s.kind === "next" && AT_A_TIME(s.text) && names_(s.words, p))

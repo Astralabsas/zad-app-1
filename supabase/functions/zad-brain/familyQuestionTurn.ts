@@ -7,7 +7,7 @@ import { type AgentAskPort, type AskRow, changeAnswer, execAskMemberAgent, passA
 import { ASK_OPEN, groupOf, relayFailureReply, relayMissed, type RelayPort, supabaseRelayPort } from "./execFamilyRelay.ts";
 import {
   answersIt, askedAbout, askedFirst, asksForReplies, type Book, changedAnswer, type FamilyAsk, joinNames, matchAnswer, mayAgreeToOffer, mayAgreeToSent,
-  mayAgreeToTell, mayAsk, mayAskFreeTime, mayChangeAnswer, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer,
+  mayAgreeToTell, mayAsk, mayAskFreeTime, mayChangeAnswer, nameBook, namedIn, offerToAsk, plain, QUESTION_WORD, readAsk, readFreeTime, readNeed, readYesToOffer,
   readYesToTell, repliesAnswer, repliesOn, repliesText, SPENT, verdictOf, whoGoes, whoText, ZAD_VERB,
 } from "./familyQuestion.ts";
 import { parseFastPath } from "./fastPath.ts";
@@ -213,7 +213,8 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
 
   // «اسأل فهد يجيب التمر وشوف أبو فهد يكلم الفني»: each order goes to its own person. With more in the message the model reads it all.
   const orders = await ordersIn(userId, moreForThem(said, last) ?? said, atHome, port, turn.gulf);
-  const ask = (orders?.orders.length ?? 0) < 2 && mayAsk(said) ? readAsk(said, (await atHome()).book, groupOf, askedFirst(said)) : null;
+  const preferOrders = !!orders?.whole && !QUESTION_WORD.test(plain(said));
+  const ask = !preferOrders && (orders?.orders.length ?? 0) < 2 && mayAsk(said) ? readAsk(said, (await atHome()).book, groupOf, askedFirst(said)) : null;
   if (ask) return await send([ask], await atHome(), port);
   const reportedOnly = !!turn.reported && !!orders && !orders.whole &&
     !ZAD_VERB.test(plain(said)) && !SPENT.test(plain(said)) && !parseFastPath(said) &&
@@ -361,7 +362,8 @@ export async function askAfterClaim(
     ? rawOrders.filter((o) => !o.to.length || o.to.some((p) => !sentTo(alreadySentTo, p.name, home.names)))
     : rawOrders;
   if (alreadySentTo.length && rawOrders.length) return orders.length ? await send(orders, home, port) : null;
-  const ask = orders.length < 2 ? readAsk(said, home.book, groupOf, true) : null;
+  const preferOrders = orders.length > 0 && !QUESTION_WORD.test(plain(said));
+  const ask = !preferOrders && orders.length < 2 ? readAsk(said, home.book, groupOf, true) : null;
   return ask ? await send([ask], home, port) : orders.length ? await send(orders, home, port) : null;
 }
 

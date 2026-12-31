@@ -7,6 +7,8 @@ import { formatChefResult, pantryForChef } from "./chef.ts";
 import { APPOINTMENT_KINDS, APPOINTMENT_RECURRENCES, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
 import { resolveLocalIso, normalizeForPerson } from "./shared.ts";
 import { asksToRing, correctedStart } from "./saidTime.ts";
+import { parseFastPath } from "./fastPath.ts";
+import { readOutingChange } from "./outingChange.ts";
 import { NOT_RUNG, ringAt } from "./alarmTalk.ts";
 import { brokeModePlan } from "../_shared/brokeMode.ts";
 import { suggestChallengeCap } from "../_shared/savingsChallenge.ts";
@@ -117,23 +119,35 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       // No person on the stored one, but its title names them: the same person. Never the other way: «دكتور أسنان» of mine is not of ماما.
       const sameApptOwner = (e: { for_person?: string | null; title?: string | null }) =>
         samePerson(e.for_person, forPerson) || (!e.for_person && !!forPerson && normName(e.title ?? "").includes(normName(forPerson)));
-      // Only one person's medical visit may be booked twice an hour apart by mistake; two «محاضرة» an hour apart are two.
+      // Only one person's medical visit may be booked twice an hour apart by mistake; a move request matches the same day.
       const oneVisit = !!forPerson && input.kind === "medical";
+      const isMoveSaid = !!ctx.said && !/[؟?]/.test(ctx.said) && (
+        readOutingChange(ctx.said) !== null ||
+        parseFastPath(ctx.said)?.kind === "move_appointment" ||
+        // «أجل عندي موعد» is «so» in the Gulf, «آخر» is «last»: only a verb that says the visit itself moved.
+        /(?:^|\s)[وف]?(?:اتاجل|تاجل|اتنقل|انتقل|اتغير|تغير|اتاخر|تاخر)(?:ت)?(?=\s|$)/.test(normName(ctx.said))
+      );
+      // Two of the same title within the day: which one moved is not known, so neither is touched.
+      const sameDay = (e: (typeof existing)[number]) => (e.status ?? "upcoming") === "upcoming" && sameApptOwner(e) && e.starts_at != null &&
+        Math.abs(Date.parse(e.starts_at) - Date.parse(startsAt)) < 24 * 60 * 60_000 && sameAppointmentTitle(e.title ?? "", title);
+      const moves = isMoveSaid && existing.filter(sameDay).length === 1;
+      const dupWindowMin = moves ? 24 * 60 : oneVisit ? 61 : 60;
       // Duplicate appointment on the same day/hour (e.g. «كشتة لروضة التنهات» then «كشتة بروضة التنهات»): never store twice.
       const dup = existing.find((e) =>
         (e.status ?? "upcoming") === "upcoming" &&
         sameApptOwner(e) &&
         e.starts_at != null &&
-        Math.abs(Date.parse(e.starts_at) - Date.parse(startsAt)) < (oneVisit ? 61 : 60) * 60_000 &&
+        Math.abs(Date.parse(e.starts_at) - Date.parse(startsAt)) < dupWindowMin * 60_000 &&
         sameAppointmentTitle(e.title ?? "", title)
       );
       if (dup) {
         const patch: Record<string, unknown> = {};
         const once = (dup.recurrence ?? "once") === "once";
-        if (oneVisit && once && dup.starts_at && Math.abs(Date.parse(dup.starts_at) - Date.parse(startsAt)) >= 5 * 60_000) {
-          patch.starts_at = startsAt;
+        const moveStart = moves ? correctedStart(modelStart, ctx.said, snap?.now_local, dup.starts_at!) : startsAt;
+        if ((oneVisit || moves) && once && dup.starts_at && Math.abs(Date.parse(dup.starts_at) - Date.parse(moveStart)) >= 5 * 60_000) {
+          patch.starts_at = moveStart;
         }
-        if (oneVisit && once && placeLabel && placeLabel !== dup.place_label) {
+        if ((oneVisit || moves) && once && placeLabel && placeLabel !== dup.place_label) {
           patch.place_label = placeLabel;
           if (!dup.title || !normName(dup.title).includes(normName(placeLabel))) patch.title = title;
         }
