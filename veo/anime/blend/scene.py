@@ -86,6 +86,11 @@ for f, p, q, fov in ((1, (-1.75, 1.35, .5), (-.62, 6.2, 1.42), 47), (40, (-1.3, 
 for o in (cam, aim, cam.data):
     for fc in o.animation_data.action.fcurves:
         for k in fc.keyframe_points: k.interpolation = "CONSTANT" if k.co.x == 62 else "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
+cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = .7
+for f, d in ((1, 4.7), (40, 4.3), (62, 3.9), (63, 5.4), (END, 6)): cam.data.dof.focus_distance = d; cam.data.dof.keyframe_insert("focus_distance", frame=f)
+for fc in cam.data.animation_data.action.fcurves:
+    for k in fc.keyframe_points:
+        if k.co.x == 62: k.interpolation = "CONSTANT"
 for f in range(HIT, HIT + 18):   # shake dies out
     k = .1 * (1 - (f - HIT) / 18) ** 2; cam.delta_location = (0, 0, 0) if f == HIT + 17 else (random.uniform(-k, k), random.uniform(-k, k) * .5, random.uniform(-k, k)); cam.keyframe_insert("delta_location", frame=f)
 
@@ -119,13 +124,20 @@ def solid(name, r, m, rough, sub=1, line=.05):
     o.data.materials.append(m); o.data.materials.append(INK); q = o.modifiers.new("ink", "SOLIDIFY"); q.thickness = r * line; q.offset = 1; q.use_flip_normals = True; q.material_offset = 1; return o
 
 # ---------- characters: real models with drawn light (a fixed key direction cut into flat tones), posed on twos by pose(f)
-def cel(name, dark, base, light, rim, hi=.62, lo=.02, face=None, lit=.22, vary=0):
+def cel(name, dark, base, light, rim, hi=.62, lo=.02, face=None, lit=.22, vary=0, soft=0):
     m, N, L, S = mat(name); ge = N("NewGeometry"); dt = N("VectorMath", operation="DOT_PRODUCT"); dt.inputs[1].default_value = Vector((-.5, -.62, .6)).normalized(); L(ge.outputs["Normal"], dt.inputs[0]); last = dt.outputs["Value"]
     if vary:   # painter's uneven stone
-        nz = N("TexNoise", Scale=2.2, Detail=5.0); tc = N("TexCoord"); L(tc.outputs["Object"], nz.inputs["Vector"]); a = N("Math", operation="MULTIPLY_ADD"); L(nz.outputs[0], a.inputs[0]); a.inputs[1].default_value = vary; a.inputs[2].default_value = -vary / 2; b = N("Math", operation="ADD"); L(a.outputs[0], b.inputs[0]); L(last, b.inputs[1]); last = b.outputs[0]
-    r = N("MapRange"); r.inputs[1].default_value = -1; L(last, r.inputs[0]); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; e.new(.5)
-    for k, p, h in zip(e, (0, (lo + 1) / 2, (hi + 1) / 2), (dark, base, light)): k.position = p; k.color = lin(h)
+        nz = N("TexNoise", Scale=2.6, Detail=7.0, Distortion=.8); tc = N("TexCoord"); mp = N("Mapping"); mp.inputs["Scale"].default_value = (1, 1, .38); mp.inputs["Rotation"].default_value = (.3, .5, 0); L(tc.outputs["Object"], mp.inputs["Vector"]); L(mp.outputs[0], nz.inputs["Vector"]); a = N("Math", operation="MULTIPLY_ADD"); L(nz.outputs[0], a.inputs[0]); a.inputs[1].default_value = vary; a.inputs[2].default_value = -vary / 2; b = N("Math", operation="ADD"); L(a.outputs[0], b.inputs[0]); L(last, b.inputs[1]); last = b.outputs[0]
+    r = N("MapRange"); r.inputs[1].default_value = -1; L(last, r.inputs[0]); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; e.new(.5); T = [(0, lin(dark)), ((lo + 1) / 2, lin(base)), ((hi + 1) / 2, lin(light))]
+    if vary: mid = lambda a, b: tuple((x + y) / 2 for x, y in zip(a, b)); T = [T[0], ((lo + .82) / 2, mid(T[0][1], T[1][1])), T[1], ((hi + .74) / 2, mid(T[1][1], T[2][1])), T[2]]; e.new(.5); e.new(.5)
+    for k, (p, h) in zip(e, T): k.position = p; k.color = h
     L(r.outputs[0], cr.inputs[0]); c = cr.outputs[0]
+    def over(c, fac, h, blend="MIX"): mx = N("Mix", data_type="RGBA", blend_type=blend); L(fac, mx.inputs[0]); L(c, mx.inputs[6]); mx.inputs[7].default_value = h if isinstance(h, tuple) else lin(h); return mx.outputs[2]
+    if vary > .4:
+        vo = N("TexVoronoi", feature="DISTANCE_TO_EDGE", Scale=1.5); L(tc.outputs["Object"], vo.inputs["Vector"]); g = N("Math", operation="LESS_THAN"); g.inputs[1].default_value = .012; L(vo.outputs[0], g.inputs[0]); c = over(c, g.outputs[0], dark)
+    if soft:   # airbrush: cooler towards the ground, one glossy spot high on the brow
+        tc = N("TexCoord"); sx = N("SeparateXYZ"); L(tc.outputs["Object"], sx.inputs[0]); g = N("MapRange"); [g.inputs[k].__setattr__("default_value", v) for k, v in ((1, 1.15), (2, .1), (3, 0), (4, .75))]; L(sx.outputs[2], g.inputs[0]); c = over(c, g.outputs[0], "#7fc7cf", "MULTIPLY")
+        vd = N("VectorMath", operation="DISTANCE"); vd.inputs[1].default_value = (-.34, -.42, 1.56); L(tc.outputs["Object"], vd.inputs[0]); g = N("Math", operation="LESS_THAN"); g.inputs[1].default_value = .085; L(vd.outputs["Value"], g.inputs[0]); c = over(c, g.outputs[0], "#f4fffb")
     if face:
         t = N("TexImage", image=face, extension="CLIP"); mx = N("Mix", data_type="RGBA"); L(t.outputs[1], mx.inputs[0]); L(c, mx.inputs[6]); L(t.outputs[0], mx.inputs[7]); c = mx.outputs[2]; m["face"] = t.name
     fz = N("LayerWeight", Blend=.5); g = N("Math", operation="GREATER_THAN"); g.inputs[1].default_value = .8; L(fz.outputs["Facing"], g.inputs[0]); mx = N("Mix", data_type="RGBA"); L(g.outputs[0], mx.inputs[0]); L(c, mx.inputs[6]); mx.inputs[7].default_value = lin(rim)
@@ -146,14 +158,14 @@ def fixn(o): b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals
 
 # Zado: front is -Y, feet on the ground
 FACE = {n: bpy.data.images.load(f"{ART}/face_{n}.png") for n in ("grit", "set", "shout", "blink")}
-SK = ("#3b9485", "#76d0b2", "#9fe9cd", "#d6fff2"); skin = cel("skinz", *SK, lit=.09); skinf = cel("skinface", *SK, lit=.09, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
+SK = ("#3b9485", "#76d0b2", "#9fe9cd", "#d6fff2"); skin = cel("skinz", *SK, lit=.09); skinb = cel("skinback", *SK, lit=.09, soft=1); skinf = cel("skinface", *SK, lit=.09, soft=1, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
 root = bpy.data.objects.new("zado", None); col.objects.link(root); root.rotation_mode = "XYZ"
 def part(name, v, f, *ms, ink=.013): o = fixn(smooth(obj(name, v, f, ms[0]))); [o.data.materials.append(x) for x in ms[1:]]; o.parent = root; return inked(o, ink) if ink else o
 nu, nv = 72, 48; v = []
 for j in range(nv + 1):
     a = math.pi * max(.004, min(.996, j / nv)); q = math.sin(a) ** .92 * .72 * (1 + .12 * math.cos(a)); v += [(q * math.sin(2 * math.pi * i / nu), -q * .93 * math.cos(2 * math.pi * i / nu), 1.02 - .78 * math.cos(a)) for i in range(nu)]
 f = [(j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i) for j in range(nv) for i in range(nu)]
-body = part("body", v, f, skin, skinf, ink=.017); uvl = body.data.uv_layers.new()
+body = part("body", v, f, skinb, skinf, ink=.017); uvl = body.data.uv_layers.new()
 for p in body.data.polygons:
     p.material_index = 1 if p.center.y < -.06 else 0
     for li in p.loop_indices: q = body.data.vertices[body.data.loops[li].vertex_index].co; uvl.data[li].uv = (q.x / 1.5 + .5, (q.z - .24) / 1.56)
@@ -169,8 +181,8 @@ def hand(name, fist):   # fingers point to -Y, back of the hand up; the pieces a
     def ball(p, r): bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=1, location=p); o = bpy.context.object; o.scale = r; bits.append(o)
     def rod(a, b, c, r): v, f = sweep((a, b, c), (r, r * .85), 12, 10); bits.append(obj("rod", v, f, skin))
     if fist:
-        ball((0, 0, 0), (.165, .15, .15))
-        for i in range(4): x = -.12 + i * .08; rod((x * 1.08, -.06, .12), (x * 1.08, -.25, .05), (x, -.15, -.1), .041)
+        ball((0, 0, 0), (.175, .15, .15))
+        for i in range(4): x = -.12 + i * .08; rod((x * 1.05, -.07, .085), (x * 1.05, -.2, .03), (x * .95, -.1, -.06), .05)
         rod((-.15, -.03, -.03), (-.13, -.19, -.045), (.01, -.215, -.035), .048)
     else:
         ball((0, 0, 0), (.16, .15, .085))
@@ -282,6 +294,8 @@ def ribverts(i, q):   # ribbons winding round it
     for j in range(61):
         t = j / 60; an = i * 2.094 + t * 9 - q * .55; r = (.3 + .42 * t ** .6) * (1 if q < 108 else max(.04, (END - q) / 12)); w = .05 * math.sin(math.pi * min(1, t * 1.02)) + .001; g = min(1, (q - FIRE + 1) / (HIT - FIRE)); v += [(math.cos(an) * r, math.sin(an) * r, LEN * g * t - w), (math.cos(an) * (r + .02), math.sin(an) * (r + .02), LEN * g * t + w)]
     return v
+hm, N, L, S = mat("halo"); fz = N("LayerWeight", Blend=.5); g = N("MapRange"); [g.inputs[k].__setattr__("default_value", v) for k, v in ((1, .1), (2, .95), (3, .34), (4, 0))]; L(fz.outputs["Facing"], g.inputs[0]); x = N("MixShader"); L(g.outputs[0], x.inputs[0]); L(N("BsdfTransparent").outputs[0], x.inputs[1]); L(N("Emission", Color=lin("#4df0cf"), Strength=.8).outputs[0], x.inputs[2]); L(x.outputs[0], S)
+halo = smooth(obj("halo", beamverts(HIT), bf, hm)); halo.location = A; halo.rotation_mode = "QUATERNION"; halo.rotation_quaternion = ROT; halo.scale = (2.5, 2.5, 1.02); halo.visible_shadow = False; show(halo, FIRE + 1)
 ribm = energy("ribm", ((0, "#7dffe0"), (.5, "#f2fffb")), 1.2, (1, 1, 1)); ribs = [obj(f"rib{i}", ribverts(i, HIT), [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(60)], ribm) for i in range(3)]
 for o in ribs: o.location = A; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = ROT; show(o, FIRE + 1)
 bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=1); ball = smooth(bpy.context.object); ball.data.materials.append(bm)   # gathers between his hands, then sits at the muzzle
@@ -293,7 +307,7 @@ starm = mat("starm"); starm[3]; starm[2](starm[1]("Emission", Color=lin("#fffbe6
 for n, at in (("flash", A), ("bang", B - AX * .3)): o = obj(n, star(1, 1, 0), [(0, i + 1, (i + 1) % 36 + 1) for i in range(36)], starm if n == "bang" else ribm); o.location = at; q = o.constraints.new("TRACK_TO"); q.target = cam; q.track_axis, q.up_axis = "TRACK_NEGATIVE_Y", "UP_Z"; stars.append(o)
 def powers(f):
     q = f - (f - 1) % 2
-    if q > FIRE: reshape(beam, beamverts(q)); [reshape(o, ribverts(i, q)) for i, o in enumerate(ribs)]
+    if q > FIRE: reshape(beam, beamverts(q)); reshape(halo, beamverts(q)); [reshape(o, ribverts(i, q)) for i, o in enumerate(ribs)]
     held = q < FIRE; ball.hide_render = q < 30; g = max(0, min(1, (q - 30) / 28)); r = (.04 + .13 * g + .012 * math.sin(q * 1.9)) if held else .24 * (1 if q < 108 else max(.02, (END - q) / 12)) * (1 + .1 * math.sin(q * 2.3)); ball.scale = (r,) * 3
     k = "open"; ball.location = root.matrix_basis @ ((hands[k, 0].location + hands[k, 1].location) / 2 + Vector((-.08, -.2, .04))) if held else A
     fl, ba = stars; fl.hide_render = not (FIRE <= q < FIRE + 5 or 32 <= q < FIRE); fl.location = ball.location; reshape(fl, star(q, .75 if q >= FIRE else r * 1.7, 3)); u = q - HIT; ba.hide_render = u < 0 or u > 34; reshape(ba, star(q, 1.75 * math.exp(-u / 9) + .45 if u >= 0 else .1, 9))
@@ -338,11 +352,11 @@ for o in cells:
     for fc in o.animation_data.action.fcurves:
         for kp in reversed(fc.keyframe_points[:]):
             if kp.co.x >= t0: fc.keyframe_points.remove(kp)
-    loose(o, t0, M.translation.copy(), d.normalized() * random.uniform(3, 6) + Vector((random.uniform(-1.6, 1.2), random.uniform(-3, .4), random.uniform(1, 4.5))), Vector(random.uniform(-7, 7) for _ in range(3))); freed.append((o, M.translation.copy()))
+    loose(o, t0, M.translation.copy(), d.normalized() * random.uniform(3, 6) + Vector((random.uniform(.2, 2.6), random.uniform(-2.2, 1.4), random.uniform(1.5, 5))), Vector(random.uniform(-7, 7) for _ in range(3))); freed.append((o, M.translation.copy()))
 puff = [cel("puffh", "#e8701c", "#ffb347", "#ffe08a", "#fff3c4", lit=0), cel("puffs", "#33262d", "#5d474a", "#8a6a62", "#e08a50", lit=.03)]
-for i in range(20):   # smoke balls burst, slow down, shrink
-    d = Vector((random.uniform(-1, 1), random.uniform(-.9, .1), random.uniform(-.5, 1))).normalized(); t0 = HIT + (i % 5) * 2; o = solid(f"puff{i}", 1, puff[i % 3 != 0], .3, 3, .035); show(o, t0, t0 + 34); R = random.uniform(.3, .7) * (.7 if i % 3 == 0 else 1); bpy.ops.object.shade_smooth()
-    for f in range(t0, t0 + 35, 2): u = (f - t0) / 34; q = 1 - math.exp(-u * 5); s = max(.01, R * (q * 1.2 - u ** 3 * 1.2)); key(o, "location", f, B + d * 2.0 * q + Vector((.4 * q, .5 * q, .7 * u))); key(o, "scale", f, (s, s, s)); key(o, "rotation_euler", f, (u, u * 1.5, i))
+for i in range(70):   # smoke lumps burst out, slow down, climb and break up
+    R = random.Random(i * 7); hot = i % 4 == 0; d = Vector((R.uniform(-1, .7), R.uniform(-.8, .5), R.uniform(-.35, 1))).normalized(); t0 = HIT + (i % 7) * 2; life = R.randrange(18, 26) if hot else R.randrange(30, 44); o = solid(f"puff{i}", 1, puff[0 if hot else 1], .16, 3, .03); show(o, t0, t0 + life); big = R.uniform(.12, .26) if hot else R.uniform(.16, .4); reach = R.uniform(.5, 1.9); bpy.ops.object.shade_smooth()
+    for f in range(t0, t0 + life + 1, 2): u = (f - t0) / life; q = 1 - math.exp(-u * 5); z = max(.01, big * (q * 1.15 - u ** 2.2 * 1.1)); key(o, "location", f, B + d * reach * q + Vector((.7 * u, .6 * u, 1.5 * u * u + .3 * u))); key(o, "scale", f, (z, z, z * .86)); key(o, "rotation_euler", f, (u, u * 1.5, i))
     step(o)
 
 # ---------- bills in the wind
