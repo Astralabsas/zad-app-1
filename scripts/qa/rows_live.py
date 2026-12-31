@@ -91,8 +91,8 @@ def ask(s, who, text, source=None):
     return hist[-1]["text"] if len(hist) > n else ""
 
 
-def read(s, who, table, select):
-    code, r = f.rows(s, who, table, select=select, limit=30, order="created_at.desc")
+def read(s, who, table, select, **q):
+    code, r = f.rows(s, who, table, select=select, limit=30, order="created_at.desc", **q)
     return r if code < 300 and isinstance(r, list) else []
 
 
@@ -120,9 +120,12 @@ def run():
         f.setup(s, "EG", "EGP", fridge=False)
         renewal = datetime.now(CAIRO).date() + timedelta(days=2)
         f.step("the bill", f.door(s, "p0", "subscription.added", {"title": f"اشتراك {BILL}", "amount": PRICE, "renewal_date": renewal.isoformat(), "billing_cycle": "MONTHLY"}))
-        f.step("an old receipt", f.door(s, "p0", "purchase.received", {"purchase": {
+        # The app's receipt door is the RPC zad_record_purchase (purchases_remote.dart), not the intent door:
+        # the intent door's money.purchase reaches zad_record_purchase_service, which refuses every customer with 'forbidden'.
+        f.step("an old receipt", f.rpc(s, "p0", "zad_record_purchase", p_purchase={
             "id": str(uuid.uuid4()), "amount": 80, "title": "مشتريات", "merchant_name": f"سوبر ماركت {SHOP}", "wallet": "card",
-            "lines": [{"name": "لبن", "quantity": 1, "price": 42, "to": "none"}, {"name": "رز", "quantity": 1, "price": 38, "to": "none"}]}}))
+            "source_type": "receipt", "spent_at": datetime.now(CAIRO).isoformat(),
+            "lines": [{"name": "لبن", "quantity": 1, "price": 42, "to": "none"}, {"name": "رز", "quantity": 1, "price": 38, "to": "none"}]}))
         for name in (SNACK, "رز", "لبن"):
             f.step(f"list {name}", f.door(s, "p0", "shopping.item_added", {"id": str(uuid.uuid4()), "item_name": name, "quantity": 1}))
 
@@ -134,7 +137,8 @@ def run():
         offers = ask(s, "p0", "فيه عروض على مكنسة كهربا؟")
         code, inbox = f.rpc(s, "p1", "zad_errand_inbox")
         relative = "\n".join(str(x) for x in [inbox if code < 300 else "", *read(s, "p1", "app_notifications", "title,message,created_at"),
-                                               *read(s, "p1", "zad_chat_turns", "text,created_at")])
+                                               *read(s, "p1", "zad_chat_turns", "text,created_at"),
+                                               *read(s, "p1", "chat_messages", "message,created_at", family_id=f"eq.{s['family']}")])
 
         code, b = f.http("POST", "/functions/v1/zad-brain", f.token(s, "p0"), {"action": "moment_event", "moment": "morning_greeting"})
         print("greeting asked:", code, b)
