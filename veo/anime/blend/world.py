@@ -54,7 +54,7 @@ def shoot(cuts, shake=.1, hand=.012):
     for o in (cam, aim, cam.data):
         for fc in o.animation_data.action.fcurves:
             for k in fc.keyframe_points: k.interpolation = "CONSTANT" if round(k.co.x) in ends else "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
-    for f in range(1, END + 1): k = shake * (1 - (f - HIT) / 18) ** 2 if HIT <= f < HIT + 18 else 0; cam.delta_location = [hand * math.sin(f * a + b) + random.uniform(-k, k) for a, b in ((.21, 0), (.17, 2), (.26, 4))]; cam.keyframe_insert("delta_location", frame=f)
+    for f in range(1, END + 1): k = max([w * (1 - (f - t) / 18) ** 2 for t, w in (shake if isinstance(shake, list) else [(HIT, shake)]) if t <= f < t + 18] + [0]); cam.delta_location = [hand * math.sin(f * a + b) + random.uniform(-k, k) for a, b in ((.21, 0), (.17, 2), (.26, 4))]; cam.keyframe_insert("delta_location", frame=f)
 
 # ---------- energy
 def energy(name, stops, strength, scale, cut=None, flow=.5):

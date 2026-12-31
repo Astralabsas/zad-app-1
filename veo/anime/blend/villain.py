@@ -71,6 +71,6 @@ def pose_villain(q, at, turn, back, grip, free, feet, nod, blow):
     for i, s in enumerate((-1, 1)):
         a = M @ Vector((s * .42, .02, 2.5)); tgt = Vector(grip) if i == 0 else M @ Vector(free); e, h = bend(a, tgt, UA, FA, f3((s * .8, .5, -.5))); fr = f3((s * .3, -1, 0)); BONE[f"ua{i}"] = along(a, e, fr); BONE[f"fa{i}"] = along(e, h, fr); BONE[f"hand{i}"] = Matrix.Translation(h + (h - e).normalized() * .1) @ (h - e).to_track_quat("-Y", "Z").to_matrix().to_4x4() @ Matrix.Scale(.86, 4)
         BONE[f"sh{i}"] = M @ Matrix.Translation((s * .47, -.03, 2.62)) @ Matrix.Rotation(s * .75, 4, "Z") @ Matrix.Rotation(-.35, 4, "X")
-        a = M @ Vector((s * .15, 0, 1.52)); ft = T @ Vector((s * .02 + feet[i][0], feet[i][1], .1)); k, h = bend(a, ft, TH, SH, (Rz.to_3x3() @ Vector((s * .35, -1, .1)))); fr = Rz.to_3x3() @ Vector((s * .3, -1, 0)); BONE[f"th{i}"] = along(a, k, fr); BONE[f"sn{i}"] = along(k, h, fr); BONE[f"ft{i}"] = Matrix.Translation(h) @ Rz @ Matrix.Rotation(s * .35, 4, "Z") @ Matrix.Rotation(-.5 * blow, 4, "X")
+        a = M @ Vector((s * .15, 0, 1.52)); ft = T @ Vector((s * .02 + feet[i][0], feet[i][1], feet[i][2] if len(feet[i]) > 2 else .1)); k, h = bend(a, ft, TH, SH, (Rz.to_3x3() @ Vector((s * .35, -1, .1)))); fr = Rz.to_3x3() @ Vector((s * .3, -1, 0)); BONE[f"th{i}"] = along(a, k, fr); BONE[f"sn{i}"] = along(k, h, fr); BONE[f"ft{i}"] = Matrix.Translation(h) @ Rz @ Matrix.Rotation(s * .35, 4, "Z") @ Matrix.Rotation(-.5 * blow, 4, "X")
     for s, o in coats: reshape(o, coatverts(s, q, blow))
     for o, b in V: o.matrix_basis = BONE[b]
