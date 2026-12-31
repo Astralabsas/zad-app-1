@@ -1,6 +1,6 @@
 """The black armoured villain with the silver knot head, built from drawn-light solids. pose_villain() sets one drawing of him; front is -Y, 3.3 m tall."""
 from world import *
-suit = cel("suit", "#07080e", "#141722", "#2c3144", "#8ea6cf", hi=.58, lo=.12, lit=.3); plate = cel("plate", "#0d0f18", "#232838", "#4c5570", "#b4c8e8", hi=.5, lo=.05, lit=.4); silver = cel("silver", "#363d4e", "#7c879d", "#c3cddf", "#f4f8ff", hi=.45, lo=-.05, lit=.16); cloth = cel("cloth", "#08070e", "#171425", "#2a2440", "#6f7fb0", hi=.7, lo=.1, lit=.3)
+suit = cel("suit", "#07080e", "#141722", "#2c3144", "#8ea6cf", hi=.58, lo=.12, lit=.45, grain=.3, streak=(6, 6, 6), gloss=.1, rough=.4); plate = cel("plate", "#0d0f18", "#232838", "#4c5570", "#b4c8e8", hi=.5, lo=.05, lit=.7, wear=.8, grain=.22, gloss=.42, rough=.2); silver = cel("silver", "#363d4e", "#7c879d", "#c3cddf", "#f4f8ff", hi=.45, lo=-.05, lit=.25, grain=.3, streak=(1, 1, 9), gloss=.5, rough=.14); cloth = cel("cloth", "#08070e", "#171425", "#2a2440", "#6f7fb0", hi=.7, lo=.1, lit=.4, grain=.4, streak=(9, 9, 1.2))
 core, N, L, S = mat("core"); L(N("Emission", Color=lin("#f6fbff"), Strength=2.2).outputs[0], S); dark, N, L, S = mat("darkball"); L(N("Emission", Color=lin("#05060a")).outputs[0], S)
 V = []   # (object, bone): bone None = trunk
 def loft(name, rows, m, n=22, line=.014):   # rows of centre x, y, height, half width, half depth
@@ -68,6 +68,13 @@ for i in (0, 1):
     panel(f"shin{i}", [(.68, -30, 30), (.5, -55, 55), (.28, -66, 66), (.17, -40, 40)], [(0, -.02, .15, .125, .125), (0, -.01, .4, .118, .118), (0, 0, .7, .092, .095)], plate, .014, .03, bone=f"sn{i}")
     chunk(f"boot{i}", [(s_ * w, y, z) for s_ in (-1, 1) for w, y, z in ((.075, .1, -.09), (.07, .09, .09), (.095, -.08, -.09), (.07, -.06, .1), (.08, -.22, -.09), (.05, -.2, .02), (.012, -.4, -.085), (.012, -.38, -.05))], plate, f"ft{i}", .011, .02); chunk(f"toe{i}", [(.06, -.21, -.02), (-.06, -.21, -.02), (0, -.2, .05), (.055, -.27, -.07), (-.055, -.27, -.07), (0, -.43, -.07)], silver, f"ft{i}", .008)
 # coat tails: two long sheets from the belt, silver along the edge
+SWAY = Vector()
+def swing(at, q, w=.5, c=.13, cap=.22):   # how far something hung from at(q) trails it: the past accelerations through a damped spring, so any frame can be rendered alone
+    s = Vector()
+    for k in range(1, 27):
+        a = at(q - k + 1) - 2 * at(q - k) + at(q - k - 1)
+        if 1e-6 < a.length: s -= a * (min(1, cap / a.length) * math.exp(-c * k) * math.sin(w * k) / w)
+    return s * min(1, .75 / max(1e-6, s.length))
 CU, CV = 9, 12; cf = [(j * (CU + 1) + i, j * (CU + 1) + i + 1, (j + 1) * (CU + 1) + i + 1, (j + 1) * (CU + 1) + i) for j in range(CV) for i in range(CU)]
 def coatverts(s, q, blow):
     v = []
@@ -75,7 +82,7 @@ def coatverts(s, q, blow):
         d = j / CV
         for i in range(CU + 1):
             u = i / CU; a = math.radians(-22 + 118 * u); r = .23 + .36 * d + .05 * d * math.sin(u * 9 + q * .3); fl = d * d; w = math.sin(q * .42 - d * 4 + u * 3 + s) * .1 * fl; long = 1.42 - .35 * abs(u - .15)
-            v.append((s * math.cos(a) * r + s * w * .6, math.sin(a) * r * .9 + w + .22 * fl - 1.25 * blow * fl, 1.64 - long * d * (1 - .3 * blow * d) + .5 * blow * fl))
+            v.append((s * math.cos(a) * r + s * w * .6, math.sin(a) * r * .9 + w + .22 * fl - 1.25 * blow * fl + SWAY.y * fl, 1.64 - long * d * (1 - .3 * blow * d) + .5 * blow * fl + SWAY.z * .6 * fl)); v[-1] = (v[-1][0] + SWAY.x * fl, *v[-1][1:])
     return v
 coats = []
 for s in (-1, 1):

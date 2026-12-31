@@ -85,7 +85,7 @@ def solid(name, r, m, rough, sub=1, line=.05):
     o.data.materials.append(m); o.data.materials.append(INK); q = o.modifiers.new("ink", "SOLIDIFY"); q.thickness = r * line; q.offset = 1; q.use_flip_normals = True; q.material_offset = 1; return o
 
 # ---------- characters: real models with drawn light (a fixed key direction cut into flat tones), posed on twos by pose(f)
-def cel(name, dark, base, light, rim, hi=.62, lo=.02, face=None, lit=.22, vary=0, soft=0):
+def cel(name, dark, base, light, rim, hi=.62, lo=.02, face=None, lit=.22, vary=0, soft=0, gloss=0, rough=.25, wear=0, grain=0, streak=(1, 1, 7)):
     m, N, L, S = mat(name); ge = N("NewGeometry"); dt = N("VectorMath", operation="DOT_PRODUCT"); dt.inputs[1].default_value = Vector((-.5, -.62, .6)).normalized(); L(ge.outputs["Normal"], dt.inputs[0]); last = dt.outputs["Value"]
     if vary:   # painter's uneven stone
         nz = N("TexNoise", Scale=2.6, Detail=7.0, Distortion=.8); tc = N("TexCoord"); mp = N("Mapping"); mp.inputs["Scale"].default_value = (1, 1, .38); mp.inputs["Rotation"].default_value = (.3, .5, 0); L(tc.outputs["Object"], mp.inputs["Vector"]); L(mp.outputs[0], nz.inputs["Vector"]); a = N("Math", operation="MULTIPLY_ADD"); L(nz.outputs[0], a.inputs[0]); a.inputs[1].default_value = vary; a.inputs[2].default_value = -vary / 2; b = N("Math", operation="ADD"); L(a.outputs[0], b.inputs[0]); L(last, b.inputs[1]); last = b.outputs[0]
@@ -99,15 +99,23 @@ def cel(name, dark, base, light, rim, hi=.62, lo=.02, face=None, lit=.22, vary=0
     if soft:   # airbrush: cooler towards the ground, one glossy spot high on the brow
         tc = N("TexCoord"); sx = N("SeparateXYZ"); L(tc.outputs["Object"], sx.inputs[0]); g = N("MapRange"); [g.inputs[k].__setattr__("default_value", v) for k, v in ((1, 1.15), (2, .1), (3, 0), (4, .75))]; L(sx.outputs[2], g.inputs[0]); c = over(c, g.outputs[0], "#7fc7cf", "MULTIPLY")
         vd = N("VectorMath", operation="DISTANCE"); vd.inputs[1].default_value = (-.34, -.42, 1.56); L(tc.outputs["Object"], vd.inputs[0]); g = N("Math", operation="LESS_THAN"); g.inputs[1].default_value = .085; L(vd.outputs["Value"], g.inputs[0]); c = over(c, g.outputs[0], "#f4fffb")
+    if grain:   # fine drawn texture: brushed metal, pores, weave
+        gc = N("TexCoord"); gm = N("Mapping"); gm.inputs["Scale"].default_value = streak; L(gc.outputs["Object"], gm.inputs["Vector"]); gn = N("TexNoise", Scale=9.0, Detail=5.0, Roughness=.65); L(gm.outputs[0], gn.inputs["Vector"]); up, dn = N("Math", operation="GREATER_THAN"), N("Math", operation="LESS_THAN"); up.inputs[1].default_value = .6; dn.inputs[1].default_value = .4
+        for k, h in ((up, light), (dn, dark)): L(gn.outputs[0], k.inputs[0]); sc_ = N("Math", operation="MULTIPLY"); L(k.outputs[0], sc_.inputs[0]); sc_.inputs[1].default_value = grain; c = over(c, sc_.outputs[0], h)
+    if wear:   # scratches of bare metal
+        wc = N("TexCoord"); wm = N("Mapping"); wm.inputs["Scale"].default_value = (1, 1, .16); wm.inputs["Rotation"].default_value = (.5, .7, .2); L(wc.outputs["Object"], wm.inputs["Vector"]); wv = N("TexVoronoi", feature="DISTANCE_TO_EDGE", Scale=11.0); L(wm.outputs[0], wv.inputs["Vector"]); wl = N("Math", operation="LESS_THAN"); wl.inputs[1].default_value = .012; L(wv.outputs[0], wl.inputs[0]); wn = N("TexNoise", Scale=3.0); L(wc.outputs["Object"], wn.inputs["Vector"]); wg = N("Math", operation="GREATER_THAN"); wg.inputs[1].default_value = .57; L(wn.outputs[0], wg.inputs[0]); wa = N("Math", operation="MULTIPLY"); L(wl.outputs[0], wa.inputs[0]); L(wg.outputs[0], wa.inputs[1]); wb = N("Math", operation="MULTIPLY"); L(wa.outputs[0], wb.inputs[0]); wb.inputs[1].default_value = wear; c = over(c, wb.outputs[0], rim or light)
     if face:
         t = N("TexImage", image=face, extension="CLIP"); mx = N("Mix", data_type="RGBA"); L(t.outputs[1], mx.inputs[0]); L(c, mx.inputs[6]); L(t.outputs[0], mx.inputs[7]); c = mx.outputs[2]; m["face"] = t.name
     fz = N("LayerWeight", Blend=.5); g = N("Math", operation="GREATER_THAN"); g.inputs[1].default_value = .8; L(fz.outputs["Facing"], g.inputs[0]); mx = N("Mix", data_type="RGBA"); L(g.outputs[0], mx.inputs[0]); L(c, mx.inputs[6]); mx.inputs[7].default_value = lin(rim or "#ffffff")
     if rim: c = mx.outputs[2]
-    em = N("Emission"); L(c, em.inputs[0]); d = N("BsdfToon"); d.inputs["Size"].default_value = .7; d.inputs["Smooth"].default_value = .05; dk = N("Mix", data_type="RGBA", blend_type="MULTIPLY"); dk.inputs[0].default_value = 1; L(c, dk.inputs[6]); dk.inputs[7].default_value = (lit,) * 3 + (1,); L(dk.outputs[2], d.inputs[0]); a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); L(a.outputs[0], S); return m
+    em = N("Emission"); L(c, em.inputs[0]); d = N("BsdfToon"); d.inputs["Size"].default_value = .7; d.inputs["Smooth"].default_value = .05; dk = N("Mix", data_type="RGBA", blend_type="MULTIPLY"); dk.inputs[0].default_value = 1; L(c, dk.inputs[6]); dk.inputs[7].default_value = (lit,) * 3 + (1,); L(dk.outputs[2], d.inputs[0]); a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); last = a
+    if gloss:   # wet with rain: the lamps, the lit windows and the blasts slide over it
+        gl_ = N("BsdfGlossy", Color=(1, 1, 1, 1)) if hasattr(bpy.types, "ShaderNodeBsdfGlossy") else N("BsdfAnisotropic", Color=(1, 1, 1, 1)); gl_.inputs["Roughness"].default_value = rough; fr_ = N("LayerWeight", Blend=.35); mr = N("MapRange"); [mr.inputs[k].__setattr__("default_value", v) for k, v in ((1, 0), (2, .8), (3, gloss * .35), (4, gloss))]; L(fr_.outputs["Fresnel"], mr.inputs[0]); x = N("MixShader"); L(mr.outputs[0], x.inputs[0]); L(a.outputs[0], x.inputs[1]); L(gl_.outputs[0], x.inputs[2]); last = x
+    L(last.outputs[0], S); return m
 def inked(o, t):
     o.data.materials.append(INK); q = o.modifiers.new("ink", "SOLIDIFY"); q.thickness = t; q.offset = 1; q.use_flip_normals = True; q.material_offset = 9; q.use_rim = False; return o
 smooth = lambda o: (o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)), o)[1]
-ARM = ((0, 1.02), (.26, 1.24), (.47, .8), (.68, 1.22), (1, .74)); LEG = ((0, 1.0), (.3, 1.12), (.52, .84), (.72, .98), (1, .74))   # shoulder to wrist, hip to ankle
+ARM = ((0, .95), (.3, 1.06), (.5, .9), (.72, 1.08), (1, .8)); LEG = ((0, 1.08), (.4, 1.0), (1, .8))   # shoulder to wrist, hip to ankle
 def along_limb(sh, t): a, b = next(((a, b) for a, b in zip(sh, sh[1:]) if t <= b[0]), sh[-2:]); u = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u * u * (3 - 2 * u)
 def sweep(pts, rad, n=18, k=16, shape=None):   # round-ended tube along a curve through three points
     a, b, c = map(Vector, pts); b = 2 * b - (a + c) / 2; v, x0 = [], None
@@ -121,7 +129,7 @@ def fixn(o): b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals
 
 # Zado: front is -Y, feet on the ground
 FACE = {n: bpy.data.images.load(f"{ART}/face_{n}.png") for n in ("grit", "set", "shout", "blink")}
-SK = ("#35a08f", "#74ddba", "#aaf5d8", "#e2fff6"); skin = cel("skinz", *SK, lit=.09); skinb = cel("skinback", *SK, lit=.09, soft=1); skinf = cel("skinface", *SK, lit=.09, soft=1, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
+SK = ("#35a08f", "#74ddba", "#aaf5d8", "#e2fff6"); skin = cel("skinz", *SK, lit=.14, gloss=.16, rough=.3); skinb = cel("skinback", *SK, lit=.14, soft=1, gloss=.16, rough=.3); skinf = cel("skinface", *SK, lit=.14, soft=1, gloss=.16, rough=.3, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5, grain=.35, streak=(6, 1, 1), gloss=.15); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
 root = bpy.data.objects.new("zado", None); col.objects.link(root); root.rotation_mode = "XYZ"
 def part(name, v, f, *ms, ink=.013): o = fixn(smooth(obj(name, v, f, ms[0]))); [o.data.materials.append(x) for x in ms[1:]]; o.parent = root; return inked(o, ink) if ink else o
 nu, nv = 72, 48; v = []
@@ -152,15 +160,28 @@ def hand(name, fist):   # fingers point to -Y, back of the hand up; the pieces a
         for i in range(4): x = -.125 + i * .083; rod((x * .8, -.08, 0), (x * 1.2, -.19, .012), (x * 1.55, -.3 + abs(i - 1.6) * .025, -.015), .044)
         rod((-.1, .02, 0), (-.2, -.03, 0), (-.25, -.12, -.01), .046)
     bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in bits]; bpy.context.view_layer.objects.active = bits[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = name; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    o.data.materials.clear(); o.data.materials.append(skin); q = o.modifiers.new("fuse", "REMESH"); q.mode = "VOXEL"; q.voxel_size = .011; q.use_smooth_shade = True; q = o.modifiers.new("soft", "SMOOTH"); q.iterations = 5; bpy.ops.object.convert(target="MESH"); smooth(o); o.parent = root; o.rotation_mode = "QUATERNION"; return inked(o, .011)
-hands = {(k, i): hand(f"hand{k}{i}", k == "fist") for k in ("fist", "open") for i in (0, 1)}
+    o.data.materials.clear(); o.data.materials.append(skin); q = o.modifiers.new("fuse", "REMESH"); q.mode = "VOXEL"; q.voxel_size = .011; q.use_smooth_shade = True; q = o.modifiers.new("soft", "SMOOTH"); q.iterations = 3; bpy.ops.object.convert(target="MESH"); smooth(o); o.parent = root; o.rotation_mode = "QUATERNION"; return inked(o, .011)
+def fist(name):   # one clenched block, the fingers are drawn on it as ink grooves
+    pw = lambda c, e: math.copysign(abs(c) ** e, c); n, k = 40, 26; A = (.185, .165, .16)
+    def at(a, b, g=0): x, y, z = A[0] * pw(math.cos(b), .62) * pw(math.sin(a), .62), -A[1] * pw(math.cos(b), .62) * pw(math.cos(a), .62), A[2] * pw(math.sin(b), .62); w = 1 + g; return Vector((x * w * (1 + .3 * y), y * w, z * w * (1 - .12 * (y > 0))))
+    v = []
+    for j in range(k + 1):
+        for i in range(n):
+            p = at(2 * math.pi * i / n, math.pi * (max(.01, min(.99, j / k)) - .5)); front = max(0, min(1, (-p.y - .02) / .08)); p *= 1 + front * .07 * (abs(math.cos(math.pi * p.x / .0925)) ** .5 - .6); v.append(p)
+    f = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n)] + [tuple(range(n - 1, -1, -1)), tuple(range(k * n, k * n + n))]; mi = [0] * len(f)
+    def add_(vv, ff, m): o = len(v); v.extend(vv); f.extend(tuple(x + o for x in q) for q in ff); mi.extend([m] * len(ff))
+    for gx in (-.088, 0, .088):   # between the fingers, from the knuckles round to the palm
+        t = [math.radians(62 - 100 * q / 10) for q in range(11)]; c = [Vector((gx * (1 - .05), -A[1] * pw(math.cos(a), .62) * 1.0, A[2] * pw(math.sin(a), .62) * 1.0)) for a in t]; r = [.0025 + .0065 * math.sin(math.pi * q / 10) for q in range(11)]; add_([p + Vector((math.cos(h) * w, -abs(math.sin(h)) * w * math.cos(a), math.sin(h) * w * .6)) for p, w, a in zip(c, r, t) for h in (0, 1.26, 2.51, 3.77, 5.03)], [(q * 5 + e, q * 5 + (e + 1) % 5, (q + 1) * 5 + (e + 1) % 5, (q + 1) * 5 + e) for q in range(10) for e in range(5)], 1)
+    add_(*sweep(((-.185, .02, -.02), (-.15, -.17, -.05), (.03, -.185, -.075)), (.06, .05), 14, 12), 0)   # thumb across the front
+    o = smooth(obj(name, v, f, skin)); o.data.polygons.foreach_set("material_index", mi); o.data.materials.append(INK); fixn(o); o.parent = root; o.rotation_mode = "QUATERNION"; return inked(o, .011)
+hands = {(k, i): fist(f"handfist{i}") if k == "fist" else hand(f"handopen{i}", False) for k in ("fist", "open") for i in (0, 1)}
 for k in ("fist", "open"): hands[k, 1].data.transform(__import__("mathutils").Matrix.Scale(-1, 4, (1, 0, 0))); hands[k, 1].data.flip_normals()
 stem = part("stem", *sweep(((0, 0, 1.76), (.01, 0, 1.9), (0, 0, 2.02)), (.036, .03), 10), leaf, ink=.01)
-def leafverts(s, lift, sway):
+def leafverts(s, lift, sway, push=0):
     v = []
     for j in range(13):
         t = j / 12; w = .15 * math.sin(math.pi * t ** .8) ** .8; bx, bz = s * .4 * t, lift * .5 * t - .3 * t * t + .1 * t
-        for i in range(7): u = i / 3 - 1; v.append((bx + sway * t, u * w * .55 - .03, 2.0 + bz + abs(u) * w * .5 + u * w * .72))
+        for i in range(7): u = i / 3 - 1; v.append((bx + sway * t, u * w * .55 - .03 + push * t * t, 2.0 + bz + abs(u) * w * .5 + u * w * .72))
     return v
 lf = [(j * 7 + i, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7) for j in range(12) for i in range(6)]
 leaves = []
@@ -220,7 +241,7 @@ for fc in rain.animation_data.action.fcurves:
 def lamp(name, kind, loc, colour, size, keys):
     d = bpy.data.lights.new(name, kind); d.color = lin(colour)[:3]; o = bpy.data.objects.new(name, d); o.location = loc; o.visible_glossy = False; col.objects.link(o)   # or its bulb shows as a ball in the puddles
     if kind == "SUN": d.angle = .05; o.rotation_euler = size
-    else: d.shadow_soft_size = size
+    else: setattr(d, "size" if kind == "AREA" else "shadow_soft_size", size)
     for f, e in keys: d.energy = e; d.keyframe_insert("energy", frame=f)
     if kind == "SUN": step(d)
     return o
