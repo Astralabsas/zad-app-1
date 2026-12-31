@@ -19,6 +19,7 @@ export interface ScheduledLike {
   starts_at?: string | null;
   recurrence?: string | null;
   for_person?: string | null;
+  place_label?: string | null;
   status?: string | null;
 }
 
@@ -40,6 +41,25 @@ export function samePerson(a: string | null | undefined, b: string | null | unde
   const n = (s: string | null | undefined) =>
     (s ?? "").trim().replace(/\s+/g, " ").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
   return n(a) === n(b);
+}
+
+const STOP_TITLE = /^(?:في|من|علي|على|مع|عند|الي|الى|عن|يوم|بكره|بكرا|غدا|النهارده|اليوم|الساعه|ساعه|الصبح|الصباح|الضهر|الظهر|العصر|المغرب|العشا|بالليل|بليل|ال|لل|ل|ب)$/;
+function titleWords(s: string): string[] {
+  return norm(s).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/)
+    .filter((w) => w.length >= 2 && !STOP_TITLE.test(w))
+    .map((w) => w.replace(/^[وفبل](?=[\p{L}]{3,})/u, "").replace(/^ال(?=[\p{L}]{3,})/u, ""));
+}
+
+/** Same appointment named twice («كشتة لروضة التنهات» and «كشتة بروضة التنهات»). */
+export function sameAppointmentTitle(a: string, b: string): boolean {
+  const na = norm(a).replace(/\s+/g, " ").trim(), nb = norm(b).replace(/\s+/g, " ").trim();
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  const wa = [...new Set(titleWords(a))], wb = [...new Set(titleWords(b))];
+  if (!wa.length || !wb.length) return false;
+  const setB = new Set(wb);
+  const common = wa.filter((w) => setB.has(w)).length;
+  return common >= 2 || common === Math.min(wa.length, wb.length);
 }
 
 /** الفرق بالدقايق بين ساعتين في اليوم، من غير ما نص الليل يفرّقهم (٢٣:٤٠ و٠٠:١٠ = ٣٠). */

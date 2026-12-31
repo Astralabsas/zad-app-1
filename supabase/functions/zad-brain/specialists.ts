@@ -1108,6 +1108,23 @@ export const DELETE_NOT_DONE_REPLY = "لسه **ماشلتوش** — اللي ا�
 export const WRITE_NOT_DONE_REPLY =
   "لسه **ماعملتش** ده، ومفيش حاجة اتغيّرت. تحب أعمل إيه بالظبط: أحطه في قايمة المشتريات، ولا أفكّرك بيه، ولا أكتبه في الصيدلية؟";
 
+export const BILL_NO_AMOUNT_REPLY =
+  "لسه **ماسجّلتش** الفاتورة دي. قولّي المبلغ كام عشان أسجّلها في الالتزامات، أو قولّي «فكّرني بيها» لو عايز تذكير بميعادها بس.";
+
+const BILL_WORD = /(?:^|\s)[وف]?(?:ال|ل|ب)?(?:فاتور[ةه]|كهربا|كهرباء|مياه|ميه|غاز|نت|انترنت|ايجار|إيجار|قسط)(?=\s|$)/;
+const BILL_DUE = /(?:^|\s)(?:اخر\s+)?(?:ميعاد|موعد|استحقاق|تسديد|دفع|سداد)(?:ها|ه)?(?=\s|$)/;
+/** «فاتورة الكهربا آخر ميعاد ليها الجمعة»: bill with a due date and no monetary amount. */
+export function billDueWithoutAmount(message: string): boolean {
+  const norm = normalize(message);
+  if (/[؟?]/.test(message) || !BILL_WORD.test(norm) || !BILL_DUE.test(norm)) return false;
+  const withoutDay = norm.replace(/(?:يوم|تاريخ)\s+[\d٠-٩]{1,2}(?=\s|$)/g, " ");
+  return !/[\d٠-٩]/.test(withoutDay);
+}
+
+export function writeNotDoneReply(message: string): string {
+  return billDueWithoutAmount(message) ? BILL_NO_AMOUNT_REPLY : WRITE_NOT_DONE_REPLY;
+}
+
 /** رد من غير أداة بيوجّه العميل لشاشة، أو بيدّعي تنفيذ (أو تجهيز) ماحصلش ⇒ يتعاد بكل الأدوات. */
 export function shouldWidenTools(reply: string): boolean {
   // التهرب نفسه نفي («مش بعرف أشيل»، «مش تبعي»)، فبيتقرا من الرد كله؛ الادعاء من غير المنفي بس.

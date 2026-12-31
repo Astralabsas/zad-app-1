@@ -94,7 +94,7 @@ const HOUSEHOLD_WORD = /(مخزن|مخزون|قايم|قائم|موعد|ميعا
 
 /** Matching text only: one spelling per letter. */
 export function fold(s: string): string {
-  return stripTashkeel(s).replace(/ـ/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+  return stripTashkeel(s).replace(/ـ/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/چ/g, "ج").toLowerCase();
 }
 /** Whole words, with the article and the one-letter prepositions glued to them. */
 const words = (list: string) => new RegExp(`(?:^|\\s)(?:[وبفل]?ال|لل|عال|[وبفل])?(?:${list})(?=\\s|$)`);

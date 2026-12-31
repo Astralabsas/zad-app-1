@@ -24,7 +24,7 @@ import {
 } from "./memberGoalApply.ts";
 import { isExplicitApproval } from "./memberGoalWiring.ts";
 import { appointmentAgenda, type AppointmentRow, matchesAppointmentQuery, searchAppointments } from "./appointmentsQuery.ts";
-import { bookingConflicts, bookingQuestion } from "./scheduleGuard.ts";
+import { bookingConflicts, bookingQuestion, sameAppointmentTitle, samePerson } from "./scheduleGuard.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
 /** «صحيني» أو «اظبط المنبه»: المنبه يروح للموبايل كمان (خلف ZAD_NATIVE_ALARM). مااتبعتش ⇒ يتقال بصراحة. */
@@ -110,12 +110,57 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       if (!modelStart) return "مرفوض: الوقت مش مفهوم — اكتبه ISO بالمنطقة الزمنية (مثال 2026-09-19T17:00:00+03:00) أو اسأل العميل الساعة بالظبط.";
       const startsAt = correctedStart(modelStart, ctx.said, snap?.now_local);
       const tz = snap?.now_local?.time_zone ?? "UTC";
+      const forPerson = normalizeForPerson(input.for_person);
+      const placeLabel = input.place_label ? String(input.place_label).trim().slice(0, 120) : null;
+      const existing = await clashCandidates(sb, userId, startsAt);
+      const normName = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
+      // No person on the stored one, but its title names them: the same person. Never the other way: «دكتور أسنان» of mine is not of ماما.
+      const sameApptOwner = (e: { for_person?: string | null; title?: string | null }) =>
+        samePerson(e.for_person, forPerson) || (!e.for_person && !!forPerson && normName(e.title ?? "").includes(normName(forPerson)));
+      // Only one person's medical visit may be booked twice an hour apart by mistake; two «محاضرة» an hour apart are two.
+      const oneVisit = !!forPerson && input.kind === "medical";
+      // Duplicate appointment on the same day/hour (e.g. «كشتة لروضة التنهات» then «كشتة بروضة التنهات»): never store twice.
+      const dup = existing.find((e) =>
+        (e.status ?? "upcoming") === "upcoming" &&
+        sameApptOwner(e) &&
+        e.starts_at != null &&
+        Math.abs(Date.parse(e.starts_at) - Date.parse(startsAt)) < (oneVisit ? 61 : 60) * 60_000 &&
+        sameAppointmentTitle(e.title ?? "", title)
+      );
+      if (dup) {
+        const patch: Record<string, unknown> = {};
+        const once = (dup.recurrence ?? "once") === "once";
+        if (oneVisit && once && dup.starts_at && Math.abs(Date.parse(dup.starts_at) - Date.parse(startsAt)) >= 5 * 60_000) {
+          patch.starts_at = startsAt;
+        }
+        if (oneVisit && once && placeLabel && placeLabel !== dup.place_label) {
+          patch.place_label = placeLabel;
+          if (!dup.title || !normName(dup.title).includes(normName(placeLabel))) patch.title = title;
+        }
+        if (forPerson && !dup.for_person) patch.for_person = forPerson;
+        if (dup.id && Object.keys(patch).length > 0) {
+          const upd = await commitIntent(sb, userId, scope, "update_appointment", { appointment_id: dup.id, ...patch }, "appointment.updated", {
+            item_id: dup.id,
+            patch,
+          });
+          if (upd.ok && !upd.duplicate) {
+            const finalTitle = String(patch.title ?? dup.title ?? title);
+            const finalStart = String(patch.starts_at ?? dup.starts_at ?? startsAt);
+            const when = new Date(finalStart).toLocaleString("ar-EG", { timeZone: tz, weekday: "long", hour: "numeric", minute: "2-digit" });
+            ctx.mutationCount++;
+            ctx.mutations.push({ tool: "update_appointment", old: dup, new: { title: finalTitle, starts_at: finalStart, place_label: patch.place_label ?? dup.place_label ?? null } });
+            return `عدّلت الميعاد الموجود «${finalTitle}» ${when}${patch.place_label ? ` (${patch.place_label})` : ""} — ماكررتوش.`;
+          }
+        }
+        const when = new Date(dup.starts_at!).toLocaleString("ar-EG", { timeZone: tz, weekday: "long", hour: "numeric", minute: "2-digit" });
+        return `الميعاد «${dup.title ?? title}» متسجل أصلاً ${when} — ماكررتوش.`;
+      }
       // ٨ج.٥: المراجعة قبل الحجز — تعارض، شغل، نوم، جرعة متكررة ⇒ سؤال واحد بدل ميعاد غلط. فشل القراية = يتحجز.
       if (input.confirm_conflict !== true) {
         const conflicts = bookingConflicts({
           title, startsAt, kind: input.kind, recurrence: String(input.recurrence ?? "once"),
-          forPerson: normalizeForPerson(input.for_person), timeZone: tz,
-          existing: await clashCandidates(sb, userId, startsAt),
+          forPerson, timeZone: tz,
+          existing,
           workSchedule: snap?.customer?.work_schedule, sleep: snap?.sleep, medicines: snap?.medicines,
         });
         if (conflicts.length) return bookingQuestion(conflicts);

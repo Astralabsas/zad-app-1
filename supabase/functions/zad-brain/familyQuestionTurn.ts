@@ -6,15 +6,17 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type AgentAskPort, type AskRow, changeAnswer, execAskMemberAgent, passAnswerOn, supabaseAgentAskPort } from "./execAgentAsk.ts";
 import { ASK_OPEN, groupOf, relayFailureReply, relayMissed, type RelayPort, supabaseRelayPort } from "./execFamilyRelay.ts";
 import {
-  answersIt, askedAbout, askedFirst, asksForReplies, type Book, changedAnswer, type FamilyAsk, joinNames, matchAnswer, mayAgreeToOffer, mayAsk,
-  mayAgreeToSent, mayAgreeToTell, mayChangeAnswer, mayAskFreeTime, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer, repliesAnswer, repliesOn, repliesText,
-  readYesToTell, verdictOf, whoGoes, whoText,
+  answersIt, askedAbout, askedFirst, asksForReplies, type Book, changedAnswer, type FamilyAsk, joinNames, matchAnswer, mayAgreeToOffer, mayAgreeToSent,
+  mayAgreeToTell, mayAsk, mayAskFreeTime, mayChangeAnswer, nameBook, namedIn, offerToAsk, plain, readAsk, readFreeTime, readNeed, readYesToOffer,
+  readYesToTell, repliesAnswer, repliesOn, repliesText, SPENT, verdictOf, whoGoes, whoText, ZAD_VERB,
 } from "./familyQuestion.ts";
+import { parseFastPath } from "./fastPath.ts";
 import { mayBeNews, readNews } from "./familyNews.ts";
 import { type FamilyOrders, mayOrder, moreForThem, readOrders } from "./familyOrders.ts";
 import { loadSharedHistory } from "./sharedConversation.ts";
 import { type HappenedPort, supabaseHappenedPort } from "./askHappened.ts";
 import { partPhrase, partsOf } from "./familyWork.ts";
+import { commitIntent } from "./commitIntent.ts";
 
 export interface FamilyTurnPort {
   /** The relay_to_partner tool, with its own checks and log. */
@@ -27,6 +29,8 @@ export interface FamilyTurnPort {
   lastSaid(): Promise<{ text: string; at?: string } | null>;
   /** The day parts this person agreed to, for the answer to «حصل؟» (askHappened.ts). */
   happened?: HappenedPort;
+  /** Applies an approved shared outing move for the appointment owner (outingChange.ts). */
+  applyMove?(userId: string, move: NonNullable<AskRow["payload"]["move"]>): Promise<boolean>;
 }
 
 export interface FamilyTurn {
@@ -68,6 +72,9 @@ const SAY = {
   offerTell: (who: string, text: string) => `تحب أبلّغ ${who}: «${text}»؟`,
   toldNews: (who: string, text: string) => `بلّغت ${who}: «${text}».`,
   toldReceipt: (who: string) => `اتبلّغ ${who}`,
+  moveDone: (who: string) => `تمام، عدّلت الميعاد وبلّغت ${who}.`,
+  moveFailed: "ماقدرتش أعدّل الميعاد دلوقتي.",
+  moveReceipt: "اتعدّل الميعاد",
 };
 
 interface Home { book: Book; names: string[] }
@@ -121,12 +128,22 @@ export interface FamilyTurnInput {
   answered?: readonly AskRow[];
   /** The customer writes Gulf Arabic: «تقدرين تجيبين», not «تقدري تجيبي». Asked only when there is an order to send. */
   gulf?: () => Promise<boolean>;
+  /** True when familyReport already handled part of this message (e.g. a takeover in the same turn). */
+  reported?: boolean;
 }
 
-async function ordersIn(said: string, atHome: () => Promise<Home>, gulf?: () => Promise<boolean>): Promise<FamilyOrders | null> {
+async function ordersIn(
+  userId: string, said: string, atHome: () => Promise<Home>, port: FamilyTurnPort, gulf?: () => Promise<boolean>,
+): Promise<FamilyOrders | null> {
   if (!mayOrder(said)) return null;
   const { book } = await atHome(), orders = readOrders(said, book, groupOf);
-  return orders && await gulf?.() ? readOrders(said, book, groupOf, true) : orders;
+  if (!orders) return null;
+  if (orders.statement) {
+    const me = await port.who.sender(userId);
+    const scope = me && await port.asks.scope(userId, me.familyId);
+    if (!me || !scope || scope.degraded || scope.members.find((m) => m.id === userId)?.minor) return null;
+  }
+  return await gulf?.() ? readOrders(said, book, groupOf, true) : orders;
 }
 
 /** null = not about a question between relatives: the turn goes on as before. */
@@ -149,6 +166,21 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
 
   const match = matchAnswer(said, open, quoted);
   if (match && (match.sure || answersIt(match, await port.lastSaid(), nowMs))) {
+    if (match.row.payload.move) {
+      const verdict = verdictOf(match.words);
+      if (verdict === "yes") {
+        if (!port.applyMove) return null;
+        const ok = await port.applyMove(userId, match.row.payload.move);
+        if (!ok) return { kind: "answer", reply: SAY.moveFailed, executed: [], names: [] };
+        const passed = await passAnswerOn(match.row, userId, match.words, port.asks, nowMs, { told: match.told, names: (await atHome()).names });
+        if (typeof passed === "string") return null;
+        const proposer = match.row.payload.from_alias ?? "اللي سأل";
+        return {
+          kind: "answer", reply: SAY.moveDone(proposer),
+          executed: [{ tool: "update_appointment", ok: true, summary: SAY.moveReceipt }], names: [proposer],
+        };
+      }
+    }
     const passed = await passAnswerOn(match.row, userId, match.words, port.asks, nowMs, { told: match.told, names: (await atHome()).names });
     if (typeof passed === "string") return null;
     const asker = match.row.payload.from_alias ?? "اللي سأل";
@@ -180,10 +212,13 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
   }
 
   // «اسأل فهد يجيب التمر وشوف أبو فهد يكلم الفني»: each order goes to its own person. With more in the message the model reads it all.
-  const orders = await ordersIn(moreForThem(said, last) ?? said, atHome, turn.gulf);
+  const orders = await ordersIn(userId, moreForThem(said, last) ?? said, atHome, port, turn.gulf);
   const ask = (orders?.orders.length ?? 0) < 2 && mayAsk(said) ? readAsk(said, (await atHome()).book, groupOf, askedFirst(said)) : null;
   if (ask) return await send([ask], await atHome(), port);
-  if (orders?.whole) return await send(orders.orders, await atHome(), port);
+  const reportedOnly = !!turn.reported && !!orders && !orders.whole &&
+    !ZAD_VERB.test(plain(said)) && !SPENT.test(plain(said)) && !parseFastPath(said) &&
+    !/(?:^|\s)(?:كشته|طلعه|رحله|خروجه|عزومه)(?=\s|$)/.test(plain(said));
+  if (orders?.whole || reportedOnly) return await send(orders!.orders, await atHome(), port);
   const who = whoGoes(said);
   if (who) {
     const reply = await whoTakesIt(userId, who, await atHome(), port, nowMs);
@@ -309,10 +344,23 @@ async function freeTime(userId: string, said: string, { book, names }: Home, por
   return answer(SAY.theirTime(theirs ? q.who!.name : SAY.everyone), next);
 }
 
+/** Is [name] in the receipts by itself: «أبو طلال» is not طلال, and «عليا» is not علي. */
+export function sentTo(receipts: readonly string[], name: string, home: readonly string[]): boolean {
+  const longer = home.filter((n) => n !== name && n.includes(name)).sort((a, b) => b.length - a.length);
+  const alone = new RegExp(`(?<!\\p{L})(?:و|ل|لـ|ول|ولـ)?${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "u");
+  return receipts.some((r) => alone.test(longer.reduce((t, n) => t.replaceAll(n, " "), r)));
+}
+
 /** The model said «هسأل هالة ومريم» and ran nothing: the question goes now when the customer's own words name them. null = they do not. */
-export async function askAfterClaim(userId: string, said: string, port: FamilyTurnPort, gulf?: () => Promise<boolean>): Promise<FamilyTurn | null> {
+export async function askAfterClaim(
+  userId: string, said: string, port: FamilyTurnPort, gulf?: () => Promise<boolean>, alreadySentTo: readonly string[] = [],
+): Promise<FamilyTurn | null> {
   const home = await homeOf(userId, port);
-  const orders = (await ordersIn(said, () => Promise.resolve(home), gulf))?.orders ?? [];
+  const rawOrders = (await ordersIn(userId, said, () => Promise.resolve(home), port, gulf))?.orders ?? [];
+  const orders = alreadySentTo.length
+    ? rawOrders.filter((o) => !o.to.length || o.to.some((p) => !sentTo(alreadySentTo, p.name, home.names)))
+    : rawOrders;
+  if (alreadySentTo.length && rawOrders.length) return orders.length ? await send(orders, home, port) : null;
   const ask = orders.length < 2 ? readAsk(said, home.book, groupOf, true) : null;
   return ask ? await send([ask], home, port) : orders.length ? await send(orders, home, port) : null;
 }
@@ -329,6 +377,15 @@ export function supabaseFamilyTurnPort(sb: SupabaseClient, userId: string, relay
     async lastSaid() {
       const last = (await loadSharedHistory(sb, userId))?.findLast((t) => t.role === "assistant");
       return last ? { text: String(last.text), at: last.at } : null;
+    },
+    async applyMove(uid, move) {
+      const patch: Record<string, unknown> = { starts_at: move.starts_at };
+      if (move.title) patch.title = move.title;
+      if (move.place_label !== undefined) patch.place_label = move.place_label;
+      const w = await commitIntent(sb, uid, { source: "app_chat", runId: null }, "update_appointment", move, "appointment.updated", {
+        item_id: move.appointment_id, patch,
+      });
+      return w.ok;
     },
   };
 }

@@ -108,6 +108,8 @@ import { isBackupModel, isBackupReply } from "./backupReply.ts";
 import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
 import { relayFailureReply, relayMissed } from "./execFamilyRelay.ts";
 import { askAfterClaim, familyQuestionTurn, needOffer, newsOffer, supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
+import { mayOrder } from "./familyOrders.ts";
+import { handleOutingChange, supabaseOutingChangePort } from "./outingChange.ts";
 import { answerKin, supabaseKinPort } from "./kinAsk.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
@@ -191,7 +193,7 @@ import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
 import { brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
 import { dayName } from "../_shared/arabicText.ts";
-import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, lastChanceAllowed, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { ANSWER_FROM_RESULTS_NOTE, appendBeforeFeeAsk, customerLine, historyForAnswer, isToolFailure, isWrite, lastChanceAllowed, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, substantiveReply, visibleReceipts } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, type GateVerdict, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
@@ -199,7 +201,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { asksForId, asksRename, claimsAsking, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mayRelay, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, withoutAsked, withoutRelayClaims, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
+import { asksForId, asksRename, billDueWithoutAmount, claimsAsking, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mayRelay, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, withoutAsked, withoutRelayClaims, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, writeNotDoneReply, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -2071,7 +2073,7 @@ async function clashCandidates(sb: SupabaseClient, userId: string, startsAt: str
   if (!Number.isFinite(at)) return [];
   const lo = new Date(at - CLASH_WINDOW_MINUTES * 60_000).toISOString();
   const hi = new Date(at + CLASH_WINDOW_MINUTES * 60_000).toISOString();
-  const { data, error } = await sb.from("zad_appointments").select("id,title,starts_at,recurrence,for_person,status")
+  const { data, error } = await sb.from("zad_appointments").select("id,title,starts_at,recurrence,for_person,place_label,status")
     .eq("user_id", userId).eq("status", "upcoming")
     .or(`recurrence.in.(daily,weekly,monthly),and(starts_at.gte."${lo}",starts_at.lte."${hi}")`)
     .limit(200);
@@ -2990,7 +2992,7 @@ async function handleAgentTurnInLane(
     said: said.message,
     last: String(((Array.isArray(body.history) ? body.history : []) as SharedTurn[]).findLast((t) => t?.role === "assistant")?.text ?? ""),
     quoted: /=== الرسالة اللي العميل بيرد عليها ===\n(.+)\n/.exec(message)?.[1] ?? null,
-    open: openQuestions, answered: askedMe.filter((r) => r.status === "done"), gulf,
+    open: openQuestions, answered: askedMe.filter((r) => r.status === "done"), gulf, reported: !!report,
   }, familyPort).catch((e) => (console.error("family question failed:", (e as Error)?.message), null));
   if (family) {
     const dialect = await customerDialect(sb, userId, said.message);
@@ -3009,6 +3011,26 @@ async function handleAgentTurnInLane(
       ok: true, executed: visibleReceipts([...report?.executed ?? [], ...family.executed]), proposals: [spentCard, cash].filter((c) => c !== null),
       reply: await withMatter(await withReport(inDialect(family.reply, dialect, family.names)), family.kind === "answer" ? openQuestions.map((q) => q.payload.question ?? "") : []),
       tool_attempted: family.executed.length > 0, rejections: [], observations: [], fast_path: `family:${family.kind}`,
+    }), { headers: CORS_HEADERS });
+  }
+  // تعديل وقت أو مكان طلعة عائلية مشتركة (outingChange.ts): بيحترم صلاحية التعديل أو يعرضه على صاحب الميعاد.
+  const outing = !familyOn || waits ? null : await handleOutingChange(
+    userId, said.message, supabaseOutingChangePort(sb, userId), localNowContext(await accountTimeZone(sb, userId)),
+  ).catch((e) => (console.error("outing change failed:", (e as Error)?.message), null));
+  if (outing) {
+    try {
+      await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+    } catch (e) {
+      console.error("zad_agent_usage_record (outing change) failed:", (e as Error)?.message ?? "failed");
+    }
+    countSystemAnswer(sb, userId, `outing:${outing.kind}`);
+    return new Response(JSON.stringify({
+      ok: true,
+      reply: await withReport(inDialect(outing.reply, await customerDialect(sb, userId, said.message), outing.names)),
+      executed: visibleReceipts([...report?.executed ?? [], ...outing.executed]),
+      proposals: spentCard ? [spentCard] : [],
+      tool_attempted: outing.executed.length > 0,
+      rejections: [], observations: [], fast_path: `outing:${outing.kind}`,
     }), { headers: CORS_HEADERS });
   }
   // «إيه الخطة لبكرة؟» و«إيه اللي خلص وإيه اللي فاضل؟»: من السجلات نفسها، من غير موديل (openPlan.ts).
@@ -4153,7 +4175,7 @@ async function handleAgentTurnInLane(
   // «ملحوظه الشاي خلص» ⇒ ادعاء من غير أداة حتى بعد الإعادة، والعميل كان بياخد «ابعتلي طلبك تاني» (إنتاج ديسمبر).
   // محاولة أخيرة والنداء إجباري: أدوات الكتابة من غير المسح والفلوس (دول ليهم كارت وطريقهم فوق).
   if (!kept && executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !transferRequest(message) && !scamMessage(message) &&
-    said.message.trim().split(/\s+/).length >= 3 && !asksRename(said.message) && unbackedWriteClaim(said.message, modelText)) {
+    said.message.trim().split(/\s+/).length >= 3 && !asksRename(said.message) && !billDueWithoutAmount(said.message) && unbackedWriteClaim(said.message, modelText)) {
     const writeTools = CHAT_TOOLS.filter((t) =>
       MUTATING_TOOLS.includes(t.name) && !CONFIRM_REQUIRED_TOOLS.includes(t.name) && lastChanceAllowed(t.name));
     try {
@@ -4171,7 +4193,7 @@ async function handleAgentTurnInLane(
         anyToolAttempted = true;
         const before = ctx.mutationCount;
         const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
-        if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > before)) modelText = "تمام، اتعملت.";
+        if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > before)) modelText = customerLine(result);
       }
     } catch (e) {
       console.warn("[agent_turn] last chance retry failed:", (e as Error)?.message ?? e);
@@ -4250,7 +4272,9 @@ async function handleAgentTurnInLane(
   const askedBefore = !!(sentBefore?.asks_waiting || sentBefore?.asks_answered);
   const claimed = askedBefore ? withoutAsked(reply) : reply;
   // A cash card in the same turn does not mean that anybody was asked (live exam, 27/12).
-  const reached = [...executed, ...proposals].some((e) => REACHES_FAMILY.has(e.tool));
+  const reachers = [...executed, ...proposals].filter((e) => REACHES_FAMILY.has(e.tool));
+  const reached = reachers.length > 0;
+  const relayedSummaries = executed.filter((e) => e.tool === "relay_to_partner" || e.tool === "ask_member_agent").map((e) => e.summary);
   // العميل ماطلبش إرسال: الادعاء بيتشال والإجابة بتفضل، من غير «الرسالة لسه مااتبعتتش». ولو الإرسال اترفض، «وصّلت» كدب.
   const answerOnly = !reached && (ctx.rejections.some((r) => r.tool === "relay_to_partner") || claimsAsking(claimed, homeNames))
     ? withoutRelayClaims(said.message, reply, priorAssistantText(history), homeNames, askedBefore)
@@ -4258,20 +4282,28 @@ async function handleAgentTurnInLane(
   if (answerOnly !== null) reply = answerOnly;
   else if (!reached && !relayProblem && ctx.rejections.some((r) => r.tool === "relay_to_partner") && !mayRelay(said.message, priorAssistantText(history), homeNames.join("،")) &&
     unbackedRelayClaim("", claimed, "", homeNames)) reply = NOTHING_SENT_REPLY;
-  else if (!reached &&
-    (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames))) {
+  else if (
+    (!reached && (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames))) ||
+    // Some were asked by name and the rest were not: only these two receipts say who, so any other tool ends it here.
+    (familyOn && !relayProblem && reachers.length === relayedSummaries.length && mayOrder(said.message))
+  ) {
     const asked = familyOn && !relayProblem
-      ? await askAfterClaim(userId, said.message, familyPort, gulf).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
+      ? await askAfterClaim(userId, said.message, familyPort, gulf, relayedSummaries).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
       : null;
-    const done = executed.length > 0 ? `${brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary))}\n` : "";
-    reply = done + (asked ? inDialect(asked.reply, await customerDialect(sb, userId, said.message), asked.names) : relayProblem ?? RELAY_NOT_SENT_REPLY);
-    if (asked) executed.push(...asked.executed);
+    if (asked) {
+      const done = executed.length > 0 ? `${visibleReceipts(executed).map((e) => e.summary).join("\n")}\n` : "";
+      reply = done + inDialect(asked.reply, await customerDialect(sb, userId, said.message), asked.names);
+      executed.push(...asked.executed);
+    } else if (!reached && (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames))) {
+      const done = executed.length > 0 ? `${brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary))}\n` : "";
+      reply = done + (relayProblem ?? RELAY_NOT_SENT_REPLY);
+    }
   }
   // المشوار بمبلغ والموديل قال «بعتله» من غير ما يقول إن الصرف مستني موافقة (فحص الإنتاج ٢١/١٢).
   if (moneyWait && !/موافق/.test(reply)) reply = `${reply.trim()} ${moneyWait}`;
   // «افتكر إن…» وremember قالت «متعارضة»: ماتخزنش حاجة، فالرد «اتعملت» كدب (فحص الإنتاج ٢١/١٢). اسأل أنهي الصح.
   if (executed.length === 0 && proposals.length === 0 && lastRemember !== null && rememberOutcome(lastRemember) === "conflict") reply = CONFLICT_REPLY;
-  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = claimsRename(reply) ? RENAME_NOT_DONE_REPLY : WRITE_NOT_DONE_REPLY;
+  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = claimsRename(reply) ? RENAME_NOT_DONE_REPLY : writeNotDoneReply(said.message);
   // F4: «عدلت» من غير كتابة = كذب. فيه كارت مستني ⇒ الرد من الكارت؛ طلب تعديل/مسح من غير أي كتابة ⇒ «لسه».
   if (proposals.length > 0 && claimsMoneyDone(reply)) {
     reply = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool));
@@ -4309,6 +4341,7 @@ async function handleAgentTurnInLane(
     reply = glucoseVerdict.text;
   }
   reply = silentWriteFallback(reply, executed, proposals.length);
+  reply = substantiveReply(reply, executed, proposals);
   // م٤.٢: رقم في رد على أداة محرك مش جاي من نتيجتها ولا من العميل ⇒ نص الأداة نفسه بدل كلام الموديل.
   const numberVerdict = guardEngineReply(reply, message, engineOutputs);
   if (numberVerdict.replaced) {
@@ -4335,8 +4368,10 @@ async function handleAgentTurnInLane(
   });
   // لفة خلصت من غير ولا كلمة ولا تنفيذ: العميل كان هيشوف رد فاضي (اختبار القبول ٢٠٢٦-١٠-٠١، سؤال
   // عام بعد بحث فاضي). جملة صريحة أحسن من صمت، ومن غير ما نخترع إجابة.
-  if (!reply.trim() && executed.length === 0 && proposals.length === 0) {
-    reply = "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.";
+  if (!reply.trim()) {
+    reply = substantiveReply("", executed, proposals) ||
+      silentWriteFallback("", executed, proposals.length) ||
+      "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.";
   }
   if (proposals.length === 0 && asksForId(reply)) reply = NAME_AND_AMOUNT_REPLY;
   reply = await guardReply(reply, gulf);
@@ -4448,12 +4483,12 @@ async function handleAgentTurnInLane(
     } catch (e) {
       console.error("open plan step failed:", (e as Error)?.message);
     }
-    if (lines.length) reply = `${reply.trim()}\n\n${inDialect(lines.join("\n"), await customerDialect(sb, userId, said.message), homeNames)}`;
+    if (lines.length) reply = appendBeforeFeeAsk(reply, inDialect(lines.join("\n"), await customerDialect(sb, userId, said.message), homeNames));
   }
   if (report) {
     reply = await withReport(reply);
     executed.push(...report.executed);
-    if (spentCard && !proposals.length && !executed.some((e) => /transaction|bundle/.test(e.tool))) proposals.push(spentCard);
+    if (spentCard && !proposals.length && !executed.some((e) => /transaction|bundle|cash_spend/.test(e.tool))) proposals.push(spentCard);
   }
   if (matter) reply = await matter.finish(reply, ctx.mutations.map((x) => x.tool));
 
