@@ -8,6 +8,7 @@
 //   B  receives the errand and accepts it (API,
 //      the same rpcs the app and Telegram use)
 //   A  sees the result (API + UI)
+//   A  opens every section, then taps the plan button on Today           (UI)
 //
 // Every screen is photographed («ZADSHOT|name», taken by .github/scripts/
 // fresh_journey.sh) and a blank one fails its step. Results are
@@ -37,6 +38,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/auth/presentation/auth_form_parts.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
+import 'package:zad/shared/navigation/shell_navigation.dart';
 
 const String _url = String.fromEnvironment('ZAD_QA_URL');
 const String _key = String.fromEnvironment('ZAD_QA_KEY');
@@ -395,7 +397,49 @@ void main() {
         );
       }
     }
-    // 6. Share-to-Zad (plan L1): text shared from another app lands in the
+    // 6. Every section with this account's own data, then the plan's button.
+    if (find.byType(ZadShell).evaluate().isNotEmpty) {
+      for (final tab in ShellTab.values) {
+        container.read(shellNavigationProvider.notifier).open(tab);
+        await settle(20);
+        await shot('b_${tab.name}');
+        Navigator.of(tester.element(find.byType(ZadShell).first))
+            .popUntil((r) => r.isFirst);
+        await settle(4);
+      }
+      try {
+        container.read(shellNavigationProvider.notifier).open(ShellTab.home);
+        await settle(12);
+        final start = find.byKey(const ValueKey<String>('home-plan-start'));
+        final ask = find.byKey(const ValueKey<String>('home-plan-ask'));
+        await until(
+          () => start.evaluate().isNotEmpty || ask.evaluate().isNotEmpty,
+        );
+        final fresh = start.evaluate().isNotEmpty;
+        final button = fresh
+            ? find.descendant(of: start, matching: find.byType(FilledButton))
+            : ask;
+        await tester.ensureVisible(button);
+        await settle(4);
+        await shot('b_plan_card');
+        await tester.tap(button);
+        await settle(12);
+        await shot('b_plan_in_chat');
+        final text = fresh ? l.discExampleShare : l.homePlanAskText;
+        result(
+          'plan_button_fills_chat',
+          ok: find.text(text).evaluate().isNotEmpty,
+          detail: fresh ? 'no plan yet' : 'a plan is shown',
+        );
+      } on Object catch (e) {
+        result(
+          'plan_button_fills_chat',
+          ok: false,
+          detail: e.runtimeType.toString(),
+        );
+      }
+    }
+    // 7. Share-to-Zad (plan L1): text shared from another app lands in the
     // chat box. The native side is mocked: 'take' hands back the share, and
     // 'shared' is the nudge MainActivity sends when a new share arrives.
     try {
