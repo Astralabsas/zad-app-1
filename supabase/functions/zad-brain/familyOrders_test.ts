@@ -103,3 +103,49 @@ Deno.test("Gulf call/bring verbs and قل work in multi-person orders without fa
     assertEquals(read(said, SA, true), null, said);
   }
 });
+
+Deno.test("B.5: reminders after a relative's name produce reminder asks and expose preamble around", () => {
+  const OUT = book(["فيصل", "ابن"], ["سعد", "ابن"], ["نورة", "بنت"]);
+  const r = readOrders("بكرة الكشتة، فيصل تكفى جب شاي وقهوة، وسعد لا تنسى اللحم والخضار", OUT, groupOf, true);
+  assert(r);
+  assertEquals(r.around, "بكرة الكشتة،");
+  assertEquals(r.orders.map((o) => [o.to[0].name, o.text, o.reminder ?? false, o.about]), [
+    ["فيصل", "تقدر تجيب شاي وقهوة؟", false, undefined],
+    ["سعد", "تقدر تجيب اللحم والخضار؟", true, "اللحم والخضار"],
+  ]);
+
+  // Egyptian single-word ماتنساش + feminine + verb-starting body
+  const rEg = readOrders("كريم ماتنساش العيش والجبنة", HOME, groupOf, false);
+  assertEquals(rEg?.orders.map((o) => [o.to[0].name, o.text, o.reminder, o.about]), [
+    ["كريم", "تقدر تجيب العيش والجبنة؟", true, "العيش والجبنة"],
+  ]);
+  const rFem = readOrders("نورة لا تنسين تجيبين الحلا", OUT, groupOf, true);
+  assertEquals(rFem?.orders.map((o) => [o.to[0].name, o.text, o.reminder]), [
+    ["نورة", "تقدرين تجيبين الحلا؟", true],
+  ]);
+
+  // Negative: non-reminder negation stays cut off (not sent).
+  const neg = readOrders("فيصل تكفى جب شاي وقهوة، وسعد ما يقدر", OUT, groupOf, true);
+  assertEquals(neg?.whole, false);
+  assertEquals(neg?.orders.length, 1);
+  assertEquals(neg?.orders[0].to[0].name, "فيصل");
+});
+
+Deno.test("B.7: unambiguous kinship possessives turn into -ك before another person; city/medicine/after-person stay untouched", () => {
+  const FAM = book(["نورة", "بنت"], ["أم سعد", "جدة"], ["سعد", "ابن"], ["كريم", "ابن"], ["هالة", "بنت"], ["سلمى", "بنت"], ["ماما", "أم"]);
+  reads("نورة تجلس مع جدتها أم سعد اليوم وتعطيها دواها الساعة ٩ بالليل، وسعد عليه الخيام", FAM, [
+    "نورة: تقدري تجلسي مع جدتك أم سعد اليوم وتعطيها دواها الساعة ٩ بالليل؟",
+    "سعد: عليك الخيام؟",
+  ]);
+  // Egyptian equivalent
+  const EG = book(["كريم", "ابن"], ["تيتة نادية", "جدة"], ["هالة", "بنت"]);
+  reads("كريم يروح عند جدته تيتة نادية ويديها دواها، وهالة عليها العيش", EG, [
+    "كريم: تقدر تروح عند جدتك تيتة نادية ويديها دواها؟",
+    "هالة: عليكي العيش؟",
+  ]);
+  // Negatives: city جده, bare أمه, and kinship after another person stay untouched.
+  reads("اسأل سعد يروح جده بكرة", FAM, ["سعد: تقدر تروح جده بكرة؟"]);
+  reads("اسأل هالة تودي سلمى عند جدتها", FAM, ["هالة: تقدري تودي سلمى عند جدتها؟"]);
+  reads("اسأل كريم يوصل ماما عند أختها", FAM, ["كريم: تقدر توصل ماما عند أختها؟"]);
+  reads("اسأل كريم يروح عند أمه بكرة", FAM, ["كريم: تقدر تروح عند أمه بكرة؟"]);
+});

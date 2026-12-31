@@ -9,11 +9,13 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { FamilyScope } from "../_shared/familyScope.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { commitIntent } from "./commitIntent.ts";
+import type { AskRow } from "./execAgentAsk.ts";
+import { normalizeDigits, parseFastPath } from "./fastPath.ts";
+import { standing } from "./familyWork.ts";
 import { isSurprise } from "./execFamilyRelay.ts";
-import { mayOrder } from "./familyOrders.ts";
-import { about, agree, medical, plain, PRIVATE, SPENT } from "./familyQuestion.ts";
-import { parseFastPath } from "./fastPath.ts";
-import { type LocalNow, saidTime } from "./saidTime.ts";
+import { mayOrder, VERB } from "./familyOrders.ts";
+import { about, agree, type Book, FILLER, medical, peopleAt, personAt, plain, PRIVATE, rawOf, SMALL, SPENT, tokens, type Token, WHEN } from "./familyQuestion.ts";
+import { type LocalNow, saidTime, statedStart } from "./saidTime.ts";
 import { samePerson } from "./scheduleGuard.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 
@@ -23,6 +25,14 @@ export interface OutingChangeParsed {
   newPlace: string | null;
   oldPlace: string | null;
   outingWord: string;
+}
+
+export interface StatedOuting {
+  title: string;
+  starts_at: string;
+  place_label: string | null;
+  kind: "personal" | "medical";
+  for_person?: string;
 }
 
 export interface OutingAppt {
@@ -58,7 +68,8 @@ export interface OutingChangePort {
   updateAppointment(ownerId: string, id: string, patch: { starts_at?: string; title?: string; place_label?: string | null }): Promise<boolean>;
   insertOffer(row: Record<string, unknown>): Promise<string | null>;
   notify(userId: string, title: string, body: string, typed?: readonly string[]): Promise<void>;
-  refreshAsks?(familyId: string, update: AskMoveUpdate): Promise<void>;
+  /** Rewrites the asks that hold the visit and gives back those it rewrote. */
+  refreshAsks?(familyId: string, update: AskMoveUpdate): Promise<AskRow[] | void>;
 }
 
 export interface OutingChangeResult {
@@ -91,6 +102,222 @@ const cleanPlace = (s: string) => s.trim().replace(/^[،,.:\s]+|[،,.:\s]+$/g, "
 const INSTEAD_WORD = /(?:^|\s)(?:بدل|بدال|بدله|بدلها|بداله|بدالها|مش|مو)(?=\s|$)/;
 const BECAME_MOVE = /(?:^|\s)[وف]?(?:ال)?(?:ميعاد|موعد|كشف|متابعه|مراجعه|جلسه|زياره|طلعه|كشته|رحله|خروجه|عزومه|نزهه)\s+(?:صار|صارت|بقي|بقت)(?=\s|$)/;
 const BECAME_WORD = /(?:^|\s)[وف]?(?:صار|صارت|بقي|بقت)(?=\s|$)/;
+
+const IN_HAND_NUM = "(?:\\d[\\d,.]*|الف|الفين|ميه|ميتين)";
+/** «معنا ١٢٠٠ ريال» / «عندنا ٥٠٠ ريال كاش»: stripped before statedStart so cash digits do not break oneClock. */
+const IN_HAND = new RegExp(
+  `(?:^|\\s)[وف]?(?:معايا|معاي|معي|وياي|معانا|معنا|ويانا|عندي|عندنا|فاضل|فاضلي|فاضلنا|باقي|باقيلي)(?:\\s(?:معايا|معانا|معنا|بس|حوالي|كاش|مبلغ|(?:في|ف)\\s\\S+))*\\s${IN_HAND_NUM}` +
+    "(?:\\s(?:الف|الاف|و\\S*ميه|جنيه|ريال|درهم|دينار|كاش|بس|(?:في|ف) (?:الدرج|المحفظه|البوك|الجيب|جيبي|ايدي)|بال(?:درج|محفظه|بوك|جيب)))*(?=\\s|$)",
+  "g",
+);
+
+/** «الموعد صار …» with no word of which one: only the old hour says it. */
+const BARE_MOVE = /(?:^|\s)[وف]?(?:ال)?(?:ميعاد|موعد)(?:ي)?\s+(?:صار|بقي|اتغير|تغير|اتنقل|انتقل|تاجل|اتاجل|تاخر|اتاخر|تقدم|اتقدم)(?=\s|$)/;
+const OLD_HOUR = /(?:^|\s)(?:بدل|بدال|مش|مو|من) (?:الساعه )?(\d{1,2})(?=\s|$)/;
+const SAYS_TOMORROW = /(?:^|\s)[وف]?(?:بكره|بكرا|باجر|باكر|غدا)(?=\s|$)/;
+
+const OUTING_BLOCK =
+  /(?:^|\s)[وف]?(?:كان|كانت|كانوا|فات|فاتت|رحت|رحنا|روحت|خلص|خلصت|اتلغي|اتلغت|ملغي|ملغيه|مفيش|مافيش|مافي|مافيه|ماكو|مش|مو|معندناش|ماعندناش)(?=\s|$)|(?:^|\s)[وف]?كل\s+(?:يوم|اسبوع|سبت|احد|حد|اتنين|اثنين|تلات|اربع|خميس|جمعه)(?=\s|$)/;
+const OUTING_TRIGGER =
+  /(?:^|\s)[وف]?(?:عندنا|عندي|ورانا|ورايا|معادنا|ميعادنا|موعدنا|طالعين|رايحين|نازلين|عاملين|مسوين|فيه)(?=\s|$)/;
+const OUTING_NOUN_WORD = /^[وف]?(?:ال|لل|ل|ب)?(?:طلعه|كشته|رحله|خروجه|عزومه|نزهه)$/;
+const APPT_NOUN_WORD = /^[وف]?(?:ال|لل|ل|ب)?(?:ميعاد|موعد|كشف|متابعه|مراجعه|جلسه|زياره)$/;
+const BARE_APPT_WORD = /^[وف]?(?:ال|لل|ل|ب)?(?:ميعاد|موعد)$/;
+const MED_DOSE_PHRASE =
+  /(?:^|\s)[وف]?(?:تعطي|يعطي|اعطي|تدي|يدي|ياخد|تاخد|يشرب|تشرب)(?:ها|ه|هم)?\s.{0,20}(?:دوا|دواء|علاج|جرعه|حبوب|برشام|مضاد|كبسول|انسولين|شراب|بخاخ|قطره|مرهم)/;
+const OUTING_PLACE_PLAIN =
+  /^(?:ال)?(?:روضه|شعيب|حديقه|منتزه|مزرعه|استراحه|شاليه|فرع|عياده|مستشفي|مستوصف|مركز|مول|مطعم|كافيه|وادي|نادي|بر|شاطي|شاطئ|بحر|بيت)$/;
+const ATTACHED_PLACE = /^([^\p{L}]*)(لل|بـ?|لـ?)(.+)$/u;
+const PLACE_STOP_WORD =
+  /^(?:و\p{L}+|ف\p{L}+|الساعه|ساعه|بكره|بكرا|باجر|باكر|غدا|اليوم|النهارده|الليله|يوم|السبت|الاحد|الحد|الاتنين|الاثنين|التلات|الثلاثاء|الثلاثا|الاربع|الاربعاء|الاربعا|الخميس|الجمعه|معنا|معانا|معايا|معاي|معي|عندنا|عندي|ورانا|ورايا|بدل|بدال|مش|مو|عشان|علشان|لان|الصبح|الصباح|صباحا|الظهر|الضهر|ضهرا|ظهرا|العصر|المغرب|العشاء|العشا|مساءا|مساء|المسا|بالليل|بليل|ليلا|الفجر|ونص|ونصف|وربع|وتلت|من|الي|علي|في|ب|ل)$/u;
+const TOPIC_STOP_WORD =
+  /^(?:و\p{L}*|ف\p{L}*|الساعه|ساعه|بكره|بكرا|باجر|باكر|غدا|اليوم|النهارده|الليله|يوم|السبت|الاحد|الحد|الاتنين|الاثنين|التلات|الثلاثاء|الثلاثا|الاربع|الاربعاء|الاربعا|الخميس|الجمعه|معنا|معانا|معايا|معاي|معي|عندنا|عندي|ورانا|ورايا|بدل|بدال|مش|مو|عشان|علشان|لان|الصبح|الصباح|صباحا|الظهر|الضهر|العصر|المغرب|العشاء|العشا|مساءا|مساء|بالليل|بليل|ليلا|الفجر|من|الي|علي|في|ب|ل)$/u;
+const DEPART_OR_SMALL =
+  /^[وف]?(?:نمشي|نطلع|ننزل|نروح|نتحرك|هنمشي|هننزل|هنطلع|بنطلع|بنمشي|رايحين|طالعين|نازلين|عاملين|مسوين|عندنا|عندي|ورانا|ورايا|معادنا|ميعادنا|موعدنا|فيه|في|ب|ل|معنا|معانا|و)$/;
+
+const trimPunct = (s: string) => s.replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}\p{N}]+$/gu, "");
+
+function stripInHand(text: string): string {
+  const raw = tokens(text);
+  const nonEmpty = raw.filter((t) => t.word);
+  if (!nonEmpty.length) return text;
+  const p = nonEmpty.map((t) => t.word).join(" ");
+  const starts: number[] = [];
+  let pos = 0;
+  for (const t of nonEmpty) {
+    starts.push(pos);
+    pos += t.word.length + 1;
+  }
+  const drop = new Set<Token>();
+  for (const m of p.matchAll(IN_HAND)) {
+    const start = (m.index ?? 0) + (m[0].startsWith(" ") ? 1 : 0);
+    const end = (m.index ?? 0) + m[0].length;
+    for (let i = 0; i < nonEmpty.length; i++) {
+      const tEnd = starts[i] + nonEmpty[i].word.length;
+      if (starts[i] < end && tEnd > start) drop.add(nonEmpty[i]);
+    }
+  }
+  if (!drop.size) return text;
+  return rawOf(raw.filter((t) => !drop.has(t))).trim();
+}
+
+function matchPlaceAt(list: readonly Token[], idx: number): { titlePart: string; placeLabel: string; endIdx: number } | null {
+  const tok = list[idx];
+  if (!tok?.word) return null;
+  let headTitle = "";
+  let headRaw = "";
+  let headIdx = idx;
+  if (tok.word === "في" && list[idx + 1]?.word) {
+    const nextRaw = trimPunct(list[idx + 1].raw);
+    if (!OUTING_PLACE_PLAIN.test(plain(nextRaw))) return null;
+    headTitle = `في ${nextRaw}`;
+    headRaw = nextRaw;
+    headIdx = idx + 1;
+  } else {
+    const m = ATTACHED_PLACE.exec(trimPunct(tok.raw));
+    if (!m) return null;
+    const rawPrep = m[2];
+    const rest = m[3];
+    if (!OUTING_PLACE_PLAIN.test(plain(rest))) return null;
+    headTitle = `${rawPrep}${rest}`;
+    headRaw = rawPrep === "لل" && !rest.startsWith("ال") ? `ال${rest}` : rest;
+  }
+  const tail: string[] = [];
+  let endIdx = headIdx + 1;
+  while (endIdx < list.length && tail.length < 2) {
+    if (/[،,.!؟?;:]$/.test(list[endIdx - 1].raw)) break;
+    const next = list[endIdx];
+    if (!next.word || /\d/.test(next.word) || PLACE_STOP_WORD.test(next.word)) break;
+    tail.push(trimPunct(next.raw));
+    endIdx++;
+  }
+  const suffix = tail.length ? ` ${tail.join(" ")}` : "";
+  return { titlePart: `${headTitle}${suffix}`, placeLabel: `${headRaw}${suffix}`, endIdx };
+}
+
+/**
+ * Reads a clearly stated outing or non-medical appointment and returns the outing plus leftover words.
+ * null = ambiguous, past/cancelled/negated/recurring, move request, medical, private, or missing day/hour.
+ */
+export function outingRemainder(
+  text: string,
+  now: LocalNow & { time_zone?: string },
+): { outing: StatedOuting; leftWords: string[] } | null {
+  if (!text || text.length > 350 || /[؟?]/.test(text) || JOKE.test(text)) return null;
+  const p = plain(text);
+  if (PRIVATE.test(p) || sensitiveTopic(text) || COND_OR_PAST.test(p) || OUTING_BLOCK.test(p)) return null;
+  if (readOutingChange(text) !== null) return null;
+
+  const cleaned = stripInHand(text);
+  const cp = plain(cleaned);
+  if (!OUTING_TRIGGER.test(cp) && !OUTING_NOUN.test(cp)) return null;
+  if (MED_DOSE_PHRASE.test(cp)) return null;
+
+  const list = tokens(cleaned);
+  let nounIdx = list.findIndex((t) => OUTING_NOUN_WORD.test(t.word));
+  const isOuting = nounIdx >= 0;
+  if (!isOuting) {
+    nounIdx = list.findIndex((t) => APPT_NOUN_WORD.test(t.word));
+    if (nounIdx < 0 || medical(cleaned)) return null;
+  }
+
+  const startsAt = statedStart(cleaned, now);
+  if (!startsAt) return null;
+
+  const nounRaw = trimPunct(list[nounIdx].raw).replace(/^[وف]?(?:ال|لل|بـ?|لـ?)?/, "");
+  if (!nounRaw) return null;
+
+  const bareAppt = !isOuting && BARE_APPT_WORD.test(list[nounIdx].word);
+  const consumed = new Set<number>([nounIdx]);
+  let place: { titlePart: string; placeLabel: string; endIdx: number } | null = null;
+  let placeStart = -1;
+  const topicWords: string[] = [];
+
+  for (let i = nounIdx + 1; i < list.length; i++) {
+    if (/[،,.!؟?;:]$/.test(list[i - 1].raw)) break;
+    const found = matchPlaceAt(list, i);
+    if (found) {
+      place = found;
+      placeStart = i;
+      break;
+    }
+    const tok = list[i];
+    if (!tok.word || /\d/.test(tok.word) || TOPIC_STOP_WORD.test(tok.word)) break;
+    if (bareAppt && topicWords.length < 2) {
+      topicWords.push(trimPunct(tok.raw));
+      consumed.add(i);
+      continue;
+    }
+    if (i > nounIdx + 1) break;
+  }
+
+  if (place && placeStart >= 0) {
+    for (let i = placeStart; i < place.endIdx; i++) consumed.add(i);
+  }
+
+  let title = [nounRaw, ...topicWords].join(" ");
+  if (place) {
+    const withPlace = `${title} ${place.titlePart}`;
+    if (withPlace.length <= 60) title = withPlace;
+  }
+  if (title.length > 60) title = nounRaw.slice(0, 60);
+
+  const leftWords = list
+    .filter((_, i) => !consumed.has(i))
+    .map((t) => t.word)
+    .filter((w) => w && !FILLER.test(w) && !SMALL.test(w) && !WHEN.test(w) && !DEPART_OR_SMALL.test(w));
+
+  return {
+    outing: { title, starts_at: startsAt, place_label: place?.placeLabel ?? null, kind: "personal" },
+    leftWords,
+  };
+}
+
+const TAKE_STEM = /^(?:ودي|وصل|اخد|اخذ)$/;
+const TAKE_IMP = /^[وف]?(?:ودي|وصلي|خد|خدي|خذ|خذي)$/;
+const VISIT_NOUN = /^[وف]?(?:ال|لل|ل|ب)?(?:دكتور|دكتوره|طبيب|كشف|متابعه|مراجعه|ميعاد|موعد|جلسه|عياده|مستشفي|مستوصف)$/;
+const NOT_PLANNED = /^[وف]?(?:مش|مو|ما|لا|بلاش|كان|كانت|كانوا)$/;
+
+/**
+ * Medical visits inside an order to take somebody: «… وتودي تيتة دكتور العيون بكرة ١١ الصبح في عيادة النور». One per person named
+ * after the verb, saved as the sender's appointment for them. A dose, a condition, the past or an unclear hour gives nothing.
+ */
+export function statedVisits(said: string, book: Book, now: LocalNow & { time_zone?: string }): StatedOuting[] {
+  if (said.length > 600 || /[؟?]/.test(said) || JOKE.test(said) || PRIVATE.test(plain(said)) || sensitiveTopic(said)) return [];
+  const t = tokens(said), out: StatedOuting[] = [];
+  const ends = (x: Token) => /[.!\n]$/.test(x.raw);
+  for (let i = 0; i < t.length; i++) {
+    const verb = VERB.exec(t[i].word);
+    if (!(verb ? TAKE_STEM.test(verb[4]) : TAKE_IMP.test(t[i].word)) || NOT_PLANNED.test(t[i - 1]?.word ?? "")) continue;
+    const who = peopleAt(t, i + 1, book, false);
+    if (who?.people.length !== 1) continue;
+    let noun = who.next;
+    if (/^(?:عند|الي|ل)$/.test(t[noun]?.word ?? "")) noun++;
+    if (!VISIT_NOUN.test(t[noun]?.word ?? "")) continue;
+    let end = noun + 1;
+    while (end < t.length && !ends(t[end - 1]) && !(t[end].word.startsWith("و") && (VERB.test(t[end].word) || personAt(t, end, book, false, true)))) end++;
+    let start = i;
+    while (start > 0 && !ends(t[start - 1])) start--;
+    const clause = rawOf(t.slice(i, end)), cp = plain(clause);
+    if (COND_OR_PAST.test(plain(rawOf(t.slice(start, end)))) || OUTING_BLOCK.test(cp) || MED_DOSE_PHRASE.test(cp) || !medical(clause)) continue;
+    const startsAt = statedStart(clause, now);
+    if (!startsAt) continue;
+    const title = [trimPunct(t[noun].raw).replace(/^[وف]?(?:ال|لل|ل|ب)/, "")];
+    let place: string | null = null;
+    for (let j = noun + 1; j < end; j++) {
+      place = matchPlaceAt(t.slice(0, end), j)?.placeLabel ?? null;
+      if (place) break;
+      if (j === noun + title.length && title.length < 3 && !/\d/.test(t[j].word) && !TOPIC_STOP_WORD.test(t[j].word)) title.push(trimPunct(t[j].raw));
+    }
+    out.push({ title: title.join(" "), starts_at: startsAt, place_label: place, kind: "medical", for_person: who.people[0].name });
+  }
+  return out;
+}
+
+/** Pure parser for a clearly stated personal outing or non-medical appointment. null = do not save. */
+export function readStatedOuting(text: string, now: LocalNow & { time_zone?: string }): StatedOuting | null {
+  return outingRemainder(text, now)?.outing ?? null;
+}
 
 /** Pure parser for a shared outing or appointment time/place change statement. null = not such a message. */
 export function readOutingChange(said: string): OutingChangeParsed | null {
@@ -232,8 +459,10 @@ export async function handleOutingChange(
   const allAppts = await port.appointments(adults.map((m) => m.id), nowMs);
   const speakerAliases = [me.alias ?? "", self.alias].filter(Boolean);
   const saidWords = about(said).filter((w) => !ANY_APPT.test(w));
-  const candidates = allAppts.filter((a) => {
-    if (a.status !== "upcoming" || Date.parse(a.starts_at) <= nowMs || a.kind === "private" || isSurprise(a.title)) return false;
+  const open = allAppts.filter((a) => a.status === "upcoming" && Date.parse(a.starts_at) > nowMs && a.kind !== "private" && !isSurprise(a.title));
+  const tz = now.time_zone || "UTC";
+  const clockHour = (iso: string) => Number(new Date(iso).toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).slice(0, 2)) % 12 || 12;
+  let candidates = open.filter((a) => {
     if (parsed.kind === "outing") return a.kind !== "medical" && !medical(a.title) && matchesOuting(a, parsed);
     // Medical visits may only be moved by their owner or the family member the visit is for.
     const isMed = a.kind === "medical" || medical(a.title);
@@ -243,10 +472,19 @@ export async function handleOutingChange(
     const apptWords = about(hay);
     return saidWords.some((w) => apptWords.some((aw) => agree(w, aw)));
   });
+  // The patient's «الموعد صار ١٠ بدل ٩» is their own visit at that hour. shortcut: another visit of theirs that Zad never saved,
+  // at the same hour, would be taken for this one; ask which when the message names a doctor.
+  const p = plain(normalizeDigits(said)), oldHour = Number(OLD_HOUR.exec(p)?.[1] ?? 0);
+  if (!candidates.length && parsed.kind === "appointment" && oldHour && BARE_MOVE.test(p)) {
+    const tomorrow = new Date(nowMs + 86_400_000).toLocaleDateString("en-CA", { timeZone: tz });
+    candidates = open.filter((a) =>
+      (isSubjectOf(a, speakerAliases) || (a.user_id === userId && !a.for_person)) && clockHour(a.starts_at) === oldHour % 12 + (oldHour % 12 ? 0 : 12) &&
+      (!SAYS_TOMORROW.test(p) || new Date(a.starts_at).toLocaleDateString("en-CA", { timeZone: tz }) === tomorrow)
+    );
+  }
   if (candidates.length !== 1) return null;
 
   const appt = candidates[0];
-  const tz = now.time_zone || "UTC";
   const nextTitle = updatedOutingTitle(appt.title, parsed.newPlace, parsed.oldPlace, !!appt.place_label);
   const nextStart = parsed.timePhrase ? computeMovedStart(appt.starts_at, parsed.timePhrase, now) : null;
   if (!nextStart && nextTitle === appt.title && (!parsed.newPlace || parsed.newPlace === appt.place_label)) return null;
@@ -256,8 +494,7 @@ export async function handleOutingChange(
   if (nextTitle !== appt.title) patch.title = nextTitle;
   if (parsed.newPlace) patch.place_label = parsed.newPlace;
 
-  const oldHour24 = Number(new Date(appt.starts_at).toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }));
-  const oldClockHour = oldHour24 % 12 === 0 ? 12 : oldHour24 % 12;
+  const oldClockHour = clockHour(appt.starts_at);
   const whenLabel = formatClock(nextStart ?? appt.starts_at, tz);
   const placePart = parsed.newPlace ? ` في ${parsed.newPlace}` : "";
   const timePart = nextStart ? ` للساعة ${whenLabel}` : "";
@@ -271,14 +508,15 @@ export async function handleOutingChange(
   if (canWriteDirectly) {
     const ok = await port.updateAppointment(appt.user_id, appt.id, patch);
     if (!ok) return null;
+    let asks: AskRow[] = [];
     if (port.refreshAsks) {
-      await port.refreshAsks(me.familyId, {
+      asks = await port.refreshAsks(me.familyId, {
         appt,
         oldClockHour,
         newTimeLabel: whenLabel,
         newPlace: parsed.newPlace,
         oldPlace: parsed.oldPlace ?? appt.place_label,
-      });
+      }) ?? [];
     }
     const summary = `عدّلت ميعاد «${nextTitle}»${timePart}${placePart}.`;
     const toldOwner = appt.user_id !== userId;
@@ -289,6 +527,15 @@ export async function handleOutingChange(
         `اتعدّل «${nextTitle}»${timePart}${placePart}.`,
         [myAlias, nextTitle, ...(parsed.newPlace ? [parsed.newPlace] : [])],
       );
+    }
+    // Whoever has the job of taking them, or was asked and has not answered. The owner and the speaker already know.
+    const aliases = scope.members.map((m) => m.alias), visit = about(`${appt.title} ${appt.for_person ?? ""}`), told = new Set([userId, appt.user_id]);
+    for (const row of asks) {
+      const to = row.to_user_id ?? "";
+      const part = standing(row, aliases).left.find((l) => l.state !== "no" && !l.own && visit.filter((w) => about(l.part).some((x) => agree(w, x))).length >= 2);
+      if (!to || told.has(to) || !part) continue;
+      told.add(to);
+      await port.notify(to, `تعديل ميعاد من ${myAlias}`, `اتعدّل اللي عليك: «${part.part}».`, [myAlias, part.part]);
     }
     return {
       kind: "updated",
@@ -372,18 +619,22 @@ export function supabaseOutingChangePort(sb: SupabaseClient, userId: string): Ou
     async refreshAsks(familyId, update) {
       const since = new Date(Date.now() - 2 * 86_400_000).toISOString();
       const { data } = await sb.from("zad_agent_handoffs")
-        .select("id,status,payload")
+        .select("id,status,to_user_id,from_user_id,payload")
         .eq("family_id", familyId)
         .eq("handoff_kind", "agent_ask")
         .in("status", ["delivered", "done"])
         .gte("created_at", since)
         .limit(40);
-      for (const r of (data ?? []) as Array<{ id: string; payload: Record<string, unknown> }>) {
+      const rewritten: AskRow[] = [];
+      for (const r of (data ?? []) as unknown as AskRow[]) {
         if (r.payload?.free !== true || typeof r.payload.question !== "string") continue;
         const nextQ = rewriteAskForMove(r.payload.question, update);
         if (!nextQ) continue;
-        await sb.from("zad_agent_handoffs").update({ payload: { ...r.payload, question: nextQ, message: nextQ } }).eq("id", r.id);
+        const payload = { ...r.payload, question: nextQ, message: nextQ };
+        await sb.from("zad_agent_handoffs").update({ payload }).eq("id", r.id);
+        rewritten.push({ ...r, payload });
       }
+      return rewritten;
     },
   };
 }

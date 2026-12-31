@@ -443,3 +443,71 @@ Deno.test("Gulf women's «إني» works as I in a takeover, never as 'that I', 
     assertEquals(takesOver(s, "سما", med, names), [], s);
   }
 });
+
+Deno.test("B.1: لسا/لسه splits only after a predicate, keeping coordinated subjects together", () => {
+  const g = workSaid("بس اللحم والخضار لسا باخذها بكرة الصبح قبل لا نمشي");
+  assertEquals(g.length, 1);
+  assertEquals(g[0].kind, "next");
+  assert(g[0].text.includes("اللحم والخضار"), g[0].text);
+
+  // Predicate before و + subject + لسا still splits.
+  const s = workSaid("وما قلت لكم والعزبة لسا يبي لها ترتيب بكرة");
+  assert(s.length >= 2 && s.some((p) => p.text.includes("العزبة لسا")), JSON.stringify(s));
+
+  // Egyptian equivalent keeps both items together.
+  const eg = workSaid("بس العيش والجبنة لسه هجيبها بكرة الصبح");
+  assertEquals(eg.length, 1);
+  assertEquals(eg[0].kind, "next");
+  assert(eg[0].text.includes("العيش والجبنة"), eg[0].text);
+});
+
+Deno.test("B.2: spentOn strips يا ام X, تراي, and time phrases, but keeps من + place", async () => {
+  const { spentOn } = await import("./familyWork.ts");
+  assertEquals(spentOn("ابشري يا ام فيصل توي جبت الموية والخبز والتمر"), "الموية والخبز والتمر");
+  assertEquals(spentOn("تراي شاري الحطب من يوم الثلاثاء ب ١٨٠ ريال"), "الحطب");
+  assertEquals(spentOn("حاضر يا ام كريم لسه جبت العيش والجبنة من يوم الأحد ب ٦٠ جنيه"), "العيش والجبنة");
+  // Negative: من before a place stays.
+  assertEquals(spentOn("جبت الدوا من الصيدلية ب ٨٠ جنيه"), "الدوا من الصيدلية");
+});
+
+Deno.test("B.3: planned-only row gets only next, marks part as yes (not done), and ignores unrelated rows", () => {
+  const r1 = row("فيصل", "تقدر ترتب العزبة وتعبي دبة الغاز؟");
+  const r2 = row("فيصل", "تقدر تجيب شاي وقهوة معك؟");
+  const r3 = row("فيصل", "تقدر تجيب الفحم معك؟");
+  const hits = tell(
+    "فيصل",
+    "ابشري يا يمة توي رتبت العزبة وعبيت دبة الغاز ودفعت ٩٠ ريال بس الشاي والقهوة باخذها بكرة الصبح قبل الطلعة",
+    [r1, r2, r3],
+  );
+  assertEquals(hits.length, 2);
+  const h1 = hits.find((h) => h.row.id === r1.id)!;
+  const h2 = hits.find((h) => h.row.id === r2.id)!;
+  assertEquals(h1.note.paid, 90);
+  assertEquals(h1.note.next, undefined);
+  assertEquals(h2.note.did, undefined);
+  assertEquals(h2.note.paid, undefined);
+  assertEquals(h2.note.open, undefined);
+  assert(h2.note.next?.includes("الشاي والقهوة"), JSON.stringify(h2.note));
+  assertEquals(sum([r2]).left, ["yes: تجيب شاي", "yes: قهوة معك"]);
+  assertEquals(sum([r3]).left, ["wait: تجيب الفحم معك"]);
+
+  // Egyptian variant
+  const e1 = row("كريم", "تقدر تجيب العيش؟");
+  const e2 = row("كريم", "تقدر تجيب اللبن والبيض؟");
+  const eHits = tell("كريم", "حاضر جبت العيش ودفعت ٣٠ جنيه بس اللبن والبيض هجيبهم بكرة الصبح", [e1, e2]);
+  assertEquals(eHits.length, 2);
+  assertEquals(eHits.find((h) => h.row.id === e2.id)!.note.did, undefined);
+  assertEquals(sum([e2]).left, ["yes: تجيب اللبن", "yes: البيض"]);
+});
+
+Deno.test("p8 point 5: saying they will do that very thing ends the old trouble, and only theirs about it", () => {
+  const stuck = { by: "u2", name: "يوسف", at: "2026-12-31T12:00:00Z", open: "السوبرماركت كان قافل، فلسه ماجبتش اللبن والعيش" };
+  const after = (by: string, name: string, next: string) =>
+    standing({
+      id: "r", from_user_id: "u1", to_user_id: "u2", payload: { question: "تقدر تجيب لبن وعيش؟", notes: [stuck, { by, name, at: "2026-12-31T13:00:00Z", next }] },
+    } as never).open.length;
+  assertEquals(after("u2", "يوسف", "هعدي النهاردة بالليل أجيب اللبن والعيش"), 0);
+  assertEquals(after("u2", "يوسف", "بكرة الصبح هشتري العيش"), 0);
+  assertEquals(after("u2", "يوسف", "بالليل هجيب الدوا"), 1);
+  assertEquals(after("u3", "خالد", "بالليل هجيب العيش"), 1);
+});

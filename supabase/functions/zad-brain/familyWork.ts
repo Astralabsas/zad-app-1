@@ -67,7 +67,8 @@ const PAID_ACTION = /^[وف]?(?:دفع|سدد|حاسب|شر[يه]|اشتر[يه]
 const NOT_A_REPORT = is("[وف]?(?:لو|اذا|لما|ياريت|يمكن|ممكن|كنت|كان)");
 // Where a person starts talking about themself: cut there, so a reason never travels.
 const OWN = is("[وف]انا|[وف]?(?:عندي|ورايا|تعبان\\S*|مشغول\\S*|مضطر\\S*|مشوار\\S*)");
-const LEAD_IN = is("قال|قالي|قالوا|قالت|طلع|طلعت|تمام|خلاص|ابشر|ابشري|انا|احنا|ماشي|حاضر|اوكي|اوك|طيب|طب|الحمد|الحمدلله|لله|انشالله|ان|شا|الله|يمه|يبه|يما|ايوه|اه|زين|والله|توي|توني|لحظه|علي|فكره");
+const LEAD_IN = is("قال|قالي|قالوا|قالت|طلع|طلعت|تمام|خلاص|ابشر|ابشري|انا|احنا|ماشي|حاضر|اوكي|اوك|طيب|طب|الحمد|الحمدلله|لله|انشالله|ان|شا|الله|يمه|يبه|يما|ايوه|اه|زين|والله|توي|توني|تونا|تراي|تراني|ترا|لحظه|علي|فكره");
+const ADDR_TITLE = is("ام|ابو|بو|عمو|خالو|عم|خال|تيته|تيتا|خالتي|خالتو|عمتي|عمتو|عمي|خالي|اخوي|اختي|ابله|استاذ|استاذه|حاج|حاجه|الحاج|الحاجه|دكتور|دكتوره|ست|شيخ|شيخه");
 const NUMBER = "(\\d[\\d,]*(?:\\.\\d+)?)", CURRENCY = "(?:جنيه|ج|ريال|درهم|دينار|د ?ك)";
 const PAID = new RegExp(`(?:${NUMBER} ?${CURRENCY}(?= |$)|(?:^| )[وف]?(?:دفعت|دفعنا|دفع|سددت|سددنا|حاسبت|حاسبنا|دافع|مسدد|كلفت|كلفني|كلفتني) (?:له |لهم )?${NUMBER}(?= |$))`, "g");
 /** Not paid: what is in hand, what was, what will be. */
@@ -89,8 +90,9 @@ export function workSaid(said: string): Said[] {
   const pieces: Token[][] = [[]], t = tokens(said).filter((x) => x.word);
   for (const [i, x] of t.entries()) {
     const last = pieces.at(-1)!, before = last.at(-1), next = t[i + 1]?.word ?? "", w = x.word;
+    const hasPredicate = last.some((y) => didWord(y.word) || PART_DID.test(y.word) || NEGATED.test(y.word) || NOT.test(y.word) || COMING.test(y.word) || IN_THE_WAY.test(y.word) || FORGOT.test(y.word));
     const opens = BUT.test(w) || THEN.test(w) || BECAUSE.test(w) || (SAID.test(w) && !BUT.test(before?.word ?? "")) ||
-      (/^[وف]/.test(w) && w.length > 1 && (didWord(w) || NEGATED.test(w) || COMING.test(w) || NOT.test(w) || IN_THE_WAY.test(w) || FORGOT.test(w) || is("لسه|لسا").test(next))) ||
+      (/^[وف]/.test(w) && w.length > 1 && (didWord(w) || NEGATED.test(w) || COMING.test(w) || NOT.test(w) || IN_THE_WAY.test(w) || FORGOT.test(w) || (hasPredicate && is("لسه|لسا").test(next)))) ||
       (last.some((y) => didWord(y.word) || PART_DID.test(y.word)) && ((NOT.test(w) && didWord(next)) || NEGATED.test(w)));
     if (before && (/[،,.؛!\n]$/.test(before.raw) || opens) && !(last.length === 1 && BUT.test(before.word))) pieces.push([x]);
     else last.push(x);
@@ -105,9 +107,14 @@ export function workSaid(said: string): Said[] {
     }
     const quoted = c.some((x, j) => j < 2 && SAID.test(x.word)); // «قال …» is somebody else's words
     let droppedSelf = false;
-    while (c.length > 1 && (BUT.test(c[0].word) || LEAD_IN.test(c[0].word) || c[0].word === "يا")) {
+    while (
+      c.length > 1 && (
+        BUT.test(c[0].word) || LEAD_IN.test(c[0].word) || c[0].word === "يا" ||
+        (is("لسه|لسا").test(c[0].word) && didWord(c[1].word))
+      )
+    ) {
       if (SELF_DID.test(c[0].word)) droppedSelf = true;
-      c.splice(0, c[0].word === "يا" ? 2 : 1);
+      c.splice(0, c[0].word === "يا" ? (c.length > 3 && ADDR_TITLE.test(c[1].word) ? 3 : 2) : 1);
     }
     if (NOT_A_REPORT.test(c[0]?.word ?? "")) return [];
     const own = c.findIndex((x, j) => j > 0 && OWN.test(x.word));
@@ -155,11 +162,26 @@ const isPaymentPart = (p: Part): boolean =>
 export const saysPaidIt = (said: string): boolean => PAID_IT.test(plain(said));
 /** Cheap, before any read of the database. */
 export const mayReport = (said: string): boolean => ALL_DONE.test(plain(said)) || PAID_IT.test(plain(said)) || workSaid(said).some((s) => s.kind === "did");
+const NON_TIME_PREP = is("من|ل|الي|لحد|لغايه");
+const SPENT_TIME = is("امس|امبارح|النهارده|اليوم|البارح|البارحه");
+const SPENT_DROP = is(`[وب]?${CURRENCY}|ب|كلها|كله|كلهم|اونلاين|كاش|احتياط|تراي|تراني|ترا|توي|توني|تونا|بنفسي|بدري|الحين|الحينه|دلوقتي|دلوقت|هسه|هلا`);
+/** «فني التكييف وبدل القطعة»: the money is named by what came before the further work. */
+const MORE_WORK = is("وبدل");
 /** «شريت التمر والحلا ودفعت ٣٦٠ ريال» was spent on «التمر والحلا». */
 export function spentOn(said: string): string {
-  const drop = (w: string) => didWord(w) || PART_DID.test(w) || /^\S?\d/.test(w) || is(`[وب]?${CURRENCY}|ب|كلها|كله|كلهم|اونلاين|كاش|امس|امبارح|النهارده|اليوم|احتياط`).test(w);
+  const isTimeWord = (w: string) => (WHEN.test(w) && !NON_TIME_PREP.test(w)) || SPENT_TIME.test(w);
+  const drop = (list: readonly Token[], i: number) => {
+    const w = list[i].word, next = list[i + 1]?.word ?? "";
+    return didWord(w) || PART_DID.test(w) || /^\S?\d/.test(w) || isTimeWord(w) ||
+      (w === "من" && (isTimeWord(next) || is("بدري|قبل").test(next))) ||
+      SPENT_DROP.test(w);
+  };
   return workSaid(said).filter((s) => s.kind === "did" && !s.went && s.words.length)
-    .map((s) => trim(rawOf(tokens(s.text).filter((x) => x.word && !drop(x.word))))).filter(Boolean).join("، ").slice(0, 60);
+    .map((s) => {
+      const t = tokens(s.text).filter((x) => x.word);
+      const kept = t.filter((_, i) => !drop(t, i)), more = kept.findIndex((x, i) => i > 0 && MORE_WORK.test(x.word));
+      return trim(rawOf(more > 0 ? kept.slice(0, more) : kept));
+    }).filter(Boolean).join("، ").slice(0, 60);
 }
 /** Never put off: the asker is told now that nobody has it. (Moved to familyQuestion.ts to avoid circular imports.) */
 
@@ -308,7 +330,7 @@ function closes(work: readonly Said[], part: Part, asked: boolean, isHome: (w: s
 }
 
 const CANNOT = /(?:^| )[وف]?(?:(?:مش|ما|مو|مب|موب) (?:[هحب]?ا?(?:قدر|روم|عرف)|ب?روم|يمديني|قادر|قادره|هقدر|فاضي|فاضيه)|مقدرش|ماقدرش|ماقدر|ماروم)/;
-const AT_A_TIME = (s: string) => plain(s).split(" ").some((w) => WHEN.test(w) && !/^(?:من|بعد|قبل|الي|لحد|لغايه|ل|يوم)$/.test(w)) || /(?:^| )الساعه (?:\d|وحده|واحده|تنتين|اتنين|ثلاث|تلاته|اربع|خمس|ست|سبع|تمان|ثمان|تسع|عشر)/.test(plain(s));
+export const AT_A_TIME = (s: string) => plain(s).split(" ").some((w) => WHEN.test(w) && !/^(?:من|بعد|قبل|الي|لحد|لغايه|ل|يوم)$/.test(w)) || /(?:^| )الساعه (?:\d|وحده|واحده|تنتين|اتنين|ثلاث|تلاته|اربع|خمس|ست|سبع|تمان|ثمان|تسع|عشر)/.test(plain(s));
 
 function quote(work: readonly Said[]): string {
   let out = "", at = -2;
@@ -345,13 +367,18 @@ export function reportsOn(
     return [{ row, note: { ...who, did: said.trim(), parts: [i] } }];
   }
   const did = work.filter((s) => s.kind === "did"), cannot = work.filter((s) => s.kind === "not" && CANNOT.test(plain(s.raw)));
-  const paid = work.reduce((sum, s) => sum + s.paid, 0), next = work.filter((s) => s.kind === "next" && AT_A_TIME(s.text)).map((s) => s.text).join("، ");
+  const paid = work.reduce((sum, s) => sum + s.paid, 0);
+  const nextItems = work.filter((s) => s.kind === "next" && AT_A_TIME(s.text));
   const blocked = work.filter((s) => s.blocked);
   const open = work.filter((s) => s.blocked || (s.kind === "not" && !CANNOT.test(plain(s.raw)) && !FORGOT.test(plain(s.raw)) && blocked.some((b) => Math.abs(b.i - s.i) === 1)))
     .map((s) => s.text).join("، ");
 
-  return rows.flatMap((row) => {
-    const parts = partsOf(row.payload.question ?? "", names), asked = row.to_user_id === who.by;
+  const rowParts = rows.map((row) => partsOf(row.payload.question ?? "", names));
+  const nextMatchesPart = (s: Said, p: Part) => !clash(p.who, s.words.filter(isHome)) && names_(s.words, p);
+  const nextMatchedAnyRow = new Set(nextItems.filter((s) => rowParts.some((parts) => parts.some((p) => nextMatchesPart(s, p)))));
+
+  return rows.flatMap((row, ri) => {
+    const parts = rowParts[ri], asked = row.to_user_id === who.by;
     const handedOut = new Set((row.payload.notes ?? []).filter((n) => n.by !== row.from_user_id).flatMap((n) => n.handed?.parts ?? []));
     const handedAll = new Set((row.payload.notes ?? []).flatMap((n) => n.handed?.parts ?? []));
     const whole = all && asked && mine.length === 1;
@@ -363,11 +390,15 @@ export function reportsOn(
     }
     // Asked, and working on it: part of it is paid or in the way, and nothing is closed.
     const working = asked && parts.some((p) => !clash(p.who, did.flatMap((s) => s.words).filter(isHome)) && did.some((s) => !s.went && hitsPart(s.words, p, isHome)));
-    const planned = !!opts.includeNext && asked && !!next && parts.some((p) =>
-      !clash(p.who, work.filter((s) => s.kind === "next").flatMap((s) => s.words).filter(isHome)) &&
-      work.some((s) => s.kind === "next" && AT_A_TIME(s.text) && names_(s.words, p))
+    const rowNextItems = nextItems.filter((s) =>
+      parts.some((p) => nextMatchesPart(s, p)) ||
+      ((done.length || working || cant.length) && !nextMatchedAnyRow.has(s))
     );
+    const rowNext = rowNextItems.map((s) => s.text).join("، ");
+    const planned = asked && !!rowNext && (did.length > 0 || !!opts.includeNext) &&
+      rowNextItems.some((s) => parts.some((p) => nextMatchesPart(s, p)));
     if (!done.length && !cant.length && !working && !planned) return [];
+    if (!done.length && !cant.length && !working) return [{ row, note: { ...who, next: rowNext } }];
     const note: WorkNote = { ...who };
     const text = quote(work) || (whole ? parts.map((p) => p.text).join("، ") : "");
     if (text) note.did = text;
@@ -375,7 +406,7 @@ export function reportsOn(
     if (cant.length) note.cant = cant;
     if (paid) note.paid = paid;
     if (open) note.open = open;
-    if (next) note.next = next;
+    if (rowNext) note.next = rowNext;
     return [{ row, note }];
   });
 }
@@ -427,8 +458,17 @@ export function standing(rows: AskRow | readonly AskRow[], names: readonly strin
       // What was in the way and is done now is not in the way.
       const now = about(n.did ?? "").filter(isThing);
       open = open.filter((o) => !hits(about(o.text).filter(isThing), now));
+      // «هعدي بالليل أجيب العيش»: the one it stopped says they will do that very thing, so it is no longer unsolved.
+      const will = !!n.next && plain(n.next).split(" ").some((w) => WILL_DO.test(w));
+      if (will) open = open.filter((o) => o.name !== n.name || !hits(about(o.text).filter(isThing), about(n.next!).filter(isThing)));
       if (n.open) open.push({ text: n.open, name: n.name });
       next = n.next ? [{ text: n.next, name: n.name }] : [];
+      if (will && n.by === row.to_user_id) {
+        const nw = about(n.next!);
+        parts.forEach((p, i) => {
+          if (!done.has(i) && !handed.has(i) && !n.cant?.includes(i) && state[i] !== "no" && names_(nw, p)) state[i] = "yes";
+        });
+      }
       // One message may report on several rows: once is enough.
       if (n.did && !out.did.some((d) => d.by === n.by && d.text === n.did)) out.did.push({ text: n.did, name: n.name, by: n.by });
       if (n.paid && !out.paid.some((x) => x.by === n.by && x.at === n.at && x.amount === n.paid)) out.paid.push({ name: n.name, by: n.by, amount: n.paid, at: n.at });

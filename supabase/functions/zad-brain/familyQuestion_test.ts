@@ -4,7 +4,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert";
 import type { FamilyPartner } from "../_shared/familyRelay.ts";
 import { type AgentAskPort, type AskRow, execAnswerMemberAgent, freeAskTracker } from "./execAgentAsk.ts";
 import { execFamilyRelay, type RelayPort } from "./execFamilyRelay.ts";
-import { type FamilyTurnPort, askAfterClaim, familyQuestionTurn, newsOffer } from "./familyQuestionTurn.ts";
+import { type FamilyTurnPort, askAfterClaim, familyQuestionTurn, newsOffer, newsOfferContext } from "./familyQuestionTurn.ts";
 import { answerNews, changedAnswer, matchAnswer, mayAgreeToOffer, mayAgreeToTell, mayChangeAnswer, plain, PRIVATE, readYesToOffer, readYesToTell, shareable, verdictOf } from "./familyQuestion.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { wordNotice } from "../_shared/notifyWording.ts";
@@ -743,6 +743,55 @@ Deno.test("live exam: handover offers to ask كريم only, and «موافقة،
   assertEquals(h.chat.map((c) => c.text), ["تقدر تودي ماما للدكتور؟"]);
 });
 
+Deno.test("newsOfferContext: handover gives the model speaker identity, unconfirmed status, and shared-schedule fact (fail-closed when unshared or errored)", async () => {
+  const exam = "رتبلي يوم بكرة، أنا في الشغل لحد ٦ ومش هقدر أودي ماما للدكتور، كريم يوديها";
+  const makePort = (
+    karimShared: boolean,
+    karimFacts: Array<{ note: string; source: string; at: string }> | "error",
+  ): FamilyTurnPort => {
+    const h = examHome();
+    const base = h.port(SPEAKER);
+    return {
+      ...base,
+      asks: {
+        ...base.asks,
+        scope: async (u, f) => {
+          const s = await base.asks.scope(u, f);
+          return { ...s, can: (id, domain) => domain === "schedule" ? id === SPEAKER || (karimShared && id === KARIM) : s.can(id, domain) };
+        },
+        facts: () => karimFacts === "error" ? Promise.reject(new Error("down")) : Promise.resolve(karimFacts),
+      },
+    };
+  };
+
+  // 1. Karim shared his schedule with no work/appointments -> block states Mona is speaker, Karim is not asked yet, and shared schedule is empty.
+  const empty = await newsOfferContext(SPEAKER, exam, makePort(true, []));
+  assertEquals(empty?.offer, "أسأل كريم: «تقدر تودي ماما للدكتور؟»؟");
+  assert(empty?.block.includes("اللي بيكلمك هو منى"));
+  assert(empty?.block.includes("كريم لسه ماتسألش ولا وافق"));
+  assert(empty?.block.includes("مواعيد كريم المشتركة مفيهاش حاجة مسجلة"));
+
+  // 2. Karim shared his schedule with sensitive/surprise notes + normal note -> only normal note appears.
+  const filtered = await newsOfferContext(SPEAKER, exam, makePort(true, [
+    { note: "عنده علاج نفسي يوم 27/12 الساعة 10:00", source: "مواعيده", at: "" },
+    { note: "مفاجأة عيد ميلاد يوم 27/12 الساعة 18:00", source: "مواعيده", at: "" },
+    { note: "اجتماع الشغل يوم 27/12 الساعة 14:00", source: "مواعيده", at: "" },
+  ]));
+  assert(filtered?.block.includes("اجتماع الشغل يوم 27/12 الساعة 14:00"));
+  assertEquals(filtered?.block.includes("نفسي"), false);
+  assertEquals(filtered?.block.includes("مفاجأة"), false);
+
+  // 3. Karim did NOT share his schedule -> fail-closed wording, secret note absent.
+  const unshared = await newsOfferContext(SPEAKER, exam, makePort(false, [{ note: "شغل سري", source: "مواعيده", at: "" }]));
+  assert(unshared?.block.includes("جدول كريم خاص ومش متشارك"));
+  assertEquals(unshared?.block.includes("شغل سري"), false);
+
+  // 4. Shared schedule read failed -> fail-closed wording, never claims empty.
+  const errored = await newsOfferContext(SPEAKER, exam, makePort(true, "error"));
+  assert(errored?.block.includes("جدول كريم ماتقراش دلوقتي"));
+  assertEquals(errored?.block.includes("مفيهاش حاجة مسجلة"), false);
+});
+
 Deno.test("agreement send-words work for both ask offers and news offers, and reject extra/unrelated text", async () => {
   const h = examHome();
   const { book } = await (async () => {
@@ -787,4 +836,31 @@ Deno.test("Gulf handover: «ما اقدر اودي امي للدكتور، فه�
   assertEquals(h.rows[0].status, "delivered");
   assertEquals(h.rows[0].payload.free, true);
   assertEquals(h.rows[0].payload.question, "تقدر تودي امي للدكتور؟");
+});
+
+Deno.test("B.6: private refusals keep safe times naturally and never leak reason words or reason times", () => {
+  const noura = "يا زاد معليش انا ما اقدر اجلس مع جدتي الليلة ولا اطلع معكم بكرة عندي مقابلة وظيفة ومابي احد من اهلي يدري عنها ابد لين يردون علي";
+  const r1 = shareable(noura);
+  assertEquals(r1, { text: "ما أقدر الليلة ولا بكرة", kept: true });
+  for (const w of ["مقابلة", "وظيفة", "يردون", "اهلي", "يدري"]) assert(!r1.text!.includes(w), r1.text!);
+
+  // Egyptian equivalent
+  const eg = "معليش مش هقدر النهارده ولا بكرة عندي مقابلة شغل ومش عايز حد يعرف";
+  assertEquals(shareable(eg), { text: "مش هقدر النهارده ولا بكرة", kept: true });
+
+  // Day + clock time
+  assertEquals(shareable("ما اقدر بكرة الساعة ٥ عندي مقابلة وما ابي حد يدري"), { text: "ما أقدر بكرة الساعة ٥", kept: true });
+
+  // More than 2 times drops times
+  assertEquals(shareable("ما اقدر الليلة ولا بكرة ولا يوم الخميس عندي مقابلة وما ابي حد يدري"), { text: "ما أقدر", kept: true });
+
+  // Reason clause time never leaks
+  const withReasonTime = shareable("ما اقدر الليلة ولا بكرة عندي مقابلة يوم الخميس ومابي احد يدري");
+  assertEquals(withReasonTime, { text: "ما أقدر الليلة ولا بكرة", kept: true });
+  assert(!withReasonTime.text!.includes("الخميس"));
+
+  // Single-time and zero-time remain intact
+  assertEquals(shareable("مش هقدر قبل ٤ ونص عندي سر ومحدش يعرف"), { text: "لا، قبل ٤ ونص", kept: true });
+  assertEquals(shareable("مش هقدر اليوم ومحدش يعرف"), { text: "لا، اليوم", kept: true });
+  assertEquals(shareable("مش هقدر ومحدش يعرف"), { text: "لا", kept: true });
 });

@@ -370,7 +370,7 @@ Deno.test("the prompt carries what was said last time, to be avoided", () => {
   assert(!none.user.includes("ماتكرريش"));
 });
 
-import { isStillRelevant, MEDICINE_NAMED_MOMENTS, memberLeaks, NEVER_HELD_MOMENTS } from "./voiceMoments.ts";
+import { isStillRelevant, MEDICINE_NAMED_MOMENTS, memberLeaks, momentGate, NEVER_HELD_MOMENTS } from "./voiceMoments.ts";
 
 Deno.test("a guardian's missed-dose alert: only with consent, and only while the dose is still missing (2026-10-01)", async () => {
   const row = {
@@ -539,6 +539,11 @@ Deno.test("salary: a template asking to move the cycle, with what the pantry sti
     "device:نزلّك 12000 ج.م. لو ده المرتب، أبدأ دورة الصرف من النهارده (يوم 28) بدل يوم 25؟\nوعندك رز وزيت يكفوا 10 يوم على الأقل، فركّز في الشرا على الطازة.",
     "tg:false:salary_cycle:00000000-0000-4000-8000-0000000005a1",
   ]);
+});
+
+Deno.test("salary: a crowded day does not drop the question", () => {
+  assertEquals(momentGate("salary_cycle", 21, 99, 9), null);
+  assertEquals(momentGate("weekly_money_story", 15, 99), "daily_cap");
 });
 
 Deno.test("salary: a cycle already moved to that day is not asked about", async () => {

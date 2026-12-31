@@ -2604,6 +2604,8 @@ export const NEVER_HELD_MOMENTS: ReadonlySet<string> = new Set([
   // فرد في البيت فاتته جرعة: ولي الأمر يعرف دلوقتي، مش الصبح (ZAD_PLAN ١.٣، الحارة الحرجة).
   // كان بيتمسك بالهدوء والسقف زي أي دردشة.
   "family_dose_missed",
+  // «ده المرتب؟»: once a month, and the whole month's figures wait for the answer. A crowded day dropped it for good.
+  SALARY_CYCLE_MOMENT,
   ...URGENT_MOMENTS,
 ]);
 
@@ -2615,7 +2617,7 @@ export const UNCOUNTED_MOMENTS: readonly string[] = [...NEVER_HELD_MOMENTS, CHAT
  * بتفتح الهدوء، وحرفياً كانت هتتمسح كل ليلة (الـ٤٥ اللي اتبعتوا كلهم جوه الشباك).
  * واللحظات اللي الموبايل نفسه طلبها، لأن العميل صاحي وبيعمل حاجة.
  */
-const SPOKEN_IN_QUIET_HOURS: ReadonlySet<string> = new Set(["good_night", ...CLIENT_MOMENTS, SALARY_CYCLE_MOMENT]);
+const SPOKEN_IN_QUIET_HOURS: ReadonlySet<string> = new Set(["good_night", ...CLIENT_MOMENTS]);
 
 export type MomentHold = "quiet_hours" | "daily_cap" | "busy_day" | "circumstance" | "silent_account" | "low_value";
 
