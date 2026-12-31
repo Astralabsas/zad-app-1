@@ -1,0 +1,39 @@
+name: Live exams
+
+# Made-up families talk to the live server for up to an hour each, one at a time (docs/agent/ZAD_ONE_PRODUCT_PLAN.md).
+# Runs on a push to exams/**, so a codespace that stops does not stop them. Public log: made-up people only.
+on:
+  push:
+    branches: ['exams/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-exams
+  cancel-in-progress: false
+
+jobs:
+  exam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        exam: ["change", "p7", "p8", "p9", "rows"]
+    env:
+      SUPABASE_ANON_KEY: ${{ secrets.ZAD_QA_KEY }}
+      ZAD_QA_HOME: /tmp/zad-exam
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run ${{ matrix.exam }}
+        run: |
+          case "${{ matrix.exam }}" in
+            change) python3 -u scripts/qa/family_problem_live.py change ;;
+            rows) python3 -u scripts/qa/rows_live.py ;;
+            *) python3 -u scripts/qa/family_problem_live.py problem scripts/qa/family_problems.json "${{ matrix.exam }}" ;;
+          esac
+      - name: Delete the made-up accounts
+        if: always()
+        run: python3 scripts/qa/family_problem_live.py bye
