@@ -16,14 +16,14 @@ interface Words {
 
 /** بيتغيّر مع كل إصدار. النص هنا كامل بالتلات لغات، عشان مايبقاش محتاج سطر في ملف تاني. */
 export const RELEASE: { version: string; ar: Words; en: Words; tr: Words } = {
-  version: "1.4.2",
+  version: "1.4.4",
   ar: {
     title: "زاد نزل له تحديث جديد",
     news: [
-      "خطة البيت في أول صفحة، وتوافق أو تعتذر بضغطة.",
-      "اسأل زاد عن اللي ناقصك: يقولك المحل القريب والسعر الأرخص.",
-      "صورك المجانية خلصت؟ إعلان قصير وتكمّل.",
-      "بعد النسخة دي، التحديث يوصلك من داخل زاد نفسه.",
+      "«تحليل زاد»: صفحة واحدة تفهم منها شهرك: الفلوس والبيت والصحة والعيلة.",
+      "اسأل زاد «أشتري إيه ومنين؟»: الأساسي الأول، ومنين، وآخر سعر دفعته.",
+      "أدوات السكر بقت أول حاجة في صفحة الصحة.",
+      "منبّه زاد بإيدك: تشغّله أو توقفه وتختار نغمته.",
     ],
     howTo: "افتح جوجل بلاي ودوس «تحديث». مفيش زرار تحديث؟ امسح زاد ونزّله من هناك، وحسابك محفوظ.",
     closing: "بنطوّر زاد كل يوم عشان تجربتك تبقى أحسن.",
@@ -32,10 +32,10 @@ export const RELEASE: { version: string; ar: Words; en: Words; tr: Words } = {
   en: {
     title: "A new version of Zad is here",
     news: [
-      "Your family's plan is on the first page: agree or decline with one tap.",
-      "Ask Zad about what you are missing: it names the nearby shop and the lowest price.",
-      "Out of free photos? Watch a short ad and carry on.",
-      "After this version, updates reach you from inside Zad.",
+      "«Zad Analysis»: one page that explains your month: money, home, health and family.",
+      "Ask Zad «what should I buy, and where?»: essentials first, the shop, and the last price you paid.",
+      "Your glucose tools now come first on the health page.",
+      "Zad's alarm is yours to control: on or off, with the tone you like.",
     ],
     howTo: "Open Google Play and tap «Update». No update button? Remove Zad and install it from there. Your account is safe.",
     closing: "We improve Zad every day to make it better for you.",
@@ -44,16 +44,36 @@ export const RELEASE: { version: string; ar: Words; en: Words; tr: Words } = {
   tr: {
     title: "Zad'ın yeni sürümü geldi",
     news: [
-      "Evin planı ilk sayfada: tek dokunuşla kabul et ya da reddet.",
-      "Eksiklerini Zad'a sor: yakındaki dükkânı ve en ucuz fiyatı söyler.",
-      "Ücretsiz fotoğrafların mı bitti? Kısa bir reklam izle, devam et.",
-      "Bu sürümden sonra güncelleme sana Zad'ın içinden gelir.",
+      "«Zad Analizi»: ayını tek sayfada anlatır: para, ev, sağlık ve aile.",
+      "Zad'a «ne almalıyım, nereden?» diye sor: önce temel ihtiyaçlar, dükkân ve son ödediğin fiyat.",
+      "Şeker araçların artık sağlık sayfasının başında.",
+      "Zad alarmı senin elinde: aç, kapat ve sesini seç.",
     ],
     howTo: "Google Play'i aç ve «Güncelle»ye dokun. Düğme yok mu? Zad'ı kaldırıp oradan yükle. Hesabın güvende.",
     closing: "Sana daha iyi bir deneyim için Zad'ı her gün geliştiriyoruz.",
     button: "Zad'ı güncelle",
   },
 };
+
+/** يقرأ رقم النسخة الحالية من صفحة جوجل بلاي العامة (شكل `[[["1.4.3"]]`). */
+export function liveVersion(html: string): string | null {
+  return html.match(/\[\[\["(\d+\.\d+\.\d+)"\]\]/)?.[1] ?? null;
+}
+
+export type ReleaseNewsDecision =
+  | { send: true; reason: "live" }
+  | { send: false; reason: "already_sent" | "not_live_yet" };
+
+/** قرار الكرون: يتبعت تلقائي مرة واحدة بس، وبعد ما الإصدار يظهر فعلاً على جوجل بلاي. */
+export function decideReleaseNews(
+  input: { alreadySent: boolean; live: string | null; target?: string },
+): ReleaseNewsDecision {
+  if (input.alreadySent) return { send: false, reason: "already_sent" };
+  if (input.live !== (input.target ?? RELEASE.version)) {
+    return { send: false, reason: "not_live_yet" };
+  }
+  return { send: true, reason: "live" };
+}
 
 /** واحد لكل إصدار: القيد الفريد (user_id, dedupe_key) هو اللي بيمنع التكرار. */
 export const RELEASE_KEY = `update:${RELEASE.version}`;

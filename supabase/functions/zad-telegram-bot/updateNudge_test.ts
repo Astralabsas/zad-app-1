@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { type Person, RELEASE, releaseDone, releaseNews, releaseQuestion, sendRelease, whoToTell } from "./updateNudge.ts";
+import { decideReleaseNews, liveVersion, type Person, RELEASE, releaseDone, releaseNews, releaseQuestion, sendRelease, whoToTell } from "./updateNudge.ts";
 
 const on = (userId: string, chatId: number | null = null): Person => ({ userId, chatId });
 
@@ -102,4 +102,23 @@ Deno.test("the owner sees the exact text and the numbers before sending", () => 
   assertEquals(releaseDone({ telegram: 8, phone: 17, already: 0, failed: 0 }), "8 على تليجرام، 17 على الموبايل.");
   assertStringIncludes(releaseDone({ telegram: 0, phone: 0, already: 0, failed: 2 }), "2 ماوصلهمش");
   assertEquals(releaseDone({ telegram: 0, phone: 0, already: 0, failed: 0 }), "مااتبعتش لحد.");
+});
+
+Deno.test("liveVersion reads Google Play's version string only", () => {
+  const realShape = `<script>AF_initDataCallback({key: 'ds:5', data:[[[1,2]],[[["1.4.4"]],[[[32]]]]]});</script>`;
+  const other = `<script>AF_initDataCallback({key: 'ds:5', data:[[["1.4.3"]]]});</script>`;
+  assertEquals(liveVersion(realShape), "1.4.4");
+  assertEquals(liveVersion(other), "1.4.3");
+  assertEquals(liveVersion(`<html><body><h1>Zad</h1></body></html>`), null);
+  assertEquals(liveVersion(`[[["Varies with device"]]`), null);
+  assertEquals(liveVersion(`[["1.4.4"]]`), null);
+  assertEquals(liveVersion(""), null);
+});
+
+Deno.test("decideReleaseNews sends once, only when the target version is live", () => {
+  assertEquals(decideReleaseNews({ alreadySent: true, live: RELEASE.version }), { send: false, reason: "already_sent" });
+  assertEquals(decideReleaseNews({ alreadySent: true, live: null }), { send: false, reason: "already_sent" });
+  assertEquals(decideReleaseNews({ alreadySent: false, live: "1.4.3" }), { send: false, reason: "not_live_yet" });
+  assertEquals(decideReleaseNews({ alreadySent: false, live: null }), { send: false, reason: "not_live_yet" });
+  assertEquals(decideReleaseNews({ alreadySent: false, live: RELEASE.version }), { send: true, reason: "live" });
 });

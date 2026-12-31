@@ -1,7 +1,7 @@
 name: zad
 description: "زاد — مساعد مالي ذكي للعائلة العربية."
 publish_to: none
-version: 1.4.3+25
+version: 1.4.4+26
 
 environment:
   # The floor is set by riverpod_lint, freezed and very_good_analysis, all of

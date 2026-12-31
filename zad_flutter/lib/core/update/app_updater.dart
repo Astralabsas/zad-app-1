@@ -38,7 +38,7 @@ class PluginPlayUpdates implements PlayUpdates {
   Future<void> completeFlexible() => InAppUpdate.completeFlexibleUpdate();
 }
 
-/// Asks Play once and acts on the answer. Never throws.
+/// Asks Play at start and after a long absence. Never throws.
 class AppUpdater {
   /// Creates it; null [PlayUpdates] does nothing.
   new(this._play);
@@ -46,22 +46,38 @@ class AppUpdater {
   /// From this release priority up, the update takes the whole screen.
   static const int urgentPriority = 4;
 
+  /// Shortest absence after which a resume checks Play again.
+  static const Duration minAbsence = Duration(minutes: 30);
+
   final PlayUpdates? _play;
   bool _checked = false;
+  bool _checking = false;
 
   /// The first call checks; later ones do nothing.
   Future<void> check() async {
-    final play = _play;
-    if (play == null || _checked) return;
+    if (_checked) return;
     _checked = true;
+    await _run();
+  }
+
+  /// Checks again after [minAbsence] away.
+  Future<void> onResume({required Duration away}) async {
+    if (away < minAbsence) return;
+    // 30 minutes away is not the camera or file picker, so restarting is safe.
+    await _run();
+  }
+
+  Future<void> _run() async {
+    final play = _play;
+    if (play == null || _checking) return;
+    _checking = true;
     try {
       final info = await play.check();
       final available =
           info.updateAvailability == UpdateAvailability.updateAvailable;
       if (info.installStatus == InstallStatus.downloaded) {
-        // Installing restarts the app. At the next start nothing is open yet;
-        // going to the background is not a safe moment, because the camera
-        // and the file picker put the app there in the middle of a task.
+        // Installing restarts the app. Safe at start or after a long absence;
+        // a brief background trip may be the camera or the file picker.
         await play.completeFlexible();
       } else if (info.updateAvailability ==
               UpdateAvailability.developerTriggeredUpdateInProgress ||
@@ -75,6 +91,8 @@ class AppUpdater {
     } on Object catch (e) {
       // Sideloaded builds and phones without Play.
       debugPrint('[update] skipped: $e');
+    } finally {
+      _checking = false;
     }
   }
 }

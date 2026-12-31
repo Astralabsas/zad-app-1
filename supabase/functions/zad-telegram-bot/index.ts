@@ -82,7 +82,7 @@ import { cashLeftNote } from "../zad-brain/cashLeft.ts";
 import { answerAsk, moneySnap } from "../zad-brain/systemAnswers.ts";
 import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
 import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, adminRoute, type AdminUpdate, replyPrompt, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
-import { type Person, PLAY_PAGE, RELEASE_KEY, releaseDone, releaseNews, releaseQuestion, sendRelease, UPDATE_TEXT, whoToTell } from "./updateNudge.ts";
+import { decideReleaseNews, liveVersion, type Person, PLAY_PAGE, RELEASE_KEY, releaseDone, releaseNews, releaseQuestion, type ReleaseResult, sendRelease, UPDATE_TEXT, whoToTell } from "./updateNudge.ts";
 import { loadAffinity, AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
 import {
   adCreditKeyboard,
@@ -1459,6 +1459,32 @@ async function releaseAudience(sb: SupabaseClient): Promise<Person[] | null> {
   return whoToTell(linked, phones.data ?? [], children.data ?? []);
 }
 
+async function broadcastRelease(sb: SupabaseClient): Promise<ReleaseResult | null> {
+  const people = await releaseAudience(sb);
+  if (!people) return null;
+  const newsFor = async (userId: string) => releaseNews(await accountDialect(sb, userId));
+  return await sendRelease(people, {
+    claim: async (p) => {
+      const news = await newsFor(p.userId);
+      const { error } = await sb.from("app_notifications")
+        .insert({ user_id: p.userId, title: news.title, message: news.push, dedupe_key: RELEASE_KEY });
+      if (error && error.code !== "23505") throw new Error(error.message);
+      return !error;
+    },
+    telegram: async (p) => {
+      const news = await newsFor(p.userId);
+      await sendTelegramMessage(p.chatId!, news.telegram, [[{ text: news.button, url: PLAY_PAGE }]]);
+    },
+    push: async (p) => {
+      const news = await newsFor(p.userId);
+      return await pushToDevice(sb, p.userId, news.title, news.push, { source_url: PLAY_PAGE }, false, false);
+    },
+    release: async (p) => {
+      await sb.from("app_notifications").delete().eq("user_id", p.userId).eq("dedupe_key", RELEASE_KEY);
+    },
+  });
+}
+
 bot.command("update", async (ctx) => {
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   if (!(await isAdminChat(sb, ctx.chat.id))) return;
@@ -1488,33 +1514,8 @@ bot.callbackQuery(/^sx:/, async (ctx) => {
   }
   if (data === "sx:update") {
     await ctx.editMessageText(UPDATE_TEXT.sending).catch(() => {});
-    const people = await releaseAudience(sb);
-    if (!people) {
-      await ctx.editMessageText(UPDATE_TEXT.readFailed).catch(() => {});
-      return;
-    }
-    const newsFor = async (userId: string) => releaseNews(await accountDialect(sb, userId));
-    const done = await sendRelease(people, {
-      claim: async (p) => {
-        const news = await newsFor(p.userId);
-        const { error } = await sb.from("app_notifications")
-          .insert({ user_id: p.userId, title: news.title, message: news.push, dedupe_key: RELEASE_KEY });
-        if (error && error.code !== "23505") throw new Error(error.message);
-        return !error;
-      },
-      telegram: async (p) => {
-        const news = await newsFor(p.userId);
-        await sendTelegramMessage(p.chatId!, news.telegram, [[{ text: news.button, url: PLAY_PAGE }]]);
-      },
-      push: async (p) => {
-        const news = await newsFor(p.userId);
-        return await pushToDevice(sb, p.userId, news.title, news.push, { source_url: PLAY_PAGE }, false, false);
-      },
-      release: async (p) => {
-        await sb.from("app_notifications").delete().eq("user_id", p.userId).eq("dedupe_key", RELEASE_KEY);
-      },
-    });
-    await ctx.editMessageText(releaseDone(done)).catch(() => {});
+    const done = await broadcastRelease(sb);
+    await ctx.editMessageText(done ? releaseDone(done) : UPDATE_TEXT.readFailed).catch(() => {});
     return;
   }
   const req = parseExtendCallback(data);
@@ -4223,6 +4224,70 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ ok: true, alert: true, delivered: true, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
       console.error("flyer_health failed:", e);
+      return new Response(JSON.stringify({ ok: false, error: String(e) }), { status: 500 });
+    }
+  }
+
+  // خبر الإصدار الجديد يتبعت تلقائي مرة واحدة بس، بعد ما الإصدار ينزل على جوجل بلاي (updateNudge.ts).
+  if (req.method === "POST" && new URL(req.url).searchParams.get("job") === "release_news") {
+    if (!(await secretMatches(req.headers.get("X-Realtime-Push-Secret"), "ZAD_REALTIME_PUSH_SECRET"))) {
+      return new Response("unauthorized", { status: 401 });
+    }
+    try {
+      const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const existing = await sb.from("app_notifications").select("id").eq("dedupe_key", RELEASE_KEY).limit(1);
+      if (existing.error) {
+        console.error("[release_news] read failed:", existing.error.message);
+        return new Response(JSON.stringify({ ok: false, reason: "read_failed" }), { status: 500 });
+      }
+      const already = decideReleaseNews({ alreadySent: (existing.data?.length ?? 0) > 0, live: null });
+      if (already.reason === "already_sent") {
+        return new Response(JSON.stringify({ ok: true, sent: false, reason: "already_sent" }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const page = await fetch(`${PLAY_PAGE}&hl=en&gl=US`, { signal: AbortSignal.timeout(20_000) });
+      if (!page.ok) {
+        console.error("[release_news] Play fetch failed:", page.status);
+        return new Response(JSON.stringify({ ok: false, sent: false, reason: "play_fetch_failed", status: page.status }), {
+          status: 502,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const live = liveVersion(await page.text());
+      const decision = decideReleaseNews({ alreadySent: false, live });
+      if (!decision.send) {
+        return new Response(JSON.stringify({ ok: true, sent: false, reason: decision.reason, live }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const result = await broadcastRelease(sb);
+      if (!result) {
+        return new Response(JSON.stringify({ ok: false, sent: false, reason: "audience_failed" }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const chatId = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+      if (chatId === null) {
+        console.warn("[release_news] ZAD_ADMIN_CHAT_ID not set — not sent");
+        return new Response(JSON.stringify({ ok: true, sent: true, result, delivered: false, reason: "no admin chat" }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (await resolveUserId(sb, chatId)) {
+        console.error("[release_news] ZAD_ADMIN_CHAT_ID is a customer chat — refused");
+        return new Response(JSON.stringify({ ok: false, sent: true, result, delivered: false, reason: "admin chat is a customer chat" }), {
+          status: 409,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      await sendTelegramMessage(chatId, releaseDone(result));
+      return new Response(JSON.stringify({ ok: true, sent: true, result, delivered: true }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (e) {
+      console.error("release_news failed:", e);
       return new Response(JSON.stringify({ ok: false, error: String(e) }), { status: 500 });
     }
   }
