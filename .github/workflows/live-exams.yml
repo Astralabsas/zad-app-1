@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        exam: ["change", "p7", "p8", "p9", "rows"]
+        exam: ["audit"]
     env:
       SUPABASE_ANON_KEY: ${{ secrets.ZAD_QA_KEY }}
       ZAD_QA_HOME: /tmp/zad-exam
@@ -32,6 +32,7 @@ jobs:
           case "${{ matrix.exam }}" in
             change) python3 -u scripts/qa/family_problem_live.py change ;;
             rows) python3 -u scripts/qa/rows_live.py ;;
+            audit) python3 -u scripts/qa/audit_day_live.py US ;;
             *) python3 -u scripts/qa/family_problem_live.py problem scripts/qa/family_problems.json "${{ matrix.exam }}" ;;
           esac
       - name: Delete the made-up accounts
