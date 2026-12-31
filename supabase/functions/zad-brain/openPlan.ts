@@ -34,13 +34,13 @@ const A_DAY = /(?:^| )ل?(?:بكره|بكرا|باجر|النهارده|اليو
 const MONEY = /(?:^| )و?(?:كام|كم|(?:ال)?فلوس|(?:ال)?بيزات|معايا|معاي|معانا|معنا)(?= |$)/;
 /** Every word must be one of these: «فاضل إيه من المرتب» and «عندنا إيه ناكله» ask about something else. */
 const PLAN_WORD = new RegExp(
-  `^[وف]?(?:${WHAT}|هي|هو|اللي|لسه|خلص|خلصت|خلصنا|اتعمل|فاضل|فاضلنا|فاضلي|باقي|بقي|(?:ال)?خطه|خطتنا|(?:ال)?جديده|بتاعه|بتاعت|من|في|ل|ل?(?:بكره|بكرا|باجر|النهارده|اليوم)|لليوم|للنهارده|بعد|دلوقتي|الحين|الحينه|` +
-    `ورانا|عندنا|علينا|عليا|عليه|نعمله|يتعمل|وصلنا|وصلت|لفين|فين|لايه|وين|مين|منو|كام|كم|(?:ال)?فلوس|(?:ال)?بيزات|كاش|معايا|معاي|معانا|معنا|طب|طيب|زين|تمام|زاد|يا|قولي|قوليلي|طمني|طمنيني|كده|كل|شي|حاجه|تاني|` +
+  `^[وف]?(?:${WHAT}|هي|هو|اللي|لسه|للحين|خلص|خلصت|خلصنا|اتعمل|فاضل|فاضلنا|فاضلي|باقي|بقي|الباقي|المتبقي|(?:ال)?خطه|خطتنا|(?:ال)?جديده|بتاعه|بتاعت|من|في|ل|ل?(?:بكره|بكرا|باجر|النهارده|اليوم)|لليوم|للنهارده|بعد|دلوقتي|الحين|الحينه|` +
+    `ورانا|عندنا|عندكم|علينا|عليا|عليه|نعمله|يتعمل|وصلنا|وصلت|لفين|فين|لايه|وين|مين|منو|كام|كم|(?:ال)?فلوس|(?:ال)?بيزات|كاش|معايا|معاي|معانا|معنا|ويانا|لنا|لينا|صرفنا|اتصرف|انصرف|دفعنا|طب|طيب|زين|تمام|بس|زاد|يا|قولي|قوليلي|طمني|طمنيني|عطني|عطنا|اعطني|اعطنا|اديني|ادينا|لخص|لخصلي|لخصيلي|(?:ال)?زبده|(?:ال)?خلاصه|الاخر|بالضبط|كده|كل|شي|حاجه|تاني|` +
     `قبل|(?:ال)?(?:ساعه|صبح|ضهر|ظهر|عصر|مغرب|عشا)|ونص|(?:ال)?\\d+|جنيه|ريال|درهم|دينار)$`,
 );
 export function planQuestion(said: string): PlanAsk | null {
   const p = plain(said);
-  if (p.length > 90 || !p.split(" ").every((w) => PLAN_WORD.test(w))) return null;
+  if (p.length > 160 || !p.split(" ").every((w) => PLAN_WORD.test(w))) return null;
   const plan = PLAN.test(p) || (AHEAD.test(p) && (A_DAY.test(p) || /ورانا/.test(p)));
   if (!plan && !STANDS.test(p)) return null;
   const day = /بعد (?:بكره|بكرا)/.test(p) ? 2 : /بكره|بكرا|باجر|غدا/.test(p) ? 1 : /النهارده|اليوم/.test(p) ? 0 : null;
@@ -48,7 +48,7 @@ export function planQuestion(said: string): PlanAsk | null {
 }
 /** «وش صار على الثياب والمكيف وكم باقي من ال١٨٠٠؟»: where it stands, by the name of what was asked at home. */
 const HAPPENED = new RegExp(`(?:^| )[وف]?${WHAT} (?:اللي )?(?:صار|حصل|تم)(?= |$)`);
-export const mayAskAbout = (said: string): boolean => said.length <= 120 && (HAPPENED.test(plain(said)) || STANDS.test(plain(said)));
+export const mayAskAbout = (said: string): boolean => said.length <= 160 && (HAPPENED.test(plain(said)) || STANDS.test(plain(said)));
 export function planQuestionAbout(said: string, asks: readonly AskRow[]): PlanAsk | null {
   if (!mayAskAbout(said)) return null;
   const p = plain(said), extra = p.split(" ").filter((w) => !PLAN_WORD.test(w) && !/^(?:صار|حصل|تم|علي|مع|عن|ب?موضوع)$/.test(w));
@@ -63,7 +63,7 @@ export interface OpenPlan { now: string[]; done: string[]; set: string[]; left: 
   /** One offer: somebody already going out could bring what nobody has. */
   trip?: string;
 }
-interface Appt { title: string; starts_at: string; status: string; for_person: string | null }
+interface Appt { title: string; starts_at: string; status: string; for_person: string | null; place_label?: string | null }
 interface Errand { from_user_id: string; to_user_id: string; status: string; done_at: string | null; payload: { message?: string; plan_key?: string } | null }
 
 const q = (s: string) => `«${s.trim().replace(/[\s.؟?]+$/, "").slice(0, 90)}»`;
@@ -83,7 +83,7 @@ export async function loadPlan(
   // «إيه اللي فاضل؟» looks at today and tomorrow.
   const from = midnight(i.day ?? 0), to = midnight((i.day ?? 1) + 1);
   const [appts, shop, spends, cash, who, chores, errands, notes] = await Promise.all([
-    sb.from("zad_appointments").select("title,starts_at,status,for_person").eq("user_id", userId).neq("status", "cancelled")
+    sb.from("zad_appointments").select("title,starts_at,status,for_person,place_label").eq("user_id", userId).neq("status", "cancelled")
       .gte("starts_at", iso(from)).lt("starts_at", iso(to)).order("starts_at").limit(20),
     sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, scope.familyId)).eq("is_purchased", false)
       .order("created_at", { ascending: false }).limit(60),
@@ -108,7 +108,8 @@ export async function loadPlan(
 
   for (const a of (appts.data ?? []) as Appt[]) {
     const at = Date.parse(a.starts_at), when = new Date(at).toLocaleTimeString("ar-EG-u-nu-latn", { timeZone: tz, hour: "numeric", minute: "2-digit" });
-    const day = i.day === null && at >= midnight(1) ? " بكرة" : "", line = `${q(a.title)}${a.for_person ? ` (${a.for_person})` : ""}${day} الساعة ${when}`;
+    const place = a.place_label && !plain(a.title).includes(plain(a.place_label)) ? ` (${a.place_label})` : "";
+    const day = i.day === null && at >= midnight(1) ? " بكرة" : "", line = `${q(a.title)}${place}${a.for_person ? ` (${a.for_person})` : ""}${day} الساعة ${when}`;
     if (a.status === "done") out.done.push(line);
     // Its hour passed and nobody said how it went: asked about, never called missed.
     else if (at < nowMs) out.left.push(`${line}: عدّى ميعاده، حصل؟`);
@@ -184,7 +185,7 @@ export async function loadPlan(
     // Money nobody counted today is the reader's own pocket, and a relative's payment is not taken out of it.
     if (from > nowMs - 2 * DAY) {
       out.home = others.filter((p) => Date.parse(p.at) > from).map((p) => {
-        const at = rows.findIndex((r) => r.user_id === p.by && Number(r.amount) === p.amount && r.created_at >= p.at);
+        const at = rows.findIndex((r) => r.user_id === p.by && Number(r.amount) === p.amount && Date.parse(r.created_at) >= from);
         if (at >= 0) rows.splice(at, 1);
         return { name: p.name, amount: p.amount, sure: at >= 0 };
       });

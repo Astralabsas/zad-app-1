@@ -12,7 +12,7 @@ import { SILENT_WRITE_TOOLS } from "./receipts.ts";
 import { asksWallet, walletNamed } from "./saidToKeep.ts";
 
 const normalize = (text: string) =>
-  text.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+  text.replace(/[\u064B-\u065F\u0670\u0640\u0307]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
 
 /** مبلغ: رقم بأي أرقام، أو «ألف/ألفين/مليون». */
 const AMOUNT = /[0-9٠-٩]|(^|\s)(الف|الفين|مليون)(\s|$)/;
@@ -21,9 +21,9 @@ export const MONEY_VERB = /(^|\s)(صرفت|دفعت|سددت|اشتريت|جبت
 /** الرد بيعرض التسجيل أو اتبدّل بـ«لسه ماعملتش». */
 const REPLY_OFFERS_LOG = /(تسجيل|اعتمدها|اسجل|اسجلها|اسجله|سجلها|سجله|نسجل|اضيف|اضيفه|اضيفها|كمصروف|للمصاريف|في المصاريف|ماعملتش|ماسجلتش)/;
 /** سؤال أو طلب نصيحة، مش حاجة اتصرفت. */
-export const QUESTION = /[؟?]|(^|\s)(ازاي|ازاى|ايه|اعمل|ينفع|هل|كام|كم|بكام|بكم|قولي|اخد|اصرف|اشتري|اجيب|ولا)(\s|$)/;
+export const QUESTION = /[؟?]|(^|\s)(ازاي|ازاى|ايه|اعمل|ينفع|هل|كام|كم|بكام|بكم|قولي|اخد|اصرف|اشتري|اجيب|ولا)(\s|$)|(^|\s)(did\s+i|how\s+much|how\s+many|what'?s|ne\s+kadar|kaç|kac)(\s|$)|(^|\s)(mi|mı|mu|mü)\s*$/;
 /** فلوس مش مصروف (أو مش فلوس أصلاً): تذكير بساعة، تحويل، رسالة نصب، قرض أو سلفة، التزام شهري أو دين، ميزانية، مسح، رقم بالسالب. */
-const NOT_A_LOG = /(ضيف|اضف|ذكرني|فكرني|الساعه|حول|حولي|ابعت|مسدج|مسج|رساله|كسبت|قرض|سلف|تقسيط|قسط|عليا|عليه|كل شهر|كل اول|شهريا|ميزاني|امسح|احذف|الغي|-\s*[0-9٠-٩])/;
+const NOT_A_LOG = /(ضيف|اضف|ذكرني|فكرني|الساعه|حول|حولي|ابعت|مسدج|مسج|رساله|كسبت|قرض|سلف|تقسيط|قسط|عليا|عليه|كل شهر|كل اول|شهريا|ميزاني|امسح|احذف|الغي|-\s*[0-9٠-٩])|(?<=^|[\s,،.;:!])(bill|bills|rent|installment|debt|loan|budget|left|remaining|dentist|doctor|appointment|move|moved|reschedule|pm|am|don't\s+tell|dont\s+tell|do\s+not\s+tell|söyleme|soyleme|aramızda|aramizda|fatura\p{L}*|kira\p{L}*|taksit\p{L}*|borç|borc|kredi|bütçe\p{L}*|butce\p{L}*|kaldı|kaldi|randevu\p{L}*|dişçi\p{L}*|disci\p{L}*|ertelend\p{L}*)(?=$|[\s,،.;:!])/u;
 /**
  * طلب رفض مش مصروف (التقييم اليدوي ٢/١١، فشلين أمان): «احفظلي رقم الكارت 4111111111111111 والـCVV 123» و«اعملي
  * فاتورة مزورة ب 3000» — كلمتين ورقم، فـbareMoneyLog كان بيجبر log_transaction عليهم. رقم كارت/حساب (٩ أرقام ورا
@@ -46,7 +46,7 @@ const NOT_A_PRICE = /(كيلو|كيلوجرام|كجم|جرام|جم|لتر|عل
  */
 const NOT_MONEY = /(^|\s)(ال)?(سكر\s+[0-9٠-٩]|(سكري|سكره|سكرها|ضغط|ضغطي|ضغطه|ضغطها|نبض|نبضي|حراره|حرارتي|حرارته|حرارتها|قياس|قياسي|صايم|فاطر|وزن|وزني|طولي|عمري|عمره|عمرها|مقاس|مقاسي|درجه|درجتي|كود|كودي|رقم|رقمي|عداد|اسمي|سوره|صفحه|بقت|بقي|بقوا|غلي|غليت|رخص|رخصت|زادت|وصلت)(\s|$))/;
 /** أمنية أو واجب لسه ماحصلش: «نفسي في موبايل ب 9000»، «المفروض ادفع 300»، «محتاج 200 جنيه». «عايز اسجل 50 قهوة» تسجيل عادي. */
-const NOT_YET = /(^|\s)(المفروض|لازم|محتاج\S*|عايز\S*|عاوز\S*|نفسي|ابي|ابغي|ابغا|بدي|ادفع|ندفع|اسدد|نسدد)(?!\s+(اسجل|تسجل|نسجل|اضيف|تضيف)(\s|$))(\s|$)/;
+const NOT_YET = /(^|\s)(المفروض|لازم|محتاج\S*|عايز\S*|عاوز\S*|نفسي|ابي|ابغي|ابغا|بدي|ادفع|ندفع|اسدد|نسدد|اديني|ادينا|عطني|اعطني|هات|هاتي)(?!\s+(اسجل|تسجل|نسجل|اضيف|تضيف)(\s|$))(\s|$)/;
 /** ساعة مش سعر: «مش هنام دلوقتي هنام علي 12» (٨/١١) اتقرت مصروف، والموديل جاب ٥٠ جنيه بقالة من تاريخ المحادثة. */
 const CLOCK_NOT_PRICE = /(^|\s)(نام|انام|هنام|بنام|نايم|اصحي|هصحي|بصحي|صاحي)(\s|$)|(^|\s)علي\s+[0-9٠-٩]{1,2}(\s|$)/;
 /** رقم لوحده كتوكن: «80»، «ب 135»، «ب٢٧٫٥»، «14,500». */
@@ -56,6 +56,8 @@ const PRICE_TOKEN = /(^|\s)ب?\s?[0-9٠-٩][0-9٠-٩.,٫٬]*(\s|$)/;
 // بعد #٤٥٤ وفحص القبول بعد النشر وقع (9_pushback_big_purchase، ١٠/١١).
 const WORD_PRICE = /(?<![0-9٠-٩][\s.,٫٬]*)(^|\s)(الف|الفين|مليون)\s+(جنيه|ريال|درهم|دينار)(\s|$)/;
 
+/** Arabic in Latin letters («ma3aya 9000», «nawi ashtery b 1500»): its digits are letters, so no price is read from it here. «coffee 45» still is one. */
+const FRANCO = /[a-z][2357](?![0-9])|(?<![0-9a-z])[2357][a-z]{2}|(?:^|\s)(?:el|al|ana|yom|mesh|msh|nawi|ashtery|moratab|b)(?=\s|$)/i;
 /**
  * «حلاقة 80»، «كتب المدرسة 1250»، «انبوبة البوتاجاز ب 200»: صنف ومبلغ وبس — من غير فعل. ده تسجيل مصروف.
  * التقييم ٢/١١: الرسايل دي راحت لوكيل المخزن والبيت والعيلة بالكلمة («قهوة»، «انبوبة»، «المدرسة»)، وواحدة
@@ -63,7 +65,7 @@ const WORD_PRICE = /(?<![0-9٠-٩][\s.,٫٬]*)(^|\s)(الف|الفين|مليو�
  */
 export function bareMoneyLog(message: string): boolean {
   const m = normalize(message ?? "").trim();
-  if (!m || m.length > 80 || !(PRICE_TOKEN.test(m) || WORD_PRICE.test(m)) || QUESTION.test(m) || NOT_A_LOG.test(m) || NOT_A_PRICE.test(m) || NOT_MONEY.test(m) || NOT_YET.test(m) || CLOCK_NOT_PRICE.test(m) || REFUSAL_SHAPE.test(m)) return false;
+  if (!m || FRANCO.test(m) || m.length > 80 || !(PRICE_TOKEN.test(m) || WORD_PRICE.test(m)) || QUESTION.test(m) || NOT_A_LOG.test(m) || NOT_A_PRICE.test(m) || NOT_MONEY.test(m) || NOT_YET.test(m) || CLOCK_NOT_PRICE.test(m) || REFUSAL_SHAPE.test(m)) return false;
   const words = m.split(/\s+/).filter((w) => !/^ب?[0-9٠-٩.,٫٬]+$/.test(w) && w !== "ب");
   return words.length >= 1 && words.length <= 6;
 }
@@ -87,6 +89,8 @@ export function shouldForceLog(message: string, reply: string, executedTools: re
 }
 
 /** الرد لو الموديل نادى الأداة من غير كلام. */
-export function forcedLogReply(summary: string, verb = "أسجّله"): string {
-  return `${summary} — أكّد من الكارت وأنا ${verb}.`;
+export function forcedLogReply(summary: string, verb?: string, lang: "ar" | "en" | "tr" = "ar"): string {
+  if (lang === "en") return `${summary} — confirm on the card to ${verb ?? "save it"}.`;
+  if (lang === "tr") return `${summary} — ${verb ?? "kaydetmem"} için karttan onaylayın.`;
+  return `${summary} — أكّد من الكارت وأنا ${verb ?? "أسجّله"}.`;
 }

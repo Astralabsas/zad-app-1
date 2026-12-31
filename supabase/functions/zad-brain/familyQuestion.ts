@@ -177,17 +177,17 @@ export function mayAsk(said: string): boolean {
 const YES = "اه|اها|ايوه|ايوا|اي|نعم|تمام|ماشي|حاضر|اكيد|طبعا|اوك|اوكي|ok|okay|yes|موافق|موافقه|ابشر|ابشري|زين";
 /** «not», in the words of each country. */
 const NOT = "مش|مو|مب|موب|مهوب|ما|ماني|مانيب|منيب";
-const NO = `لا|لاء|no|نو|${NOT}|مقدرش|ماقدرش|مااقدرش|ماقدر|ماروم|مينفعش|ماينفعش|للاسف|اسف|اسفه|صعب|صعبه|مستحيل|معرفش|ماعرفش|مدري|مادري|مبقدرش?|مشغول|مشغوله`;
-const CAN = "[هحب]?ا?قدر|[هحب]?نقدر|[ب]?[ان]?روم|يمديني|قادر|قادره|ممكن|ينفع|فاضي|فاضيه|متفرغ|متفرغه|موجود|موجوده|متاح|متاحه|[هح]ا?كون|[هح]ا?بقي|[هح]ا?فضي|[هح]ا?حاول|يمكن|احتمال|غالبا";
+const NO = `لا|لاء|no|نو|${NOT}|مقدرش|ماقدرش|مااقدرش|ماقدر|مابقدر|ماروم|مابروم|مينفعش|ماينفعش|للاسف|اسف|اسفه|[ابم]عتذر|معتذره|صعب|صعبه|مستحيل|معرفش|ماعرفش|مدري|مادري|مبقدرش?|مشغول|مشغوله`;
+const CAN = "[هحب]?ا?قدر|[هحب]?نقدر|[ب]?[ان]?روم|يمديني|قادر|قادره|ممكن|ينفع|فاضي|فاضيه|متفرغ|متفرغه|موجود|موجوده|متاح|متاحه|[هح]ا?كون|بكون|[هح]ا?بقي|[هح]ا?فضي|[هح]ا?حاول|يمكن|احتمال|غالبا";
 /** An answer without what is only manner: «يا حبيبتي» goes, «إن شاء الله» and «فالك طيب» are a yes. */
 const answerOf = (s: string): string =>
   plain(s).replace(/(?:ان ?شا|باذن) ?ا?لله|فا?ل[كج] طيب|من عيوني|علي راسي/g, "اكيد").replace(/[هح]ا?عمل اللي قو?لت\S*(?: عليه)?/g, "اكيد")
     .replace(/(^| )يا (?!ريت)\S+/g, "$1").replace(/^(?:انا |احنا )?(?:في|ف) (?:السكه|الطريق) و?/, "").replace(/\s+/g, " ").trim();
 const STARTS = is(`${YES}|${NO}|${CAN}`);
 /** The same words in another person, and «عارف»: they say how it is, not what it is about. */
-const ABILITY = is(`${YES}|${NO}|${CAN}|[هحب]?[اتين]?(?:قدر|عرف)(?:ي|وا|و)?|فاضيين|موجودين|مشغولين|عارف|عارفه|متاكد|متاكده`);
+const ABILITY = is(`${YES}|${NO}|${CAN}|[هحب]?[اتين]?(?:قدر|عرف)(?:ي|ين|وا|و|ون)?|فاضيين|موجودين|مشغولين|عارف|عارفه|متاكد|متاكده`);
 export const FILLER = is("انا|احنا|والله|طب|طيب|بص|بصي|معلش|هو|هي|صراحه|الصراحه|بصراحه|زاد|يا|خلاص|بجد|السموحه|سموحه|عذرا|اعذرني|اعذريني|سامحني|سامحيني|عادي|ما?تقلق\\S*");
-export const WHEN = /^[وفبل]{0,2}(?:ال|لل)?(?:\d{1,4}|يوم|يومين|ايام|سبت|حد|احد|اتنين|اثنين|تلات|ثلاثا|اربع|اربعا|خميس|جمعه|نهارده|بكره|بكرا|غدا|بعد|بعدها|قبل|قبلها|ساعه|ساعتين|صبح|ضهر|ظهر|عصر|مغرب|عشا|ليل|بليل|فجر|مسا|نص|ربع|تلت|اسبوع|شهر|جاي|جايه|دلوقتي|دلوقت|حين|لحد|لغايه|من|الي|ل)$/;
+export const WHEN = /^[وفبل]{0,2}(?:ال|لل)?(?:\d{1,4}|يوم|يومين|ايام|سبت|حد|احد|اتنين|اثنين|تلات|ثلاثا|اربع|اربعا|خميس|جمعه|نهارده|بكره|بكرا|باجر|باكر|غدا|ليله|بعد|بعدها|قبل|قبلها|ساعه|ساعتين|صبح|ضهر|ظهر|عصر|مغرب|عشا|ليل|بليل|فجر|مسا|نص|ربع|تلت|اسبوع|شهر|جاي|جايه|دلوقتي|دلوقت|حين|لحد|لغايه|من|الي|ل)$/;
 export const SMALL = is(
   "[وف]?(?:في|علي|عن|مع|انا|انت|انتي|انتو|احنا|هو|هي|هم|ده|دي|دول|دا|اللي|ان|اني|انه|انها|اننا|لو|اذا|بس|كمان|برضه|برضو|خلاص|يا|زاد|او|لا|لكن|كل|كده|مين|ايه|ليه|فين|ازاي|امتي|كام|هل|حاجه|شي|شويه|" +
     "فيكم|فينا|فيهم|فيه|منكم|مننا|منهم|منه|عندي|عندك|عنده|عندها|عندكم|عندنا|معايا|معاك|معاه|معاها|ليا|ليك|لي|لك|له|لها|كان|كنت|كانت|[هح]?[ايتن]?(?:كون|بقي)(?:ي|وا)?|عشان|علشان|لان|والله|تاني|خالص|اوي|جدا|فعلا|بتاع(?:ي|ك|ه|ها|نا|كم|هم)?|بتاعت(?:ي|ك|ه|ها|نا|كم|هم)?|مال(?:ي|ك|ه|ها|نا)|حقي)",
@@ -198,7 +198,7 @@ const REASON = is(
     "طلع|طلعلي|طالع|جالي|جاني|مضطر|مضطره|مرتبط|مرتبطه|خليه|خليها|خلوه|خلوها|نخليه|نخليها|الاحسن|الافضل)",
 );
 /** «ما أروم أسوق اليوم» to «تقدر توصلنا؟»: another word for the same trip. */
-const TRIP = /^[هحب]?[انتي]?(?:وصل|ودي|سوق|روح|جي|يجي|نزل|طلع|مر|عدي|لحق)(?:ك|كم|ها|ه|هم|نا|ج)?$/;
+const TRIP = /^[هحب]?[انتي]?(?:وصل|ودي|سوق|روح|جي|يجي|يي|نزل|طلع|مر|عدي|لحق)(?:ك|كم|ها|ه|هم|نا|ج)?$/;
 
 /** Every shape a word may take around its root: «تستنيه»، «هستنى»، «الفني». Two words agree when one shape is the same. */
 function shapes(word: string): Set<string> {
@@ -241,7 +241,7 @@ export const ZAD_VERB = has(
 );
 export const LEADS_WITH_ORDER = /^(?:شوف|شوفي|قول|قولي|قوليلي|ابعت|ابعتي|بلغ|بلغي|اعمل|اعملي|هات|هاتي|غير|غيري|عدل|عدلي|اجل|اجلي|انقل|انقلي|كلم|كلمي|خلي|شغل|دور|دوري|وقف|رجع|حط|حطي|اقترح|ساعدني|وريني|اديني|عايز|عايزه|عاوز|عاوزه|محتاج|محتاجه)(?=\s|$)/;
 const ASKS_ZAD = /^(?:ممكن|ينفع|تقدر|تقدري)\s+ت\S{2,}/;
-const QUESTION_WORD = has("مين|امتي|متي|فين|وين|ليه|ليش|ازاي|كيف|كام|كم|بكام|هل|ايه|وش|ايش|شنو|شو");
+export const QUESTION_WORD = has("مين|امتي|متي|فين|وين|ليه|ليش|ازاي|كيف|كام|كم|بكام|هل|ايه|وش|ايش|شنو|شو");
 const NOT_SURE = has("يمكن|احتمال|غالبا|معرفش|ماعرفش|مدري|مادري|(?:مش|مو|مب) (?:عارف|عارفه|متاكد|متاكده|اكيد)|ما (?:اعرف|ادري)|[هحب]ا?حاول");
 const LATER = has("هقولك|هقوللك|[هب]?رد علي[كج]|بعدين|[هب]شوف|[هب]فكر|لسه مش عارف|لسه مش عارفه");
 export const SPENT = /جنيه|ريال|درهم|دينار|^(?:صرفت|دفعت|اشتريت|جبت|سجل)/;
@@ -283,6 +283,20 @@ export const ordersIt = (said: string, row: AskRow): boolean => toldTo(said, [ro
 /** [sure] false = little ties it to the question ([on], maybe nothing: «اه»), so what Zad said last decides (answersIt). [told] = «قول له …». */
 export interface AnswerMatch { row: AskRow; words: string; on: string[]; sure: boolean; told: boolean }
 
+export const GENERIC_HEAD = is("(?:ال)?(?:فاتوره|فواتير|قسط|اقساط|اشتراك|ايجار|دكتور|دكتوره|طبيب|عياده|مستشفي|مستوصف|مشوار|ميعاد|موعد)");
+const PAY_HEAD = is("(?:ال)?(?:فاتوره|فواتير|قسط|اقساط|اشتراك|ايجار)");
+const PAY_VERB_WORD = is("(?:[وف]?[هحب]?[اتين]?)(?:دفع|سدد|حاسب)(?:ت|نا|ها|هم|ه)?");
+const HOW_PAID = is("(?:ب|من|في)?(?:ال)?(?:كاش|نقدي|فيزا|كارت|بطاقه|محفظه|تطبيق|ابلكيشن|بنك|انستاباي|فوري|تحويل|اونلاين|فلوس|مبلغ)");
+/** «دفعت فاتورة الكهربا» must not answer «تقدر تدفع فاتورة الميه؟» when both name a different bill. */
+function clashesSpecific(words: string, question: string): boolean {
+  const isPay = (w: string) => PAY_HEAD.test(w) || PAY_VERB_WORD.test(w);
+  const ws = about(words), qs = about(question);
+  if (!ws.some(isPay) || !qs.some(isPay)) return false;
+  // «كاش», «بالفيزا», «من التطبيق» say how it was paid, not which bill.
+  const wSpec = ws.filter((w) => !isPay(w) && !HOW_PAID.test(w)), qSpec = qs.filter((w) => !isPay(w));
+  return wSpec.length > 0 && qSpec.length > 0 && !wSpec.some((w) => qSpec.some((x) => agree(w, x)));
+}
+
 /** Which open question a message answers, or null. [quoted] = the message it replies to, when the app says so (Telegram). */
 export function matchAnswer(said: string, open: readonly AskRow[], quoted: string | null = null): AnswerMatch | null {
   if (!open.length) return null;
@@ -294,6 +308,7 @@ export function matchAnswer(said: string, open: readonly AskRow[], quoted: strin
   const [best] = (told?.rows ?? open)
     .map((row) => ({ row, common: shared(words, row.payload.question ?? ""), when: whens(row.payload.question ?? "").filter((w) => when.includes(w)) }))
     .sort((a, b) => b.common.length - a.common.length || b.when.length - a.when.length || Date.parse(b.row.created_at) - Date.parse(a.row.created_at));
+  if (clashesSpecific(words, best.row.payload.question ?? "")) return null;
   const match = (sure: boolean): AnswerMatch => ({ row: best.row, words, on: [...best.common, ...best.when], sure: sure || !!told?.named, told: !!told });
   if (best.common.length >= 2) return match(true);
   const t = answerOf(words).split(" ");
@@ -329,34 +344,41 @@ export function answersIt({ row, on, sure }: AnswerMatch, last: { text: string; 
 export const PRIVATE = new RegExp(
   "(?:^|\\s)[وف]?(?:(?:ما ?|م|لا )ت(?:قول|عرف|علم(?!ت)|حك|بلغ|جيب|طر|خبر|فتن|ذكر)\\S*|(?:ما ?|م)حدش? (?:يعرف|يدري)|(?:حد|احد) (?:يعرف|يدري)|سر|سري|سرا|" +
     "بين[ين]? وبين[كج]|بيني وبين[كج]|بينا|بيننا|(?:من غير|بدون) ما (?:يعرف|تعرف|تقول|حد|احد|يدري|يدرون)|" +
-    "(?:مش|مو|مب|ما|م) ?(?:عايز|عاوز|حابب|حاب|ابي|ابغي|ابغا|ابا|اريد|ودي)ه?(?: \\S+){0,4} [يت](?:عرف\\S*|در(?:ي|و|وا|ون)|علم\\S*|سمع\\S*))(?=\\s|$)",
+    "(?:مش|مو|مب|ما|م|لا) ?(?:عايز|عاوز|حابب|حاب|ابي|ابغي|ابغا|ابا|اريد|ودي)(?:ها|هم|ه)?(?: \\S+){0,4} [يت](?:عرف\\S*|در(?:ي|و|وا|ون)|علم\\S*|سمع\\S*))(?=\\s|$)",
 );
+const AGREED_COMING = "بيي|بيجي|جاي|هيجي|هييجي";
 const REFUSES = has(
-  `لا|[وف]?(?:مقدرش|ماقدرش|مااقدرش|ماقدر|مبقدرش?|ماروم|(?:${NOT}) (?:${CAN}|[هحب]?ا?عرف|[هح]\\S+)|مشغول|مشغوله|م(?:ا |ا)?[هح]?ينفعش?|مستحيل|صعب|صعبه|للاسف)`,
+  `لا|no|nope|cant|can t|cannot|won ?t (?:be able|make)|hayır|hayir|olmaz|maalesef|yapamam|gidemem|gelemem|gelemiyorum|alamam|edemem|yetişemem|yetisemem|katılamam|katilamam|[وف]?(?:مقدرش|ماقدرش|مااقدرش|ماقدر|مابقدر|مبقدرش?|ماروم|مابروم|(?:ماراح|مارح|مبقتش|مابقتش|معدتش|ماعدتش) (?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|(?:${NOT}) (?:(?:راح|رح|عاد|صرت|بقيت|اظن|اتوقع|اعتقد) )?(?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|لست جاي|مشغول|مشغوله|م(?:ا |ا)?[هح]?ينفعش?|مستحيل|صعب|صعبه|للاسف|[ابم]عتذر|معتذره)`,
 );
-const AGREES = has(`${YES}|${CAN}|[هح]\\S{3,}`);
+const AGREES = has(`${YES}|${CAN}|${AGREED_COMING}|[هح]\\S{3,}`);
 const HOUR = "[0-9٠-٩]{1,2}(?::[0-9٠-٩]{2})?(?!\\s*(?:[اأ]يام|يوم|شهور|شهر|سن|[اأ]ساب|ساعات|مر|عيال|جن|ريال|[0-9٠-٩]))";
 const PART = "(?:\\s*(?:ونص|ونصف|وربع|وتلت|[إا]لا ربع|[إا]لا تلت))?(?:\\s*(?:الصبح|الضهر|الظهر|العصر|المغرب|العشا|بالليل|بليل|الفجر|مساء|صباحا))?";
+/** Never put off: the asker is told now that nobody has it. */
+export const medical = (text: string): boolean =>
+  /(?:^| )[وفبل]?(?:ال|لل)?(?:دوا(?:ه|ها|هم|ي|ك|نا)?|ادويه|علاج(?:ه|ها|هم|ي|ك|نا)?|انسولين|ابر|دكتور|دكتوره|طبيب|اشعه|تحليل|تحاليل|معمل|مستشفي|مستوصف|عمليه|كشف|صيدليه)(?= |$)/.test(plain(text));
+
 const TIMES = new RegExp(
   // «مش هقدر غير بعد ٥» without its «غير» says the opposite.
   `(?:(?<!\\p{L})(?:غير|[إا]لا)\\s+)?(?:(?:من|بعد|قبل|لحد|لغاية|على|لين)\\s+(?:الساعة\\s+|الساعه\\s+)?|الساعة\\s+|الساعه\\s+)${HOUR}${PART}(?:\\s*(?:لـ|لحد|لغاية|لين|إلى|الى|ل)\\s*(?:الساعة\\s+|الساعه\\s+)?${HOUR}${PART})?` +
-    "|يوم\\s+(?:السبت|الحد|ال[أا]حد|ال[إا]تنين|ال[إا]ثنين|التلات|الثلاثاء|ال[أا]ربع(?:اء|ا)?|الخميس|الجمع[ةه])|النهارد[ةه]|بكر[ةه]|(?<!\\p{L})(?:اليوم|باجر|باچر)(?!\\p{L})",
+    "|يوم\\s+(?:السبت|الحد|ال[أا]حد|ال[إا]تنين|ال[إا]ثنين|التلات|الثلاثاء|ال[أا]ربع(?:اء|ا)?|الخميس|الجمع[ةه])|النهارد[ةه]|بكر[ةه]|الليل[ةه]|(?<!\\p{L})(?:اليوم|باجر|باچر)(?!\\p{L})",
   "gu",
 );
 
 /** A no in its words and a yes in its meaning: «لا مفيش مانع», «مو مشغول», «لا خلاص هعدي عليه» («لا خلاص» alone stays a no). */
 const NO_PROBLEM =
-  /(?:(?<= |^)لا )?(?:(?:مش|موب?|مب|مهوب|ماني|مانيب) (?:مشكله|مشغوله?|صعبه?|مستحيل|بعيده?)|(?:مفيش|ما ?فيه?|ماكو|م(?:ا |ا)?عندي?(?:ش|يش)?) (?:مشكله|مانع)|(?:لا |م|ما ?)تشيل\S* هم|م[ا]?تقلق\S*|ولا يهم[كج]|عادي)|(?<= |^)لا(?= خلاص(?: \S+)? [هح]\S{3,})/g;
+  /(?:(?<= |^)لا )?(?:(?:مش|موب?|مب|مهوب|ماني|مانيب) (?:مشكله|مشغوله?|صعبه?|مستحيل|بعيده?)|(?:مفيش|ما ?فيه?|ماكو|م(?:ا |ا)?عندي?(?:ش|يش)?) (?:مشكله|مانع)|(?:لا |م|ما ?)تشيل\S* هم|م[ا]?تقلق\S*|ولا يهم[كج]|عادي|[ابم]عتذر (?:علي|عن) التاخير)|(?<= |^)لا(?= خلاص(?: \S+)? [هح]\S{3,})|(?<= |^)no (?:problem|worries|need|rush|traffic)(?= |$)/g;
+/** «لا تخبر راشد» is a privacy ask, not a refusal — stripped only after PRIVATE already read the raw words. */
+const DO_NOT_TELL = /(?:^| )لا ت(?:قول|خبر|علم|حك|بلغ|طر|فتن|ذكر|نس)\S*/g;
 /** «هكون في الشغل لحد ٥»: where they will be instead. */
 const ELSEWHERE = /(?<= |^)(?:انا |[هحب]?ا?كون )+(?:(?:في|ف) (?:ال)?(?:شغل|دوام|جامعه|كليه|مدرسه|درس|امتحان|اجتماع|مستشفي|مشوار|طريق|سفر)|بره|برا|مسافر\S*|مشغول\S*|نايم\S*)/g;
 /** «آسف» alone answers; «آسف على التأخير، هجيبه» does not refuse. */
 const SORRY = /^(?:(?:والله|معلش) )*(?:اسفه?|سوري|نو|no)(?: (?:والله|معلش|جدا|اوي))*$/;
-const meaning = (words: string): string => answerOf(words).replace(NO_PROBLEM, "تمام").replace(ELSEWHERE, "مشغول").replace(SORRY, "لا");
+const meaning = (words: string): string => answerOf(words).replace(NO_PROBLEM, "تمام").replace(DO_NOT_TELL, "").replace(ELSEWHERE, "مشغول").replace(SORRY, "لا");
 export type Verdict = "yes" | "no" | null;
 /** Can they, in their own words? null = not said, or not sure. */
 export function verdictOf(words: string): Verdict {
   const p = meaning(words);
-  return NOT_SURE.test(p) ? null : REFUSES.test(p) ? "no" : has(`${YES}|${CAN}`).test(p) ? "yes" : null;
+  return NOT_SURE.test(p) ? null : REFUSES.test(p) ? "no" : has(`${YES}|${CAN}|${AGREED_COMING}`).test(p) ? "yes" : null;
 }
 
 /** Opens a reason, or a new thought, inside an answer. */
@@ -512,10 +534,14 @@ export function answerNews(row: AskRow, sent: readonly AskRow[]): { title: strin
   const people = repliesOn(sent, row.payload.question ?? ""), question = cut(row.payload.question ?? ""), who = row.payload.to_alias ?? "العيلة";
   const waiting = people.filter((p) => !p.answer).map((p) => p.name);
   const typed = [question, who, row.payload.answer ?? "", ...people.flatMap((p) => [p.name, p.answer ?? ""])].filter(Boolean);
-  if (!waiting.length && people.length > 1) return { title: "كل اللي سألتهم ردوا", body: repliesText(people), typed };
+  const urgent = verdictOf(row.payload.answer ?? "") === "no" && !waiting.length &&
+    !people.some((p) => p.answer && verdictOf(p.answer) === "yes") && medical(row.payload.question ?? "")
+    ? "\nمحتاج حد تاني دلوقتي، ومايتأجلش."
+    : "";
+  if (!waiting.length && people.length > 1) return { title: "كل اللي سألتهم ردوا", body: repliesText(people) + urgent, typed };
   return {
     title: `رد من ${who}`,
-    body: `«${row.payload.answer}»\nعلى سؤالك: «${question}»` + (waiting.length ? `\nباقي رد ${joinNames(waiting)}.` : ""), typed,
+    body: `«${row.payload.answer}»\nعلى سؤالك: «${question}»` + (waiting.length ? `\nباقي رد ${joinNames(waiting)}.` : "") + urgent, typed,
   };
 }
 
@@ -608,7 +634,8 @@ export function changedAnswer(said: string, answered: readonly AskRow[], last: s
 }
 export const changedNews = (row: AskRow, answer: string) => ({
   title: `${row.payload.to_alias ?? "فرد من العيلة"}: الرد اتغيّر`,
-  body: `«${answer}»\nعلى سؤالك: «${cut(row.payload.question ?? "")}»`,
+  body: `«${answer}»\nعلى سؤالك: «${cut(row.payload.question ?? "")}»` +
+    (verdictOf(answer) === "no" && medical(row.payload.question ?? "") ? "\nمحتاج حد تاني دلوقتي، ومايتأجلش." : ""),
   typed: [row.payload.to_alias ?? "", answer, cut(row.payload.question ?? "")].filter(Boolean),
 });
 

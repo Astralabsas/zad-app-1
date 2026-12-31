@@ -88,13 +88,13 @@ const SPENT_PREFIX = /^(?:صرفت|دفعت|سددت|اشتريت|شريت|جب�
 const INCOME_VERB = /^(?:قبضت|دخلي|(?:استلمت|جالي|نزلي)(?=.*(?:مرتب|راتب|مكاف|حافز|عمول)))\s+/;
 
 const ADD_VERB = /^(ضيف|أضف|add)\s+/;
-const MONEY_WORD = new RegExp(AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|مصروف|egp|sar|aed|kwd)" + AR_END);
+const MONEY_WORD = new RegExp(AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|مصروف|egp|sar|aed|kwd|tl)" + AR_END);
 /** A list, shelf or appointment the customer named: a job for the tools, so for the model. */
 const HOUSEHOLD_WORD = /(مخزن|مخزون|قايم|قائم|موعد|ميعاد|pantry|inventory|shopping|list)/;
 
 /** Matching text only: one spelling per letter. */
 export function fold(s: string): string {
-  return stripTashkeel(s).replace(/ـ/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+  return stripTashkeel(s).replace(/ـ/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/چ/g, "ج").toLowerCase();
 }
 /** Whole words, with the article and the one-letter prepositions glued to them. */
 const words = (list: string) => new RegExp(`(?:^|\\s)(?:[وبفل]?ال|لل|عال|[وبفل])?(?:${list})(?=\\s|$)`);
@@ -112,7 +112,7 @@ const RELATIVE_WORD = words(
 const FOR_SOMEONE = /(?:^|\s)ل(?!حم|حوم|بن|يمون|انشون|عبه|لشغل|لبيت|لعربيه|لمطار|لمكتب|لسوق)/;
 /** Not a finished, simple fact: negation, another day, a wish, a refund, a loss, somebody's loan or gift. */
 const NOT_SIMPLE = new RegExp(
-  "(?:^|\\s)(?:مش|ما|لا|لاء|لو|اذا|امبارح|امس|اول|بكره|بكرا|غدا|يوم|الاسبوع|الشهر|(?:ال)?شهري|كل|ادتني|اداني|اديت|اديته|خدت|اخدت|هات|عايز|عاوز|محتاج|لازم|نفسي|ممكن|" +
+  "(?:^|\\s)(?:مش|ما|لا|لاء|لو|اذا|امبارح|امس|اول|بكره|بكرا|غدا|يوم|الاسبوع|الشهر|(?:ال)?شهري|كل|ادتني|اداني|اديت|اديته|خدت|اخدت|هات|اديني|ادينا|عطني|اعطني|عايز|عاوز|محتاج|لازم|نفسي|ممكن|" +
     "خد|اخد|ادي|ادالي|ادوني|المفروض|ضاع|ضاعت|اتسرق|اتسرقت|سرقوا|سرقوني|خسرت|اتنصب|" +
     "سعر|قصدي|غلط|امسح|احذف|الغي|رجع|رجعت|رجعلي|رجعولي|رجعتلي|استرد|استرديت|استرجعت|استرجاع|خصم|باقي|فاضل|معايا|عندي|ليا|عليا|سلف|سلفت|استلفت|كسبت|وفرت|حوشت|ميزانيه|هدف|خلصت|خلص)(?=\\s|$)",
 );
@@ -144,8 +144,8 @@ const CARD_HINT = new RegExp(AR_START + "(?:بالكارت|كارت|فيزا|car
 
 /** Words that carry no meaning for the title once the amount and verb are removed. */
 const TITLE_NOISE = new RegExp(
-  AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|egp|sar|aed|kwd|على|علي|بتاع|من|في)" + AR_END,
-  "g",
+  AR_START + "(?:جنيه|جنية|ريال|درهم|دينار|egp|sar|aed|kwd|tl|على|علي|بتاع|من|في)" + AR_END,
+  "gi",
 );
 const MONEY_NOISE = new RegExp(
   AR_START + "(?:جنيها|جنيهات|ريالات|دراهم|دنانير|geneh|pounds?|for|ع|ب|بـ|فى|حق|النهارده|النهرده|دلوقتي)" + AR_END,

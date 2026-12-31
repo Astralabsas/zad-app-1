@@ -66,6 +66,27 @@ export function candidateLink(
   return search ? { kind: "store_search", url: search.url(q) } : null;
 }
 
+/** بحث أمازون باسم منتج: الصفحة موجودة دايماً، وأمازون بيرد 503 على السيرفرات، فالفحص كان بيشيل لينك شغال. */
+const amazonSearch = (raw: string): boolean => {
+  const url = URL.parse(raw);
+  return !!url && isAmazonUrl(raw) && url.pathname === "/s" && !!url.searchParams.get("k")?.trim();
+};
+
+// JavaScript's \b does not see Arabic letters.
+const ASKS_LINK = /(?:^|\s)(?:ال)?(?:لينك|لنك|رابط|link)(?=\s|$)/i;
+const LINK_FILLER =
+  /^(?:(?:ال)?(?:لينك|لنك|رابط|link)|[وب]?(?:امازون|أمازون|amazon)|عايز[هة]?|عاوز[هة]?|ابغى|أبغى|ابي|أبي|ممكن|لو|سمحت[ي]?|ها?ت(?:ي)?(?:لي)?|جيب(?:ي)?(?:لي)?|ابعت(?:ي)?(?:لي)?|ارسل(?:ي)?(?:لي)?|من|على|علي|عن|في|بتاع|مصر|السعودية|يا|زاد|please|send|me|an?|the|for|from|on)$/i;
+/** «هاتيلي لينك من أمازون لخلاط كهربا» ⇐ «خلاط كهربا»، أو null. سؤال قصير بس: الرسالة الطويلة للموديل. */
+export function amazonLinkAsked(said: string): string | null {
+  const text = said.replace(/[؟?!.,،]/g, " ").trim();
+  if (!ASKS_LINK.test(text) || !AMAZON_STORE.test(text) || /https?:/.test(text) || text.split(/\s+/).length > 12) return null;
+  const words = text.split(/\s+/).filter((w) => !LINK_FILLER.test(w));
+  // «لخلاط»: the «for» goes; «لابتوب» and «لبن» keep their own letter.
+  if (words[0]) words[0] = words[0].replace(/^لل(?=\S{3})/, "").replace(/^ل(?!اب|بن|مب|عب|حم|يف|وح|بس|وز)(?=\S{3})/, "");
+  const item = words.join(" ");
+  return item.length >= 2 ? item.slice(0, 80) : null;
+}
+
 /** 200 بعد التحويلات وإلا مفيش. فشل أو مهلة = مش مضمون. */
 export async function answers200(url: string, fetcher: typeof fetch = fetch, timeoutMs = 5000): Promise<boolean> {
   try {
@@ -101,7 +122,7 @@ export async function withDealLink<T extends { item: string; store: string; prod
     deal = { ...deal, source: { ...deal.source, url: null } };
   }
   const link = candidateLink(deal, country, deps.env);
-  if (!link || !(await answers200(link.url, deps.fetcher))) return deal;
+  if (!link || !(amazonSearch(link.url) || await answers200(link.url, deps.fetcher))) return deal;
   return { ...deal, source: { kind: link.kind, url: link.url, until: deal.source?.until ?? null } };
 }
 
@@ -156,6 +177,7 @@ export async function linksForChat(
     isKnownLink?: (url: string) => Promise<boolean>;
     country?: string | null;
     allowedShein?: Iterable<string>;
+    said?: string;
   } = {},
 ): Promise<string> {
   let text = reply.replace(MD_LINK, (_m, label: string, url: string) => `${label.trim()}: ${url}`);
@@ -166,7 +188,12 @@ export async function linksForChat(
     .filter((u) => isAmazonUrl(u));
   // الأطول الأول، عشان لينك قصير مايتشالش من جوه لينك أطول.
   for (const url of found.sort((a, b) => b.length - a.length)) {
-    if (!(await answers200(url, deps.fetcher))) text = dropLink(text, url);
+    if (!amazonSearch(url) && !(await answers200(url, deps.fetcher))) text = dropLink(text, url);
   }
-  return text.trimEnd();
+  // العميل طلب لينك أمازون بالاسم والرد من غيره: البحث باسم المنتج بدل «مقدرش أجيب لينك».
+  const item = amazonLinkAsked(deps.said ?? "");
+  const link = item && !(text.match(HTTPS_URL) ?? []).some(isAmazonUrl) ? candidateLink({ item, store: "amazon" }, String(deps.country ?? ""), deps.env) : null;
+  if (link) return `«${item}» على أمازون:\n${link.url}`;
+  // لينك اتشال من سطر لوحده مايسيبش فراغ.
+  return text.replace(/\n(?:[ \t]*\n){2,}/g, "\n\n").trimEnd();
 }

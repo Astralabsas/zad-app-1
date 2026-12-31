@@ -19,7 +19,7 @@ function fakeDb(door: (intent: Row) => Row) {
   const from = (table: string) => {
     let single = false;
     const b: any = {
-      select: () => b, eq: () => b, order: () => b, limit: () => b, gte: () => b, lte: () => b, neq: () => b, in: () => b,
+      select: () => b, eq: () => b, order: () => b, limit: () => b, gte: () => b, lte: () => b, neq: () => b, in: () => b, or: () => b,
       maybeSingle: () => ((single = true), b), single: () => ((single = true), b),
       insert: () => (directWrites.push(`${table}.insert`), b),
       update: () => (directWrites.push(`${table}.update`), b),

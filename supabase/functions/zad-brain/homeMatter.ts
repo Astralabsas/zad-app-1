@@ -17,7 +17,7 @@ import { statedCash } from "./statedCash.ts";
 const DAY = 86_400_000;
 const plain = (s: string) =>
   normalizeDigits(String(s ?? "")).replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")
-    .replace(/ة/g, "ه").toLowerCase().replace(/[^\S\n]+/g, " ").trim();
+    .replace(/ة/g, "ه").replace(/چ/g, "ج").toLowerCase().replace(/[^\S\n]+/g, " ").trim();
 
 // ── the things ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export interface Thing { key: string; name: string; fem: boolean; service: boolean; words: string }
@@ -109,8 +109,8 @@ const FORMS: readonly Form[] = [
   { state: "fixed", fem: true, words: "رجعت(?! (?:[تي]عطل|عطل|وقف|خرب|باظ|قطع))|اشتغلت" },
   { state: "fixed", fem: false, words: "رجع(?! (?:[تي]عطل|عطل|وقف|خرب|باظ|قطع))|اشتغل" },
   { state: "fixed", words: "تعدل" },
-  // «السباك خلص السخان»: finished with it.
-  { state: "fixed", words: `خلص(?<=${TECH} خلص)(?= ال)` },
+  // «السباك خلص السخان» / «فني التكييف خلص وبدل القطعة»: finished with it.
+  { state: "fixed", words: `(?<=${TECH}(?: \\S+)? )خلص` },
   { state: "fixed", fem: true, words: "جت", service: true },
   { state: "fixed", fem: false, words: "جه", service: true },
 ];
