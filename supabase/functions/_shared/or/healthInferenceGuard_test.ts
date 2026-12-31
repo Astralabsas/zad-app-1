@@ -37,6 +37,6 @@ Deno.test("guard is wired into the chat reply and both proactive push paths", ()
   const brain = Deno.readTextFileSync(new URL("../../zad-brain/index.ts", import.meta.url));
   const push = Deno.readTextFileSync(new URL("../../zad-brain/push.ts", import.meta.url));
   assert(brain.includes("guardHealthInference(reply"), "chat reply");
-  assertEquals(push.split("guardHealthInference(body)").length - 1, 2, "device + telegram");
+  assertEquals(push.split("guardHealthInference(body)").length - 1, 3, "device + telegram");
   assertEquals(push.split("guardHealthInference(title)").length - 1, 2, "device + telegram titles");
 });
