@@ -4,9 +4,9 @@ name: Promo zado anime draw
 on:
   push:
     branches: [promo/zado-anime]
-    paths: ['veo/anime/draw.txt']  # the shot ids to draw, one per line; one run at a time, few jobs, so production deploys keep their slots
+    paths: ['veo/anime/draw.txt']  # the shot ids to draw, one per line; few jobs at a time, so production deploys keep their slots
 
-concurrency: { group: promo-zado-anime-draw, cancel-in-progress: false }
+concurrency: { group: "promo-zado-anime-draw-${{ github.sha }}", cancel-in-progress: false }
 
 permissions:
   contents: read
