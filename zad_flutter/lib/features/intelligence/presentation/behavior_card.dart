@@ -11,14 +11,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/intelligence/domain/category_shown.dart';
 import 'package:zad/features/intelligence/domain/spending_series.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/world_card.dart';
+import 'package:zad/shared/worlds/world_tone.dart';
 
 String _money(double v) => NumberFormat('#,##0', 'en').format(v);
 
@@ -63,15 +65,12 @@ class BehaviorCard extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
+    final tone = ZadWorldTone.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: ZadSpacing.lg),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: ZadColors.surface,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(ZadSpacing.lg),
+      child: ZadWorldCard(
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: tone.ink),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -85,7 +84,7 @@ class BehaviorCard extends ConsumerWidget {
                         currency,
                       )
                       .trim(),
-                  style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+                  style: ZadType.bodySmall.copyWith(color: tone.inkMuted),
                 ),
                 const SizedBox(height: ZadSpacing.md),
                 SizedBox(
@@ -123,8 +122,8 @@ class BehaviorCard extends ConsumerWidget {
                                 width: 14,
                                 borderRadius: BorderRadius.circular(4),
                                 color: week[i] == peak
-                                    ? ZadColors.mustardOchre
-                                    : ZadColors.forestEmerald,
+                                    ? ZadWorldColors.achievements
+                                    : ZadWorldColors.areaMoney,
                               ),
                             ],
                           ),
@@ -155,7 +154,7 @@ class BehaviorCard extends ConsumerWidget {
                               .irPlaceTotal(_money(total), currency, count)
                               .trim(),
                           style: ZadType.bodySmall.copyWith(
-                            color: ZadColors.inkMuted,
+                            color: tone.inkMuted,
                           ),
                         ),
                       ],

@@ -43,6 +43,7 @@ import 'package:zad/features/home/presentation/season_header.dart';
 import 'package:zad/features/home/presentation/world_sister_strip.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/features/insights/presentation/insight_cards.dart';
+import 'package:zad/features/intelligence/presentation/analysis/analysis_preview.dart';
 import 'package:zad/features/intelligence/presentation/home_reports_row.dart';
 import 'package:zad/features/intelligence/presentation/intelligence_screen.dart';
 import 'package:zad/features/inventory/presentation/pantry_view.dart';
@@ -277,6 +278,7 @@ void wireSlots() {
   ZadSlots.errandInboxBlock = () => const ErrandInboxBlock();
   ZadSlots.homeInsightsSection = ({onOpenCamera}) =>
       HomeInsightsSection(onOpenCamera: onOpenCamera);
+  ZadSlots.analysisPreviewCard = () => const AnalysisPreviewCard();
   ZadSlots.homeReportsRow =
       ({
         required spent,

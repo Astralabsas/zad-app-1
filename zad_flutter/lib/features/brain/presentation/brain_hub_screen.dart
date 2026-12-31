@@ -1,7 +1,7 @@
 /// عقل زاد: ONE dark world. The painted night scene with the companion on
 /// top, the living map of what Zad knows under it (drag it, pick an area with
-/// the chips), then calm cards into the staff's notes, memory, the network,
-/// the full-screen map, the action log (undo) and the brain's health.
+/// the chips), then the month's analysis, how Zad is doing and what it learned,
+/// and three groups of doors: the home, what Zad knows, what Zad does.
 ///
 /// The map used to be its own screen and the hub a list of six cards; they
 /// are one page now. The full-screen map stays one tap away.
@@ -10,6 +10,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_icon_chip.dart';
+import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -33,6 +35,7 @@ import 'package:zad/features/brain/presentation/stock_signals_screen.dart';
 import 'package:zad/features/brain/presentation/track_record_screen.dart';
 import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/world_tone.dart';
@@ -55,61 +58,71 @@ class BrainHubScreen extends ConsumerWidget {
       ref.watch(knowledgeMapControllerProvider).map,
       ref.watch(brainMemberNodesProvider).length,
     );
-    final entries = <_Entry>[
-      // The family is its own page, reached from inside the brain (item 55).
-      _Entry(
-        ZadIcons.family,
-        l.worldLabelFamily,
-        l.brainCardFamilyBody,
-        ZadScreens.showFamilyScreen,
+    final groups = <(String, List<_Entry>)>[
+      (
+        l.brainGroupHome,
+        <_Entry>[
+          // The family is its own page, reached from inside the brain
+          // (item 55).
+          _Entry(
+            ZadIcons.family,
+            l.worldLabelFamily,
+            l.brainCardFamilyBody,
+            ZadScreens.showFamilyScreen,
+          ),
+          _Entry(
+            ZadIcons.inventory,
+            l.stockSignalsCardTitle,
+            l.stockSignalsCardBody,
+            showStockSignals,
+          ),
+          _Entry(
+            ZadIcons.knowledgeMap,
+            l.brainCardMapTitle,
+            l.brainCardMapBody,
+            ZadScreens.showKnowledgeMap,
+          ),
+        ],
       ),
-      _Entry(
-        ZadIcons.onPace,
-        l.brainCardAnalysisTitle,
-        l.brainCardAnalysisBody,
-        ZadScreens.showIntelligenceScreen,
+      (
+        l.brainGroupKnows,
+        <_Entry>[
+          _Entry(
+            ZadIcons.memory,
+            l.brainCardMemoryTitle,
+            l.brainCardMemoryBody,
+            showMemoryScreen,
+          ),
+          _Entry(
+            Icons.fact_check_outlined,
+            l.trackRecordCardTitle,
+            l.trackRecordCardBody,
+            showTrackRecord,
+          ),
+        ],
       ),
-      _Entry(
-        ZadIcons.assistant,
-        l.brainCardStaffTitle,
-        l.brainCardStaffBody,
-        showStaffScreen,
-      ),
-      _Entry(
-        ZadIcons.memory,
-        l.brainCardMemoryTitle,
-        l.brainCardMemoryBody,
-        showMemoryScreen,
-      ),
-      _Entry(
-        ZadIcons.knowledgeMap,
-        l.brainCardMapTitle,
-        l.brainCardMapBody,
-        ZadScreens.showKnowledgeMap,
-      ),
-      _Entry(
-        ZadIcons.actionLog,
-        l.brainCardLogTitle,
-        l.brainCardLogBody,
-        showAgentActionLog,
-      ),
-      _Entry(
-        ZadIcons.lab,
-        l.brainLabCardTitle,
-        l.brainLabCardBody,
-        showBrainLab,
-      ),
-      _Entry(
-        ZadIcons.inventory,
-        l.stockSignalsCardTitle,
-        l.stockSignalsCardBody,
-        showStockSignals,
-      ),
-      _Entry(
-        ZadIcons.onPace,
-        l.trackRecordCardTitle,
-        l.trackRecordCardBody,
-        showTrackRecord,
+      (
+        l.brainGroupWork,
+        <_Entry>[
+          _Entry(
+            ZadIcons.actionLog,
+            l.brainCardLogTitle,
+            l.brainCardLogBody,
+            showAgentActionLog,
+          ),
+          _Entry(
+            ZadIcons.assistant,
+            l.brainCardStaffTitle,
+            l.brainCardStaffBody,
+            showStaffScreen,
+          ),
+          _Entry(
+            ZadIcons.lab,
+            l.brainLabCardTitle,
+            l.brainLabCardBody,
+            showBrainLab,
+          ),
+        ],
       ),
     ];
 
@@ -131,10 +144,20 @@ class BrainHubScreen extends ConsumerWidget {
             child: _Stage(),
           ),
           slivers: <Widget>[
+            // The month in one card, first: the rest of the page explains it.
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                ZadSpacing.gutter,
+                ZadSpacing.md,
+                ZadSpacing.gutter,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(child: ZadSlots.analysisPreviewCard()),
+            ),
             const SliverPadding(
               padding: EdgeInsets.fromLTRB(
                 ZadSpacing.gutter,
-                ZadSpacing.md,
+                ZadSpacing.lg,
                 ZadSpacing.gutter,
                 0,
               ),
@@ -175,34 +198,17 @@ class BrainHubScreen extends ConsumerWidget {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                ZadSpacing.gutter,
-                ZadSpacing.lg,
-                ZadSpacing.gutter,
-                0,
+              padding: const EdgeInsets.symmetric(
+                horizontal: ZadSpacing.gutter,
               ),
-              sliver: SliverToBoxAdapter(
-                child: Text(
-                  l.brainCardsTitle,
-                  style: ZadType.titleMedium.copyWith(
-                    color: ZadWorldTone.dark.ink,
-                  ),
+              sliver: SliverList.builder(
+                itemCount: groups.length,
+                // The ads stand where they stood in the flat list: after its
+                // third row and its ninth.
+                itemBuilder: (context, i) => withAdAfter(
+                  i * 3 + 2,
+                  _Group(title: groups[i].$1, entries: groups[i].$2),
                 ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                ZadSpacing.gutter,
-                ZadSpacing.sm,
-                ZadSpacing.gutter,
-                0,
-              ),
-              sliver: SliverList.separated(
-                itemCount: entries.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: ZadSpacing.md),
-                itemBuilder: (context, i) =>
-                    withAdAfter(i, _EntryCard(entry: entries[i])),
               ),
             ),
           ],
@@ -244,27 +250,60 @@ class _Entry {
   final Future<void> Function(BuildContext) open;
 }
 
-class _EntryCard extends StatelessWidget {
+/// A heading and one card with its doors.
+class _Group extends StatelessWidget {
+  const new({required this.title, required this.entries});
+
+  final String title;
+  final List<_Entry> entries;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Padding(
+        padding: const EdgeInsets.only(
+          top: ZadSpacing.xl,
+          bottom: ZadSpacing.sm,
+        ),
+        child: Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: ZadType.titleMedium.copyWith(color: ZadWorldTone.dark.ink),
+          ),
+        ),
+      ),
+      ZadWorldCard(
+        child: Column(
+          children: <Widget>[
+            for (final (i, e) in entries.indexed) ...<Widget>[
+              if (i > 0)
+                Divider(
+                  height: ZadSpacing.lg,
+                  color: ZadWorldTone.dark.outline,
+                ),
+              _EntryRow(entry: e),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _EntryRow extends StatelessWidget {
   const new({required this.entry});
 
   final _Entry entry;
 
   @override
-  Widget build(BuildContext context) => ZadWorldCard(
-    onTap: () => entry.open(context),
+  Widget build(BuildContext context) => ZadPressable(
+    onPressed: () => entry.open(context),
     child: Row(
       children: <Widget>[
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: ZadWorldColors.darkGlow.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(ZadSpacing.md),
-            child: Icon(entry.icon, color: ZadWorldColors.darkGlow, size: 22),
-          ),
-        ),
-        const SizedBox(width: ZadSpacing.lg),
+        ZadIconChip(icon: entry.icon, tint: ZadWorldColors.darkGlow, size: 44),
+        const SizedBox(width: ZadSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,7 +314,6 @@ class _EntryCard extends StatelessWidget {
                   color: ZadWorldTone.dark.ink,
                 ),
               ),
-              const SizedBox(height: ZadSpacing.xs),
               Text(
                 entry.subtitle,
                 style: ZadType.bodySmall.copyWith(

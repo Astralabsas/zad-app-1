@@ -3443,9 +3443,6 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get brainReportWaits => 'Log 3 expenses and Zad\'s full report is ready';
-
-  @override
   String get profileLanguageSubtitle => 'Arabic, English or Türkçe';
 
   @override
@@ -4689,19 +4686,16 @@ class ZadL10nEn extends ZadL10n {
   String get brainNetworkEmptyMessage => 'Log your spending or add pantry items and medicines, and this network grows.';
 
   @override
-  String get brainCardsTitle => 'Inside Zad\'s brain';
-
-  @override
   String get brainCardStaffTitle => 'Zad\'s team';
 
   @override
-  String get brainCardStaffBody => 'What the staff noticed on the morning round of your home, money and family';
+  String get brainCardStaffBody => 'What the morning round noticed';
 
   @override
   String get brainCardMemoryTitle => 'What Zad knows about me';
 
   @override
-  String get brainCardMemoryBody => 'What Zad remembers about you and talks to you from — correct it or let it forget';
+  String get brainCardMemoryBody => 'Correct it or let it forget';
 
   @override
   String get brainCardGraphTitle => 'Zad\'s network';
@@ -4713,13 +4707,13 @@ class ZadL10nEn extends ZadL10n {
   String get brainCardMapTitle => 'Zad\'s map';
 
   @override
-  String get brainCardMapBody => 'How your budget, subscriptions and home connect — full screen';
+  String get brainCardMapBody => 'How your budget and home connect';
 
   @override
   String get brainCardLogTitle => 'What Zad did for you';
 
   @override
-  String get brainCardLogBody => 'Everything Zad recorded or changed for you, with undo if it got it wrong';
+  String get brainCardLogBody => 'All it recorded or changed, with undo';
 
   @override
   String get brainCardHealthTitle => 'Zad\'s brain health';
@@ -8987,7 +8981,7 @@ class ZadL10nEn extends ZadL10n {
   String get brainLabCardTitle => 'Zad\'s lab';
 
   @override
-  String get brainLabCardBody => 'Try before you decide: can your home afford it? What is the cheapest basket? Who does what?';
+  String get brainLabCardBody => 'Try it before you decide';
 
   @override
   String get brainLabEyebrow => 'Experiments on your real data';
@@ -9163,7 +9157,7 @@ class ZadL10nEn extends ZadL10n {
   String get trackRecordCardTitle => 'How often Zad was right';
 
   @override
-  String get trackRecordCardBody => 'How accurate its memory is, what followed its messages, and what is trending.';
+  String get trackRecordCardBody => 'How accurate it is, and what followed';
 
   @override
   String get trackRecordEyebrow => 'In numbers';
@@ -9246,7 +9240,7 @@ class ZadL10nEn extends ZadL10n {
   String get trackLoadFailed => 'Could not load this from the server.';
 
   @override
-  String get stockSignalsCardBody => 'Pantry, medicine, prices and bills, each number with its source.';
+  String get stockSignalsCardBody => 'Pantry, medicine, prices and bills';
 
   @override
   String get stockSignalsEyebrow => 'Numbers from the server, with their source';
@@ -11866,10 +11860,10 @@ class ZadL10nEn extends ZadL10n {
   String get brainCardAnalysisTitle => 'Zad analysis';
 
   @override
-  String get brainCardAnalysisBody => 'Where the money goes and what changed, in numbers';
+  String get brainCardAnalysisBody => 'Your money, home, health and family on one line, and what Zad found';
 
   @override
-  String get brainCardFamilyBody => 'The home\'s dates, tasks and family medicine, on their own page';
+  String get brainCardFamilyBody => 'Dates, tasks and the family\'s medicine';
 
   @override
   String get periodReportTitle => 'Report for a period';
@@ -14302,30 +14296,9 @@ class ZadL10nEn extends ZadL10n {
   String get rscWalletCash => 'Cash';
 
   @override
-  String get intPromptAnalyze => 'Analyse my spending';
-
-  @override
-  String get intPromptForecast => 'Forecast next month\'s spending';
-
-  @override
-  String get intPromptMeal => 'Suggest a lunch';
-
-  @override
-  String get intPromptSafe => 'Is my financial situation safe?';
-
-  @override
   String intSosFrom(String alias) {
     return 'Emergency call from $alias!';
   }
-
-  @override
-  String get intHeroTitle => 'Zad\'s smart brain';
-
-  @override
-  String get intHeroTyping => 'Zad is analysing your data now';
-
-  @override
-  String get intHeroReady => 'Online and ready to help you manage your money and your home';
 
   @override
   String get intNoReply => 'Zad couldn\'t reply right now — try again.';
@@ -14335,17 +14308,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get intExplainAi => 'Explain with AI';
-
-  @override
-  String get intNeedThree => 'Zad needs at least 3 expenses to analyse your financial behaviour accurately and produce resilience reports.';
-
-  @override
-  String intExpensesLogged(int count) {
-    return '$count of 3 expenses logged';
-  }
-
-  @override
-  String get intTalkNow => 'Talk to Zad now';
 
   @override
   String get intReportTitle => 'Generate the full AI report';
@@ -14417,17 +14379,6 @@ class ZadL10nEn extends ZadL10n {
   @override
   String intSaveMonthly(String amount) {
     return 'Save $amount a month to reach the goal';
-  }
-
-  @override
-  String get intDistTitle => 'Spending breakdown and behaviour notes';
-
-  @override
-  String get intDistSubtitle => 'Analysis of spending shares by category and smart behaviour notes';
-
-  @override
-  String intTopCategory(String category, int percent) {
-    return 'Highest spending is in $category, $percent% of your total spending';
   }
 
   @override
@@ -17422,9 +17373,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get irPrepareFailed => 'Couldn’t prepare the report right now';
-
-  @override
-  String get irWhereWent => 'Where your money went (last month)';
 
   @override
   String get irSummaryHeading => 'Summary';
@@ -21331,4 +21279,702 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get psZadRingDesc => 'When you ask for an alarm or timer with the app closed, Zad rings it. Turning this off shows a tap notice only. Medicine doses, suhoor and emergency calls keep ringing.';
+
+  @override
+  String get anPeriodWeek => 'Week';
+
+  @override
+  String get anPeriodMonth => 'Month';
+
+  @override
+  String get anPeriodQuarter => '3 months';
+
+  @override
+  String anRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get anStateFallback => 'The more you record, the clearer it gets';
+
+  @override
+  String get anAreaMoney => 'Money';
+
+  @override
+  String get anAreaHouse => 'Home';
+
+  @override
+  String get anAreaHealth => 'Health';
+
+  @override
+  String get anAreaFamily => 'Family';
+
+  @override
+  String get anAreaZad => 'Zad';
+
+  @override
+  String get anCaptionWeek => 'Recorded in the last 7 days';
+
+  @override
+  String get anCaptionMonth => 'Recorded in the last 30 days';
+
+  @override
+  String get anCaptionQuarter => 'Recorded in the last 3 months';
+
+  @override
+  String anCaptionSpan(String from, String to) {
+    return 'Week $from to $to';
+  }
+
+  @override
+  String anCaptionDay(String weekday, String date) {
+    return '$weekday $date';
+  }
+
+  @override
+  String anPillUp(int pct) {
+    return 'Up $pct% on the period before';
+  }
+
+  @override
+  String anPillDown(int pct) {
+    return 'Down $pct% on the period before';
+  }
+
+  @override
+  String anPrev(String weekly) {
+    String _temp0 = intl.Intl.selectLogic(
+      weekly,
+      {
+        'yes': 'Previous week',
+        'other': 'Previous day',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anNext(String weekly) {
+    String _temp0 = intl.Intl.selectLogic(
+      weekly,
+      {
+        'yes': 'Next week',
+        'other': 'Next day',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anHintLit => 'The lit days are the ones this finding stands on';
+
+  @override
+  String get anHintPicked => 'Tap the day again to see the whole period';
+
+  @override
+  String anHintIdle(String weekly) {
+    String _temp0 = intl.Intl.selectLogic(
+      weekly,
+      {
+        'yes': 'Tap any week to see what happened in it',
+        'other': 'Tap any day to see what happened in it',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anPlotLabel => 'Day by day chart';
+
+  @override
+  String get anPlotAll => 'The whole period';
+
+  @override
+  String get anBeforeStart => 'Before you started';
+
+  @override
+  String anTopDay(String date, String amount) {
+    return 'Biggest day $date: $amount';
+  }
+
+  @override
+  String get anNoExpenseYet => 'Record your first expense';
+
+  @override
+  String anPerDay(String amount) {
+    return '$amount a day';
+  }
+
+  @override
+  String anWas(int value) {
+    return 'was $value';
+  }
+
+  @override
+  String anTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anInTrips(String trips) {
+    return 'In $trips';
+  }
+
+  @override
+  String get anScanReceipt => 'Scan a grocery receipt';
+
+  @override
+  String anItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anDosesOfTotal(int taken, int due) {
+    return '$taken of $due doses recorded';
+  }
+
+  @override
+  String get anNoDosesRecorded => 'No doses recorded';
+
+  @override
+  String anVisits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count appointments',
+      one: '1 appointment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoVisits => 'No appointments';
+
+  @override
+  String anTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anZadDays(String days) {
+    return 'On $days';
+  }
+
+  @override
+  String anActiveDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anZadNothingYet => 'Nothing yet';
+
+  @override
+  String anActs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things',
+      one: '1 thing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoExpense => 'No expense recorded';
+
+  @override
+  String get anNoPurchases => 'No receipt purchases';
+
+  @override
+  String get anAllDoses => 'Every dose was recorded';
+
+  @override
+  String anDosesUnrecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses not recorded',
+      one: '1 dose not recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoDoses => 'No doses';
+
+  @override
+  String anOf(int taken, int due) {
+    return '$taken of $due';
+  }
+
+  @override
+  String anTasksDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks done',
+      one: '1 task done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNoFamily => 'No appointments or tasks';
+
+  @override
+  String get anZadSorted => 'Recorded and sorted';
+
+  @override
+  String get anZadIdle => 'Did nothing';
+
+  @override
+  String get anListSep => ', ';
+
+  @override
+  String get anFindingsTitle => 'What Zad found';
+
+  @override
+  String get anShowDays => 'Show me those days';
+
+  @override
+  String get anResetPlot => 'Reset the chart';
+
+  @override
+  String get anAskZad => 'Ask Zad';
+
+  @override
+  String anAskFinding(String finding) {
+    return '$finding. Tell me more about this.';
+  }
+
+  @override
+  String anMore(int count) {
+    return 'Show the rest ($count)';
+  }
+
+  @override
+  String anPeakTitle(String day) {
+    return '$day is your biggest spending day';
+  }
+
+  @override
+  String anPeakSay(String day, num ratio) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ratio,
+      locale: localeName,
+      other: '$ratio times',
+      two: 'twice',
+    );
+    return '$day spending is $_temp0 the other days';
+  }
+
+  @override
+  String get anOtherDays => 'Other days';
+
+  @override
+  String anDearTitle(String date, int pct) {
+    return '$date alone took $pct% of spending';
+  }
+
+  @override
+  String anDearSay(String date, int pct, String top) {
+    return '$date alone took $pct% of spending, the largest part $top';
+  }
+
+  @override
+  String get anThatDay => 'That day';
+
+  @override
+  String get anUsualDay => 'Daily average';
+
+  @override
+  String get anPaydayTitle => 'The week after pay day costs the most';
+
+  @override
+  String anPaydaySay(num ratio) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ratio,
+      locale: localeName,
+      other: '$ratio times',
+      two: 'twice',
+    );
+    return 'The week after pay day spends $_temp0 the rest';
+  }
+
+  @override
+  String get anFirstWeek => 'First week';
+
+  @override
+  String get anLater => 'After that';
+
+  @override
+  String anCategoryNew(String category) {
+    return '$category spending is new this period';
+  }
+
+  @override
+  String anCategoryGone(String category) {
+    return 'No $category spending this period';
+  }
+
+  @override
+  String anCategoryUp(String category, int pct) {
+    return '$category spending is up $pct%';
+  }
+
+  @override
+  String anCategoryDown(String category, int pct) {
+    return '$category spending is down $pct%';
+  }
+
+  @override
+  String anOnPrevious(String sentence) {
+    return '$sentence on the period before';
+  }
+
+  @override
+  String get anThisPeriod => 'This period';
+
+  @override
+  String get anPreviousPeriod => 'The one before';
+
+  @override
+  String anPlaceTitle(String place) {
+    return 'You go back to $place the most';
+  }
+
+  @override
+  String anPlaceSay(String place, String times, String amount) {
+    return '$place: $times, about $amount each time';
+  }
+
+  @override
+  String anPlaceTotal(String amount) {
+    return 'Total $amount';
+  }
+
+  @override
+  String anTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      two: 'twice',
+      one: 'once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anPriceSay(String item, int pct) {
+    return '$item is $pct% more expensive';
+  }
+
+  @override
+  String anPriceSayLast(String item, int pct) {
+    return '$item is $pct% more expensive than last time';
+  }
+
+  @override
+  String anOnDate(String date) {
+    return 'On $date';
+  }
+
+  @override
+  String get anSmallTitle => 'Many trips for a few things';
+
+  @override
+  String anSmallSay(int small, String trips) {
+    return '$small of $trips were for 3 items or fewer';
+  }
+
+  @override
+  String anTripsOf(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anSmallTrips => 'Small trips';
+
+  @override
+  String get anBigTrips => 'Big trips';
+
+  @override
+  String get anVisitsTitle => 'Appointment days cost more';
+
+  @override
+  String anVisitsSay(num ratio) {
+    String _temp0 = intl.Intl.pluralLogic(
+      ratio,
+      locale: localeName,
+      other: '$ratio times',
+      two: 'twice',
+    );
+    return 'An appointment day spends $_temp0 other days';
+  }
+
+  @override
+  String get anWithVisit => 'With one';
+
+  @override
+  String get anWithoutVisit => 'Without';
+
+  @override
+  String get anBusyTitle => 'Fewer doses get recorded on busy days';
+
+  @override
+  String anBusySay(int pct) {
+    return 'On days out only $pct% of doses get recorded';
+  }
+
+  @override
+  String get anBusyDays => 'Days out';
+
+  @override
+  String get anHomeDays => 'Days at home';
+
+  @override
+  String anThrown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things',
+      one: '1 thing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anWasteTitle(String things) {
+    return '$things thrown away';
+  }
+
+  @override
+  String anWasteSay(String things, String names) {
+    return '$things thrown away: $names';
+  }
+
+  @override
+  String get anHoursTitle => 'When you spend';
+
+  @override
+  String get anMorning => 'Morning';
+
+  @override
+  String get anNoon => 'Midday';
+
+  @override
+  String get anEvening => 'Evening';
+
+  @override
+  String get anNight => 'Night';
+
+  @override
+  String anCellLabel(String day, String slot, String amount) {
+    return '$day $slot, $amount';
+  }
+
+  @override
+  String anCellName(String day, String slot) {
+    return '$day $slot';
+  }
+
+  @override
+  String anCellSum(String name, String amount) {
+    return '$name: $amount';
+  }
+
+  @override
+  String anCellRest(String times, String top) {
+    return ' over $times, mostly $top.';
+  }
+
+  @override
+  String anOnce(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: 'one time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anCellEmpty => ': no expense recorded.';
+
+  @override
+  String get anCellNone => 'No spending';
+
+  @override
+  String get anLess => 'Less';
+
+  @override
+  String anMoreSince(String date) {
+    return 'More, since $date';
+  }
+
+  @override
+  String get anCategoriesTitle => 'Where the money went';
+
+  @override
+  String anPlaceIn(String place, String amount, String times) {
+    return '$place $amount over $times';
+  }
+
+  @override
+  String get anNeedsFirst => 'So Zad can find more';
+
+  @override
+  String get anNeedsLater => 'I still need to know';
+
+  @override
+  String anNeedExpenses(String days) {
+    return 'Record spending for $days more';
+  }
+
+  @override
+  String anDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNeedExpensesWhy => 'And I\'ll know which weekday costs the most';
+
+  @override
+  String anNeedReceipts(String receipts) {
+    return 'Scan $receipts more';
+  }
+
+  @override
+  String anReceipts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count receipts',
+      one: '1 receipt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNeedReceiptsWhy => 'And I\'ll tell you what went up in price';
+
+  @override
+  String anNeedDoses(String days) {
+    return 'Record medicine for $days more';
+  }
+
+  @override
+  String get anNeedDosesWhy => 'And I\'ll see when doses get recorded and when not';
+
+  @override
+  String anNeedLabels(String expenses) {
+    return '$expenses with no category';
+  }
+
+  @override
+  String anExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anNeedLabelsWhy => 'Pick a category and the analysis gets sharper';
+
+  @override
+  String get anReportsTitle => 'Reports';
+
+  @override
+  String get anReportMonthly => 'Monthly report';
+
+  @override
+  String get anReportMonthlyBody => 'A PDF to send or keep';
+
+  @override
+  String get anReportPeriod => 'Report for a period';
+
+  @override
+  String get anReportPeriodBody => 'Pick the days, the person and the topic';
+
+  @override
+  String get anReportStress => 'If the income stopped';
+
+  @override
+  String get anReportStressBody => 'How many days what you have lasts';
+
+  @override
+  String get anReportAi => 'Zad\'s view of the month';
+
+  @override
+  String get anReportAiBody => 'Zad reads the figures and writes what it thinks';
+
+  @override
+  String get anAskAll => 'Ask Zad about what you see';
+
+  @override
+  String get anOffline => 'The analysis isn\'t loading right now. These are this phone\'s figures only.';
+
+  @override
+  String get anRetry => 'Try again';
+
+  @override
+  String get brainGroupHome => 'Your home and family';
+
+  @override
+  String get brainGroupKnows => 'How well Zad knows you';
+
+  @override
+  String get brainGroupWork => 'Zad\'s work';
+
+  @override
+  String anSince(String date) {
+    return 'Worked out from your spending since $date';
+  }
+
+  @override
+  String anCellTimes(String times) {
+    return ' over $times.';
+  }
 }

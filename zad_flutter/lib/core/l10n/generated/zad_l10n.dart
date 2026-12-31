@@ -6170,12 +6170,6 @@ abstract class ZadL10n {
   /// **'حلل صرفي على {category}'**
   String pulseAskPrompt(Object category);
 
-  /// No description provided for @brainReportWaits.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجل 3 مصاريف وتقرير زاد الكامل يجهز'**
-  String get brainReportWaits;
-
   /// No description provided for @profileLanguageSubtitle.
   ///
   /// In ar, this message translates to:
@@ -8372,12 +8366,6 @@ abstract class ZadL10n {
   /// **'سجّل مصاريفك أو ضيف مخزون وأدوية، وهتلاقي الشبكة بتكبر هنا.'**
   String get brainNetworkEmptyMessage;
 
-  /// No description provided for @brainCardsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'جوه عقل زاد'**
-  String get brainCardsTitle;
-
   /// No description provided for @brainCardStaffTitle.
   ///
   /// In ar, this message translates to:
@@ -8387,7 +8375,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardStaffBody.
   ///
   /// In ar, this message translates to:
-  /// **'اللي الموظفين لاحظوه في جولة الصبح على بيتك وفلوسك وعيلتك'**
+  /// **'ملاحظات جولة الصبح على بيتك وفلوسك'**
   String get brainCardStaffBody;
 
   /// No description provided for @brainCardMemoryTitle.
@@ -8399,7 +8387,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardMemoryBody.
   ///
   /// In ar, this message translates to:
-  /// **'اللي زاد فاكره عنك وبيكلمك على أساسه — صحّحه أو خلّيه ينساه'**
+  /// **'صحّحه أو خلّيه ينساه'**
   String get brainCardMemoryBody;
 
   /// No description provided for @brainCardGraphTitle.
@@ -8423,7 +8411,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardMapBody.
   ///
   /// In ar, this message translates to:
-  /// **'إزاي ميزانيتك واشتراكاتك وبيتك متصلين ببعض — بملء الشاشة'**
+  /// **'ميزانيتك واشتراكاتك وبيتك متصلين إزاي'**
   String get brainCardMapBody;
 
   /// No description provided for @brainCardLogTitle.
@@ -8435,7 +8423,7 @@ abstract class ZadL10n {
   /// No description provided for @brainCardLogBody.
   ///
   /// In ar, this message translates to:
-  /// **'كل حاجة زاد سجّلها أو عدّلها لك، وترجع فيها لو غلط'**
+  /// **'كل اللي سجّله أو عدّله، وترجع فيه'**
   String get brainCardLogBody;
 
   /// No description provided for @brainCardHealthTitle.
@@ -15485,7 +15473,7 @@ abstract class ZadL10n {
   /// No description provided for @brainLabCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'جرّب قبل ما تقرر: بيتك يستحمل؟ أرخص سلة؟ مين يعمل إيه؟'**
+  /// **'جرّب قبل ما تقرر'**
   String get brainLabCardBody;
 
   /// No description provided for @brainLabEyebrow.
@@ -15797,7 +15785,7 @@ abstract class ZadL10n {
   /// No description provided for @trackRecordCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'دقة اللي فاكره، وإيه اللي حصل بعد تنبيهاته، والمنتشر في بلدك.'**
+  /// **'دقة اللي فاكره، واللي حصل بعد تنبيهاته'**
   String get trackRecordCardBody;
 
   /// No description provided for @trackRecordEyebrow.
@@ -15899,7 +15887,7 @@ abstract class ZadL10n {
   /// No description provided for @stockSignalsCardBody.
   ///
   /// In ar, this message translates to:
-  /// **'المخزن والدوا والأسعار والفواتير، وكل رقم معاه مصدره.'**
+  /// **'المخزن والدوا والأسعار والفواتير'**
   String get stockSignalsCardBody;
 
   /// No description provided for @stockSignalsEyebrow.
@@ -20423,13 +20411,13 @@ abstract class ZadL10n {
   /// No description provided for @brainCardAnalysisBody.
   ///
   /// In ar, this message translates to:
-  /// **'مصاريفك رايحة فين وإيه اللي اتغير، بالأرقام'**
+  /// **'فلوسك وبيتك وصحتك وعيلتك على خط واحد، واللي زاد اكتشفه'**
   String get brainCardAnalysisBody;
 
   /// No description provided for @brainCardFamilyBody.
   ///
   /// In ar, this message translates to:
-  /// **'مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها'**
+  /// **'مواعيد البيت ومهامه ودوا العيلة'**
   String get brainCardFamilyBody;
 
   /// No description provided for @periodReportTitle.
@@ -24716,53 +24704,11 @@ abstract class ZadL10n {
   /// **'كاش'**
   String get rscWalletCash;
 
-  /// No description provided for @intPromptAnalyze.
-  ///
-  /// In ar, this message translates to:
-  /// **'حلل مصاريفي'**
-  String get intPromptAnalyze;
-
-  /// No description provided for @intPromptForecast.
-  ///
-  /// In ar, this message translates to:
-  /// **'توقّع مصاريف الشهر الجاي'**
-  String get intPromptForecast;
-
-  /// No description provided for @intPromptMeal.
-  ///
-  /// In ar, this message translates to:
-  /// **'اقترح وجبة للغداء'**
-  String get intPromptMeal;
-
-  /// No description provided for @intPromptSafe.
-  ///
-  /// In ar, this message translates to:
-  /// **'هل وضعي المالي آمن؟'**
-  String get intPromptSafe;
-
   /// No description provided for @intSosFrom.
   ///
   /// In ar, this message translates to:
   /// **'نداء طوارئ من {alias}!'**
   String intSosFrom(String alias);
-
-  /// No description provided for @intHeroTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'عقل زاد الذكي'**
-  String get intHeroTitle;
-
-  /// No description provided for @intHeroTyping.
-  ///
-  /// In ar, this message translates to:
-  /// **'زاد بيحلل بياناتك دلوقتي'**
-  String get intHeroTyping;
-
-  /// No description provided for @intHeroReady.
-  ///
-  /// In ar, this message translates to:
-  /// **'متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية'**
-  String get intHeroReady;
 
   /// No description provided for @intNoReply.
   ///
@@ -24781,24 +24727,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اشرح بالذكاء الاصطناعي'**
   String get intExplainAi;
-
-  /// No description provided for @intNeedThree.
-  ///
-  /// In ar, this message translates to:
-  /// **'يحتاج عقل زاد إلى 3 مصاريف على الأقل لتحليل سلوكك المالي بدقة وتوليد تقارير الصمود المالي.'**
-  String get intNeedThree;
-
-  /// No description provided for @intExpensesLogged.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجّلت {count} من 3 مصاريف'**
-  String intExpensesLogged(int count);
-
-  /// No description provided for @intTalkNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'كلّم زاد دلوقتي'**
-  String get intTalkNow;
 
   /// No description provided for @intReportTitle.
   ///
@@ -24931,24 +24859,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'وفّر {amount} شهرياً للوصول للهدف'**
   String intSaveMonthly(String amount);
-
-  /// No description provided for @intDistTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'توزيع المصروفات والملاحظات السلوكية'**
-  String get intDistTitle;
-
-  /// No description provided for @intDistSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحليل نسب الصرف على الفئات والملاحظات السلوكية الذكية'**
-  String get intDistSubtitle;
-
-  /// No description provided for @intTopCategory.
-  ///
-  /// In ar, this message translates to:
-  /// **'أعلى استهلاك في فئة {category} بنسبة {percent}% من إجمالي مصروفاتك'**
-  String intTopCategory(String category, int percent);
 
   /// No description provided for @bhDays.
   ///
@@ -29905,12 +29815,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'مقدرتش أجهّز التقرير دلوقتي'**
   String get irPrepareFailed;
-
-  /// No description provided for @irWhereWent.
-  ///
-  /// In ar, this message translates to:
-  /// **'صرفك راح فين (آخر شهر)'**
-  String get irWhereWent;
 
   /// No description provided for @irSummaryHeading.
   ///
@@ -36493,6 +36397,882 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'لما تطلب منبّه أو مؤقّت والتطبيق مقفول، زاد يرن بنفسه. لو قفلته، هيجيلك إشعار بس. جرعات الدوا والسحور ونداء الطوارئ هيفضلوا يرنّوا عادي.'**
   String get psZadRingDesc;
+
+  /// No description provided for @anPeriodWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع'**
+  String get anPeriodWeek;
+
+  /// No description provided for @anPeriodMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر'**
+  String get anPeriodMonth;
+
+  /// No description provided for @anPeriodQuarter.
+  ///
+  /// In ar, this message translates to:
+  /// **'3 شهور'**
+  String get anPeriodQuarter;
+
+  /// No description provided for @anRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {from} إلى {to}'**
+  String anRange(String from, String to);
+
+  /// No description provided for @anStateFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما تسجّل أكتر، الصورة توضح'**
+  String get anStateFallback;
+
+  /// No description provided for @anAreaMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس'**
+  String get anAreaMoney;
+
+  /// No description provided for @anAreaHouse.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get anAreaHouse;
+
+  /// No description provided for @anAreaHealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصحة'**
+  String get anAreaHealth;
+
+  /// No description provided for @anAreaFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة'**
+  String get anAreaFamily;
+
+  /// No description provided for @anAreaZad.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد'**
+  String get anAreaZad;
+
+  /// No description provided for @anCaptionWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'متسجّل في آخر 7 أيام'**
+  String get anCaptionWeek;
+
+  /// No description provided for @anCaptionMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'متسجّل في آخر 30 يوم'**
+  String get anCaptionMonth;
+
+  /// No description provided for @anCaptionQuarter.
+  ///
+  /// In ar, this message translates to:
+  /// **'متسجّل في آخر 3 شهور'**
+  String get anCaptionQuarter;
+
+  /// No description provided for @anCaptionSpan.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع {from} إلى {to}'**
+  String anCaptionSpan(String from, String to);
+
+  /// No description provided for @anCaptionDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekday} {date}'**
+  String anCaptionDay(String weekday, String date);
+
+  /// No description provided for @anPillUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر {pct}% من اللي قبله'**
+  String anPillUp(int pct);
+
+  /// No description provided for @anPillDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل {pct}% من اللي قبله'**
+  String anPillDown(int pct);
+
+  /// No description provided for @anPrev.
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekly, select, yes{الأسبوع اللي قبله} other{اليوم اللي قبله}}'**
+  String anPrev(String weekly);
+
+  /// No description provided for @anNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekly, select, yes{الأسبوع اللي بعده} other{اليوم اللي بعده}}'**
+  String anNext(String weekly);
+
+  /// No description provided for @anHintLit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام المنوّرة هي أيام الاكتشاف'**
+  String get anHintLit;
+
+  /// No description provided for @anHintPicked.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس اليوم تاني ترجع للمدة كلها'**
+  String get anHintPicked;
+
+  /// No description provided for @anHintIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekly, select, yes{المس أي أسبوع تشوف كل اللي حصل فيه} other{المس أي يوم تشوف كل اللي حصل فيه}}'**
+  String anHintIdle(String weekly);
+
+  /// No description provided for @anPlotLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسم يوم بيوم'**
+  String get anPlotLabel;
+
+  /// No description provided for @anPlotAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة كلها'**
+  String get anPlotAll;
+
+  /// No description provided for @anBeforeStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل ما تبدأ'**
+  String get anBeforeStart;
+
+  /// No description provided for @anTopDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغلى يوم {date} بـ{amount}'**
+  String anTopDay(String date, String amount);
+
+  /// No description provided for @anNoExpenseYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل أول مصروف'**
+  String get anNoExpenseYet;
+
+  /// No description provided for @anPerDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} في اليوم'**
+  String anPerDay(String amount);
+
+  /// No description provided for @anWas.
+  ///
+  /// In ar, this message translates to:
+  /// **'كان {value}'**
+  String anWas(int value);
+
+  /// No description provided for @anTrips.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مشوار واحد} two{مشوارين} few{{count} مشاوير} many{{count} مشوار} other{{count} مشوار}}'**
+  String anTrips(int count);
+
+  /// No description provided for @anInTrips.
+  ///
+  /// In ar, this message translates to:
+  /// **'في {trips}'**
+  String anInTrips(String trips);
+
+  /// No description provided for @anScanReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر فاتورة السوق'**
+  String get anScanReceipt;
+
+  /// No description provided for @anItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{صنف واحد} two{صنفين} few{{count} أصناف} many{{count} صنف} other{{count} صنف}}'**
+  String anItems(int count);
+
+  /// No description provided for @anDosesOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{taken} من {due, plural, one{جرعة واحدة} two{جرعتين} few{{due} جرعات} many{{due} جرعة} other{{due} جرعة}} متسجّلة'**
+  String anDosesOfTotal(int taken, int due);
+
+  /// No description provided for @anNoDosesRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش جرعات متسجّلة'**
+  String get anNoDosesRecorded;
+
+  /// No description provided for @anVisits.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{ميعاد واحد} two{ميعادين} few{{count} مواعيد} many{{count} ميعاد} other{{count} ميعاد}}'**
+  String anVisits(int count);
+
+  /// No description provided for @anNoVisits.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواعيد'**
+  String get anNoVisits;
+
+  /// No description provided for @anTasks.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مهمة واحدة} two{مهمتين} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}'**
+  String anTasks(int count);
+
+  /// No description provided for @anZadDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'في {days}'**
+  String anZadDays(String days);
+
+  /// No description provided for @anActiveDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{يوم واحد} two{يومين} few{{count} أيام} many{{count} يوم} other{{count} يوم}}'**
+  String anActiveDays(int count);
+
+  /// No description provided for @anZadNothingYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماعملش حاجة'**
+  String get anZadNothingYet;
+
+  /// No description provided for @anActs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{حاجة واحدة} two{حاجتين} few{{count} حاجات} many{{count} حاجة} other{{count} حاجة}}'**
+  String anActs(int count);
+
+  /// No description provided for @anNoExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مصروف متسجّل'**
+  String get anNoExpense;
+
+  /// No description provided for @anNoPurchases.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مشتريات بفاتورة'**
+  String get anNoPurchases;
+
+  /// No description provided for @anAllDoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الجرعات اتسجّلت'**
+  String get anAllDoses;
+
+  /// No description provided for @anDosesUnrecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{جرعة ماتسجّلتش} two{جرعتين ماتسجّلوش} few{{count} جرعات ماتسجّلوش} many{{count} جرعة ماتسجّلتش} other{{count} جرعة ماتسجّلتش}}'**
+  String anDosesUnrecorded(int count);
+
+  /// No description provided for @anNoDoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش جرعات'**
+  String get anNoDoses;
+
+  /// No description provided for @anOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{taken} من {due}'**
+  String anOf(int taken, int due);
+
+  /// No description provided for @anTasksDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مهمة خلصت} two{مهمتين خلصوا} few{{count} مهام خلصت} many{{count} مهمة خلصت} other{{count} مهمة خلصت}}'**
+  String anTasksDone(int count);
+
+  /// No description provided for @anNoFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواعيد ولا مهام'**
+  String get anNoFamily;
+
+  /// No description provided for @anZadSorted.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل ورتّب'**
+  String get anZadSorted;
+
+  /// No description provided for @anZadIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماعملش حاجة'**
+  String get anZadIdle;
+
+  /// No description provided for @anListSep.
+  ///
+  /// In ar, this message translates to:
+  /// **'، '**
+  String get anListSep;
+
+  /// No description provided for @anFindingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي زاد اكتشفه'**
+  String get anFindingsTitle;
+
+  /// No description provided for @anShowDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'وريني الأيام دي'**
+  String get anShowDays;
+
+  /// No description provided for @anResetPlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّع الرسم'**
+  String get anResetPlot;
+
+  /// No description provided for @anAskZad.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل زاد'**
+  String get anAskZad;
+
+  /// No description provided for @anAskFinding.
+  ///
+  /// In ar, this message translates to:
+  /// **'{finding}. قولّي أكتر عن ده.'**
+  String anAskFinding(String finding);
+
+  /// No description provided for @anMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'وريني الباقي ({count})'**
+  String anMore(int count);
+
+  /// No description provided for @anPeakTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} أغلى يوم في الأسبوع'**
+  String anPeakTitle(String day);
+
+  /// No description provided for @anPeakSay.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف {day} {ratio, plural, one{مرة} two{مرتين} few{{ratio} مرات} many{{ratio} مرة} other{{ratio} مرة}} قد باقي الأيام'**
+  String anPeakSay(String day, num ratio);
+
+  /// No description provided for @anOtherDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي الأيام'**
+  String get anOtherDays;
+
+  /// No description provided for @anDearTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date} لوحده أخد {pct}% من المصروف'**
+  String anDearTitle(String date, int pct);
+
+  /// No description provided for @anDearSay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date} لوحده أخد {pct}% من المصروف، وأكبر حاجة فيه {top}'**
+  String anDearSay(String date, int pct, String top);
+
+  /// No description provided for @anThatDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم ده'**
+  String get anThatDay;
+
+  /// No description provided for @anUsualDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط اليوم'**
+  String get anUsualDay;
+
+  /// No description provided for @anPaydayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول أسبوع بعد القبض هو الأغلى'**
+  String get anPaydayTitle;
+
+  /// No description provided for @anPaydaySay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول أسبوع بعد القبض مصروفه {ratio, plural, one{مرة} two{مرتين} few{{ratio} مرات} many{{ratio} مرة} other{{ratio} مرة}} قد الباقي'**
+  String anPaydaySay(num ratio);
+
+  /// No description provided for @anFirstWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول أسبوع'**
+  String get anFirstWeek;
+
+  /// No description provided for @anLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد كده'**
+  String get anLater;
+
+  /// No description provided for @anCategoryNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف {category} جديد المدة دي'**
+  String anCategoryNew(String category);
+
+  /// No description provided for @anCategoryGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مصروف {category} المدة دي'**
+  String anCategoryGone(String category);
+
+  /// No description provided for @anCategoryUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف {category} زاد {pct}%'**
+  String anCategoryUp(String category, int pct);
+
+  /// No description provided for @anCategoryDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف {category} قل {pct}%'**
+  String anCategoryDown(String category, int pct);
+
+  /// No description provided for @anOnPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'{sentence} عن المدة اللي قبلها'**
+  String anOnPrevious(String sentence);
+
+  /// No description provided for @anThisPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة دي'**
+  String get anThisPeriod;
+
+  /// No description provided for @anPreviousPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي قبلها'**
+  String get anPreviousPeriod;
+
+  /// No description provided for @anPlaceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{place} أكتر مكان بترجعله'**
+  String anPlaceTitle(String place);
+
+  /// No description provided for @anPlaceSay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{place}: {times}، كل مرة حوالي {amount}'**
+  String anPlaceSay(String place, String times, String amount);
+
+  /// No description provided for @anPlaceTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع {amount}'**
+  String anPlaceTotal(String amount);
+
+  /// No description provided for @anTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مرة} two{مرتين} few{{count} مرات} many{{count} مرة} other{{count} مرة}}'**
+  String anTimes(int count);
+
+  /// No description provided for @anPriceSay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{item} بقى أغلى {pct}%'**
+  String anPriceSay(String item, int pct);
+
+  /// No description provided for @anPriceSayLast.
+  ///
+  /// In ar, this message translates to:
+  /// **'{item} بقى أغلى {pct}% من آخر مرة'**
+  String anPriceSayLast(String item, int pct);
+
+  /// No description provided for @anOnDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date}'**
+  String anOnDate(String date);
+
+  /// No description provided for @anSmallTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاوير كتير لحاجات قليلة'**
+  String get anSmallTitle;
+
+  /// No description provided for @anSmallSay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{small} من {trips} كانوا لـ3 أصناف أو أقل'**
+  String anSmallSay(int small, String trips);
+
+  /// No description provided for @anTripsOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مشوار} two{مشوارين} few{{count} مشاوير} many{{count} مشوار} other{{count} مشوار}}'**
+  String anTripsOf(int count);
+
+  /// No description provided for @anSmallTrips.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاوير صغيرة'**
+  String get anSmallTrips;
+
+  /// No description provided for @anBigTrips.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاوير كبيرة'**
+  String get anBigTrips;
+
+  /// No description provided for @anVisitsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الميعاد مصروفه أعلى'**
+  String get anVisitsTitle;
+
+  /// No description provided for @anVisitsSay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الميعاد مصروفه {ratio, plural, one{مرة} two{مرتين} few{{ratio} مرات} many{{ratio} مرة} other{{ratio} مرة}} قد غيره'**
+  String anVisitsSay(num ratio);
+
+  /// No description provided for @anWithVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه ميعاد'**
+  String get anWithVisit;
+
+  /// No description provided for @anWithoutVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير ميعاد'**
+  String get anWithoutVisit;
+
+  /// No description provided for @anBusyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرعات بتتسجل أقل في أيام المشاوير'**
+  String get anBusyTitle;
+
+  /// No description provided for @anBusySay.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أيام المشاوير بيتسجل {pct}% من الجرعات بس'**
+  String anBusySay(int pct);
+
+  /// No description provided for @anBusyDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام المشاوير'**
+  String get anBusyDays;
+
+  /// No description provided for @anHomeDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام البيت'**
+  String get anHomeDays;
+
+  /// No description provided for @anThrown.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{حاجة واحدة} two{حاجتين} few{{count} حاجات} many{{count} حاجة} other{{count} حاجة}}'**
+  String anThrown(int count);
+
+  /// No description provided for @anWasteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{things} اترمت'**
+  String anWasteTitle(String things);
+
+  /// No description provided for @anWasteSay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{things} اترمت: {names}'**
+  String anWasteSay(String things, String names);
+
+  /// No description provided for @anHoursTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إمتى بتصرف'**
+  String get anHoursTitle;
+
+  /// No description provided for @anMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصبح'**
+  String get anMorning;
+
+  /// No description provided for @anNoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضهر'**
+  String get anNoon;
+
+  /// No description provided for @anEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب'**
+  String get anEvening;
+
+  /// No description provided for @anNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالليل'**
+  String get anNight;
+
+  /// No description provided for @anCellLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {slot}، {amount}'**
+  String anCellLabel(String day, String slot, String amount);
+
+  /// No description provided for @anCellName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {slot}'**
+  String anCellName(String day, String slot);
+
+  /// No description provided for @anCellSum.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {amount}'**
+  String anCellSum(String name, String amount);
+
+  /// No description provided for @anCellRest.
+  ///
+  /// In ar, this message translates to:
+  /// **' في {times}، أكترها {top}.'**
+  String anCellRest(String times, String top);
+
+  /// No description provided for @anOnce.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مرة واحدة} two{مرتين} few{{count} مرات} many{{count} مرة} other{{count} مرة}}'**
+  String anOnce(int count);
+
+  /// No description provided for @anCellEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **': مفيش مصروف متسجّل.'**
+  String get anCellEmpty;
+
+  /// No description provided for @anCellNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مصروف'**
+  String get anCellNone;
+
+  /// No description provided for @anLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل'**
+  String get anLess;
+
+  /// No description provided for @anMoreSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر، من يوم {date}'**
+  String anMoreSince(String date);
+
+  /// No description provided for @anCategoriesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس راحت فين'**
+  String get anCategoriesTitle;
+
+  /// No description provided for @anPlaceIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'{place} {amount} في {times}'**
+  String anPlaceIn(String place, String amount, String times);
+
+  /// No description provided for @anNeedsFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان زاد يكتشف أكتر'**
+  String get anNeedsFirst;
+
+  /// No description provided for @anNeedsLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه محتاج أعرف'**
+  String get anNeedsLater;
+
+  /// No description provided for @anNeedExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل مصروف {days} كمان'**
+  String anNeedExpenses(String days);
+
+  /// No description provided for @anDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{يوم} two{يومين} few{{count} أيام} many{{count} يوم} other{{count} يوم}}'**
+  String anDays(int count);
+
+  /// No description provided for @anNeedExpensesWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'وأعرف أنهي يوم في الأسبوع أغلى'**
+  String get anNeedExpensesWhy;
+
+  /// No description provided for @anNeedReceipts.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر {receipts} كمان'**
+  String anNeedReceipts(String receipts);
+
+  /// No description provided for @anReceipts.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{فاتورة} two{فاتورتين} few{{count} فواتير} many{{count} فاتورة} other{{count} فاتورة}}'**
+  String anReceipts(int count);
+
+  /// No description provided for @anNeedReceiptsWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'وأقولك إيه اللي سعره زاد'**
+  String get anNeedReceiptsWhy;
+
+  /// No description provided for @anNeedDoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدوا {days} كمان'**
+  String anNeedDoses(String days);
+
+  /// No description provided for @anNeedDosesWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'وأشوف الجرعات بتتسجل إمتى وإمتى لأ'**
+  String get anNeedDosesWhy;
+
+  /// No description provided for @anNeedLabels.
+  ///
+  /// In ar, this message translates to:
+  /// **'{expenses} من غير نوع'**
+  String anNeedLabels(String expenses);
+
+  /// No description provided for @anExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مصروف} two{مصروفين} few{{count} مصاريف} many{{count} مصروف} other{{count} مصروف}}'**
+  String anExpenses(int count);
+
+  /// No description provided for @anNeedLabelsWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار نوعهم، والتحليل يبقى أدق'**
+  String get anNeedLabelsWhy;
+
+  /// No description provided for @anReportsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get anReportsTitle;
+
+  /// No description provided for @anReportMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقرير الشهري'**
+  String get anReportMonthly;
+
+  /// No description provided for @anReportMonthlyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف PDF تبعته أو تحفظه'**
+  String get anReportMonthlyBody;
+
+  /// No description provided for @anReportPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير عن مدة'**
+  String get anReportPeriod;
+
+  /// No description provided for @anReportPeriodBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الأيام والشخص والموضوع'**
+  String get anReportPeriodBody;
+
+  /// No description provided for @anReportStress.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو الدخل وقف'**
+  String get anReportStress;
+
+  /// No description provided for @anReportStressBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي معاك يكفي كام يوم'**
+  String get anReportStressBody;
+
+  /// No description provided for @anReportAi.
+  ///
+  /// In ar, this message translates to:
+  /// **'رأي زاد في الشهر'**
+  String get anReportAi;
+
+  /// No description provided for @anReportAiBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يقرا الأرقام ويكتبلك رأيه'**
+  String get anReportAiBody;
+
+  /// No description provided for @anAskAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل زاد عن اللي شايفه'**
+  String get anAskAll;
+
+  /// No description provided for @anOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحليل مش واصل دلوقتي. دي أرقام التليفون بس.'**
+  String get anOffline;
+
+  /// No description provided for @anRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get anRetry;
+
+  /// No description provided for @brainGroupHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتك وعيلتك'**
+  String get brainGroupHome;
+
+  /// No description provided for @brainGroupKnows.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يعرفك قد إيه'**
+  String get brainGroupKnows;
+
+  /// No description provided for @brainGroupWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغل زاد'**
+  String get brainGroupWork;
+
+  /// No description provided for @anSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'محسوب على مصروفك من يوم {date}'**
+  String anSince(String date);
+
+  /// No description provided for @anCellTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **' في {times}.'**
+  String anCellTimes(String times);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

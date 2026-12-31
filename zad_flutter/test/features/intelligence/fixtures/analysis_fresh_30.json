@@ -1,0 +1,593 @@
+{
+ "ok": true,
+ "heat": {
+  "from": "2026-11-06",
+  "cells": [
+   {
+    "n": 1,
+    "dow": 1,
+    "top": "المواصلات",
+    "slot": 0,
+    "level": 2,
+    "amount": 40
+   },
+   {
+    "n": 1,
+    "dow": 3,
+    "top": "المطاعم",
+    "slot": 3,
+    "level": 4,
+    "amount": 120
+   },
+   {
+    "n": 1,
+    "dow": 7,
+    "top": "البقالة",
+    "slot": 2,
+    "level": 3,
+    "amount": 85
+   }
+  ]
+ },
+ "view": "analysis",
+ "locked": [
+  {
+   "id": "expenses",
+   "have": 3,
+   "need": 8
+  },
+  {
+   "id": "receipts",
+   "have": 0,
+   "need": 3
+  }
+ ],
+ "period": {
+  "to": "2026-12-31",
+  "days": 30,
+  "from": "2026-12-02",
+  "step": 1,
+  "currency": "EGP",
+  "known_days": 5,
+  "last_expense": "2026-12-30"
+ },
+ "points": [
+  {
+   "d": "2026-12-02",
+   "n": 0,
+   "to": "2026-12-02",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-03",
+   "n": 0,
+   "to": "2026-12-03",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-04",
+   "n": 0,
+   "to": "2026-12-04",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-05",
+   "n": 0,
+   "to": "2026-12-05",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-06",
+   "n": 0,
+   "to": "2026-12-06",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-07",
+   "n": 0,
+   "to": "2026-12-07",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-08",
+   "n": 0,
+   "to": "2026-12-08",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-09",
+   "n": 0,
+   "to": "2026-12-09",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-10",
+   "n": 0,
+   "to": "2026-12-10",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-11",
+   "n": 0,
+   "to": "2026-12-11",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-12",
+   "n": 0,
+   "to": "2026-12-12",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-13",
+   "n": 0,
+   "to": "2026-12-13",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-14",
+   "n": 0,
+   "to": "2026-12-14",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-15",
+   "n": 0,
+   "to": "2026-12-15",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-16",
+   "n": 0,
+   "to": "2026-12-16",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-17",
+   "n": 0,
+   "to": "2026-12-17",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-18",
+   "n": 0,
+   "to": "2026-12-18",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-19",
+   "n": 0,
+   "to": "2026-12-19",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-20",
+   "n": 0,
+   "to": "2026-12-20",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-21",
+   "n": 0,
+   "to": "2026-12-21",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-22",
+   "n": 0,
+   "to": "2026-12-22",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-23",
+   "n": 0,
+   "to": "2026-12-23",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-24",
+   "n": 0,
+   "to": "2026-12-24",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-25",
+   "n": 0,
+   "to": "2026-12-25",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-26",
+   "n": 0,
+   "to": "2026-12-26",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-27",
+   "n": 1,
+   "to": "2026-12-27",
+   "due": 0,
+   "top": [
+    {
+     "a": 85,
+     "t": "سوق الندى"
+    }
+   ],
+   "zad": 1,
+   "items": 0,
+   "spent": 85,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": "سجلت أول مصروف"
+  },
+  {
+   "d": "2026-12-28",
+   "n": 1,
+   "to": "2026-12-28",
+   "due": 0,
+   "top": [
+    {
+     "a": 40,
+     "t": "تاكسي"
+    }
+   ],
+   "zad": 0,
+   "items": 0,
+   "spent": 40,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-29",
+   "n": 0,
+   "to": "2026-12-29",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-30",
+   "n": 1,
+   "to": "2026-12-30",
+   "due": 0,
+   "top": [
+    {
+     "a": 120,
+     "t": "مطعم الركن"
+    }
+   ],
+   "zad": 0,
+   "items": 0,
+   "spent": 120,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  },
+  {
+   "d": "2026-12-31",
+   "n": 0,
+   "to": "2026-12-31",
+   "due": 0,
+   "top": [],
+   "zad": 0,
+   "items": 0,
+   "spent": 0,
+   "taken": 0,
+   "tasks": 0,
+   "trips": 0,
+   "visits": [],
+   "zad_said": null
+  }
+ ],
+ "totals": {
+  "due": 0,
+  "zad": 1,
+  "prev": null,
+  "txns": 3,
+  "items": 0,
+  "spent": 245,
+  "taken": 0,
+  "tasks": 0,
+  "trips": 0,
+  "visits": 0,
+  "avg_day": 49,
+  "top_day": {
+   "d": "2026-12-30",
+   "spent": 120
+  },
+  "dose_pct": null,
+  "zad_days": 1,
+  "change_pct": null,
+  "spending_days": 3
+ },
+ "findings": [],
+ "categories": [
+  {
+   "days": [
+    "2026-12-30"
+   ],
+   "name": "المطاعم",
+   "prev": null,
+   "amount": 120,
+   "places": [
+    {
+     "a": 120,
+     "n": 1,
+     "t": "مطعم الركن"
+    }
+   ],
+   "share_pct": 49
+  },
+  {
+   "days": [
+    "2026-12-27"
+   ],
+   "name": "البقالة",
+   "prev": null,
+   "amount": 85,
+   "places": [
+    {
+     "a": 85,
+     "n": 1,
+     "t": "سوق الندى"
+    }
+   ],
+   "share_pct": 35
+  },
+  {
+   "days": [
+    "2026-12-28"
+   ],
+   "name": "المواصلات",
+   "prev": null,
+   "amount": 40,
+   "places": [
+    {
+     "a": 40,
+     "n": 1,
+     "t": "تاكسي"
+    }
+   ],
+   "share_pct": 16
+  }
+ ]
+}

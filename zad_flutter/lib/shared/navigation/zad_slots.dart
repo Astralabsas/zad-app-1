@@ -92,6 +92,9 @@ abstract final class ZadSlots {
   static late Widget Function({VoidCallback? onOpenCamera}) homeInsightsSection;
 
   // ── intelligence
+  /// «تحليل زاد» at the top of عقل زاد's own page: the month in one card.
+  static late SlotBuilder analysisPreviewCard;
+
   /// Home's reports row.
   static late Widget Function({
     required double spent,

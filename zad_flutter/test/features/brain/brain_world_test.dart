@@ -107,23 +107,35 @@ void main() {
     expect(find.text('1 عنصر متصل'), findsNothing);
   });
 
-  testWidgets('keeps every card of the old hub', (tester) async {
-    await pump(tester, inputs);
+  testWidgets('the analysis comes first, then every door in its group', (
+    tester,
+  ) async {
+    // Tall enough to lay the whole page out at once.
+    tester.view
+      ..physicalSize = const Size(412, 4000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester, inputs, keepSize: true);
 
+    var above = 0.0;
     for (final title in <String>[
-      'فريق زاد',
-      'زاد عارف عني إيه',
+      'تحليل زاد',
+      'حالة زاد',
+      'بيتك وعيلتك',
+      'أرقام بيتك',
       'خريطة زاد',
-      'اللي زاد عمله ليك',
+      'زاد يعرفك قد إيه',
+      'زاد عارف عني إيه',
       'زاد صح كام مرة',
+      'شغل زاد',
+      'اللي زاد عمله ليك',
+      'فريق زاد',
+      'معمل زاد',
     ]) {
-      // Small steps: a 300px one can jump clean over a card.
-      await tester.scrollUntilVisible(
-        find.text(title),
-        100,
-        scrollable: find.byType(Scrollable).first,
-      );
       expect(find.text(title), findsOneWidget);
+      final at = tester.getTopLeft(find.text(title)).dy;
+      expect(at, greaterThan(above), reason: '$title is out of its order');
+      above = at;
     }
   });
 

@@ -1,5 +1,5 @@
 // One ad per AI request (owner, 11/11): the written report and the «اشرح
-// بالذكاء الاصطناعي» answers on the brain screen carry an inline ad under
+// بالذكاء الاصطناعي» answer, each on its own page, carry an inline ad under
 // them; before the answer, and when the call fails, there is none.
 
 import 'dart:async';
@@ -16,7 +16,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/intelligence/presentation/ai_report_screen.dart';
 import 'package:zad/features/intelligence/presentation/intelligence_screen.dart';
+import 'package:zad/features/intelligence/presentation/stress_test_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
@@ -95,8 +97,9 @@ void main() {
           'amount': 100 + i,
           'title': 'كارفور',
           'category': 'بقالة',
-          'created_at': harness.now
-              .subtract(Duration(days: i))
+          // The stress test counts from the device's clock.
+          'created_at': DateTime.now()
+              .subtract(Duration(days: i * 2))
               .toIso8601String(),
           'wallet': 'card',
           'txn_kind': 'expense',
@@ -107,7 +110,7 @@ void main() {
     }
   });
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, [Widget? page]) async {
     await tester.binding.setSurfaceSize(const Size(412, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final container = harness.container(
@@ -136,9 +139,9 @@ void main() {
         child: MaterialApp(
           theme: ZadTheme.light(),
           locale: const Locale('ar'),
-          home: const Directionality(
+          home: Directionality(
             textDirection: TextDirection.rtl,
-            child: IntelligenceScreen(),
+            child: page ?? const AiReportScreen(),
           ),
         ),
       ),
@@ -180,7 +183,7 @@ void main() {
   testWidgets('an explanation carries one inline ad, a failed one none', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, const StressTestScreen());
     expect(find.byType(ZadInlineAd), findsNothing);
     await tester.ensureVisible(explainButton.first);
     await tester.pump();
@@ -192,7 +195,7 @@ void main() {
 
   testWidgets('an explanation that failed shows no ad', (tester) async {
     status = 500;
-    await open(tester);
+    await open(tester, const StressTestScreen());
     await tester.ensureVisible(explainButton.first);
     await tester.pump();
     await tester.tap(explainButton.first);
@@ -200,13 +203,12 @@ void main() {
     expect(find.text('شرح من زاد'), findsNothing);
     expect(find.byType(ZadInlineAd), findsNothing);
   });
-  testWidgets('the screen is the brain world: header and content', (
+  testWidgets('each page is the brain world, the analysis one included', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, const IntelligenceScreen());
     expect(find.byType(ZadWorldScaffold), findsOneWidget);
-    expect(find.text('عقل زاد'), findsWidgets);
-    expect(reportButton, findsOneWidget);
+    expect(find.text('تحليل زاد'), findsOneWidget);
   });
 }
 

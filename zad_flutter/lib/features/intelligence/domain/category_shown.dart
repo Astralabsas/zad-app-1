@@ -4,6 +4,9 @@ library;
 
 import 'package:zad/core/l10n/l10n.dart';
 
+/// The bucket of rows with no category or name, as it is stored.
+const String kNoCategory = 'أخرى'; // l10n: data
+
 /// [category], or the localized «other» for the uncategorised bucket.
 String categoryShown(String category, ZadL10n l) =>
-    category == 'أخرى' ? l.oblKindOther : category; // l10n: data
+    category == kNoCategory ? l.oblKindOther : category;
