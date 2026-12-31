@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { answersQuery, cacheTtlMs, goldPricesInTitle, goldQuotes, isLiveQuery, keyTerms, keepAnswering } from "./searchQuality.ts";
+import { answersQuery, cacheTtlMs, goldPricesInTitle, goldQuotes, isLiveQuery, keyTerms, keepAnswering, latestFirst, topicOf } from "./searchQuality.ts";
 
 const GOLD_Q = "سعر الذهب اليوم في مصر عيار 21";
 
@@ -89,4 +89,14 @@ Deno.test("a SHEIN pick search keeps English product pages on shein.com, and onl
     { title: "طقم مفارش سرير شي ان", url: "https://evil.example/shein.com/", snippet: "" },
   ];
   assertEquals(keepAnswering("طقم مفارش سرير SHEIN site:shein.com", hits), [hits[0]]);
+});
+
+Deno.test("«الفريق الفائز … آخر نسخة» keeps the series page, ahead of an old edition", () => {
+  const query = "الفريق الفائز بكأس العالم للأندية آخر نسخة";
+  const hits = [
+    { title: "كأس العالم للأندية 2013", url: "u1", snippet: "كأس العالم للأندية 2013 نسخة فاز فيها الفريق الفائز بدوري الأبطال، بايرن ميونخ." },
+    { title: "كأس العالم للأندية", url: "u2", snippet: "بطولة دولية يشارك فيها أبطال القارات لمعرفة أقوى نادي في العالم." },
+  ];
+  assertEquals(topicOf(query), "بكأس العالم للأندية");
+  assertEquals(latestFirst([query], keepAnswering(topicOf(query), hits)).map((h) => h.url), ["u2", "u1"]);
 });

@@ -1959,8 +1959,9 @@ export async function webSearchSnippets(
         }
         // «آخر مرة» (٢٠٢٦-١٠-١١): البحث بالموضوع بس (topicOf)، صفحة السلسلة الأول والنسخ الأحدث بعدها
         // (latestFirst)، والصفحة الإنجليزية لأول صفحة عربية — المقدمة العربية مابتقولش مين كسب.
-        const local = keepAnswering(query, await wikipediaSnippets(topicOf(query), arabic ? "ar" : "en", 3));
-        const en = queryEn && arabic ? keepAnswering(queryEn, await wikipediaSnippets(topicOf(queryEn), "en", 3)) : [];
+        // الفلترة على الموضوع كمان مش السؤال كله: «الفريق الفائز بكأس … آخر نسخة» كانت بترمي صفحة السلسلة وتسيب ٢٠١٣.
+        const local = keepAnswering(topicOf(query), await wikipediaSnippets(topicOf(query), arabic ? "ar" : "en", 3));
+        const en = queryEn && arabic ? keepAnswering(topicOf(queryEn), await wikipediaSnippets(topicOf(queryEn), "en", 3)) : [];
         const ranked = latestFirst([query, queryEn], [...en, ...local]);
         const topArabic = arabic ? ranked.find((h) => h.url.startsWith("https://ar.")) : undefined;
         return withTwin(ranked, topArabic ? await englishTwin(topArabic.title) : null);
@@ -3277,8 +3278,9 @@ async function handle(req: Request): Promise<Response> {
         const country = typeof payload?.country === "string" ? payload.country.toUpperCase().slice(0, 2) : "";
         const qEn = typeof payload?.query_en === "string" ? payload.query_en.trim().slice(0, 200) : "";
         // v4 (٢٠٢٦-١٠-١١): ترتيب «آخر مرة» اتغير — نتايج v3 المحفوظة (٦ ساعات) كانت هتغطي عليه.
+        // v6 (٢٠٢٦-١٢-٣١): فلترة «آخر مرة» على الموضوع — v5 ممكن يكون حافظ نسخة ٢٠١٣ لوحدها.
         // v5 (٢٠٢٦-١٠-٢٤): الموسوعة قبل Tavily في «آخر مرة»، وملخص Tavily اتشال — نتايج v4 فيها ملخصه.
-        const cacheKey = `web_search:v5:${country}:${q}|${qEn}`;
+        const cacheKey = `web_search:v6:${country}:${q}|${qEn}`;
         const cached = await getCachedAiResponse(cacheKey, cacheTtlMs(q));
         if (cached) return jsonResponse({ ...cached, cached: true });
         const hits = await webSearchSnippets(q, 8, country || null, qEn || undefined);
