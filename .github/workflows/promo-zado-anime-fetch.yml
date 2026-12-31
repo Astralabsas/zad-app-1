@@ -4,7 +4,7 @@ name: Promo zado anime fetch
 on:
   push:
     branches: [promo/zado-anime]
-    paths: ['veo/anime/fetch.txt']  # one script name per line
+    paths: ['veo/anime/kaggle-names.txt']  # one script name per line
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
       - run: |
           pip install -q kaggle
           U=$(python -c "from kaggle.api.kaggle_api_extended import KaggleApi as K; a=K(); a.authenticate(); print(a.config_values['username'])" | tail -1); echo "::add-mask::$U"
-          for n in $(cat veo/anime/fetch.txt); do
+          for n in $(cat veo/anime/kaggle-names.txt); do
             echo "== $n"; kaggle kernels status "$U/$n" || true
             kaggle kernels output "$U/$n" -p "out/$n" || true
           done
