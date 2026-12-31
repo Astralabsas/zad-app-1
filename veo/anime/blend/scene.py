@@ -81,7 +81,7 @@ grid("city", m, lambda u, v: Vector((-90 + 180 * u, D, -16 + 90 * v)), 2, 2, lam
 # ---------- camera
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); aim = bpy.data.objects.new("aim", None); col.objects.link(cam); col.objects.link(aim); sc.camera = cam
 c = cam.constraints.new("TRACK_TO"); c.target = aim; c.track_axis, c.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"; cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24
-for f, p, q, fov in ((1, (-1.75, 1.35, .5), (-.62, 6.2, 1.42), 47), (40, (-1.3, 1.7, .5), (-.66, 6.2, 1.35), 45), (62, (-1.1, 2.15, .5), (-.72, 6.2, 1.25), 43), (63, (.75, .5, .55), (.22, 6.2, 1.75), 60), (72, (.7, .75, .55), (.26, 6.2, 1.85), 58), (END, (.35, .1, .8), (.3, 6.2, 2.0), 60)):
+for f, p, q, fov in ((1, (-1.75, 1.35, .5), (-.62, 6.2, 1.42), 47), (40, (-1.3, 1.7, .5), (-.66, 6.2, 1.35), 45), (62, (-1.1, 2.15, .5), (-.72, 6.2, 1.25), 43), (63, (.75, .5, .55), (.22, 6.2, 2.05), 60), (72, (.7, .75, .55), (.26, 6.2, 2.12), 58), (END, (.4, .3, .7), (.3, 6.2, 2.2), 60)):
     key(cam, "location", f, p); key(aim, "location", f, q); cam.data.lens = 12 / math.tan(math.radians(fov / 2)); cam.data.keyframe_insert("lens", frame=f)
 for o in (cam, aim, cam.data):
     for fc in o.animation_data.action.fcurves:
@@ -170,14 +170,14 @@ def hand(name, fist):   # fingers point to -Y, back of the hand up; the pieces a
     def rod(a, b, c, r): v, f = sweep((a, b, c), (r, r * .85), 12, 10); bits.append(obj("rod", v, f, skin))
     if fist:
         ball((0, 0, 0), (.165, .15, .15))
-        for i in range(4): x = -.12 + i * .08; rod((x, -.07, .09), (x, -.21, .03), (x * .9, -.13, -.09), .047)
+        for i in range(4): x = -.12 + i * .08; rod((x * 1.08, -.06, .12), (x * 1.08, -.25, .05), (x, -.15, -.1), .041)
         rod((-.15, -.03, -.03), (-.13, -.19, -.045), (.01, -.215, -.035), .048)
     else:
         ball((0, 0, 0), (.16, .15, .085))
         for i in range(4): x = -.125 + i * .083; rod((x * .8, -.08, 0), (x * 1.2, -.19, .012), (x * 1.55, -.3 + abs(i - 1.6) * .025, -.015), .044)
         rod((-.1, .02, 0), (-.2, -.03, 0), (-.25, -.12, -.01), .046)
     bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in bits]; bpy.context.view_layer.objects.active = bits[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = name; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    o.data.materials.clear(); o.data.materials.append(skin); q = o.modifiers.new("fuse", "REMESH"); q.mode = "VOXEL"; q.voxel_size = .014; q.use_smooth_shade = True; q = o.modifiers.new("soft", "SMOOTH"); q.iterations = 3; bpy.ops.object.convert(target="MESH"); smooth(o); o.parent = root; o.rotation_mode = "QUATERNION"; return inked(o, .011)
+    o.data.materials.clear(); o.data.materials.append(skin); q = o.modifiers.new("fuse", "REMESH"); q.mode = "VOXEL"; q.voxel_size = .011; q.use_smooth_shade = True; q = o.modifiers.new("soft", "SMOOTH"); q.iterations = 1; bpy.ops.object.convert(target="MESH"); smooth(o); o.parent = root; o.rotation_mode = "QUATERNION"; return inked(o, .011)
 hands = {(k, i): hand(f"hand{k}{i}", k == "fist") for k in ("fist", "open") for i in (0, 1)}
 for k in ("fist", "open"): hands[k, 1].data.transform(__import__("mathutils").Matrix.Scale(-1, 4, (1, 0, 0))); hands[k, 1].data.flip_normals()
 stem = part("stem", *sweep(((0, 0, 1.76), (.01, 0, 1.9), (0, 0, 2.02)), (.036, .03), 10), leaf, ink=.01)
@@ -193,7 +193,7 @@ for i, s in enumerate((-1, 1)):
     o = smooth(obj(f"leaf{i}", leafverts(s, .9, 0), lf, leaf)); o.data.materials.append(vein); o.parent = root; q = o.modifiers.new("thick", "SOLIDIFY"); q.thickness = .022; inked(o, .012); leaves.append(o)
     for p in o.data.polygons: p.material_index = 0
 # poses: frame, stands at, turns to, leans, squash, left hand, right hand, hand shape, face (hands in his own space; None = on the beam)
-POSES = [(1, (0, 0), 14, 4, .02, (-.98, -.24, .9), (.98, -.24, .9), "fist", "grit"), (24, (0, 0), 10, 7, .06, (-1.02, -.18, .84), (1.02, -.18, .84), "fist", "grit"),
+POSES = [(1, (0, 0), 14, 4, .02, (-.9, -.46, 1.02), (.9, -.46, 1.02), "fist", "grit"), (24, (0, 0), 10, 7, .06, (-.96, -.38, .94), (.96, -.38, .94), "fist", "grit"),
          (34, (0, 0), 4, 2, 0, (.02, -.92, 1.0), (.4, -.86, .84), "open", "set"), (50, (-.05, 0), -22, 5, .08, (.42, -.82, .84), (.72, -.6, .7), "open", "grit"), (58, (-.12, -.05), -32, 10, .16, (.5, -.76, .78), (.78, -.52, .64), "open", "blink"),
          (FIRE, (.1, .05), 74, 14, -.12, None, None, "open", "shout"), (HIT, (0, 0), 72, 6, .03, None, None, "open", "shout"), (104, (-.2, -.12), 70, 9, .05, None, None, "open", "shout"), (END, (-.22, -.14), 68, 3, 0, None, None, "open", "grit")]
 A, B = Vector((-.08, 6.2, 1.0)), Vector((1.45, 7.4, 2.55)); AX = (B - A).normalized(); LEN = (B - A).length; ROT = AX.to_track_quat("Z", "Y")
@@ -207,12 +207,12 @@ def pose(f):
     if q in (19, 21): face = "blink"
     im = FACE[face]; skinf.node_tree.nodes[skinf["face"]].image = im
     for i, s in enumerate((-1, 1)):
-        h = [M @ (A - AX * .16 + Vector((-AX.y, AX.x, 0)) * -s * .13 + Vector((R.uniform(-1, 1), 0, R.uniform(-1, 1))) * .008) if p[5 + i] is None else Vector(p[5 + i]) for p in (a, b)]; h = h[0].lerp(h[1], t); w = Vector((s * .56, -.12, 1.0)); mid = (w + h) / 2 + (Vector((s * .16, .06, -.1)) if a[5 + i] else Vector((0, 0, -.06)))
+        h = [M @ (A - AX * .16 + Vector((-AX.y, AX.x, 0)) * -s * .13 + Vector((R.uniform(-1, 1), 0, R.uniform(-1, 1))) * .008) if p[5 + i] is None else Vector(p[5 + i]) for p in (a, b)]; h = h[0].lerp(h[1], t); w = Vector((s * .56, -.12, 1.0)); mid = (w + h) / 2 + (Vector((s * .16, .06, -.2 if kind == "fist" else -.1)) if a[5 + i] else Vector((0, 0, -.06)))
         reshape(arm[i], sweep((w, mid, h), (.17, .115))[0])
         for kk in ("fist", "open"): hands[kk, i].hide_render = kk != kind
         o = hands[kind, i]; o.location = h
         d = (h - mid).normalized() if kind == "fist" else ((M.to_3x3() @ AX).normalized() if a[5 + i] is None else Vector((s * -.5, -.75, .35)).normalized())
-        if kind == "fist": d = Vector((-s * .25, -1, .22)).normalized()
+        if kind == "fist": d = Vector((-s * .3, -1, .5)).normalized()
         o.rotation_quaternion = d.to_track_quat("-Y", "Z")
         if kind == "open" and a[5 + i] is None: o.rotation_quaternion = (d.lerp(Vector((0, 0, 1)), .62)).normalized().to_track_quat("-Y", "Z")
         fx = s * (.42 + sq * .5 + (.06 if q >= FIRE else 0)); fy = -.06 + (s * -.2 if q >= FIRE else 0); reshape(leg[i], sweep(((s * .3, 0, .52), (s * .39, fy / 2, .32), (fx, fy, .13)), (.25, .19))[0]); foot[i].location = (fx * 1.03, fy - .07, .13)
@@ -222,9 +222,12 @@ def pose(f):
 from mathutils import Matrix
 rock3 = [cel(f"stone{i}", *c, None or "#ff9a5a", hi=.6, lo=.1, vary=.55, lit=.3) for i, c in enumerate((("#3d1512", "#85301f", "#a9452a"), ("#351312", "#762a1e", "#9a3d27"), ("#451a14", "#933722", "#b85030")))]; edge = cel("edge", "#5a2118", "#b5553a", "#dc8052", "#ffb07a", vary=.2)
 fissure, N, L, S = mat("fissure"); tc = N("TexCoord"); vo = N("TexVoronoi", feature="DISTANCE_TO_EDGE", Scale=1.7); L(tc.outputs["Object"], vo.inputs["Vector"]); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; [e.new(.5) for _ in range(3)]
-for k, p, h in zip(e, (0, .05, .11, .17, .24), ("#fff0b0", "#ffc043", "#ff7a1a", "#a5300f", "#4a1710")): k.position = p; k.color = lin(h)
-L(vo.outputs[0], cr.inputs[0]); em = N("Emission", Strength=1.3); L(cr.outputs[0], em.inputs[0]); L(em.outputs[0], S); black, glow = mat("black"), mat("eyeglow")
+for k, p, h in zip(e, (0, .018, .045, .075, .11), ("#fff0b0", "#ffc043", "#ff7a1a", "#a5300f", "#4a1710")): k.position = p; k.color = lin(h)
+L(vo.outputs[0], cr.inputs[0]); em = N("Emission", Strength=1.15); L(cr.outputs[0], em.inputs[0]); L(em.outputs[0], S); black, glow = mat("black"), mat("eyeglow")
 for (m, N, L, S), h, e in ((black, "#1a0b08", 1), (glow, "#ffb02e", 1.7)): L(N("Emission", Color=lin(h), Strength=e).outputs[0], S)
+es = next(n for n in glow[0].node_tree.nodes if n.type == "EMISSION").inputs[1]
+for f, e in ((1, 1.7), (HIT, 3), (HIT + 6, .3), (HIT + 10, 1.6), (HIT + 16, .2), (HIT + 20, 1.1), (HIT + 28, .06)): es.default_value = e; es.keyframe_insert("default_value", frame=f)   # its eyes flicker out
+step(glow[0].node_tree)
 black, glow = black[0], glow[0]; GROUP = {}; G2 = Matrix.Translation((C2[0], C2[1], 0)) @ Matrix.Rotation(math.radians(-52), 4, "Z"); G0 = Matrix.Translation((C[0], C[1], 0)) @ Matrix.Rotation(math.radians(-26), 4, "Z")
 def box(name, lo, hi, m, grp):
     x, y, z = zip(lo, hi); o = fixn(obj(name, [(a, b, c) for a in x for b in y for c in z], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m)); GROUP[o.name] = (grp, Vector((0, 0, 0))); return o
@@ -263,13 +266,13 @@ for n in GROUP: step(bpy.data.objects[n])
 # the beam: a white heart, mint body, dark rim, its outline boiling on twos
 def beammat():
     m, N, L, S = mat("beam"); fz = N("LayerWeight", Blend=.5); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; [e.new(.5) for _ in range(2)]
-    for k, p, h in zip(e, (0, .46, .66, .86), ("#ffffff", "#c4fff0", "#52ecca", "#18a590")): k.position = p; k.color = lin(h)
-    L(fz.outputs["Facing"], cr.inputs[0]); em = N("Emission", Strength=1.15); L(cr.outputs[0], em.inputs[0]); L(em.outputs[0], S); return m
+    for k, p, h in zip(e, (0, .3, .52, .78), ("#ffffff", "#c4fff0", "#52ecca", "#18a590")): k.position = p; k.color = lin(h)
+    L(fz.outputs["Facing"], cr.inputs[0]); em = N("Emission", Strength=1.0); L(cr.outputs[0], em.inputs[0]); L(em.outputs[0], S); return m
 bm = beammat(); beamn, beamk = 40, 60
 def beamverts(q):
     grow = min(1, (q - FIRE + 1) / (HIT - FIRE - 1)); end = 1 if q < 108 else max(.04, (END - q) / 12); L1 = LEN * max(.05, grow); v = []
     for j in range(beamk + 1):
-        t = j / beamk; r = (.15 + .3 * t ** .6) * end * (1.3 if HIT <= q < HIT + 6 else 1) * (1 + .13 * math.sin(t * 17 - q * 1.7) + .07 * math.sin(t * 41 - q * 2.9)); r *= min(1, .25 + t * 14) * (min(1, ((1 - t) * 9) ** .5 + .02) if grow < 1 else 1)
+        t = j / beamk; r = (.15 + .3 * t ** .6) * end * (1.3 if HIT <= q < HIT + 6 else 1) * (1 + .06 * math.sin(t * 13 - q * 1.7) + .05 * math.sin(t * 41 - q * 2.9)); r *= min(1, .25 + t * 14) * (min(1, ((1 - t) * 9) ** .5 + .02) if grow < 1 else 1)
         v += [(math.cos(x) * r * (1 + .1 * math.sin(3 * x + t * 14 - q)), math.sin(x) * r * (1 + .1 * math.sin(3 * x + t * 14 - q)), L1 * t) for x in (2 * math.pi * i / beamn for i in range(beamn))]
     return v
 bf = [(j * beamn + i, j * beamn + (i + 1) % beamn, (j + 1) * beamn + (i + 1) % beamn, (j + 1) * beamn + i) for j in range(beamk) for i in range(beamn)]
@@ -336,7 +339,7 @@ for o in cells:
         for kp in reversed(fc.keyframe_points[:]):
             if kp.co.x >= t0: fc.keyframe_points.remove(kp)
     loose(o, t0, M.translation.copy(), d.normalized() * random.uniform(3, 6) + Vector((random.uniform(-1.6, 1.2), random.uniform(-3, .4), random.uniform(1, 4.5))), Vector(random.uniform(-7, 7) for _ in range(3))); freed.append((o, M.translation.copy()))
-puff = [toon("puffh", "#ffb347", .9), toon("puffs", "#6a4a48", .6)]
+puff = [cel("puffh", "#e8701c", "#ffb347", "#ffe08a", "#fff3c4", lit=0), cel("puffs", "#33262d", "#5d474a", "#8a6a62", "#e08a50", lit=.03)]
 for i in range(20):   # smoke balls burst, slow down, shrink
     d = Vector((random.uniform(-1, 1), random.uniform(-.9, .1), random.uniform(-.5, 1))).normalized(); t0 = HIT + (i % 5) * 2; o = solid(f"puff{i}", 1, puff[i % 3 != 0], .3, 3, .035); show(o, t0, t0 + 34); R = random.uniform(.3, .7) * (.7 if i % 3 == 0 else 1); bpy.ops.object.shade_smooth()
     for f in range(t0, t0 + 35, 2): u = (f - t0) / 34; q = 1 - math.exp(-u * 5); s = max(.01, R * (q * 1.2 - u ** 3 * 1.2)); key(o, "location", f, B + d * 2.0 * q + Vector((.4 * q, .5 * q, .7 * u))); key(o, "scale", f, (s, s, s)); key(o, "rotation_euler", f, (u, u * 1.5, i))
@@ -346,7 +349,7 @@ for i in range(20):   # smoke balls burst, slow down, shrink
 pm, N, L, S = mat("paper"); cr = N("TexImage", image=img("bill")[0]); em = N("Emission", Strength=.55); d = N("BsdfDiffuse"); L(cr.outputs[0], em.inputs[0]); L(cr.outputs[0], d.inputs[0]); a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); L(a.outputs[0], S)
 for i in range(34):
     v = [(-.09 + .06 * a, -.13 + .13 * b, .035 * math.sin(a * 1.4 + b)) for b in range(3) for a in range(4)]; o = obj(f"bill{i}", v, [(b * 4 + a, b * 4 + a + 1, b * 4 + a + 5, b * 4 + a + 4) for b in range(2) for a in range(3)], pm, [(a / 3, b / 2) for b in range(3) for a in range(4)])
-    p = Vector((random.uniform(-4, 3.5), random.uniform(4.6, 11), random.uniform(.3, 4.2))); sp = [random.uniform(-.25, .25) for _ in range(3)]
+    p = Vector((random.uniform(-4, 3.5), random.uniform(4.6, 11), random.uniform(.3, 4.2))); p.y += 3.5 if p.y < 6.2 and p.x > -1.8 else 0; sp = [random.uniform(-.25, .25) for _ in range(3)]
     for f in range(1, END + 1, 2):
         g = 0 if f < HIT else 2.4 * (1 - math.exp(-(f - HIT) / 9)); away = (p - B); away.z *= .4; away = away.normalized(); key(o, "location", f, p + Vector((-.012 * f, 0, .22 * math.sin(f * .07 + i))) + away * g); key(o, "rotation_euler", f, tuple(i + s * f * (1.6 if f > HIT else 1) for s in sp))
     step(o)
