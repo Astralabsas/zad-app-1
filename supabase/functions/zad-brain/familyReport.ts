@@ -125,7 +125,8 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
       const questions = wholeRow ? [row.payload.question ?? ""] : phrases.map((p) => qDay && !LATER_WORD.test(p) ? `${p} ${qDay}` : p);
       const failed: Array<string | null> = [];
       for (const question of questions) {
-        const payload = { free: true, question, message: question, domain: "general", from_alias: row.payload.from_alias, to_alias: name, answer: "أيوه" };
+        const link = wholeRow && row.payload.tasks?.length ? { day: row.payload.day, tasks: row.payload.tasks } : {};
+        const payload = { free: true, question, message: question, domain: "general", from_alias: row.payload.from_alias, to_alias: name, answer: "أيوه", ...link };
         failed.push(await port.asks.insert({
           family_id: row.family_id, from_user_id: row.from_user_id, to_user_id: userId, handoff_kind: "agent_ask", payload,
           status: "done", delivered_at: by.at, done_at: by.at,

@@ -12,12 +12,12 @@ import { type Domain } from "../_shared/or/visibilityMatrix.ts";
 import { answerFromScope, type Fact } from "../_shared/agentAsk.ts";
 import { askOwnerText, declinedText, relayAnswerText } from "../_shared/agentAskText.ts";
 import { parsePermissionReply } from "../_shared/permissionReply.ts";
-import type { WorkNote } from "./familyWork.ts";
+import { partsOf, type WorkNote } from "./familyWork.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
-import type { RelayPort } from "./execFamilyRelay.ts";
+import { isSurprise, type RelayPort } from "./execFamilyRelay.ts";
 import type { AgreedTask } from "./dayChange.ts";
-import { about, agree, answerNews, changedNews, ordersIt, plain, QUESTION_WORD, sameMatter, shareable } from "./familyQuestion.ts";
+import { about, agree, answerNews, changedNews, GENERIC_HEAD, ordersIt, plain, PRIVATE, sameMatter, shareable } from "./familyQuestion.ts";
 import { tellMember } from "./push.ts";
 
 const DOMAINS: readonly Domain[] = ["tasks", "goals", "spending", "budget_total", "medicines", "inventory", "memory", "schedule"];
@@ -60,20 +60,62 @@ export interface AgentAskPort {
   coming?(userId: string, nowMs: number): Promise<ComingAppt[]>;
 }
 
-export interface ComingAppt { id: string; title: string; kind: string | null; starts_at: string }
+export interface ComingAppt { id: string; title: string | null; kind: string | null; starts_at: string }
+
+const INFO_Q = /(?:^|\s)(?:امتي|متي|فين|وين|ليه|ليش|ازاي|كيف|كام|كم|بكام|ايه|وش|ايش|شنو|شو|when|where|what|why|how|which|who|ne|neden|niye|nerede|nereye|nasil|nasıl|kac|kaç|kacta|kaçta|kim|hangi)(?=\s|$)/;
+const EN_TR_ASK = /(?:^|\s)(?:can|could|will|would)\s+you(?=\s|$)|(?:abilir|ebilir)\s+misin(?:iz)?(?=\s|$)/;
+const EN_STOP = /^(?:the|for|and|with|from|into|onto|about|this|that|your|our|her|his|its|you|can|could|will|would|are|was|were|did|does|have|has|had|not|out|off|all|any|some|one|two)$/;
+const EN_TR_GENERIC = /^(?:doctor|appointment|meeting|visit|doktor|randevu|toplanti|toplantı)$/;
+const BARE_KIN = /^(?:ماما|امي|والدتي|بابا|ابويا|ابوي|والدي|تيتا|تيته|جدتي|جدو|جدي|ابني|بنتي|ولدي|اختي|اخويا|اخوي|مراتي|زوجتي|جوزي|زوجي|mom|mum|mother|dad|father|sister|brother|wife|husband|son|daughter|anne|annem|baba|babam)$/;
+const WEEKDAY: ReadonlyArray<[number, RegExp]> = [
+  [0, /(?:^|\s)(?:يوم (?:ال)?(?:حد|احد)|ال(?:حد|احد)|sunday|pazar)(?=\s|$)/],
+  [1, /(?:^|\s)(?:(?:ال)?(?:اتنين|اثنين)|monday|pazartesi)(?=\s|$)/],
+  [2, /(?:^|\s)(?:(?:ال)?(?:تلات|تلاتا|ثلاثا)|tuesday|sali|salı)(?=\s|$)/],
+  [3, /(?:^|\s)(?:يوم (?:ال)?اربع|(?:ال)?اربعا|الاربع|wednesday|carsamba|çarşamba)(?=\s|$)/],
+  [4, /(?:^|\s)(?:(?:ال)?خميس|thursday|persembe|perşembe)(?=\s|$)/],
+  [5, /(?:^|\s)(?:(?:ال)?جمعه|friday|cuma)(?=\s|$)/],
+  [6, /(?:^|\s)(?:(?:ال)?سبت|saturday|cumartesi)(?=\s|$)/],
+];
+const DAY_INDEX: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+/** Significant words of an appointment title, shared by matterOf and agreedParts. */
+export const titleWords = (title: string): string[] => about(title).filter((w) => !EN_STOP.test(w));
+
+function fitsDay(p: string, at: number, nowMs?: number, timeZone = "Africa/Cairo"): boolean {
+  const wds = WEEKDAY.filter(([, re]) => re.test(p)).map(([d]) => d);
+  if (wds.length && !wds.includes(DAY_INDEX[new Date(at).toLocaleDateString("en-US", { timeZone, weekday: "short" })])) return false;
+  if (nowMs !== undefined) {
+    const off = /(?:^|\s)(?:بعد (?:بكره|بكرا|باجر|باكر)|day after tomorrow|obur gun|öbür gün)(?=\s|$)/.test(p) ? 2
+      : /(?:^|\s)(?:النهارده|اليوم|today|bugun|bugün)(?=\s|$)/.test(p) ? 0
+      : /(?:^|\s)(?:بكره|بكرا|باجر|باكر|غدا|tomorrow|yarin|yarın)(?=\s|$)/.test(p) ? 1 : null;
+    if (off !== null) {
+      const today = new Date(nowMs).toLocaleDateString("en-CA", { timeZone });
+      const target = new Date(Date.parse(`${today}T12:00:00Z`) + off * 86_400_000).toISOString().slice(0, 10);
+      if (new Date(at).toLocaleDateString("en-CA", { timeZone }) !== target) return false;
+    }
+  }
+  return true;
+}
 
 /** «تقدر تودي ماما للدكتور؟» is about «دكتور ماما»: every word of the title is in the question, and no other appointment fits. */
-export function matterOf(question: string, coming: readonly ComingAppt[]): { day: string; tasks: AgreedTask[] } | null {
-  if (QUESTION_WORD.test(plain(question))) return null; // «امتى الدكتور؟» asks nobody to do it
+export function matterOf(
+  question: string, coming: readonly ComingAppt[], opts?: { nowMs?: number; timeZone?: string },
+): { day: string; tasks: AgreedTask[] } | null {
+  const p = plain(question);
+  if (INFO_Q.test(p) || PRIVATE.test(p)) return null; // «امتى الدكتور؟» asks nobody to do it
+  if (!partsOf(question).some((part) => part.verbs.length > 0) && !EN_TR_ASK.test(p)) return null;
   const q = about(question);
   const fits = coming.filter((a) => {
-    const words = about(a.title);
-    return a.kind !== "private" && words.length > 0 && words.every((w) => q.some((x) => agree(w, x)));
+    if (a.kind === "private" || typeof a.title !== "string" || PRIVATE.test(plain(a.title)) || isSurprise(a.title)) return false;
+    const at = Date.parse(a.starts_at);
+    if (!Number.isFinite(at) || !fitsDay(p, at, opts?.nowMs, opts?.timeZone)) return false;
+    const words = titleWords(a.title);
+    return words.length > 0 && !(words.length === 1 && BARE_KIN.test(words[0])) && words.some((w) => !GENERIC_HEAD.test(w) && !EN_TR_GENERIC.test(w)) && words.every((w) => q.some((x) => agree(w, x)));
   });
   if (fits.length !== 1) return null;
   const [{ id, title, starts_at }] = fits, at = Date.parse(starts_at);
   // An hour, as busyAt counts it. The one asked can read this row, and every word of the title was just said to them.
-  const task = { id, title, start: new Date(at).toISOString(), end: new Date(at + 3_600_000).toISOString() };
+  const task = { id, title: title!, start: new Date(at).toISOString(), end: new Date(at + 3_600_000).toISOString() };
   return { day: task.start.slice(0, 10), tasks: [task] };
 }
 
@@ -88,7 +130,8 @@ export function freeAskTracker(port: Pick<AgentAskPort, "scope" | "insert" | "co
     const from = members.find((m) => m.id === fromUserId), target = members.find((m) => m.id === to.userId);
     if (!from || !target || (from.minor && !target.minor)) return false;
     // A failed read only costs the link: the question itself still goes.
-    const matter = matterOf(text, await (coming ??= port.coming?.(fromUserId, now()).catch(() => [])) ?? []);
+    const nowMs = now();
+    const matter = matterOf(text, await (coming ??= port.coming?.(fromUserId, nowMs).catch(() => [])) ?? [], { nowMs });
     const payload = { free: true, question: text, message: text, domain: "general", from_alias: fromAlias, to_alias: to.alias ?? to.label ?? null, ...matter };
     return await port.insert({
       family_id: familyId, from_user_id: fromUserId, to_user_id: to.userId, handoff_kind: "agent_ask", payload,
@@ -237,9 +280,9 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
         return error ? [] : ((data ?? []) as Array<{ note: string | null; last_seen: string | null }>).map((r) => ({ note: r.note ?? "", source: "ذاكرته", at: r.last_seen ?? iso }));
       }
       if (domain === "schedule") {
-        const { data, error } = await sb.from("zad_appointments").select("title,starts_at").eq("user_id", ownerId).eq("status", "upcoming")
+        const { data, error } = await sb.from("zad_appointments").select("title,kind,starts_at").eq("user_id", ownerId).eq("status", "upcoming")
           .gte("starts_at", iso).lte("starts_at", new Date(nowMs + 2 * 86_400_000).toISOString()).order("starts_at").limit(10);
-        return error ? [] : appointmentFacts(((data ?? []) as Array<{ title: string | null; starts_at: string }>).map((r) => ({ title: r.title ?? "ميعاد", starts_at: r.starts_at, status: "upcoming" })), nowMs);
+        return error ? [] : appointmentFacts(((data ?? []) as Array<{ title: string | null; kind?: string | null; starts_at: string }>).map((r) => ({ title: r.title ?? "ميعاد", starts_at: r.starts_at, status: "upcoming", private: r.kind === "private" || isSurprise(r.title ?? "") })), nowMs);
       }
       return []; // shortcut: مصدر المعلومات لمجالين بس (memory/schedule)؛ الباقي بيسأل B لحد ما نضيف قارئ لكل مجال.
     },

@@ -14,7 +14,7 @@ import { sensitiveTopic } from "./sensitiveMemory.ts";
 
 /** One spelling per letter, digits as 12, no punctuation. \b never matches Arabic, so words are cut on spaces. */
 export const plain = (s: string): string =>
-  fold(normalizeDigits(s)).replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/ء(?=\s|$)/g, "").replace(/\s+/g, " ").trim();
+  fold(normalizeDigits(s)).replace(/\u0307/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/ء(?=\s|$)/g, "").replace(/\s+/g, " ").trim();
 export const is = (list: string) => new RegExp(`^(?:${list})$`);
 export const has = (list: string) => new RegExp(`(?:^|\\s)(?:${list})(?=\\s|$)`);
 
@@ -174,7 +174,7 @@ export function mayAsk(said: string): boolean {
 
 // ── What is an answer ────────────────────────────────────────────────────────────────────────────────────────────────
 
-const YES = "اه|اها|ايوه|ايوا|اي|نعم|تمام|ماشي|حاضر|اكيد|طبعا|اوك|اوكي|ok|okay|yes|موافق|موافقه|ابشر|ابشري|زين";
+const YES = "اه|اها|ايوه|ايوا|اي|نعم|تمام|ماشي|حاضر|اكيد|طبعا|اوك|اوكي|ok|okay|yes|evet|tamam|موافق|موافقه|ابشر|ابشري|زين";
 /** «not», in the words of each country. */
 const NOT = "مش|مو|مب|موب|مهوب|ما|ماني|مانيب|منيب";
 const NO = `لا|لاء|no|نو|${NOT}|مقدرش|ماقدرش|مااقدرش|ماقدر|مابقدر|ماروم|مابروم|مينفعش|ماينفعش|للاسف|اسف|اسفه|[ابم]عتذر|معتذره|صعب|صعبه|مستحيل|معرفش|ماعرفش|مدري|مادري|مبقدرش?|مشغول|مشغوله`;
@@ -205,7 +205,7 @@ function shapes(word: string): Set<string> {
   const w = /^[هحب]?[اتين]{1,2}ج(?:ي|وا?)$/.test(word) ? "ييجي" : word; // «آجي/تيجي/هنيجي»
   const bare = [w, w.replace(/^[وفبك]?(?:ال|لل)/, "")];
   const roots = [...bare, ...bare.map((b) => b.replace(/^(?:[وف]?[هحب]?[اتين]|[وفهحبل]|م(?=ست))/, ""))];
-  const ends = roots.flatMap((r) => [r, r.replace(/(?:ها|هم|كم|ني|نا|وا|ين|ات|ون|تي|ك|ه|ت)$/, "")]);
+  const ends = roots.flatMap((r) => [r, r === "تمرين" ? r : r.replace(/(?:ها|هم|كم|ني|نا|وا|ين|ات|ون|تي|ك|ه|ت)$/, "")]);
   return new Set([...ends, ...ends.map((e) => e.replace(/[ايوه]$/, ""))].filter((s) => s.length >= 3));
 }
 export const about = (text: string): string[] =>
@@ -348,7 +348,7 @@ export const PRIVATE = new RegExp(
 );
 const AGREED_COMING = "بيي|بيجي|جاي|هيجي|هييجي";
 const REFUSES = has(
-  `لا|[وف]?(?:مقدرش|ماقدرش|مااقدرش|ماقدر|مابقدر|مبقدرش?|ماروم|مابروم|(?:ماراح|مارح|مبقتش|مابقتش|معدتش|ماعدتش) (?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|(?:${NOT}) (?:(?:راح|رح|عاد|صرت|بقيت|اظن|اتوقع|اعتقد) )?(?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|لست جاي|مشغول|مشغوله|م(?:ا |ا)?[هح]?ينفعش?|مستحيل|صعب|صعبه|للاسف|[ابم]عتذر|معتذره)`,
+  `لا|no(?! (?:problem|worries|issue))|cannot|can t|cant|won t|wont|hayir|hayır|olmaz|[وف]?(?:مقدرش|ماقدرش|مااقدرش|ماقدر|مابقدر|مبقدرش?|ماروم|مابروم|(?:ماراح|مارح|مبقتش|مابقتش|معدتش|ماعدتش) (?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|(?:${NOT}) (?:(?:راح|رح|عاد|صرت|بقيت|اظن|اتوقع|اعتقد) )?(?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|لست جاي|مشغول|مشغوله|م(?:ا |ا)?[هح]?ينفعش?|مستحيل|صعب|صعبه|للاسف|[ابم]عتذر|معتذره)`,
 );
 const AGREES = has(`${YES}|${CAN}|${AGREED_COMING}|[هح]\\S{3,}`);
 const HOUR = "[0-9٠-٩]{1,2}(?::[0-9٠-٩]{2})?(?!\\s*(?:[اأ]يام|يوم|شهور|شهر|سن|[اأ]ساب|ساعات|مر|عيال|جن|ريال|[0-9٠-٩]))";

@@ -11,7 +11,8 @@ import { allowedNow, type FamPush } from "./familyAwareWiring.ts";
 import { loadWeeklyLoad, sortByFairness } from "./familyDayFairness.ts";
 import { freeFirst, loadOutcomes, type Topic } from "./familyDayOutcome.ts";
 import type { Home } from "./familyDayNeeds.ts";
-import type { AskRow } from "./execAgentAsk.ts";
+import { type AskRow, titleWords } from "./execAgentAsk.ts";
+import { about, agree } from "./familyQuestion.ts";
 import { medical, standing } from "./familyWork.ts";
 
 export interface AgreedTask { id: string; title: string; start: string; end: string; was?: string }
@@ -104,16 +105,29 @@ export interface DayChangeDeps {
  */
 export function agreedParts(rows: ReadonlyArray<DayPart & { handoff_kind?: string }>): DayPart[] {
   const plan = rows.filter((r) => r.handoff_kind !== "agent_ask"), asks = rows.filter((r) => r.handoff_kind === "agent_ask");
-  const said = asks.filter((r) => {
-    const { items } = standing(r as unknown as AskRow);
-    return items.some((i) => i.state === "yes") && !items.some((i) => i.state === "no" || i.state === "done" || i.own);
-  }).map((r) => ({ ...r, status: "accepted", done_at: null })); // done_at of a question is when it was answered
   const seen = new Set<string>();
-  return [...plan.filter(open), ...said].filter((p) => {
-    const keys = (p.payload?.tasks ?? []).map((t) => `${p.from_user_id}:${p.to_user_id}:${t.id}`), isNew = keys.some((k) => !seen.has(k));
-    keys.forEach((k) => seen.add(k));
-    return isNew;
-  });
+  const out: DayPart[] = [];
+  for (const r of [...plan, ...asks]) {
+    const tasks = Array.isArray(r.payload?.tasks) ? r.payload.tasks : [];
+    if (!tasks.length) continue;
+    const isAsk = r.handoff_kind === "agent_ask";
+    if (isAsk ? !(r.status === "done" && (r.payload as AskRow["payload"]).free === true) : !(r.status === "accepted" || r.status === "done")) continue;
+    const fresh = tasks.filter((t) => !seen.has(`${r.from_user_id}:${r.to_user_id}:${t.id}`));
+    fresh.forEach((t) => seen.add(`${r.from_user_id}:${r.to_user_id}:${t.id}`));
+    if (!fresh.length) continue;
+    if (!isAsk) {
+      if (open(r)) out.push({ ...r, payload: { ...r.payload, tasks: fresh } });
+      continue;
+    }
+    const { items } = standing(r as unknown as AskRow);
+    const yes = fresh.filter((t) => {
+      const ws = titleWords(t.title ?? "");
+      const hit = items.filter((i) => ws.length > 0 && ws.every((w) => about(i.part).some((x) => agree(w, x))));
+      return hit.length > 0 && hit.every((i) => i.state === "yes" && !i.own);
+    });
+    if (yes.length) out.push({ ...r, status: "accepted", done_at: null, payload: { ...r.payload, tasks: yes } });
+  }
+  return out;
 }
 
 const COLS = "id,title,kind,starts_at,status,user_id,for_person,expected_cost";
@@ -166,7 +180,7 @@ async function tellSender(
   const appts = [...agreed, ...theirs, ...taken];
   const changes = changedParts(named, appts, nowMs);
   const keyed = changes.map((c) => ({
-    c, key: `aware:day:${c.part.id}:${c.task.id}:${c.kind === "cancelled" ? "cancelled" : `${Date.parse(c.appt!.starts_at)}${c.busy ? ":busy" : ""}`}`,
+    c, key: `aware:day:${c.part.to_user_id}:${c.task.id}:${c.kind === "cancelled" ? "cancelled" : `${Date.parse(c.appt!.starts_at)}${c.busy ? ":busy" : ""}`}`,
   }));
   const told = keyed.length ? await toldOf(sb, sender, keyed.map((k) => k.key)) : new Set<string>();
   const next = keyed.find((k) => !told.has(k.key));
@@ -210,7 +224,7 @@ async function tellShort(
     p.payload!.tasks!.flatMap((task) => {
       const appt = agreed.find((a) => a.id === task.id);
       return appt?.status === "upcoming" && Number(appt.expected_cost) > 0 && Date.parse(task.start) > nowMs
-        ? [[task.id, { task, appt, day: p.payload!.day ?? task.start.slice(0, 10) }] as const]
+        ? [[task.id, { task, appt, day: task.start.slice(0, 10) }] as const]
         : [];
     })
   ));
