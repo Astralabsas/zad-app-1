@@ -124,7 +124,9 @@ def shatter(K, at, t0, radius, push, groups=("body",), delay=2.2):   # stones ne
         if grp not in groups or not isinstance(c, Vector) or not c.length: continue
         d = cmat(t0, K)[grp] @ c - at
         if d.length > radius: continue
-        t = t0 + int(d.length * delay) // 2 * 2; M = cmat(t, K)[grp] @ Matrix.Translation(c); o.rotation_quaternion = M.to_quaternion(); FREED[o.name] = t; loose(o, t, M.translation.copy(), d.normalized() * random.uniform(2, 5) + Vector(push) * random.uniform(.4, 1.2) + Vector((random.uniform(-1.5, 1.5), random.uniform(-1.5, 1.5), random.uniform(1, 4))), Vector(random.uniform(-6, 6) for _ in range(3)))
+        t = t0 + int(d.length * delay) // 2 * 2; M = cmat(t, K)[grp] @ Matrix.Translation(c); o.rotation_quaternion = M.to_quaternion(); FREED[o.name] = t
+        for f in range(1, t, 2): W0 = cmat(f, K)[grp] @ Matrix.Translation(c); key(o, "location", f, W0.translation); key(o, "rotation_quaternion", f, W0.to_quaternion())   # Bullet reads the keys, so until it breaks off the stone rides on the body
+        o.rotation_quaternion = M.to_quaternion(); loose(o, t, M.translation.copy(), d.normalized() * random.uniform(2, 5) + Vector(push) * random.uniform(.4, 1.2) + Vector((random.uniform(-1.5, 1.5), random.uniform(-1.5, 1.5), random.uniform(1, 4))), Vector(random.uniform(-6, 6) for _ in range(3)))
 
 # ---------- the pale one in its black glass ball
 ORB = []
