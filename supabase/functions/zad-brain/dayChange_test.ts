@@ -1,9 +1,10 @@
 // Made-up names only.
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { inDialect } from "../_shared/gulfWording.ts";
-import { type Appt, changedParts, changeText, type DayPart, NOBODY_MEDICAL_WORDS, runDayChange } from "./dayChange.ts";
+import { agreedParts, type Appt, changedParts, changeText, type DayPart, NOBODY_MEDICAL_WORDS, runDayChange } from "./dayChange.ts";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { nameBook, readYesToOffer, readYesToTell } from "./familyQuestion.ts";
+import { freeAskTracker, matterOf } from "./execAgentAsk.ts";
 import { type DayHandoffPort, execFamilyDay } from "./familyDayTool.ts";
 import { freshContext } from "./validators.ts";
 
@@ -203,4 +204,54 @@ Deno.test("money: another change goes first and the money is not read", async ()
   const [[, text]] = (await run([fee(400, { starts_at: LATER })], { log, rpc: budget(-150) })).pushed;
   assertStringIncludes(text, "بدل");
   assertEquals(log.includes("zad_budget_state"), false);
+});
+
+// Live exam, 31 Dec: كريم said «أيوه أقدر» in the chat, the doctor moved from four to six, and nobody was told.
+const doctor = { id: "a1", title: "دكتور ماما", kind: "medical", starts_at: task.start };
+const chatYes = (answer: string, extra: Row = {}) =>
+  part({
+    id: "q1", status: "done", done_at: "2026-12-20T05:00:00Z", handoff_kind: "agent_ask",
+    payload: { free: true, question: "تقدر تودي ماما للدكتور؟", answer, ...matterOf("تقدر تودي ماما للدكتور؟", [doctor]), ...extra },
+  } as never);
+
+Deno.test("a question is tied to the one appointment it is about", () => {
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [doctor, { ...doctor, id: "b", title: "مكالمة البنك" }])?.tasks.map((t) => t.id), ["a1"]);
+  for (const other of ["تقدر تجيب دوا ماما؟", "امتى ميعاد دكتور ماما؟", "عايزة إيه من السوق؟"]) assertEquals(matterOf(other, [doctor]), null, other);
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [doctor, { ...doctor, id: "b" }]), null, "two fit");
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [{ ...doctor, kind: "private" }]), null);
+});
+
+Deno.test("a sent question keeps its appointment, and a failed read still sends it", async () => {
+  const members = [{ id: ME, minor: false }, { id: NOURA, minor: false }];
+  for (const broken of [false, true]) {
+    const sent: Row[] = [];
+    const track = freeAskTracker({
+      scope: () => Promise.resolve({ members } as never), insert: (r: Row) => (sent.push(r), Promise.resolve(null)),
+      coming: () => broken ? Promise.reject(new Error("boom")) : Promise.resolve([doctor]),
+    }, () => NOW);
+    assertEquals(await track({ fromUserId: ME, fromAlias: "منى", familyId: "fam", to: { userId: NOURA, alias: "نورة" } as never, text: "تقدر تودي ماما للدكتور؟" }), true);
+    assertEquals((sent[0].payload as { tasks?: unknown[] }).tasks?.length, broken ? undefined : 1);
+  }
+});
+
+Deno.test("a yes in the chat is an agreement; a no, a report that it is done or no appointment is not", () => {
+  assertEquals(agreedParts([chatYes("أيوه أقدر")]).map((p) => [p.id, p.done_at]), [["q1", null]]);
+  assertEquals(agreedParts([chatYes("لا مش هقدر")]), []);
+  assertEquals(agreedParts([chatYes("أيوه أقدر", { notes: [{ by: NOURA, name: "نورة", at: "x", did: "وديتها", parts: [0] }] })]), []);
+  assertEquals(agreedParts([chatYes("أيوه أقدر", { tasks: undefined })]), []);
+  // Asked twice, or in the plan too: said once.
+  assertEquals(agreedParts([chatYes("أيوه أقدر"), { ...chatYes("أيوه أقدر"), id: "q2" }, part()]).map((p) => p.id), [part().id]);
+});
+
+Deno.test("the appointment of a yes in the chat moves, then they are busy, then it is cancelled: the asker hears each once", async () => {
+  const parts = [chatYes("أيوه أقدر")], appts = [appt(LATER, { title: "دكتور ماما" })];
+  assertEquals((await run([appt(task.start, { title: "دكتور ماما" })], { parts })).pushed, []);
+  const first = await run(appts, { parts });
+  assertEquals(first.pushed.map((p) => p[0]), [ME]);
+  assertStringIncludes(first.pushed[0][1], "دكتور ماما");
+  assertEquals((await run(appts, { parts, tables: first.tables })).pushed, []);
+  appts.push(own(NOURA, LATER));
+  assertStringIncludes((await run(appts, { parts, tables: first.tables })).pushed[0][1], "سامي");
+  appts[0].status = "cancelled";
+  assertStringIncludes((await run(appts, { parts, tables: first.tables })).pushed[0][1], "اتلغى");
 });

@@ -11,7 +11,8 @@ import { allowedNow, type FamPush } from "./familyAwareWiring.ts";
 import { loadWeeklyLoad, sortByFairness } from "./familyDayFairness.ts";
 import { freeFirst, loadOutcomes, type Topic } from "./familyDayOutcome.ts";
 import type { Home } from "./familyDayNeeds.ts";
-import { medical } from "./familyWork.ts";
+import type { AskRow } from "./execAgentAsk.ts";
+import { medical, standing } from "./familyWork.ts";
 
 export interface AgreedTask { id: string; title: string; start: string; end: string; was?: string }
 export interface Appt { id: string; title: string; kind: string | null; starts_at: string; status: string; user_id: string; for_person: string | null; expected_cost?: number | null }
@@ -97,6 +98,24 @@ export interface DayChangeDeps {
   nowMs?: number;
 }
 
+/**
+ * A question about an appointment that they said yes to in the chat is agreed too: it stands as a day part until they take the yes
+ * back or say it is done. One of each person and appointment, and the plan's own part goes first.
+ */
+export function agreedParts(rows: ReadonlyArray<DayPart & { handoff_kind?: string }>): DayPart[] {
+  const plan = rows.filter((r) => r.handoff_kind !== "agent_ask"), asks = rows.filter((r) => r.handoff_kind === "agent_ask");
+  const said = asks.filter((r) => {
+    const { items } = standing(r as unknown as AskRow);
+    return items.some((i) => i.state === "yes") && !items.some((i) => i.state === "no" || i.state === "done" || i.own);
+  }).map((r) => ({ ...r, status: "accepted", done_at: null })); // done_at of a question is when it was answered
+  const seen = new Set<string>();
+  return [...plan.filter(open), ...said].filter((p) => {
+    const keys = (p.payload?.tasks ?? []).map((t) => `${p.from_user_id}:${p.to_user_id}:${t.id}`), isNew = keys.some((k) => !seen.has(k));
+    keys.forEach((k) => seen.add(k));
+    return isNew;
+  });
+}
+
 const COLS = "id,title,kind,starts_at,status,user_id,for_person,expected_cost";
 const rows = <T>(r: { data: unknown; error: unknown }): T[] => {
   if (r.error) throw new Error((r.error as { message?: string }).message ?? "read failed");
@@ -110,11 +129,11 @@ export async function runDayChange(sb: SupabaseClient, userIds: readonly string[
   if (!userIds.length) return sent;
   try {
     const ids = userIds.join(",");
-    const parts = rows<DayPart>(
-      await sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,status,done_at,payload").eq("handoff_kind", "errand")
+    const parts = agreedParts(rows<DayPart>(
+      await sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,status,done_at,payload,handoff_kind").in("handoff_kind", ["errand", "agent_ask"])
         .in("status", ["accepted", "done"]).or(`from_user_id.in.(${ids}),to_user_id.in.(${ids})`)
-        .gte("payload->>day", new Date(nowMs - 24 * HOUR).toISOString().slice(0, 10)).limit(100),
-    ).filter((p) => open(p) && p.payload?.tasks?.length);
+        .gte("payload->>day", new Date(nowMs - 24 * HOUR).toISOString().slice(0, 10)).order("created_at", { ascending: false }).limit(100),
+    ));
     if (!parts.length) return sent;
     const agreed = rows<Appt>(await sb.from("zad_appointments").select(COLS).in("id", [...new Set(parts.flatMap((p) => p.payload!.tasks!.map((t) => t.id)))]));
     for (const sender of new Set(parts.map((p) => p.from_user_id))) {

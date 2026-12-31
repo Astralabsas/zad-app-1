@@ -16,7 +16,8 @@ import type { WorkNote } from "./familyWork.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 import { supabaseDeliveryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import type { RelayPort } from "./execFamilyRelay.ts";
-import { answerNews, changedNews, ordersIt, plain, sameMatter, shareable } from "./familyQuestion.ts";
+import type { AgreedTask } from "./dayChange.ts";
+import { about, agree, answerNews, changedNews, ordersIt, plain, QUESTION_WORD, sameMatter, shareable } from "./familyQuestion.ts";
 import { tellMember } from "./push.ts";
 
 const DOMAINS: readonly Domain[] = ["tasks", "goals", "spending", "budget_total", "medicines", "inventory", "memory", "schedule"];
@@ -32,6 +33,8 @@ export interface AskRow {
   /** RLS: الاتنين يقدروا يقروا الصف، فـanswer هو الكلام اللي ينفع يوصل بس. */
   payload: {
     question?: string; domain?: string; answer?: string; free?: boolean; from_alias?: string; to_alias?: string;
+    /** The asker's appointment it is about, as it stood when asked: a yes to it is an agreement (dayChange.ts). */
+    day?: string; tasks?: AgreedTask[];
     /** What was said about it since, by whoever did some of it (familyWork.ts). */
     notes?: WorkNote[];
     /** Proposed move to a shared outing awaiting the owner's yes (outingChange.ts). */
@@ -53,19 +56,40 @@ export interface AgentAskPort {
   quiet(userId: string, nowMs: number): Promise<boolean>;
   /** The free questions of the last two days this person sent or got, waiting and answered, newest first. One read. */
   freeRows(side: "from_user_id" | "to_user_id" | "family_id", id: string, nowMs: number): Promise<AskRow[]>;
+  /** The asker's own appointments of the coming week. */
+  coming?(userId: string, nowMs: number): Promise<ComingAppt[]>;
+}
+
+export interface ComingAppt { id: string; title: string; kind: string | null; starts_at: string }
+
+/** «تقدر تودي ماما للدكتور؟» is about «دكتور ماما»: every word of the title is in the question, and no other appointment fits. */
+export function matterOf(question: string, coming: readonly ComingAppt[]): { day: string; tasks: AgreedTask[] } | null {
+  if (QUESTION_WORD.test(plain(question))) return null; // «امتى الدكتور؟» asks nobody to do it
+  const q = about(question);
+  const fits = coming.filter((a) => {
+    const words = about(a.title);
+    return a.kind !== "private" && words.length > 0 && words.every((w) => q.some((x) => agree(w, x)));
+  });
+  if (fits.length !== 1) return null;
+  const [{ id, title, starts_at }] = fits, at = Date.parse(starts_at);
+  // An hour, as busyAt counts it. The one asked can read this row, and every word of the title was just said to them.
+  const task = { id, title, start: new Date(at).toISOString(), end: new Date(at + 3_600_000).toISOString() };
+  return { day: task.start.slice(0, 10), tasks: [task] };
 }
 
 /**
  * A question that was just relayed stays open until they answer. A child's question to an adult is a message and no more: the rule
  * of execAskMemberAgent below.
  */
-export function freeAskTracker(port: Pick<AgentAskPort, "scope" | "insert">, now: () => number = Date.now): NonNullable<RelayPort["track"]> {
-  let scope: Promise<FamilyScope> | null = null; // one load for all the people of one question
+export function freeAskTracker(port: Pick<AgentAskPort, "scope" | "insert" | "coming">, now: () => number = Date.now): NonNullable<RelayPort["track"]> {
+  let scope: Promise<FamilyScope> | null = null, coming: Promise<ComingAppt[]> | undefined; // one load for all the people of one question
   return async ({ fromUserId, fromAlias, familyId, to, text }) => {
     const members = (await (scope ??= port.scope(fromUserId, familyId))).members;
     const from = members.find((m) => m.id === fromUserId), target = members.find((m) => m.id === to.userId);
     if (!from || !target || (from.minor && !target.minor)) return false;
-    const payload = { free: true, question: text, message: text, domain: "general", from_alias: fromAlias, to_alias: to.alias ?? to.label ?? null };
+    // A failed read only costs the link: the question itself still goes.
+    const matter = matterOf(text, await (coming ??= port.coming?.(fromUserId, now()).catch(() => [])) ?? []);
+    const payload = { free: true, question: text, message: text, domain: "general", from_alias: fromAlias, to_alias: to.alias ?? to.label ?? null, ...matter };
     return await port.insert({
       family_id: familyId, from_user_id: fromUserId, to_user_id: to.userId, handoff_kind: "agent_ask", payload,
       status: "delivered", delivered_at: new Date(now()).toISOString(),
@@ -241,6 +265,11 @@ export function supabaseAgentAskPort(sb: SupabaseClient): AgentAskPort {
       return ((data ?? []) as AskRow[]).filter((r) =>
         r.payload?.free === true && nowMs - Date.parse(r.status === "done" ? r.done_at ?? r.created_at : r.created_at) <= FREE_ASK_TTL_MS
       );
+    },
+    async coming(userId, nowMs) {
+      const { data } = await sb.from("zad_appointments").select("id,title,kind,starts_at").eq("user_id", userId).eq("status", "upcoming")
+        .gte("starts_at", new Date(nowMs).toISOString()).lte("starts_at", new Date(nowMs + 7 * 86_400_000).toISOString()).limit(50);
+      return (data ?? []) as ComingAppt[];
     },
     async notify(userId, title, body, typed) {
       await tellMember(sb, userId, title, body, typed);
