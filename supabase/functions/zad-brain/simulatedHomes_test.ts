@@ -23,6 +23,9 @@ import { statedCash } from "./statedCash.ts";
 import { answerAsk, parseAsk } from "./systemAnswers.ts";
 import { freshContext } from "./validators.ts";
 
+// The story keeps its own clock: the code under test reads Date.now, and these dates pass in real life.
+Date.now = () => Date.parse("2026-12-31T14:00:00Z");
+
 Deno.env.set("ZAD_FAMILY_MESH", "1");
 
 interface HomeConfig {
