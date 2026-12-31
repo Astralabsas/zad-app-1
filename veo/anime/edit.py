@@ -4,7 +4,7 @@ from multiprocessing import get_context
 import cv2, numpy as np, imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFont, features
 assert features.check("raqm"), "Arabic shaping needs raqm"
-here = os.path.dirname(os.path.abspath(__file__)); tl = json.load(open(here + "/timeline.json"))
+here = os.path.dirname(os.path.abspath(__file__)); tl = json.load(open(here + "/" + os.environ.get("TL", "timeline.json")))
 W, H, FPS = 1080, 1920, tl["fps"]; ART = sys.argv[1]; FF = imageio_ffmpeg.get_ffmpeg_exe(); cv2.setNumThreads(1)
 MINT, INK, GOLD = (166, 245, 217), (12, 16, 28), (255, 214, 120)
 # camera per shot: zoom from, to, focus x, y, drift in degrees, shake
@@ -116,6 +116,10 @@ CAPS = {"mom": [("الفواتير... مين يلحق عليها؟", 74, WHITE)]
         "zado1": [("إنتوا تتكلمون...", 84, MINT)], "zado2": [("وأنا أدبّر البيت!", 112, MINT)]}
 CARDS = [(0.0, 2.0, [("أذكى ٣ في العالم", 118, WHITE), ("مين فيهم يدبّر بيتك؟", 92, MINT)], 330), (31.0, 35, [("تدبير ذكي لبيت هادئ", 88, WHITE)], 560)]
 LOGO = (30.5, 330)
+if "cards" in tl:   # a part with its own timeline brings its own words and effects
+    C = {"white": WHITE, "mint": MINT, "grey": (225, 228, 240)}; CARDS = [(a, b, [(t, z, C[c]) for t, z, c in rows], y) for a, b, rows, y in tl["cards"]]
+    CAPS = {k: v for k, v in (CAPS | {k: [(t, z, C[c])] for k, (t, z, c) in tl["caps"].items()}).items() if k in dict(tl["voice"])}
+    IMPACT |= tl["impact"]; LINES |= {k: tuple(v) for k, v in tl["lines"].items()}; RAIN |= set(tl["rain"])
 
 if __name__ == "__main__":
     with get_context("fork").Pool(4) as pool: parts = pool.map(shot, range(len(tl["shots"])), 1)

@@ -2,13 +2,14 @@
 
 python3 sound.py OUT.wav [--stems]      48 kHz 16-bit stereo, numpy + scipy only, fixed seed.
 """
+import os
 import math, sys, wave
 import numpy as np
 from scipy.signal import butter, lfilter, sosfilt, fftconvolve, resample_poly
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
 SR, FPS = 48000, 30
-N = int(35 * SR)
+N = int(float(os.environ.get("LEN", 35)) * SR)
 rng = np.random.default_rng(93)
 tt = lambda d: np.arange(int(d * SR)) / SR
 db = lambda v: 10 ** (v / 20)
