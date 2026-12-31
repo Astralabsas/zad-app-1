@@ -101,7 +101,7 @@ def shot(k):
             if s <= t < e2: put(f, im, y, pop(s), min((t - s) / .08 + .3, 1))
         if n == "dawn" and t > LOGO[0]:
             if logo is None:
-                q = Image.open(here + "/logo.png").convert("RGBA"); q = q.crop(q.getbbox()); q.thumbnail((250, 250), Image.LANCZOS); c = Image.new("RGBA", (W, 300)); c.paste(q, ((W - q.width) // 2, (300 - q.height) // 2)); logo = np.asarray(c).astype(np.float32) / 255; logo = np.dstack([logo[..., :3] * logo[..., 3:], logo[..., 3:]])
+                q = Image.open(here + "/logo.png").convert("RGBA"); q = q.crop((407, 439, 1033, 1215)); q.thumbnail((560, 560), Image.LANCZOS); c = Image.new("RGBA", (W, 600)); c.paste(q, ((W - q.width) // 2, (600 - q.height) // 2)); logo = np.asarray(c).astype(np.float32) / 255; logo = np.dstack([logo[..., :3] * logo[..., 3:], logo[..., 3:]])
             put(f, logo, LOGO[1], pop(LOGO[0]), min((t - LOGO[0]) / .3, 1))
         if SHEET: tiles.append(cv2.resize(np.clip(f, 0, 1), (270, 480), interpolation=cv2.INTER_AREA)); continue
         p.stdin.write((np.clip(f, 0, 1) * 255 + GRAIN[i % 6]).clip(0, 255).astype(np.uint8).tobytes())
@@ -115,7 +115,7 @@ WHITE = (255, 255, 255)
 CAPS = {"mom": [("الفواتير... مين يلحق عليها؟", 74, WHITE)], "rosette": [("أنا أعرف كل شي.", 84, (225, 228, 240))], "girl": [("زادو... نحتاجك.", 80, GOLD)],
         "zado1": [("إنتوا تتكلمون...", 84, MINT)], "zado2": [("وأنا أدبّر البيت!", 112, MINT)]}
 CARDS = [(0.0, 2.0, [("أذكى ٣ في العالم", 118, WHITE), ("مين فيهم يدبّر بيتك؟", 92, MINT)], 330), (31.0, 35, [("تدبير ذكي لبيت هادئ", 88, WHITE)], 560)]
-LOGO = (30.5, 330)
+LOGO = tuple(tl.get("logo", (30.5, 330)))
 if "cards" in tl:   # a part with its own timeline brings its own words and effects
     C = {"white": WHITE, "mint": MINT, "grey": (225, 228, 240)}; CARDS = [(a, b, [(t, z, C[c]) for t, z, c in rows], y) for a, b, rows, y in tl["cards"]]
     CAPS = {k: v for k, v in (CAPS | {k: [(t, z, C[c])] for k, (t, z, c) in tl["caps"].items()}).items() if k in dict(tl["voice"])}
