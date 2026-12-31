@@ -1,5 +1,5 @@
 """The hit, in one camera move: blender -b -P scene.py -- OUT_DIR SCALE% SAMPLES FRAMES(1,20,60 or 1-120/STEP+OFFSET)
-The owner's roof painting is projected on real geometry; his characters stand in it as cards on twos; beam, rocks, paper, rain and light are 3D."""
+The owner's roof painting is projected on real geometry; his characters are 3D models with flat drawn light, posed on twos; beam, rocks, paper, rain and light are 3D."""
 import bpy, os, sys, math, random
 from mathutils import Vector, noise
 out, pct, spp, fr = sys.argv[sys.argv.index("--") + 1:]; pct, spp = int(pct), int(spp)
@@ -89,27 +89,8 @@ for o in (cam, aim, cam.data):
 for f in range(HIT, HIT + 18):   # shake dies out
     k = .1 * (1 - (f - HIT) / 18) ** 2; cam.delta_location = (0, 0, 0) if f == HIT + 17 else (random.uniform(-k, k), random.uniform(-k, k) * .5, random.uniform(-k, k)); cam.keyframe_insert("delta_location", frame=f)
 
-# ---------- characters: cards that face the lens, posed on twos
-def card(n, x, y, h, foot, glow=.86, lit=.4):
-    m, N, L, S, t, last, em = painted(n, glow, lit); i = bpy.data.images[n + ".png"]; w = h * i.size[0] / i.size[1]
-    o = obj(n, [(-w / 2, 0, -foot * h), (w / 2, 0, -foot * h), (w / 2, 0, (1 - foot) * h), (-w / 2, 0, (1 - foot) * h)], [(0, 1, 2, 3)], m, [(0, 0), (1, 0), (1, 1), (0, 1)])
-    o.location = (x, y, 0); c = o.constraints.new("LOCKED_TRACK"); c.target = cam; c.track_axis, c.lock_axis = "TRACK_NEGATIVE_Y", "LOCK_Z"; return o
-Z = (-.9, 6.2); C = (2.05, 9.6)
-z1, z2, c1, c2 = card("zado", *Z, 2.15, .08, .97, .05), card("zado_blast", *Z, 2.25, .15, .97, .05), card("col", *C, 4.9, .035, .85, .16), card("col_hit", *C, 5.3, .095, .85, .16)
-show(z1, 1, FIRE); show(z2, FIRE); show(c1, 1, HIT); show(c2, HIT)
-for f in range(1, FIRE, 2):   # charging: breath gets faster, then a held squash before the shot
-    p = f / FIRE; s = .025 * math.sin(f * (.35 + p)) * (1 + p); sq = .13 if f >= 54 else 0
-    key(z1, "scale", f, (1 - s + sq, 1, 1 + s - sq)); key(z1, "location", f, (Z[0] + random.uniform(-.018, .018) * p * 2, Z[1], 0))
-for f in range(FIRE, END + 1, 2):
-    k = math.exp(-(f - FIRE) / 7); j = .012 * math.sin(f * 2.1)
-    key(z2, "scale", f, (1 + .22 * k + j, 1, 1 - .16 * k - j)); key(z2, "location", f, (Z[0] - .28 * (1 - k), Z[1] - .1 * (1 - k), 0))
-for f in range(1, HIT, 2): key(c1, "scale", f, (1, 1, 1 + .012 * math.sin(f * .22))); key(c1, "location", f, (*C, 0))
-for f in range(HIT, END + 1, 2):
-    q = 1 - math.exp(-(f - HIT) / 14); key(c2, "location", f, (C[0] + .7 * q + random.uniform(-.05, .05) * (1 - q), C[1] + 1.0 * q, 0)); c2.rotation_mode = "XYZ"; key(c2, "scale", f, (1 + .1 * math.exp(-(f - HIT) / 4), 1, 1 - .05 * q))
-for o in (z1, z2, c1, c2): step(o)
-
+Z = (-.9, 6.2); C = (2.05, 10.7)
 # ---------- energy
-A, B = Vector((-.42, 5.85, .93)), Vector((2.0, 9.3, 2.35)); AX = (B - A).normalized(); LEN = (B - A).length; ROT = AX.to_track_quat("Z", "Y")
 def energy(name, stops, strength, scale, cut=None, flow=.5):
     m, N, L, S = mat(name); tc = N("TexCoord"); mp = N("Mapping"); mp.inputs["Scale"].default_value = scale; L(tc.outputs["Object"], mp.inputs["Vector"]); nz = N("TexNoise", Detail=2.0, Scale=1.0); L(mp.outputs[0], nz.inputs["Vector"])
     cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements
@@ -121,17 +102,195 @@ def energy(name, stops, strength, scale, cut=None, flow=.5):
     L(last.outputs[0], S)
     for f in range(1, END + 1, 2): mp.inputs["Location"].default_value = (random.random() * .4, 0, -f * flow); mp.inputs["Location"].keyframe_insert("default_value", frame=f)
     step(m.node_tree); return m
-def tube(name, r0, r1, m, wob=0):
-    n, k = 28, 40; v = [(math.cos(a) * r, math.sin(a) * r, LEN * j / k) for j in range(k + 1) for r in [r0 + (r1 - r0) * (j / k) ** .7 + wob * math.sin(j * 1.3)] for a in [2 * math.pi * i / n for i in range(n)]]
-    f = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n)]
-    o = obj(name, v, f, m); o.location = A; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = ROT; show(o, FIRE + 1)
-    for f, s in ((FIRE + 1, .3), (FIRE + 3, .62), (HIT - 2, 1)): key(o, "scale", f, s, 2)
-    for f in range(FIRE + 1, END + 1, 2):
-        w = random.uniform(.88, 1.14) * (1.35 if HIT <= f < HIT + 6 else 1) * (1 if f < 108 else max(.05, (END - f) / 12)); key(o, "scale", f, w, 0); key(o, "scale", f, w, 1)
-    step(o); return o
-tube("core", .17, .3, energy("core", ((0, "#d9fff4"), (.5, "#ffffff")), 1.0, (5, 5, .18)))
-tube("mid", .27, .46, energy("mid", ((0, "#35d9b8"), (.47, "#86f5da"), (.6, "#dcfff5")), .95, (6, 6, .16), .4, .25))
-tube("skin", .36, .66, energy("skin", ((0, "#17a893"), (.6, "#48e0c2"), (.68, "#a8ffe9")), .9, (6.5, 6.5, .2), .53, .3), .02)
+
+# ---------- toon solids with an ink line
+def ink():
+    m, N, L, S = mat("ink"); ge = N("NewGeometry"); lp = N("LightPath"); a = N("Math", operation="SUBTRACT"); a.use_clamp = True; L(lp.outputs["Is Camera Ray"], a.inputs[0]); L(ge.outputs["Backfacing"], a.inputs[1])
+    x = N("MixShader"); L(a.outputs[0], x.inputs[0]); L(N("BsdfTransparent").outputs[0], x.inputs[1]); L(N("Emission", Color=lin("#1a0f12")).outputs[0], x.inputs[2]); L(x.outputs[0], S); return m
+INK = ink()
+def toon(name, base, glow, crack=None):
+    m, N, L, S = mat(name); em = N("Emission", Color=lin(base), Strength=glow); d = N("BsdfToon", Color=lin(base)); d.inputs["Size"].default_value = .55; d.inputs["Smooth"].default_value = .04; a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); last = a
+    if crack:
+        tc = N("TexCoord"); v = N("TexVoronoi", feature="DISTANCE_TO_EDGE", Scale=2.6); L(tc.outputs["Object"], v.inputs["Vector"]); lt = N("Math", operation="LESS_THAN"); lt.inputs[1].default_value = .045; L(v.outputs[0], lt.inputs[0]); x = N("MixShader"); L(lt.outputs[0], x.inputs[0]); L(a.outputs[0], x.inputs[1]); L(N("Emission", Color=lin(crack), Strength=1.7).outputs[0], x.inputs[2]); last = x
+    L(last.outputs[0], S); return m
+def solid(name, r, m, rough, sub=1, line=.05):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=1); o = bpy.context.object; o.name = name; s = Vector((random.random() * 50,) * 3)
+    for v in o.data.vertices: v.co *= r * (1 + rough * noise.noise(v.co * 1.3 + s) * 2)
+    o.data.materials.append(m); o.data.materials.append(INK); q = o.modifiers.new("ink", "SOLIDIFY"); q.thickness = r * line; q.offset = 1; q.use_flip_normals = True; q.material_offset = 1; return o
+
+# ---------- characters: real models with drawn light (a fixed key direction cut into flat tones), posed on twos by pose(f)
+def cel(name, dark, base, light, rim, hi=.62, lo=.02, face=None, lit=.22, vary=0):
+    m, N, L, S = mat(name); ge = N("NewGeometry"); dt = N("VectorMath", operation="DOT_PRODUCT"); dt.inputs[1].default_value = Vector((-.5, -.62, .6)).normalized(); L(ge.outputs["Normal"], dt.inputs[0]); last = dt.outputs["Value"]
+    if vary:   # painter's uneven stone
+        nz = N("TexNoise", Scale=2.2, Detail=5.0); tc = N("TexCoord"); L(tc.outputs["Object"], nz.inputs["Vector"]); a = N("Math", operation="MULTIPLY_ADD"); L(nz.outputs[0], a.inputs[0]); a.inputs[1].default_value = vary; a.inputs[2].default_value = -vary / 2; b = N("Math", operation="ADD"); L(a.outputs[0], b.inputs[0]); L(last, b.inputs[1]); last = b.outputs[0]
+    r = N("MapRange"); r.inputs[1].default_value = -1; L(last, r.inputs[0]); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; e.new(.5)
+    for k, p, h in zip(e, (0, (lo + 1) / 2, (hi + 1) / 2), (dark, base, light)): k.position = p; k.color = lin(h)
+    L(r.outputs[0], cr.inputs[0]); c = cr.outputs[0]
+    if face:
+        t = N("TexImage", image=face, extension="CLIP"); mx = N("Mix", data_type="RGBA"); L(t.outputs[1], mx.inputs[0]); L(c, mx.inputs[6]); L(t.outputs[0], mx.inputs[7]); c = mx.outputs[2]; m["face"] = t.name
+    fz = N("LayerWeight", Blend=.5); g = N("Math", operation="GREATER_THAN"); g.inputs[1].default_value = .8; L(fz.outputs["Facing"], g.inputs[0]); mx = N("Mix", data_type="RGBA"); L(g.outputs[0], mx.inputs[0]); L(c, mx.inputs[6]); mx.inputs[7].default_value = lin(rim)
+    if rim: c = mx.outputs[2]
+    em = N("Emission"); L(c, em.inputs[0]); d = N("BsdfToon"); d.inputs["Size"].default_value = .7; d.inputs["Smooth"].default_value = .05; dk = N("Mix", data_type="RGBA", blend_type="MULTIPLY"); dk.inputs[0].default_value = 1; L(c, dk.inputs[6]); dk.inputs[7].default_value = (lit,) * 3 + (1,); L(dk.outputs[2], d.inputs[0]); a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); L(a.outputs[0], S); return m
+def inked(o, t):
+    o.data.materials.append(INK); q = o.modifiers.new("ink", "SOLIDIFY"); q.thickness = t; q.offset = 1; q.use_flip_normals = True; q.material_offset = 9; q.use_rim = False; return o
+smooth = lambda o: (o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons)), o)[1]
+def sweep(pts, rad, n=18, k=16):   # round-ended tube along a curve through three points
+    a, b, c = map(Vector, pts); b = 2 * b - (a + c) / 2; v, x0 = [], None
+    for j in range(k + 1):
+        t = j / k; p = a * (1 - t) ** 2 + b * 2 * t * (1 - t) + c * t * t; d = ((b - a) * (1 - t) + (c - b) * t).normalized(); x = d.cross(Vector((.13, .2, 1))) if x0 is None else x0 - d * x0.dot(d); x0 = x.normalized(); y = d.cross(x0)
+        r = rad[0] + (rad[1] - rad[0]) * t; cap = min(t, 1 - t) * k; r *= (.05, .62, .9)[int(cap)] if cap < 3 else 1; v += [p + x0 * math.cos(q) * r + y * math.sin(q) * r for q in (2 * math.pi * i / n for i in range(n))]
+    return v, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n)]
+def reshape(o, v): o.data.vertices.foreach_set("co", [q for p in v for q in p]); o.data.update()
+import bmesh
+def fixn(o): b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free(); return o
+
+# Zado: front is -Y, feet on the ground
+FACE = {n: bpy.data.images.load(f"{ART}/face_{n}.png") for n in ("grit", "set", "shout", "blink")}
+SK = ("#57b79d", "#8fe3c5", "#b5f3dc", "#dcfff4"); skin = cel("skinz", *SK); skinf = cel("skinface", *SK, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
+root = bpy.data.objects.new("zado", None); col.objects.link(root); root.rotation_mode = "XYZ"
+def part(name, v, f, *ms, ink=.013): o = fixn(smooth(obj(name, v, f, ms[0]))); [o.data.materials.append(x) for x in ms[1:]]; o.parent = root; return inked(o, ink) if ink else o
+nu, nv = 72, 48; v = []
+for j in range(nv + 1):
+    a = math.pi * max(.004, min(.996, j / nv)); q = math.sin(a) ** .92 * .72 * (1 + .12 * math.cos(a)); v += [(q * math.sin(2 * math.pi * i / nu), -q * .93 * math.cos(2 * math.pi * i / nu), 1.02 - .78 * math.cos(a)) for i in range(nu)]
+f = [(j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i) for j in range(nv) for i in range(nu)]
+body = part("body", v, f, skin, skinf, ink=.017); uvl = body.data.uv_layers.new()
+for p in body.data.polygons:
+    p.material_index = 1 if p.center.y < -.06 else 0
+    for li in p.loop_indices: q = body.data.vertices[body.data.loops[li].vertex_index].co; uvl.data[li].uv = (q.x / 1.5 + .5, (q.z - .24) / 1.56)
+arm = [part(f"arm{i}", *sweep(((0, 0, 0), (.1, 0, 0), (.3, 0, 0)), (.15, .12)), skin) for i in (0, 1)]
+leg = [part(f"leg{i}", *sweep(((s * .3, 0, .5), (s * .36, 0, .3), (s * .42, -.05, .08)), (.24, .2)), skin) for i, s in enumerate((-1, 1))]
+foot = []
+for i, s in enumerate((-1, 1)):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=16, radius=1); o = bpy.context.object
+    for q in o.data.vertices: q.co = Vector((q.co.x * .23, q.co.y * .29, max(-.13, q.co.z * .17)))
+    o.data.materials.append(skin); o.parent = root; foot.append(inked(smooth(o), .013))
+def hand(name, fist):   # fingers point to -Y, back of the hand up; the pieces are fused like clay
+    bits = []
+    def ball(p, r): bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=1, location=p); o = bpy.context.object; o.scale = r; bits.append(o)
+    def rod(a, b, c, r): v, f = sweep((a, b, c), (r, r * .85), 12, 10); bits.append(obj("rod", v, f, skin))
+    if fist:
+        ball((0, 0, 0), (.165, .15, .15))
+        for i in range(4): x = -.12 + i * .08; rod((x, -.07, .09), (x, -.21, .03), (x * .9, -.13, -.09), .047)
+        rod((-.15, -.03, -.03), (-.13, -.19, -.045), (.01, -.215, -.035), .048)
+    else:
+        ball((0, 0, 0), (.16, .15, .085))
+        for i in range(4): x = -.125 + i * .083; rod((x * .8, -.08, 0), (x * 1.2, -.19, .012), (x * 1.55, -.3 + abs(i - 1.6) * .025, -.015), .044)
+        rod((-.1, .02, 0), (-.2, -.03, 0), (-.25, -.12, -.01), .046)
+    bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in bits]; bpy.context.view_layer.objects.active = bits[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = name; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    o.data.materials.clear(); o.data.materials.append(skin); q = o.modifiers.new("fuse", "REMESH"); q.mode = "VOXEL"; q.voxel_size = .014; q.use_smooth_shade = True; q = o.modifiers.new("soft", "SMOOTH"); q.iterations = 3; bpy.ops.object.convert(target="MESH"); smooth(o); o.parent = root; o.rotation_mode = "QUATERNION"; return inked(o, .011)
+hands = {(k, i): hand(f"hand{k}{i}", k == "fist") for k in ("fist", "open") for i in (0, 1)}
+for k in ("fist", "open"): hands[k, 1].data.transform(__import__("mathutils").Matrix.Scale(-1, 4, (1, 0, 0))); hands[k, 1].data.flip_normals()
+stem = part("stem", *sweep(((0, 0, 1.76), (.01, 0, 1.9), (0, 0, 2.02)), (.036, .03), 10), leaf, ink=.01)
+def leafverts(s, lift, sway):
+    v = []
+    for j in range(13):
+        t = j / 12; w = .15 * math.sin(math.pi * t ** .8) ** .8; bx, bz = s * .47 * t, lift * .5 * t - .3 * t * t + .1 * t
+        for i in range(7): u = i / 3 - 1; v.append((bx + sway * t, u * w * .55 - .03, 2.0 + bz + abs(u) * w * .5 + u * w * .72))
+    return v
+lf = [(j * 7 + i, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7) for j in range(12) for i in range(6)]
+leaves = []
+for i, s in enumerate((-1, 1)):
+    o = smooth(obj(f"leaf{i}", leafverts(s, .9, 0), lf, leaf)); o.data.materials.append(vein); o.parent = root; q = o.modifiers.new("thick", "SOLIDIFY"); q.thickness = .022; inked(o, .012); leaves.append(o)
+    for p in o.data.polygons: p.material_index = 0
+# poses: frame, stands at, turns to, leans, squash, left hand, right hand, hand shape, face (hands in his own space; None = on the beam)
+POSES = [(1, (0, 0), 14, 4, .02, (-.86, -.36, .98), (.86, -.36, .98), "fist", "grit"), (24, (0, 0), 10, 7, .06, (-.92, -.3, .92), (.92, -.3, .92), "fist", "grit"),
+         (34, (0, 0), 4, 2, 0, (.02, -.92, 1.0), (.4, -.86, .84), "open", "set"), (50, (-.05, 0), -22, 5, .08, (.42, -.82, .84), (.72, -.6, .7), "open", "grit"), (58, (-.12, -.05), -32, 10, .16, (.5, -.76, .78), (.78, -.52, .64), "open", "blink"),
+         (FIRE, (.12, .12), 84, 14, -.12, None, None, "open", "shout"), (HIT, (0, 0), 82, 6, .03, None, None, "open", "shout"), (104, (-.3, -.3), 80, 9, .05, None, None, "open", "shout"), (END, (-.32, -.32), 78, 3, 0, None, None, "open", "grit")]
+A, B = Vector((-.05, 6.95, 1.02)), Vector((1.32, 9.55, 3.0)); AX = (B - A).normalized(); LEN = (B - A).length; ROT = AX.to_track_quat("Z", "Y")
+def pose(f):
+    q = f - (f - 1) % 2; k = max(i for i, p in enumerate(POSES) if p[0] <= q); a = POSES[k]; b = POSES[min(k + 1, len(POSES) - 1)]; t = (q - a[0]) / max(1, b[0] - a[0]); t = 1 if b is a else (t ** 3 if b[0] == FIRE else t * t * (3 - 2 * t)); mix = lambda x, y: x + (y - x) * t; R = random.Random(q)
+    if b[0] == FIRE and t < .5: t = 0
+    sh = (.004 + .016 * min(1, q / FIRE)) * (1 if q < FIRE else .8); sq = mix(a[4], b[4]) + .014 * math.sin(q * .5)
+    root.location = (Z[0] + mix(a[1][0], b[1][0]) + R.uniform(-sh, sh), Z[1] + mix(a[1][1], b[1][1]), 0); root.rotation_euler = (math.radians(mix(a[3], b[3])), 0, math.radians(mix(a[2], b[2]))); root.scale = (1 + sq * .6, 1 + sq * .6, 1 - sq)
+    M = __import__("mathutils").Matrix.LocRotScale(root.location, root.rotation_euler, root.scale).inverted(); kind = b[7] if t > .5 else a[7]; face = b[8] if t > .5 else a[8]
+    if q in (19, 21): face = "blink"
+    im = FACE[face]; skinf.node_tree.nodes[skinf["face"]].image = im
+    for i, s in enumerate((-1, 1)):
+        h = [M @ (A - AX * .16 + Vector((-AX.y, AX.x, 0)) * -s * .13 + Vector((R.uniform(-1, 1), 0, R.uniform(-1, 1))) * .008) if p[5 + i] is None else Vector(p[5 + i]) for p in (a, b)]; h = h[0].lerp(h[1], t); w = Vector((s * .56, -.12, 1.0)); mid = (w + h) / 2 + (Vector((s * .16, .06, -.1)) if a[5 + i] else Vector((0, 0, -.06)))
+        reshape(arm[i], sweep((w, mid, h), (.17, .115))[0])
+        for kk in ("fist", "open"): hands[kk, i].hide_render = kk != kind
+        o = hands[kind, i]; o.location = h
+        d = (h - mid).normalized() if kind == "fist" else ((M.to_3x3() @ AX).normalized() if a[5 + i] is None else Vector((s * -.5, -.75, .35)).normalized())
+        if kind == "fist": d = (d * .4 + Vector((-s * .35, -.5, .75))).normalized()
+        o.rotation_quaternion = d.to_track_quat("-Y", "Z")
+        if kind == "open" and a[5 + i] is None: o.rotation_quaternion = (d.lerp(Vector((0, 0, 1)), .62)).normalized().to_track_quat("-Y", "Z")
+        fx = s * (.42 + sq * .5 + (.06 if q >= FIRE else 0)); fy = -.06 + (s * -.2 if q >= FIRE else 0); reshape(leg[i], sweep(((s * .3, 0, .52), (s * .39, fy / 2, .32), (fx, fy, .13)), (.25, .19))[0]); foot[i].location = (fx * 1.03, fy - .07, .13)
+        wind = -.10 * math.sin(q * .45 + i) - (.24 if q >= FIRE else 0) - (.16 * math.exp(-(q - HIT) / 9) if q >= HIT else 0); reshape(leaves[i], leafverts(s, .95 + .1 * math.sin(q * .6 + i * 2) + (.35 if 50 <= q < FIRE else 0), wind))
+
+# the colossus: every stone is its own convex block cut from a box, over a core of lava
+from mathutils import Matrix
+rock3 = [cel(f"stone{i}", *c, None or "#ff9a5a", hi=.6, lo=.1, vary=.55, lit=.3) for i, c in enumerate((("#5e2119", "#a5402a", "#c95a38"), ("#54201a", "#973a28", "#bd5234"), ("#6a271b", "#b34a2d", "#d76a41")))]; edge = cel("edge", "#7c3020", "#d9704a", "#f39a68", "#ffc08c", vary=.2)
+fissure = energy("fissure", ((0, "#e0480f"), (.42, "#ff8a1e"), (.56, "#ffd45c"), (.66, "#fff4c0")), 1.25, (1.1, 1.1, 1.1), flow=.012); black, glow = mat("black"), mat("eyeglow")
+for (m, N, L, S), h, e in ((black, "#1a0b08", 1), (glow, "#ffb02e", 1.7)): L(N("Emission", Color=lin(h), Strength=e).outputs[0], S)
+black, glow = black[0], glow[0]; GROUP = {}; G0 = Matrix.Translation((C[0], C[1], 0)) @ Matrix.Rotation(math.radians(-26), 4, "Z")
+def box(name, lo, hi, m, grp):
+    x, y, z = zip(lo, hi); o = fixn(obj(name, [(a, b, c) for a in x for b in y for c in z], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m)); GROUP[o.name] = (grp, Vector((0, 0, 0))); return o
+cells = []
+def stones(grp, lo, hi, n, gap=.04):
+    lo, hi = Vector(lo), Vector(hi); size = hi - lo; R = random.Random(hash((grp, n)) if False else n * 31 + len(cells)); seeds, tries = [], 0
+    while len(seeds) < n:   # spread out, near the surface
+        p = Vector(R.random() for _ in range(3)); ax = R.choice((0, 1, 1, 2)); p[ax] = R.choice((.12, .88)); p = lo + Vector(p[i] * size[i] for i in range(3)); tries += 1
+        if all((p - s).length > (size.x * size.y * size.z / n) ** (1 / 3) * .85 * .985 ** (tries / 20) for s in seeds): seeds.append(p)
+    for i, s in enumerate(seeds):
+        b = bmesh.new(); out = R.uniform(-.02, .1); bmesh.ops.create_cube(b, size=1, matrix=Matrix.Translation((lo + hi) / 2) @ Matrix.Diagonal((*(size + Vector((out,) * 3)), 1)))
+        for t in seeds:
+            if t is s: continue
+            d = (t - s).normalized(); r = bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(s + t) / 2 - d * gap, plane_no=d, clear_outer=True); e = [x for x in r["geom_cut"] if isinstance(x, bmesh.types.BMEdge)]
+            if e: bmesh.ops.contextual_create(b, geom=e)
+        if len(b.verts) < 4: b.free(); continue
+        bmesh.ops.dissolve_limit(b, angle_limit=.02, verts=b.verts, edges=b.edges); bmesh.ops.recalc_face_normals(b, faces=b.faces); c = sum((x.co for x in b.verts), Vector()) / len(b.verts)
+        for x in b.verts: x.co = (x.co - c) * .985
+        me = bpy.data.meshes.new("stone"); b.to_mesh(me); b.free(); o = bpy.data.objects.new(f"stone{len(cells)}", me); col.objects.link(o); me.materials.append(rock3[R.randrange(3)]); me.materials.append(edge); q = o.modifiers.new("chip", "BEVEL"); q.width = .05; q.segments = 1; q.material = 1; q.limit_method = "ANGLE"; inked(o, .022); o.rotation_mode = "QUATERNION"; GROUP[o.name] = (grp, c); cells.append(o)
+stones("body", (-1.75, -1.2, 1.55), (1.75, 1.2, 5.0), 48); box("core", (-1.6, -1.06, 1.7), (1.6, 1.06, 4.85), fissure, "body")
+for s in (-1, 1):
+    stones("body", (s * .95 - .42, -.45, 0), (s * .95 + .42, .45, 1.62), 6, .03); box(f"legcore{s}", (s * .95 - .32, -.35, 0), (s * .95 + .32, .35, 1.7), fissure, "body")
+    g = f"arm{s}"; x = s * 2.2; stones(g, (x - .4, -.5, 2.6), (x + .4, .45, 4.1), 6, .03); stones(g, (x - .5, -.75, 1.65), (x + .5, .45, 2.62), 7, .03); box(f"armcore{s}", (x - .3, -.36, 1.85), (x + .3, .34, 4.0), fissure, g)
+    box(f"socket{s}", (s * .82 - .24, -1.34, 3.2), (s * .82 + .24, -1.0, 4.35), black, "body"); box(f"eye{s}", (s * .82 - .1, -1.37, 3.36), (s * .82 + .1, -1.2, 4.2), glow, "body")
+def colossus(q):   # breathes, lifts the near fist to strike, then is thrown back by the hit
+    w = max(0, min(1, (q - 14) / 44)); w = w * w * (3 - 2 * w); h = max(0, q - HIT); k = 1 - math.exp(-h / 7) if h else 0; back = Matrix.Translation((.25 * k, .8 * k, 0)) @ Matrix.Rotation(math.radians(-9 * k), 4, "X"); br = Matrix.Translation((0, 0, .025 * math.sin(q * .2))) if not h else Matrix(); g = {"body": Matrix.Translation((.8 * k * .5, .8 * k, 0)) @ G0 @ Matrix.Rotation(math.radians(9 * k - 4 * w * (1 - k)), 4, "X").inverted() @ br}
+    for s, up in ((-1, 118), (1, 14)): p = Matrix.Translation((s * 2.2, 0, 3.8)); g[f"arm{s}"] = g["body"] @ p @ Matrix.Rotation(math.radians(-up * w * (1 - .55 * k)), 4, "X") @ Matrix.Rotation(math.radians(s * -14 * k), 4, "Y") @ p.inverted()
+    return g
+bpy.ops.object.select_all(action="DESELECT")
+for q in range(1, END + 1, 2):
+    g = colossus(q)
+    for n, (grp, c) in GROUP.items():
+        o = bpy.data.objects[n]; o.rotation_mode = "QUATERNION"; M = g[grp] @ Matrix.Translation(c); o["t0"] = 0; o.location = M.translation; o.rotation_quaternion = M.to_quaternion(); o.keyframe_insert("location", frame=q); o.keyframe_insert("rotation_quaternion", frame=q)
+for n in GROUP: step(bpy.data.objects[n])
+
+# the beam: a white heart, mint body, dark rim, its outline boiling on twos
+def beammat():
+    m, N, L, S = mat("beam"); fz = N("LayerWeight", Blend=.5); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; [e.new(.5) for _ in range(2)]
+    for k, p, h in zip(e, (0, .46, .66, .86), ("#ffffff", "#c4fff0", "#52ecca", "#18a590")): k.position = p; k.color = lin(h)
+    L(fz.outputs["Facing"], cr.inputs[0]); em = N("Emission", Strength=1.15); L(cr.outputs[0], em.inputs[0]); L(em.outputs[0], S); return m
+bm = beammat(); beamn, beamk = 40, 60
+def beamverts(q):
+    grow = min(1, (q - FIRE + 1) / (HIT - FIRE - 1)); end = 1 if q < 108 else max(.04, (END - q) / 12); L1 = LEN * max(.05, grow); v = []
+    for j in range(beamk + 1):
+        t = j / beamk; r = (.15 + .3 * t ** .6) * end * (1.3 if HIT <= q < HIT + 6 else 1) * (1 + .13 * math.sin(t * 17 - q * 1.7) + .07 * math.sin(t * 41 - q * 2.9)); r *= min(1, .25 + t * 14) * (min(1, ((1 - t) * 9) ** .5 + .02) if grow < 1 else 1)
+        v += [(math.cos(x) * r * (1 + .1 * math.sin(3 * x + t * 14 - q)), math.sin(x) * r * (1 + .1 * math.sin(3 * x + t * 14 - q)), L1 * t) for x in (2 * math.pi * i / beamn for i in range(beamn))]
+    return v
+bf = [(j * beamn + i, j * beamn + (i + 1) % beamn, (j + 1) * beamn + (i + 1) % beamn, (j + 1) * beamn + i) for j in range(beamk) for i in range(beamn)]
+beam = smooth(obj("beam", beamverts(HIT), bf, bm)); beam.location = A; beam.rotation_mode = "QUATERNION"; beam.rotation_quaternion = ROT; show(beam, FIRE + 1)
+def ribverts(i, q):   # ribbons winding round it
+    v = []
+    for j in range(61):
+        t = j / 60; an = i * 2.094 + t * 9 - q * .55; r = (.3 + .42 * t ** .6) * (1 if q < 108 else max(.04, (END - q) / 12)); w = .05 * math.sin(math.pi * min(1, t * 1.02)) + .001; g = min(1, (q - FIRE + 1) / (HIT - FIRE)); v += [(math.cos(an) * r, math.sin(an) * r, LEN * g * t - w), (math.cos(an) * (r + .02), math.sin(an) * (r + .02), LEN * g * t + w)]
+    return v
+ribm = energy("ribm", ((0, "#7dffe0"), (.5, "#f2fffb")), 1.2, (1, 1, 1)); ribs = [obj(f"rib{i}", ribverts(i, HIT), [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(60)], ribm) for i in range(3)]
+for o in ribs: o.location = A; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = ROT; show(o, FIRE + 1)
+bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=1); ball = smooth(bpy.context.object); ball.data.materials.append(bm)   # gathers between his hands, then sits at the muzzle
+def star(q, r, seed):   # flat burst that faces the lens
+    R = random.Random(seed + q); v = [(0, 0, 0)]
+    for i in range(36): x = 2 * math.pi * i / 36; d = r * (R.uniform(.75, 1.5) if i % 2 else R.uniform(.28, .42)); v.append((math.cos(x) * d, 0, math.sin(x) * d))
+    return v
+starm = mat("starm"); starm[3]; starm[2](starm[1]("Emission", Color=lin("#fffbe6"), Strength=1.6).outputs[0], starm[3]); starm = starm[0]; stars = []
+for n, at in (("flash", A), ("bang", B - AX * .3)): o = obj(n, star(1, 1, 0), [(0, i + 1, (i + 1) % 36 + 1) for i in range(36)], starm if n == "bang" else ribm); o.location = at; q = o.constraints.new("TRACK_TO"); q.target = cam; q.track_axis, q.up_axis = "TRACK_NEGATIVE_Y", "UP_Z"; stars.append(o)
+def powers(f):
+    q = f - (f - 1) % 2
+    if q > FIRE: reshape(beam, beamverts(q)); [reshape(o, ribverts(i, q)) for i, o in enumerate(ribs)]
+    held = q < FIRE; ball.hide_render = q < 30; g = max(0, min(1, (q - 30) / 28)); r = (.05 + .2 * g + .02 * math.sin(q * 1.9)) if held else .24 * (1 if q < 108 else max(.02, (END - q) / 12)) * (1 + .1 * math.sin(q * 2.3)); ball.scale = (r,) * 3
+    k = "open"; ball.location = root.matrix_basis @ ((hands[k, 0].location + hands[k, 1].location) / 2 + Vector((-.08, -.2, .04))) if held else A
+    fl, ba = stars; fl.hide_render = not (FIRE <= q < FIRE + 5 or 32 <= q < FIRE); fl.location = ball.location; reshape(fl, star(q, .75 if q >= FIRE else r * 1.7, 3)); u = q - HIT; ba.hide_render = u < 0 or u > 34; reshape(ba, star(q, 1.75 * math.exp(-u / 9) + .45 if u >= 0 else .1, 9))
 ringm = energy("ringm", ((0, "#4fe3c6"), (.55, "#c8fff0")), .95, (1.5, 1.5, 1.5), .36)
 def torus(name, r, t, m):
     n, k = 64, 6; v = [((r + t * math.cos(b)) * math.cos(a), (r + t * math.cos(b)) * math.sin(a), t * .5 * math.sin(b)) for a in [2 * math.pi * i / n for i in range(n)] for b in [2 * math.pi * j / k for j in range(k)]]
@@ -150,31 +309,30 @@ o = torus("wave", 1, .035, fire); o.rotation_quaternion = ROT; show(o, HIT, HIT 
 for f in range(HIT, HIT + 15, 2): s = .4 + 4.2 * (1 - math.exp(-(f - HIT) / 5)); key(o, "location", f, B - AX * .2); key(o, "scale", f, (s, s, s * .4))
 step(o)
 
-# ---------- toon solids with an ink line
-def ink():
-    m, N, L, S = mat("ink"); ge = N("NewGeometry"); lp = N("LightPath"); a = N("Math", operation="SUBTRACT"); a.use_clamp = True; L(lp.outputs["Is Camera Ray"], a.inputs[0]); L(ge.outputs["Backfacing"], a.inputs[1])
-    x = N("MixShader"); L(a.outputs[0], x.inputs[0]); L(N("BsdfTransparent").outputs[0], x.inputs[1]); L(N("Emission", Color=lin("#1a0f12")).outputs[0], x.inputs[2]); L(x.outputs[0], S); return m
-INK = ink()
-def toon(name, base, glow, crack=None):
-    m, N, L, S = mat(name); em = N("Emission", Color=lin(base), Strength=glow); d = N("BsdfToon", Color=lin(base)); d.inputs["Size"].default_value = .55; d.inputs["Smooth"].default_value = .04; a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); last = a
-    if crack:
-        tc = N("TexCoord"); v = N("TexVoronoi", feature="DISTANCE_TO_EDGE", Scale=2.6); L(tc.outputs["Object"], v.inputs["Vector"]); lt = N("Math", operation="LESS_THAN"); lt.inputs[1].default_value = .045; L(v.outputs[0], lt.inputs[0]); x = N("MixShader"); L(lt.outputs[0], x.inputs[0]); L(a.outputs[0], x.inputs[1]); L(N("Emission", Color=lin(crack), Strength=1.7).outputs[0], x.inputs[2]); last = x
-    L(last.outputs[0], S); return m
-def solid(name, r, m, rough, sub=1, line=.05):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=1); o = bpy.context.object; o.name = name; s = Vector((random.random() * 50,) * 3)
-    for v in o.data.vertices: v.co *= r * (1 + rough * noise.noise(v.co * 1.3 + s) * 2)
-    o.data.materials.append(m); o.data.materials.append(INK); q = o.modifiers.new("ink", "SOLIDIFY"); q.thickness = r * line; q.offset = 1; q.use_flip_normals = True; q.material_offset = 1; return o
 bpy.ops.rigidbody.world_add(); rw = sc.rigidbody_world; rw.point_cache.frame_end = END; rw.substeps_per_frame = 12
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0)); pl = bpy.context.object; pl.hide_render = True; bpy.ops.rigidbody.object_add(type="PASSIVE"); pl.rigid_body.friction = .8; pl.rigid_body.restitution = .35
-lava, grey = toon("lava", "#8f3a26", .55, "#ff9a2e"), toon("grey", "#4a5a66", .5)
-for i in range(64):   # Bullet flies them: carried for three frames, then let go
-    big = i < 42; r = random.choice((.07, .1, .14, .2, .28)) if big else random.uniform(.04, .1); o = solid(f"rock{i}", r, lava if big else grey, .35); p = (B + Vector((random.uniform(-.7, .7), .1, random.uniform(-.7, .7)))) if big else Vector((Z[0] + random.uniform(-1, 1), Z[1] + random.uniform(.2, 1.3), .1))
-    t0 = HIT if big else FIRE; v = Vector((random.uniform(-3.6, 3.2), random.uniform(-6, -1.2), random.uniform(1, 7.5))) if big else Vector((random.uniform(-2, 1.2), random.uniform(-.4, 1.4), random.uniform(1.6, 4.4)))
-    bpy.ops.rigidbody.object_add(type="ACTIVE"); b = o.rigid_body; b.mass = r * 20; b.restitution = .35; b.friction = .7; b.collision_shape = "CONVEX_HULL"; show(o, t0)
+grey = toon("grey", "#4a5a66", .5)
+def loose(o, t0, p, v, spin):   # carried for three frames, then Bullet takes over
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.rigidbody.object_add(type="ACTIVE"); b = o.rigid_body; b.restitution = .3; b.friction = .7; b.collision_shape = "CONVEX_HULL"; b.collision_margin = .002; b.mass = 2; o.select_set(False)
     for f, k in ((1, True), (t0 + 2, True), (t0 + 3, False)): b.kinematic = k; b.keyframe_insert("kinematic", frame=f)
-    for f, d in ((1, 0), (t0 - 1, 0), (t0 + 3, 4)): key(o, "location", f, p + v * d / 24); key(o, "rotation_euler", f, tuple(random.uniform(0, 1) + d * w for w in (.2, .3, .15)))
+    q0 = o.rotation_quaternion.copy() if o.rotation_mode == "QUATERNION" else None
+    for f in range(t0, t0 + 4):
+        d = f - t0; key(o, "location", f, p + v * d / 24)
+        if q0: key(o, "rotation_quaternion", f, __import__("mathutils").Quaternion(spin.normalized(), spin.length * d / 24) @ q0)
     for fc in o.animation_data.action.fcurves:
-        for kp in fc.keyframe_points: kp.interpolation = "LINEAR" if fc.data_path in ("location", "rotation_euler") else "CONSTANT"
+        for kp in fc.keyframe_points:
+            if t0 <= kp.co.x and fc.data_path in ("location", "rotation_quaternion"): kp.interpolation = "LINEAR"
+for i in range(26):
+    o = solid(f"rock{i}", random.uniform(.03, .1), grey, .35); t0 = FIRE if i < 13 else HIT; p = Vector((Z[0] + random.uniform(-1, 1), Z[1] + random.uniform(.2, 1.3), .1)) if i < 13 else Vector((random.uniform(.2, 2.4), random.uniform(8, 9.3), .1)); show(o, t0); loose(o, t0, p, Vector((random.uniform(-2, 1.2), random.uniform(-1.4, 1.4), random.uniform(1.6, 4.4))), Vector((1, 2, 1)))
+g = colossus(HIT + 1); freed = []
+for o in cells:
+    grp, c0 = GROUP[o.name]; M = g[grp] @ Matrix.Translation(c0); p = M.translation; d = (p - (B + AX * .5)); far = d.length
+    if far > 2.15 or (grp != "body"): continue
+    t0 = HIT + int(far * 2.2) // 2 * 2; M = colossus(t0)[grp] @ Matrix.Translation(c0); o.rotation_quaternion = M.to_quaternion()
+    for fc in o.animation_data.action.fcurves:
+        for kp in reversed(fc.keyframe_points[:]):
+            if kp.co.x >= t0: fc.keyframe_points.remove(kp)
+    loose(o, t0, M.translation.copy(), d.normalized() * random.uniform(3, 6) + Vector((random.uniform(-1.6, .6), random.uniform(-5, -2), random.uniform(1, 4.5))), Vector(random.uniform(-7, 7) for _ in range(3))); freed.append((o, M.translation.copy()))
 puff = [toon("puffh", "#ffb347", .9), toon("puffs", "#6a4a48", .6)]
 for i in range(20):   # smoke balls burst, slow down, shrink
     d = Vector((random.uniform(-1, 1), random.uniform(-.9, .1), random.uniform(-.5, 1))).normalized(); t0 = HIT + (i % 5) * 2; o = solid(f"puff{i}", 1, puff[i % 3 != 0], .3, 3, .035); show(o, t0, t0 + 34); R = random.uniform(.3, .7) * (.7 if i % 3 == 0 else 1); bpy.ops.object.shade_smooth()
@@ -234,5 +392,5 @@ sc.use_nodes = True; t = sc.node_tree; rl = next(n for n in t.nodes if n.type ==
 os.makedirs(out, exist_ok=True); last = 0
 for f in FR:
     for k in range(last + 1, f + 1): sc.frame_set(k)   # Bullet needs every frame in order
-    last = f; r.filepath = f"{out}/{f:04d}.jpg"; bpy.ops.render.render(write_still=True); print("FRAME_DONE", f, flush=True)
-print("rocks moved", sum((bpy.data.objects[f"rock{i}"].matrix_world.translation - B).length > 1 for i in range(42)), "of 42")
+    last = f; pose(f); powers(f); r.filepath = f"{out}/{f:04d}.jpg"; bpy.ops.render.render(write_still=True); print("FRAME_DONE", f, flush=True)
+dg = bpy.context.evaluated_depsgraph_get(); print("rocks moved", sum((o.evaluated_get(dg).matrix_world.translation - p).length > .5 for o, p in freed), "of", len(freed), "loose stones,", len(cells), "in all")
