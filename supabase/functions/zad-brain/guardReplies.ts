@@ -8,6 +8,7 @@ import {
   DELETE_NOT_DONE_REPLY, LIMIT_NOT_CHANGED_REPLY, NAME_AND_AMOUNT_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, RENAME_NOT_DONE_REPLY,
   SNAPSHOT_REFUSAL_REPLY, unbackedReminderReply, WRITE_NOT_DONE_REPLY,
 } from "./specialists.ts";
+import { FACT_NOT_SAVED_REPLY } from "./toldFact.ts";
 
 /** [Egyptian, Gulf] */
 export const GUARD_REPLIES: ReadonlyArray<readonly [string, string]> = [
@@ -21,6 +22,7 @@ export const GUARD_REPLIES: ReadonlyArray<readonly [string, string]> = [
   [RELAY_NOT_SENT_REPLY, "الرسالة **للحين ما انرسلت**. قل لي اسم الشخص مثل ما هو في العيلة على زاد، ونص الرسالة، وأنا أوصّلها."],
   [CONFLICT_REPLY, "عندي ملاحظة قديمة قريبة منها ومختلفة. أي وحدة الصح؟"],
   [RENAME_NOT_DONE_REPLY, "للحين **ما غيّرت** شي: ما أقدر أغيّر أسماء أغراض المطبخ من هنا. إذا تحب، أمسح الغرض وأضيفه بالاسم الجديد."],
+  [FACT_NOT_SAVED_REPLY, "للحين ما حفظتها، قلها لي مرة ثانية."],
   [WRITE_NOT_DONE_REPLY, "للحين **ما سويت** هالشي، وما تغيّر شي. وش تبيني أسوي بالضبط: أحطه في قائمة المشتريات، ولا أذكّرك فيه، ولا أكتبه في الصيدلية؟"],
   [DELETE_NOT_DONE_REPLY, "للحين **ما شلته**، واللي صار هو اللي تحت بس. قل لي «امسحه» وأنا أشيله نهائي."],
   [TRANSFER_NOT_DONE_REPLY, "أنا **ما أحوّل** فلوس بين المحافظ أو الحسابات، وما انتقلت أي فلوس. التحويل يصير من تطبيق المحفظة أو البنك نفسه، وإذا سويته قل لي المبلغ وأنا أسجله."],
