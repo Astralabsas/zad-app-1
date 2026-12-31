@@ -190,7 +190,7 @@ const LATEST_Q = /(^|[^\p{L}])(اخر|احدث|الاخير|الاخيره|ال�
 
 /** Words that ask about time or a result, not about the thing itself. */
 const LATEST_WORDS = new Set([
-  "اخر", "احدث", "اخير", "اخيره", "حالي", "حاليه", "حاليا", "كسب", "فاز", "بطل", "مره", "نسخه", "سنه",
+  "اخر", "احدث", "اخير", "اخيره", "حالي", "حاليه", "حاليا", "كسب", "فاز", "فائز", "فايز", "فريق", "بطل", "مره", "نسخه", "سنه",
   "last", "latest", "newest", "recent", "most", "current", "reigning", "won", "win", "wins", "winner", "winners",
   "champion", "champions", "edition",
 ]);

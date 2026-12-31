@@ -1872,15 +1872,17 @@ async function householdName(sb: SupabaseClient, userId: string, name: string): 
  */
 async function addLinesThroughDoor(
   sb: SupabaseClient, userId: string, scope: AuditScope, tool: string, input: unknown,
-  lines: Array<{ item_name: string; quantity: number }>,
+  lines: Array<{ item_name: string; quantity: number; automatic?: boolean }>,
 ): Promise<{ added: Array<{ id: string | null; item_name: string; quantity: number }>; refusal: string | null }> {
   const added: Array<{ id: string | null; item_name: string; quantity: number }> = [];
   let refusal: string | null = null;
   for (const line of lines) {
     const r = await commitIntent(sb, userId, scope, tool, { input, line: line.item_name }, "shopping.added", {
       item_name: line.item_name, quantity: line.quantity,
+      ...(line.automatic ? { automatic: true } : {}),
     });
     if (!r.ok) {
+      if (r.reason === "recently_removed" || r.reason === "already_on_list") continue;
       refusal ??= refusalText(r.reason);
       continue;
     }
@@ -6260,7 +6262,7 @@ async function handleRequest(req: Request): Promise<Response> {
             const night = new Date().toISOString().slice(0, 10);
             const dreamScope: AuditScope = { source: "daily", runId: `dream-${night}` };
             const put = await addLinesThroughDoor(
-              sbDream, u.id, dreamScope, "nightly_dream", { night }, toAdd.map((item_name) => ({ item_name, quantity: 1 })),
+              sbDream, u.id, dreamScope, "nightly_dream", { night }, toAdd.map((item_name) => ({ item_name, quantity: 1, automatic: true })),
             );
             if (put.refusal) console.error(`[dream] low-stock line refused for ${u.id}:`, put.refusal);
           }

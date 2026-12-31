@@ -43,3 +43,17 @@ Deno.test("a different variant on the list does not stand in, and an occasional 
   assertEquals((await run([{ item_name: "رز بسمتي", quantity: 0 }], [{ item_name: "رز أبيض" }], "رز بسمتي")).added, ["رز بسمتي"]);
   assertEquals((await run([{ item_name: "رنجة", quantity: 0 }], [], "رنجة", ["رنجة"])).added, []);
 });
+
+Deno.test("ran-out marks its add automatic so recently removed items stay removed", async () => {
+  const seen: Array<{ item_name: string; quantity: number; automatic?: boolean }> = [];
+  const line = await listWhatRanOut(
+    db([{ item_name: "جبنة رومي", quantity: 0 }], []),
+    "u", { source: "chat", runId: "r" } as any, "consume_item", {}, "جبنة رومي",
+    (...a) => {
+      seen.push(...a[5]);
+      return Promise.resolve({ added: [], refusal: null });
+    },
+  );
+  assertEquals(seen, [{ item_name: "جبنة رومي", quantity: 1, automatic: true }]);
+  assertEquals(line, null);
+});
