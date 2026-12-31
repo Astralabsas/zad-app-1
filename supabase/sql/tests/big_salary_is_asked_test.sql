@@ -32,3 +32,12 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1
 select pg_temp.ok(public.zad_answer_salary_cycle((select id from public.zad_voice_moments limit 1), true) ->> 'answer' = 'yes', 'the owner says yes');
 select pg_temp.ok((select cycle_start_day from public.zad_users where id = '00000000-0000-0000-0000-0000000000a1') = extract(day from now() at time zone 'Africa/Cairo')::int, 'the month starts on the day it came');
 select pg_temp.ok(not has_function_privilege('anon', 'public.zad_answer_salary_cycle(uuid, boolean)', 'execute'), 'not for a visitor');
+
+-- The family's figures carry the money in hand beside what the reserved bills leave.
+create or replace function public.zad_family_share_granted(p_viewer uuid, p_owner uuid, p_scope text) returns boolean language sql stable as $$ select p_viewer = p_owner $$;
+create or replace function public.zad_budget_state(p_user uuid, p_tz text default null) returns jsonb language sql stable as $$
+  select '{"currency":"EGP","monthly_limit":325,"spent":2655.5,"committed":4290,"available":2879.5,"remaining":7169.5}'::jsonb $$;
+alter table public.family_members add column if not exists alias text;
+alter table public.family_members drop constraint if exists family_members_family_id_fkey;
+insert into public.family_members (family_id, user_id, role) values (gen_random_uuid(), '00000000-0000-0000-0000-0000000000a1', 'admin');
+select pg_temp.ok((public.zad_family_money_view() -> 'totals' ->> 'balance')::numeric = 7169.5, 'the family''s money in hand');
