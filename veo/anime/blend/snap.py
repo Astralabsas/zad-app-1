@@ -10,8 +10,8 @@ def track(keys, q):   # eased mix of the two poses around q; a pose may name its
     return a, b, t, mix
 
 rw.time_scale = .55   # the links hang in the air
-shoot([[(1, (.12, 1.0, .22), (.62, 4.4, 1.15), 40, 1.3, -7), (24, (-.25, 1.5, .34), (.8, 6.3, 2.0), 46, 5.2, -3)],                       # along the chain, focus runs from the near links to the villain
-       [(25, (.55, 2.3, .95), (-.6, 5.0, 1.12), 40, 2.7, 6), (39, (.3, 2.75, 1.0), (-.62, 5.0, 1.2), 34, 2.3, 9)],                         # his face
+shoot([[(1, (.3, 1.0, .22), (.72, 4.4, 1.15), 40, 1.3, -7), (24, (.35, -.3, .5), (.3, 5.8, 1.55), 50, 6.2, -3)],                       # along the chain, focus runs from the near links to the villain
+       [(25, (.55, 2.3, .95), (-.6, 5.0, 1.12), 40, 2.7, 6), (39, (.12, 2.55, 1.0), (-.56, 5.0, 1.2), 43, 2.4, 9)],                         # his face
        [(40, (1.5, .5, .4), (.1, 5.3, 1.5), 50, 4.6, -4), (HIT, (.35, .75, .45), (.25, 5.4, 1.62), 54, 4.3, 0), (HIT + 9, (-.95, 1.2, .6), (.45, 5.6, 1.75), 58, 4.3, 5)],   # swings round the blow
        [(HIT + 10, (2.35, 2.5, .85), (.05, 5.1, 1.35), 50, 3.2, -8), (HIT + 27, (2.0, 2.1, 1.05), (.0, 5.1, 1.35), 46, 3.4, -3)],            # from where the villain stood: the fist and the links come at us
        [(HIT + 28, (-1.5, 1.4, .35), (.75, 7.0, 1.55), 48, 5.8, 4), (END, (-1.15, .7, .5), (.6, 7.0, 1.7), 52, 6.2, 0)]], .14)               # he skids to the warm door, Zado lands

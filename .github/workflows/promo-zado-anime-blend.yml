@@ -6,9 +6,6 @@ on:
     paths: ["veo/anime/blend/run.json"]
 permissions:
   contents: read
-concurrency:
-  group: promo-zado-anime-blend
-  cancel-in-progress: true
 env:
   BLENDER: blender-4.2.9-linux-x64
   BLENDER_SHA: dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846
