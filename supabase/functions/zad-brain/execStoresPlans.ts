@@ -446,7 +446,9 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       const amount = Number(input.amount ?? sub.amount);
       if (!(amount > 0)) return "مرفوض: الاشتراك مالوش مبلغ — اسأله دفع كام وابعته في amount.";
       const today = snap?.now_local?.date ?? new Date().toISOString().slice(0, 10);
-      const paid = paidRenewal(sub, today);
+      // A button on a passed reminder pays that due date, not the next one (which would skip a cycle).
+      const dueSaid = String(input.due_date ?? "");
+      const paid = paidRenewal(sub, /^\d{4}-\d{2}-\d{2}$/.test(dueSaid) && dueSaid < today ? dueSaid : today);
       // الدفعة الأول: لو اترفضت (تكرار في ١٠ دقايق) التجديد مايتحركش.
       const logged = await executeTool(sb, userId, "log_transaction", {
         amount, title: sub.title, category: categoryForCharge(sub), txn_kind: "expense",

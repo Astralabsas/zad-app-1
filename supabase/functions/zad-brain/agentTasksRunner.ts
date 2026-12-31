@@ -29,7 +29,7 @@ import { banditEnabled } from "./banditWiring.ts";
 import { recentOutbound } from "../_shared/outbound.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
 import { accountDialect, wordFor } from "../_shared/notifyWording.ts";
-import { billsText, claimBill, dueBills } from "../_shared/dueBills.ts";
+import { billsText, claimBill, type DueBill, dueBills } from "../_shared/dueBills.ts";
 
 export type AgentTaskDeps = {
   modelRoutine: string;
@@ -307,9 +307,10 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       const snap = await buildSnapshot(sb, task.user_id);
       // تذكير الفواتير: التاريخ والمبلغ من الداتابيز مش من الموديل. اللي اتقال قبل يومه أو في يومه (claimBill) مايتقالش تاني.
       let billsFixed: string | null = null;
+      let billsSaid: DueBill[] | undefined;
       if (task.kind === "bill_reminder") {
         const today = String(snap?.now_local?.date ?? new Date().toISOString().slice(0, 10));
-        const fresh = [];
+        const fresh = billsSaid = [] as DueBill[];
         for (const bill of await dueBills(sb, task.user_id, today, 2)) {
           if (await claimBill(sb, task.user_id, bill)) fresh.push(bill);
         }
@@ -428,7 +429,7 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       // المبادرات بتروح تليجرام كمان: من غيرها كانت بتقف في قايمة جوه التطبيق (FCM صفر
       // توكن). الطلبات مابتروحش — العميل غالبًا طلبها من نفس القناة اللي هيشوف ردها فيها.
       if (notice.proactive && pushed !== "capped") {
-        const tg = await pushToTelegram(task.user_id, notice.title, finalText, fetch, task.id, notice.voice, task.kind ?? undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, true, undefined, [finalText]);
+        const tg = await pushToTelegram(task.user_id, notice.title, finalText, fetch, task.id, notice.voice, task.kind ?? undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, true, undefined, [finalText], billsSaid);
         console.log(`[agent_tasks] proactive ${task.kind} for task ${task.id} → telegram: ${tg}`);
       }
       (await deliveredFor(task.user_id)).push({ kind: task.kind, at: new Date().toISOString() });
