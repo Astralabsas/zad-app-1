@@ -26,6 +26,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+adb shell settings put system haptic_feedback_enabled 1 || true
 adb logcat -c || true
 adb logcat -v time </dev/null > diag/logcat.txt 2>&1 &
 logcat_pid=$!
@@ -55,6 +56,8 @@ timeout --signal=TERM --kill-after=30s 32m flutter drive \
   --target=integration_test/visual_check_test.dart
 code=$?
 echo "flutter drive exit=$code"
+# What the phone was asked to vibrate while buttons were tapped.
+adb shell dumpsys vibrator </dev/null > diag/vibrator.txt 2>&1 || true
 sleep 1
 stop_bg
 grep -ao 'ZAD\(VISITED\|FINDING\|JOURNEY\|ARABIC\)|.*' diag/logcat.txt > diag/findings.txt || true
