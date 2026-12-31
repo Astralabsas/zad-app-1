@@ -3,7 +3,6 @@
 // this on before 1.4.5).
 
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -11,6 +11,8 @@
 /// instance per bubble would cost far more than it shows.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -173,6 +175,9 @@ class _RiveMascotState extends ConsumerState<_RiveMascot> {
           rive.RiveLoaded(:final controller) => GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
+              if (widget.onTap != null) {
+                unawaited(HapticFeedback.lightImpact());
+              }
               _binder?.tap();
               widget.onTap?.call();
             },

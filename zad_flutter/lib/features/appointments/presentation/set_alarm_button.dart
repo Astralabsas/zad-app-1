@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/data/native_alarm.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 
@@ -24,13 +25,13 @@ class SetAlarmButton extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     return OutlinedButton.icon(
-      onPressed: () => unawaited(_set(context)),
+      onPressed: () => unawaited(_set(context, ref)),
       icon: const Icon(Icons.alarm_add),
       label: Text(context.l10n.alarmSetCta),
     );
   }
 
-  Future<void> _set(BuildContext context) async {
+  Future<void> _set(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final time = await showTimePicker(
@@ -64,12 +65,19 @@ class SetAlarmButton extends ConsumerWidget {
     );
     if (ok != true) return;
     final label = typed.trim();
+    String? ringtoneUri;
+    try {
+      ringtoneUri = ref.read(alertPrefsProvider).notificationSoundUri;
+    } on Object {
+      ringtoneUri = null;
+    }
     final set = await setNativeAlarm(
       AlarmRequest(
         hour: time.hour,
         minute: time.minute,
         label: label.isEmpty ? l.alarmNoticeTitle : label,
       ),
+      ringtoneUri: ringtoneUri,
     );
     messenger.showSnackBar(
       SnackBar(content: Text(set ? l.alarmSetDone(shown) : l.alarmSetFailed)),

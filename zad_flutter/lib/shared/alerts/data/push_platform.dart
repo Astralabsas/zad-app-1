@@ -242,8 +242,8 @@ List<AndroidNotificationAction> _learningActions() {
 }
 
 /// Zad's own ring for an alarm or timer asked for with the app closed: the
-/// phone's clock needs a tap, this does not. A picked tone's channel says so by
-/// being there; otherwise Zad's plain ring.
+/// phone's clock needs a tap, this does not. Reads the saved tone snapshot so
+/// the ring matches the customer's choice even before the app opens again.
 Future<bool> _scheduleRings(
   List<AlarmRing> rings, {
   required String title,
@@ -255,11 +255,32 @@ Future<bool> _scheduleRings(
           AndroidFlutterLocalNotificationsPlugin
         >();
     if (!(await android?.areNotificationsEnabled() ?? false)) return false;
-    final picked = (await _channelIds())
-        .where((id) => id.startsWith('zad_alarm_v'))
-        .firstOrNull;
+    final uri = await _savedAlarmSoundUri();
+    final version =
+        int.tryParse(
+          await readDeviceBoxSnapshot(
+                AlertPrefs.boxKey(AlertPrefs.soundVersionKey),
+              ) ??
+              '',
+        ) ??
+        0;
     final exact = await android?.canScheduleExactNotifications() ?? false;
     final l = _strings();
+    var channel = alarmChannelFor(
+      uri: uri,
+      version: version,
+      l10n: zadL10nArabic,
+    );
+    try {
+      await android?.createNotificationChannel(channel);
+    } on Object {
+      channel = alarmChannelFor(
+        uri: null,
+        version: version,
+        l10n: zadL10nArabic,
+      );
+      await android?.createNotificationChannel(channel);
+    }
     for (final ring in rings) {
       await _local.zonedSchedule(
         id: ring.id,
@@ -268,12 +289,12 @@ Future<bool> _scheduleRings(
         scheduledDate: ring.at,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            picked ?? kZadToneChannelId,
+            channel.id,
             l.alarmChannelName,
             importance: Importance.max,
             priority: Priority.max,
             category: AndroidNotificationCategory.alarm,
-            sound: const RawResourceAndroidNotificationSound('zad_alarm'),
+            sound: channel.sound,
             audioAttributesUsage: AudioAttributesUsage.alarm,
             icon: 'ic_stat_zad',
             additionalFlags: Int32List.fromList(<int>[_insistent]),
@@ -302,6 +323,9 @@ Future<bool> _scheduleRings(
     return false;
   }
 }
+
+Future<String?> _savedAlarmSoundUri() =>
+    readDeviceBoxSnapshot(AlertPrefs.boxKey(AlertPrefs.soundUriKey));
 
 Future<void> _cancelRings(List<int> ids) async {
   for (final id in ids) {
@@ -881,9 +905,11 @@ class FirebasePushPlatform implements PushPlatform {
         onLink: (url) => unawaited(openSourceLink(url)),
         // The clock took it: Zad's own ring would be a second one.
         onAlarm: (request) => unawaited(
-          setNativeAlarm(request).then((set) async {
-            if (set) await _cancelRings(ringIdsOf(request));
-          }),
+          _savedAlarmSoundUri()
+              .then((uri) => setNativeAlarm(request, ringtoneUri: uri))
+              .then((set) async {
+                if (set) await _cancelRings(ringIdsOf(request));
+              }),
         ),
         onTimer: (request) => unawaited(
           setNativeTimer(request).then((set) async {
@@ -902,6 +928,10 @@ class FirebasePushPlatform implements PushPlatform {
             m.data,
             inForeground: true,
             showNotice: showAlarmNotice,
+            setter: (request) async => await setNativeAlarm(
+              request,
+              ringtoneUri: await _savedAlarmSoundUri(),
+            ),
           )) {
             return;
           }
@@ -947,7 +977,11 @@ class FirebasePushPlatform implements PushPlatform {
           onLearning: onLearning,
           onWent: onWent,
           onLink: (url) => unawaited(openSourceLink(url)),
-          onAlarm: (request) => unawaited(setNativeAlarm(request)),
+          onAlarm: (request) => unawaited(
+            _savedAlarmSoundUri().then(
+              (uri) => setNativeAlarm(request, ringtoneUri: uri),
+            ),
+          ),
           onTimer: (request) => unawaited(setNativeTimer(request)),
         );
       }

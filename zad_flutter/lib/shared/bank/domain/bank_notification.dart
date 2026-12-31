@@ -325,8 +325,8 @@ bool _tokenAppears(String lowerText, String token) {
 
 /// Money that came in, in words, and a figure of three digits or more.
 final RegExp _depositWord = _re(
-  r'[إا]يداع|راتب|مرتب|معاش|حوال[ةه] وارد[ةه]|'
-  r'[إا]ضاف[ةه].{0,40}حساب|حساب.{0,40}[إا]ضاف[ةه]|'
+  r'[إا]يداع|راتب|مرتب|معاش|حوال[ةه]\s+وارد[ةه]|' // l10n: data
+  '[إا]ضاف[ةه].{0,40}حساب|حساب.{0,40}[إا]ضاف[ةه]|' // l10n: data
   r'\bsalary\b|\bdeposit|\bcredited\b|maaş',
 );
 final RegExp _threeDigits = RegExp(r'\d[\d,.]*\d\d');

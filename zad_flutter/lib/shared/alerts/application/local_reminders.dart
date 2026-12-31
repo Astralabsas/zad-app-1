@@ -418,27 +418,54 @@ class LocalReminders {
     final android = _android;
     if (android == null) return;
     final prefs = _ref.read(alertPrefsProvider);
+    List<AndroidNotificationChannel> existing;
     try {
-      await android.createNotificationChannel(alarmChannel(prefs, _l));
+      existing =
+          await android.getNotificationChannels() ??
+          const <AndroidNotificationChannel>[];
+    } on Object {
+      existing = const <AndroidNotificationChannel>[];
+    }
+    var maxExisting = -1;
+    for (final c in existing) {
+      if (!c.id.startsWith('zad_alarm_v')) continue;
+      final n = int.tryParse(c.id.substring('zad_alarm_v'.length));
+      if (n != null && n > maxExisting) maxExisting = n;
+    }
+    // Guard against reusing an old Android channel id after a box reset.
+    if (prefs.notificationSoundUri != null &&
+        maxExisting > prefs.notificationSoundVersion) {
+      await prefs.saveNotificationSoundUri(
+        prefs.notificationSoundUri,
+        minVersion: maxExisting + 1,
+      );
+    }
+    var active = alarmChannel(prefs, _l);
+    try {
+      await android.createNotificationChannel(active);
     } on Object catch (e) {
-      // A picked file the system may not read: the phone's own tone instead.
+      // A picked file the system may not read: Zad's own tone instead.
       debugPrint('alarm sound refused: $e');
-      prefs.setNotificationSoundUri(null);
-      await android.createNotificationChannel(alarmChannel(prefs, _l));
+      await prefs.saveNotificationSoundUri(null);
+      active = alarmChannel(prefs, _l);
+      await android.createNotificationChannel(active);
     }
     await android.deleteNotificationChannel(channelId: _oldDoseChannel);
     final version = prefs.notificationSoundVersion;
     final l = _l;
     final language = _clipLanguage;
     final plain = prefs.notificationSoundUri == null;
-    for (final id in <String>[
-      if (version > 0) 'zad_alarm_v${version - 1}',
+    final stale = <String>{
+      for (final c in existing)
+        if (c.id.startsWith('zad_alarm_v') && c.id != active.id) c.id,
+      if (version > 0 && 'zad_alarm_v${version - 1}' != active.id)
+        'zad_alarm_v${version - 1}',
       // The old default rang the phone's alarm tone, silent on some phones.
-      // A background isolate also reads this channel as «a tone was picked».
-      if (plain) 'zad_alarm_v$version',
+      if (plain && 'zad_alarm_v$version' != active.id) 'zad_alarm_v$version',
       for (final other in kClipLanguages)
         if (other != language) medicineAlarmChannelId(other),
-    ]) {
+    };
+    for (final id in stale) {
       await android.deleteNotificationChannel(channelId: id);
     }
     // A background isolate knows by their presence that Zad may speak.
@@ -553,8 +580,12 @@ class LocalReminders {
       // What rings as an alarm first: it is computed on the phone, and the
       // reads below can fail offline.
       await syncDoses(_ref.read(pharmacyRepositoryProvider).cached());
-      await syncPrayer();
       await syncZadRings();
+      try {
+        await syncPrayer();
+      } on Object catch (e) {
+        debugPrint('prayer resync skipped: $e');
+      }
       await syncTasbih();
       await syncSeasons();
       await syncDocuments();

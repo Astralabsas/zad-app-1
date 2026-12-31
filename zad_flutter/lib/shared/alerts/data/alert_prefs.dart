@@ -57,6 +57,12 @@ class AlertPrefs {
   static const String _soundUri = 'notification_sound_uri';
   static const String _soundVersion = 'notification_sound_version';
 
+  /// Device-box sub-key for the picked alarm sound URI.
+  static const String soundUriKey = _soundUri;
+
+  /// Device-box sub-key for the alarm sound version counter.
+  static const String soundVersionKey = _soundVersion;
+
   /// The device-box key under which [key] is stored.
   static String boxKey(String key) => 'zad_alert_prefs:$key';
 
@@ -83,11 +89,23 @@ class AlertPrefs {
 
   /// Picks a sound. The version moves every time, because an Android channel's
   /// sound cannot change after it is created — a new channel id carries it.
-  void setNotificationSoundUri(String? uri) {
-    unawaited(
-      uri == null ? _box.delete(_k(_soundUri)) : _box.put(_k(_soundUri), uri),
-    );
-    unawaited(_box.put(_k(_soundVersion), '${notificationSoundVersion + 1}'));
+  void setNotificationSoundUri(String? uri) =>
+      unawaited(saveNotificationSoundUri(uri));
+
+  /// Saves a sound and flushes it to disk before scheduling or background
+  /// reads.
+  Future<void> saveNotificationSoundUri(String? uri, {int? minVersion}) async {
+    final next = notificationSoundVersion + 1;
+    final version = minVersion != null && minVersion > next ? minVersion : next;
+    // Both writes start before the first await: a reader right after this call
+    // must not see the new tone with the old version.
+    await Future.wait<void>(<Future<void>>[
+      if (uri == null)
+        _box.delete(_k(_soundUri))
+      else
+        _box.put(_k(_soundUri), uri),
+      _box.put(_k(_soundVersion), '$version'),
+    ]);
   }
 
   /// How many times the sound changed.
@@ -104,6 +122,30 @@ const String kZadToneChannelId = 'zad_alarm_tone';
 /// The channel of a dose that rings with Zad's recorded [voice].
 String medicineAlarmChannelId(String voice) => 'zad_alarm_medicine_$voice';
 
+/// Builds the alarm notification channel for [uri] and [version] (shared
+/// between foreground scheduling and the closed-app push isolate).
+AndroidNotificationChannel alarmChannelFor({
+  required String? uri,
+  required int version,
+  required ZadL10n l10n,
+  String? voice,
+}) {
+  final id = uri != null
+      ? 'zad_alarm_v$version'
+      : voice != null
+      ? medicineAlarmChannelId(voice)
+      : kZadToneChannelId;
+  return AndroidNotificationChannel(
+    id,
+    l10n.alarmChannelName,
+    importance: Importance.max,
+    sound: uri != null
+        ? UriAndroidNotificationSound(uri)
+        : RawResourceAndroidNotificationSound(voice != null ? id : 'zad_alarm'),
+    audioAttributesUsage: AudioAttributesUsage.alarm,
+  );
+}
+
 /// The channel of what must be heard at its time (doses, suhoor), on the alarm
 /// stream, so a phone on silent still rings. A picked tone, or else Zad's own:
 /// the plain ring, or with [voice] the ring that says the medicine is due. A
@@ -112,23 +154,12 @@ AndroidNotificationChannel alarmChannel(
   AlertPrefs prefs,
   ZadL10n l10n, {
   String? voice,
-}) {
-  final picked = prefs.notificationSoundUri;
-  final id = picked != null
-      ? 'zad_alarm_v${prefs.notificationSoundVersion}'
-      : voice != null
-      ? medicineAlarmChannelId(voice)
-      : kZadToneChannelId;
-  return AndroidNotificationChannel(
-    id,
-    l10n.alarmChannelName,
-    importance: Importance.max,
-    sound: picked != null
-        ? UriAndroidNotificationSound(picked)
-        : RawResourceAndroidNotificationSound(voice != null ? id : 'zad_alarm'),
-    audioAttributesUsage: AudioAttributesUsage.alarm,
-  );
-}
+}) => alarmChannelFor(
+  uri: prefs.notificationSoundUri,
+  version: prefs.notificationSoundVersion,
+  l10n: l10n,
+  voice: voice,
+);
 
 /// What Zad says by itself with the app closed, besides the doses.
 const List<String> kVoiceMoments = <String>[
@@ -167,19 +198,33 @@ final alertPrefsProvider = Provider<AlertPrefs>(
 
 const MethodChannel _ringtone = MethodChannel('zad/ringtone');
 
-/// The system alarm-sound picker. Returns `(cancelled, uri)`.
-Future<({bool cancelled, String? uri})> pickNotificationSound({
-  required String title,
-  String? existing,
-}) async {
+/// The system alarm-sound picker. Returns `(cancelled, unavailable, uri)`.
+Future<({bool cancelled, bool unavailable, String? uri})>
+pickNotificationSound({required String title, String? existing}) async {
   try {
     final r = await _ringtone.invokeMapMethod<String, Object?>(
       'pick',
       <String, Object?>{'title': title, 'existing': existing},
     );
-    return (cancelled: r?['cancelled'] == true, uri: r?['uri'] as String?);
+    return (
+      cancelled: r?['cancelled'] == true,
+      unavailable: r?['unavailable'] == true,
+      uri: r?['uri'] as String?,
+    );
   } on Object {
-    return (cancelled: true, uri: null);
+    return (cancelled: true, unavailable: true, uri: null);
+  }
+}
+
+/// Reads and clears a pick saved when Android recreated the activity while the
+/// ringtone picker was open.
+Future<({bool hasResult, String? uri})> takePendingNotificationSound() async {
+  try {
+    final r = await _ringtone.invokeMapMethod<String, Object?>('takePending');
+    if (r == null) return (hasResult: false, uri: null);
+    return (hasResult: true, uri: r['uri'] as String?);
+  } on Object {
+    return (hasResult: false, uri: null);
   }
 }
 

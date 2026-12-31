@@ -16,6 +16,7 @@ import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/essential_permissions.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/data/native_alarm.dart';
 import 'package:zad/shared/alerts/presentation/alarm_ring_settings.dart';
@@ -27,17 +28,37 @@ class _BankOn extends BankAccessController {
 }
 
 class _TrackingReminders extends LocalReminders {
-  new(super._ref);
+  new(super._ref, {this.onResync});
 
+  final Future<void> Function()? onResync;
   int resyncCalls = 0;
 
   @override
   Future<void> resyncAll() async {
     resyncCalls++;
+    await onResync?.call();
   }
 
   @override
   Future<bool> canScheduleExact() async => false;
+}
+
+/// The tone is written to disk before anything is said: real time, then frames.
+Future<void> _saved(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
+/// A tap whose handler writes to Hive runs in real time: a write begun in the
+/// fake zone leaves the box lock stuck and teardown hangs.
+Future<void> _tapAndSave(WidgetTester tester, Finder target) async {
+  await tester.runAsync(() => tester.tap(target));
+  await _saved(tester);
 }
 
 void main() {
@@ -270,4 +291,175 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'picker unavailable, silent pick, and refused tone show notices',
+    (tester) async {
+      late _TrackingReminders tracker;
+      var refuseNext = false;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            localStoreProvider.overrideWithValue(store),
+            localRemindersProvider.overrideWith(
+              (ref) => tracker = _TrackingReminders(
+                ref,
+                onResync: () async {
+                  if (refuseNext) {
+                    await AlertPrefs(store.device)
+                        .saveNotificationSoundUri(null);
+                  }
+                },
+              ),
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            supportedLocales: ZadL10n.supportedLocales,
+            localizationsDelegates: ZadL10n.localizationsDelegates,
+            home: Scaffold(
+              body: SingleChildScrollView(child: AlarmRingSettings()),
+            ),
+          ),
+        ),
+      );
+      await _saved(tester);
+
+      final l = tester.element(find.byType(AlarmRingSettings)).l10n;
+      final prefs = AlertPrefs(store.device);
+
+      // Picker unavailable (Case f).
+      pickResult = <String, Object?>{'cancelled': true, 'unavailable': true};
+      await _tapAndSave(tester, find.text(l.commonChange));
+      expect(find.text(l.psSoundPickerUnavailable), findsOneWidget);
+      expect(tracker.resyncCalls, 0);
+
+      // Save a custom tone first, then simulate OEM silent/null pick (Case b).
+      await tester.runAsync(
+        () => prefs.saveNotificationSoundUri('content://alarm/custom'),
+      );
+      pickResult = <String, Object?>{'cancelled': false, 'uri': null};
+      await _tapAndSave(tester, find.text(l.commonChange));
+      expect(prefs.notificationSoundUri, 'content://alarm/custom');
+      expect(find.text(l.psSoundSilentNotAllowed), findsOneWidget);
+      expect(tracker.resyncCalls, 0);
+
+      // Refused URI: resync clears pref, UI explains fallback to Zad tone.
+      refuseNext = true;
+      pickResult = <String, Object?>{
+        'cancelled': false,
+        'uri': 'content://alarm/bad',
+      };
+      await _tapAndSave(tester, find.text(l.commonChange));
+      expect(prefs.notificationSoundUri, isNull);
+      expect(find.text(l.psSoundRefused), findsOneWidget);
+      expect(find.text(l.psSoundZad), findsOneWidget);
+    },
+  );
+
+  testWidgets('restores pending pick after activity recreation', (
+    tester,
+  ) async {
+    late _TrackingReminders tracker;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('zad/ringtone'), (
+          call,
+        ) async {
+          return switch (call.method) {
+            'takePending' => <String, Object?>{'uri': 'content://alarm/custom'},
+            'title' =>
+              (call.arguments as Map?)?['uri'] == 'content://alarm/custom'
+                  ? 'Morning Chime'
+                  : null,
+            'alarmVolume' => 5,
+            _ => null,
+          };
+        });
+    await tester.runAsync(
+      () => tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            localStoreProvider.overrideWithValue(store),
+            localRemindersProvider.overrideWith(
+              (ref) => tracker = _TrackingReminders(ref),
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            supportedLocales: ZadL10n.supportedLocales,
+            localizationsDelegates: ZadL10n.localizationsDelegates,
+            home: Scaffold(
+              body: SingleChildScrollView(child: AlarmRingSettings()),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _saved(tester);
+
+    expect(
+      AlertPrefs(store.device).notificationSoundUri,
+      'content://alarm/custom',
+    );
+    expect(tracker.resyncCalls, 1);
+    expect(find.text('Morning Chime'), findsOneWidget);
+  });
+
+  testWidgets('missing store shows plain message', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          home: Scaffold(body: AlarmRingSettings()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l = tester.element(find.byType(AlarmRingSettings)).l10n;
+    expect(find.text(l.psSoundUnavailable), findsOneWidget);
+  });
+
+  testWidgets('blocked notifications show notice and enable action', (
+    tester,
+  ) async {
+    var enabledCalls = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          localStoreProvider.overrideWithValue(store),
+          localRemindersProvider.overrideWith(_TrackingReminders.new),
+          notificationStandProvider.overrideWithValue(
+            NotificationStand.blocked,
+          ),
+          enableNotificationsProvider.overrideWithValue(() async {
+            enabledCalls++;
+          }),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          home: Scaffold(
+            body: SingleChildScrollView(child: AlarmRingSettings()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l = tester.element(find.byType(AlarmRingSettings)).l10n;
+    expect(find.text(l.psSoundNotifsOff), findsOneWidget);
+    // The exact-alarm row below has its own «enable».
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(ListTile, l.psSoundNotifsOff),
+        matching: find.text(l.permEnable),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(enabledCalls, 1);
+  });
 }

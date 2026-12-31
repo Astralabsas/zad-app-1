@@ -337,14 +337,16 @@ AlarmRequest? alarmFromPayload(String? payload) {
 /// Sets the phone's alarm; false when it cannot be (no clock app, not
 /// Android, a test host). Never throws. iPhone: no-op until the iPhone app
 /// has its own alarm path (iOS parity).
-Future<bool> setNativeAlarm(AlarmRequest request) async {
+Future<bool> setNativeAlarm(AlarmRequest request, {String? ringtoneUri}) async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
   try {
+    final tone = ringtoneUri?.trim();
     return await _channel.invokeMethod<bool>('setAlarm', <String, Object>{
           'hour': request.hour,
           'minute': request.minute,
           'label': request.label,
           'days': request.days,
+          if (tone != null && tone.isNotEmpty) 'ringtone': tone,
         }) ??
         false;
   } on Object {

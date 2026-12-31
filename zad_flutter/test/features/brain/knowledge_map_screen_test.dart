@@ -226,14 +226,17 @@ void main() {
       tester,
     ) async {
       await pump(tester, inputs);
-      await tester.tap(node(MapDomainKey.pantry));
+      // Opening the map is a tap of its own.
+      haptics.clear();
+      await tester.tap(node(MapDomainKey.pantry), warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(haptics, contains('HapticFeedbackType.selectionClick'));
+      // The stage draws its own nodes and ticks for them itself.
+      expect(haptics, <String>['HapticFeedbackType.selectionClick']);
 
       haptics.clear();
       await tester.tap(find.text('لبن'));
       await tester.pumpAndSettle();
-      expect(haptics, contains('HapticFeedbackType.selectionClick'));
+      expect(haptics, <String>['HapticFeedbackType.lightImpact']);
       // An item asks about itself, unsent.
       expect(find.byType(ChatScreen), findsOneWidget);
       expect(find.text('وضّحلي أكتر عن لبن'), findsOneWidget);

@@ -31,6 +31,30 @@ class _Offline extends LocalReminders {
   Future<void> syncDocuments([List<ImportantDocument>? documents]) async {}
 }
 
+class _PrayerFails extends LocalReminders {
+  new(super._ref, this.ran);
+
+  final List<String> ran;
+
+  @override
+  Future<void> syncDoses(List<Medicine> medicines) async => ran.add('doses');
+
+  @override
+  Future<void> syncZadRings() async => ran.add('zadRings');
+
+  @override
+  Future<void> syncPrayer() async => throw Exception('offline');
+
+  @override
+  Future<void> syncTasbih({bool doneToday = false}) async {}
+
+  @override
+  Future<void> syncSeasons() async {}
+
+  @override
+  Future<void> syncDocuments([List<ImportantDocument>? documents]) async {}
+}
+
 class _NoMedicines extends Fake implements PharmacyRepository {
   @override
   List<Medicine> cached() => const <Medicine>[];
@@ -63,5 +87,19 @@ void main() {
   test('asking for exact alarms schedules them again', () async {
     await reminders.requestExact();
     expect(ran, <String>['doses', 'prayer']);
+  });
+
+  test('a prayer failure does not skip pending Zad alarm rings', () async {
+    final steps = <String>[];
+    final provider = Provider<LocalReminders>(
+      (ref) => _PrayerFails(ref, steps),
+    );
+    final container = ProviderContainer(
+      overrides: [pharmacyRepositoryProvider.overrideWithValue(_NoMedicines())],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(provider).resyncAll();
+    expect(steps, <String>['doses', 'zadRings']);
   });
 }
