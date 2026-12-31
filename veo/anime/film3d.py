@@ -12,7 +12,7 @@ def shot(k):
     n, a, b = tl["shots"][k]; fs = sorted(glob.glob(f"{ROOT}/{n}/*.jpg")); assert fs and [int(f[-8:-4]) for f in fs] == list(range(1, len(fs) + 1)), f"{n}: frames missing"
     N0, L = round(a * FPS), round(b * FPS) - round(a * FPS); assert len(fs) <= L, (n, len(fs), L); voice = E.json.load(open(os.path.splitext(SND)[0] + ".json"))
     caps = [(s, max(e + .25, s + 1), E.text(E.CAPS[c]), 1420) for c, (s, e) in voice.items()] + [(s, e, E.text(r), y) for s, e, r, y in E.CARDS]
-    q = Image.open(E.here + "/logo.png").convert("RGBA").crop((407, 439, 1033, 1215)); q.thumbnail((400, 400), Image.LANCZOS); c = Image.new("RGBA", (W, 440)); c.paste(q, ((W - q.width) // 2, (440 - q.height) // 2)); logo = np.asarray(c).astype(np.float32) / 255; logo = np.dstack([logo[..., :3] * logo[..., 3:], logo[..., 3:]])
+    q = Image.open(E.here + "/logo.png").convert("RGBA").crop((407, 439, 1033, 1215)); q.thumbnail((400, 400), Image.LANCZOS); c = Image.new("RGBA", (W, 440)); c.paste(q, ((W - q.width) // 2, (440 - q.height) // 2)); logo = np.asarray(c).astype(np.float32) / 255; logo[330:, :, :3] = 1; logo = np.dstack([logo[..., :3] * logo[..., 3:], logo[..., 3:]])
     out = f"{OUT}.{k:02d}.mp4"; OH = OW * 16 // 9; p = subprocess.Popen([E.FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", CRF, "-preset", "fast", "-pix_fmt", "yuv420p", "-threads", "1", out], stdin=subprocess.PIPE)
     for i in range(1, L + 1):
         t = (N0 + i - 1) / FPS; f = cv2.imread(fs[min(i, len(fs)) - 1]); hit = [h for h in tl["ink"].get(n, []) if h <= i < h + 3]
