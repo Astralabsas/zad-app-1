@@ -471,9 +471,15 @@ def change():
         icode, iraw = rpc(s, "p1", "zad_errand_inbox")
         inbox = [e for e in (iraw if icode < 300 and isinstance(iraw, list) else []) if isinstance(e, dict) and e.get("role") == "received"]
         print("كريم has:", json.dumps(inbox, ensure_ascii=False)[:600])
-        if not inbox:
-            print("FAIL كريم received no errand request; aborting change exam")
+        # A question sent from the chat is no errand: it is written in the family chat, and he answers in his own.
+        code, chat = rows(s, "p1", "chat_messages", select="message,metadata", family_id=f"eq.{s['family']}", limit=5)
+        asked = code < 300 and isinstance(chat, list) and any("دكتور" in str(m.get("message")) for m in chat)
+        print("كريم reads in the family chat:", json.dumps(chat, ensure_ascii=False)[:300])
+        if not inbox and not asked:
+            print("FAIL كريم received no request; aborting change exam")
             return False
+        if asked:
+            say(s, "p1", "أيوه أقدر")
         for e in inbox:
             step("كريم agrees", rpc(s, "p1", "zad_errand_answer", p_handoff=e["id"], p_accept=True))
         # 0. No-impact change: must stay silent.
