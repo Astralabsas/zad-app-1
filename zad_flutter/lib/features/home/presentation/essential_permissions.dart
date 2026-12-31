@@ -238,68 +238,78 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
         ref.watch(missingPermissionsProvider).value ??
         const <EssentialPermission>[];
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          ZadSpacing.lg,
-          0,
-          ZadSpacing.lg,
-          ZadSpacing.lg,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            ZadSheetHero(
-              art: ZadArt.icon(ZadIconArt.shield, size: 64),
-              title: l.permSheetTitle,
-              line: l.permSheetBody,
-            ),
-            const SizedBox(height: ZadSpacing.md),
-            for (final p in missing)
-              Padding(
-                padding: const EdgeInsets.only(bottom: ZadSpacing.md),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Icon(_icon(p)),
-                    const SizedBox(width: ZadSpacing.sm),
-                    Expanded(
-                      child: Column(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  ZadSheetHero(
+                    art: ZadArt.icon(ZadIconArt.shield, size: 64),
+                    title: l.permSheetTitle,
+                    line: l.permSheetBody,
+                  ),
+                  const SizedBox(height: ZadSpacing.md),
+                  for (final p in missing)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: ZadSpacing.md),
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
-                            _title(l, p),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          Text(_why(l, p)),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: FilledButton(
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(64, 48),
-                              ),
-                              onPressed: () =>
-                                  unawaited(requestEssential(context, ref, p)),
-                              child: Text(l.permEnable),
+                          Icon(_icon(p)),
+                          const SizedBox(width: ZadSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  _title(l, p),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(_why(l, p)),
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: FilledButton(
+                                    style: FilledButton.styleFrom(
+                                      minimumSize: const Size(64, 48),
+                                    ),
+                                    onPressed: () => unawaited(
+                                      requestEssential(context, ref, p),
+                                    ),
+                                    child: Text(l.permEnable),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  const Divider(height: 32),
+                  const AlarmRingSettings(showExactPermission: false),
+                  const SizedBox(height: ZadSpacing.md),
+                  Text(l.permPrivacy),
+                ],
               ),
-            const Divider(height: 32),
-            const AlarmRingSettings(showExactPermission: false),
-            const SizedBox(height: ZadSpacing.md),
-            Text(l.permPrivacy),
-            const SizedBox(height: ZadSpacing.md),
-            OutlinedButton(
+            ),
+          ),
+          // Outside the scroll: the way out stays in sight however long the
+          // list above it grows.
+          Padding(
+            padding: const EdgeInsets.all(ZadSpacing.lg),
+            child: OutlinedButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(missing.isEmpty ? l.permDone : l.permLater),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
