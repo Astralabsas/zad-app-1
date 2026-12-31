@@ -12,7 +12,7 @@ def own(M, x): return M.inverted() @ x if isinstance(x, Vector) else Vector(x)
 def hide(objs, h): [setattr(o, "hide_render", h) for o in objs]
 
 # ---------- Zado: a tuple hand is in his own space, a Vector hand is in the world
-ZB = dict(at=(0., 5., 0.), turn=0., lean=0., spin=0., roll=0., sq=0., L=(-.88, -.4, 1.), R=(.88, -.4, 1.), big=(1., 1.), open=(0, 0), face="set", run=0., wind=0., size=.88, legs=0.)
+ZB = dict(at=(0., 5., 0.), turn=0., lean=0., spin=0., roll=0., sq=0., L=(-.88, -.4, 1.), R=(.88, -.4, 1.), big=(1., 1.), open=(0, 0), face="set", run=0., wind=0., size=.88, legs=0., aura=.6)
 def zmat(q, Z):
     P, a, b, t = pose(Z, q, ZB); s, sq = P("size"), P("sq") + .012 * math.sin(q * .5); c = Matrix.Translation((0, 0, 1.02 * s)); r = math.radians
     return Matrix.Translation(P("at")) @ Matrix.Rotation(r(P("turn")), 4, "Z") @ Matrix.Rotation(r(P("lean")), 4, "X") @ c @ Matrix.Rotation(r(P("spin")), 4, "X") @ Matrix.Rotation(r(P("roll")), 4, "Y") @ c.inverted() @ Matrix.Diagonal((s * (1 + sq * .6), s * (1 + sq * .6), s * (1 - sq), 1))
@@ -26,8 +26,19 @@ def zado(q, Z):
         hands["open", i].hide_render = k == "fist"; hands["fist", i].hide_render = k == "open"; o = hands[k, i]; o.location = h; o.rotation_quaternion = (out.lerp(Vector((0, 0, 1)), .55).normalized() if k == "open" else out).to_track_quat("-Y", "Z"); o.scale = (bg[i],) * 3
         ph = q * .8 + i * math.pi; fx = s * (.42 + sq * .4); fy = -.06 + s * -.2 * (1 - min(1, run)) + air * (.35 if s < 0 else -.1) + run * -.62 * math.sin(ph) + P("legs") * -.7; fz = .13 - air * .12 + (.16 * air if s > 0 else 0) + run * max(0, math.cos(ph)) * .38 + P("legs") * .12; reshape(leg[i], sweep(((s * .3, 0, .52), (s * .39, fy / 2, .32), (fx, fy, fz)), (.25, .2), shape=LEG)[0]); foot[i].location = (fx * 1.03, fy - .07, fz); foot[i].rotation_euler = (air * .7 + run * .6 * math.sin(ph) - P("legs") * 1.2, 0, 0)
         reshape(leaves[i], leafverts(s, .95 + .1 * math.sin(q * .6 + i * 2) + max(-1.1, min(.7, lag.z * 1.6 + s * lag.x)), -.1 * math.sin(q * .45 + i) - P("wind") + max(-.4, min(.4, lag.x)), max(-.35, min(.35, lag.y))))
+    reshape(arcs, arcverts(q, M, P("aura")))
     return M
-ZPARTS = [body, stem, *arm, *leg, *foot, *leaves, *hands.values()]
+arcm = energy("arcm", ((0, "#4dffd6"), (.5, "#e9fff9")), 1.6, (4, 4, 4)); ARCS = 9; NA = 9
+def arcverts(q, M, k):   # sparks of his own power crawling over him, new ones every other drawing; k is how strong
+    v = []; eye = cam.matrix_world.translation
+    for i in range(ARCS):
+        R = random.Random((q // 4) * 31 + i); t, z = R.uniform(0, 2 * math.pi), R.uniform(.3, 1.6); dt, dz = R.uniform(-.75, .75), R.uniform(-.45, .6); on = R.random() < k * .75; pts = []
+        for j in range(NA):
+            u = j / (NA - 1); a, h = t + dt * u, z + dz * u; rr = .72 * math.sqrt(max(.05, 1 - ((h - 1.0) / .86) ** 2)) + .07 + .22 * math.sin(math.pi * u) * R.uniform(.6, 1.1); pts.append(M @ Vector((math.sin(a) * rr + R.uniform(-.035, .035), -math.cos(a) * rr, h + R.uniform(-.05, .05))))
+        for j, p in enumerate(pts): d = pts[min(NA - 1, j + 1)] - pts[max(0, j - 1)]; w = d.cross(p - eye).normalized() * (.016 * math.sin(math.pi * (j + .4) / NA) if on else 0); v += [p - w, p + w]
+    return v
+arcs = obj("arcs", [(0, 0, 0)] * (ARCS * NA * 2), [(i * NA * 2 + 2 * j, i * NA * 2 + 2 * j + 1, i * NA * 2 + 2 * j + 3, i * NA * 2 + 2 * j + 2) for i in range(ARCS) for j in range(NA - 1)], arcm); arcs.visible_shadow = False
+ZPARTS = [arcs, body, stem, *arm, *leg, *foot, *leaves, *hands.values()]
 
 # ---------- the armoured one: L and R like Zado's hands, feet (x, y, z)
 FB = dict(at=(0., 7., 0.), turn=0., back=0., L=(-.75, -.35, 1.7), R=(.75, -.35, 1.7), feet=((-.35, -.1, .1), (.35, .1, .1)), nod=0., blow=0.)
@@ -67,7 +78,7 @@ HORN = [((.42, -.72, 4.98), .2), ((.72, -.66, 5.12), .17), ((.98, -.7, 5.38), .1
 TORSO = [(0, 0, 1.95, .62, .46), (0, -.04, 2.45, .82, .6), (0, -.1, 2.85, 1.05, .74), (0, -.15, 3.3, 1.45, .92), (0, -.12, 3.9, 1.62, 1.0), (0, .05, 4.35, 1.3, .85), (0, .1, 4.62, .75, .55)]
 def build_giant(dark=False):
     global rock3, edge
-    tones = (("#17141c", "#36323f", "#565163"), ("#131118", "#2f2b38", "#4b4657"), ("#1b1721", "#3d3847", "#605a6e")) if dark else (("#2e1016", "#7e2c1e", "#c2552f"), ("#260e14", "#6a2419", "#a94828"), ("#35131a", "#8f3522", "#d3663a")); rock3 = [cel(f"stone{i}", *c, "#8d7bb0" if dark else "#ff9a52", hi=.6, lo=.1, vary=.55, lit=.55, grain=.45, streak=(1, 1, 1), gloss=.1, rough=.45) for i, c in enumerate(tones)]; edge = cel("edge", "#2a2533", "#6b6480", "#a196b8", "#d9c8ff", vary=.2) if dark else cel("edge", "#5a2118", "#b5553a", "#dc8052", "#ffb07a", vary=.2)
+    tones = (("#17141c", "#36323f", "#565163"), ("#131118", "#2f2b38", "#4b4657"), ("#1b1721", "#3d3847", "#605a6e")) if dark else (("#2e1016", "#7e2c1e", "#c2552f"), ("#260e14", "#6a2419", "#a94828"), ("#35131a", "#8f3522", "#d3663a")); rock3 = [cel(f"stone{i}", *c, "#8d7bb0" if dark else "#ff9a52", hi=.6, lo=.1, vary=.55, lit=.38, grain=.45, streak=(1, 1, 1), gloss=.1, rough=.45) for i, c in enumerate(tones)]; edge = cel("edge", "#2a2533", "#6b6480", "#a196b8", "#d9c8ff", vary=.2) if dark else cel("edge", "#5a2118", "#b5553a", "#dc8052", "#ffb07a", vary=.2)
     fissure, N, L, S = mat("fissure"); tc = N("TexCoord"); vo = N("TexVoronoi", feature="DISTANCE_TO_EDGE", Scale=1.7); L(tc.outputs["Object"], vo.inputs["Vector"]); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; [e.new(.5) for _ in range(3)]
     for k, p, h in zip(e, (0, .018, .045, .075, .11), ("#fff0ff", "#d58bff", "#9a3dff", "#4d1a96", "#1d0d3a") if dark else ("#fff0b0", "#ffc043", "#ff7a1a", "#a5300f", "#4a1710")): k.position = p; k.color = lin(h)
     L(vo.outputs[0], cr.inputs[0]); em = N("Emission", Strength=1.3); L(cr.outputs[0], em.inputs[0]); L(em.outputs[0], S); black, glow = shine("black", "#1a0b08", 1), shine("eyeglow", "#ff5a3c" if dark else "#ffb02e", 1.9)
@@ -205,7 +216,7 @@ def spikes(shots, h="violet"):   # black shards: (from, to, leaves at, arrives a
         for fc in o.animation_data.action.fcurves:
             for k in fc.keyframe_points: k.interpolation = "LINEAR" if fc.data_path == "location" else "CONSTANT"
 def night(bolts=(), door=170, moon=160, mint=20, neon=120, rimk=420):   # the storm's own light, and lightning at given frames
-    lamp("door", "POINT", (4.2, 7.9, 1.7), "#ffa64d", .4, [(1, door), (END, door)]); lamp("neon", "POINT", (-5.5, 5.0, 2.6), "#ff4f8b", .6, [(1, neon), (END, neon)]); lamp("moon", "POINT", (2.5, 1.0, 6), "#7fb0ff", 1.0, [(1, moon), (END, moon)]); lamp("backc", "POINT", (-4.5, 12.0, 4.6), "#46d9ff", .5, [(1, rimk), (END, rimk)]); lamp("backw", "POINT", (5.5, 11.5, 4.2), "#ff8a4d", .5, [(1, rimk * .8), (END, rimk * .8)]); lamp("front", "AREA", (-3.4, .6, 4.6), "#bfe0ff", 2.5, [(1, 60), (END, 60)]).rotation_euler = (.75, 0, -.55)   # two coloured lights from behind cut everybody out of the night, a soft one keeps the faces readable
+    lamp("door", "POINT", (4.2, 7.9, 1.7), "#ffa64d", .4, [(1, door), (END, door)]); lamp("neon", "POINT", (-5.5, 5.0, 2.6), "#ff4f8b", .6, [(1, neon), (END, neon)]); lamp("moon", "POINT", (2.5, 1.0, 6), "#7fb0ff", 1.0, [(1, moon), (END, moon)]); lamp("backc", "POINT", (-4.5, 12.0, 4.6), "#46d9ff", .5, [(1, rimk), (END, rimk)]); lamp("backw", "POINT", (5.5, 11.5, 4.2), "#ff8a4d", .5, [(1, rimk * .8), (END, rimk * .8)]); lamp("front", "AREA", (-3.4, .6, 4.6), "#bfe0ff", 2.5, [(1, 16), (END, 16)]).rotation_euler = (.75, 0, -.55)   # two coloured lights from behind cut everybody out of the night, a soft one keeps the faces readable
     ks = {1: .25, END: .25}
     for b in bolts: ks |= {max(1, b - 1): .25, b: 4.5, b + 2: .6, b + 4: 3, b + 6: .25}
     lamp("bolt", "SUN", (0, 0, 9), "#cfe4ff", (.9, .35, .2), sorted(ks.items()))

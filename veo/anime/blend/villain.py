@@ -1,6 +1,6 @@
 """The black armoured villain with the silver knot head, built from drawn-light solids. pose_villain() sets one drawing of him; front is -Y, 3.3 m tall."""
 from world import *
-suit = cel("suit", "#07080e", "#141722", "#2c3144", "#8ea6cf", hi=.58, lo=.12, lit=.45, grain=.3, streak=(6, 6, 6), gloss=.1, rough=.4); plate = cel("plate", "#0d0f18", "#232838", "#4c5570", "#b4c8e8", hi=.5, lo=.05, lit=.7, wear=.8, grain=.22, gloss=.42, rough=.2); silver = cel("silver", "#363d4e", "#7c879d", "#c3cddf", "#f4f8ff", hi=.45, lo=-.05, lit=.25, grain=.3, streak=(1, 1, 9), gloss=.5, rough=.14); cloth = cel("cloth", "#08070e", "#171425", "#2a2440", "#6f7fb0", hi=.7, lo=.1, lit=.4, grain=.4, streak=(9, 9, 1.2))
+suit = cel("suit", "#07080e", "#141722", "#2c3144", "#8ea6cf", hi=.58, lo=.12, lit=.3, grain=.25, streak=(6, 6, 6), gloss=.1, rough=.4); plate = cel("plate", "#090a12", "#1b1f2d", "#454e6a", "#b4c8e8", hi=.5, lo=.05, lit=.32, wear=.7, grain=.18, gloss=.26, rough=.16); silver = cel("silver", "#363d4e", "#7c879d", "#c3cddf", "#f4f8ff", hi=.45, lo=-.05, lit=.25, grain=.3, streak=(1, 1, 9), gloss=.5, rough=.14); cloth = cel("cloth", "#08070e", "#171425", "#2a2440", "#6f7fb0", hi=.7, lo=.1, lit=.4, grain=.4, streak=(9, 9, 1.2))
 core, N, L, S = mat("core"); L(N("Emission", Color=lin("#f6fbff"), Strength=2.2).outputs[0], S); dark, N, L, S = mat("darkball"); L(N("Emission", Color=lin("#05060a")).outputs[0], S)
 V = []   # (object, bone): bone None = trunk
 def loft(name, rows, m, n=22, line=.014):   # rows of centre x, y, height, half width, half depth
