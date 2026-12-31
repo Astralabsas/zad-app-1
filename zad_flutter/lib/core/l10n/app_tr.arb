@@ -4908,7 +4908,7 @@
   "acctToneSub": "Zad'ın alarm sesini seç ve dene",
   "acctAppsSub": "Zad'ın okuyacağı uygulamaları seç: Absher, eczane, fırsatlar, internet",
   "acctPlacesTitle": "Yerlerin ve sokak uyarıları",
-  "acctPlacesSub": "Zad evini ve işini bilir, dükkânın yanındayken hatırlatır",
+  "acctPlacesSub": "Bir dükkânın yakınındayken Zad evde eksik olanı hatırlatır",
   "acctPrivacy": "Gizlilik ve güvenlik",
   "acctPrivacySub": "Zad'ın bildikleri, verilerin ve hesabı silme",
   "acctKnow": "Zad'ı tanı",

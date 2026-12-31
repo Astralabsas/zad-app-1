@@ -26969,7 +26969,7 @@ abstract class ZadL10n {
   /// No description provided for @acctPlacesSub.
   ///
   /// In ar, this message translates to:
-  /// **'زاد يعرف البيت والشغل، ويفكّرك وإنت جنب المحل'**
+  /// **'زاد يفكّرك باللي ناقص البيت وإنت جنب المحل'**
   String get acctPlacesSub;
 
   /// No description provided for @acctPrivacy.

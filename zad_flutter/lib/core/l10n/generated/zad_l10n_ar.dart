@@ -15579,7 +15579,7 @@ class ZadL10nAr extends ZadL10n {
   String get acctPlacesTitle => 'أماكنك وتنبيهات الشارع';
 
   @override
-  String get acctPlacesSub => 'زاد يعرف البيت والشغل، ويفكّرك وإنت جنب المحل';
+  String get acctPlacesSub => 'زاد يفكّرك باللي ناقص البيت وإنت جنب المحل';
 
   @override
   String get acctPrivacy => 'الخصوصية والأمان';
@@ -29570,7 +29570,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get acctPlacesTitle => 'أماكنك وتنبيهات الشارع';
 
   @override
-  String get acctPlacesSub => 'زاد يعرف البيت والدوام، ويذكّرك وأنت جنب المحل';
+  String get acctPlacesSub => 'زاد يذكّرك باللي ناقص البيت وأنت جنب المحل';
 
   @override
   String get voiceBargeInMicOn => 'المايك مفتوح: تكلم وزاد يسكت';

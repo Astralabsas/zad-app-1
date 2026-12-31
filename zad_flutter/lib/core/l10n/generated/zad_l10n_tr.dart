@@ -15574,7 +15574,7 @@ class ZadL10nTr extends ZadL10n {
   String get acctPlacesTitle => 'Yerlerin ve sokak uyarıları';
 
   @override
-  String get acctPlacesSub => 'Zad evini ve işini bilir, dükkânın yanındayken hatırlatır';
+  String get acctPlacesSub => 'Bir dükkânın yakınındayken Zad evde eksik olanı hatırlatır';
 
   @override
   String get acctPrivacy => 'Gizlilik ve güvenlik';

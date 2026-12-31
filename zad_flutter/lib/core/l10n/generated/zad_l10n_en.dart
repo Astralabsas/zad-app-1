@@ -15575,7 +15575,7 @@ class ZadL10nEn extends ZadL10n {
   String get acctPlacesTitle => 'Your places and street alerts';
 
   @override
-  String get acctPlacesSub => 'Zad knows home and work, and reminds you near the shop';
+  String get acctPlacesSub => 'Zad reminds you what home is missing when you are near a shop';
 
   @override
   String get acctPrivacy => 'Privacy and security';
