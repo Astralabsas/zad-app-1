@@ -18,6 +18,8 @@ import { freshContext } from "./validators.ts";
 Deno.env.set("ZAD_FAMILY_MESH", "1");
 
 const START = Date.parse("2026-12-31T13:00:00Z"); // Thursday 16:00 Asia/Riyadh
+// The story keeps its own clock: the code under test reads Date.now, and these dates pass in real life.
+Date.now = () => START;
 const FRI_7AM = "2027-01-01T04:00:00Z"; // Friday 07:00 Asia/Riyadh
 const FRI_10AM = "2027-01-01T07:00:00Z"; // Friday 10:00 Asia/Riyadh
 const PEOPLE = ["منيرة", "سعد", "فيصل", "نورة", "أم سعد"];
