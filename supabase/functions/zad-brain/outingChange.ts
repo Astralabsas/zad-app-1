@@ -9,10 +9,12 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { FamilyScope } from "../_shared/familyScope.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { commitIntent } from "./commitIntent.ts";
+import type { AskRow } from "./execAgentAsk.ts";
+import { normalizeDigits, parseFastPath } from "./fastPath.ts";
+import { standing } from "./familyWork.ts";
 import { isSurprise } from "./execFamilyRelay.ts";
 import { mayOrder, VERB } from "./familyOrders.ts";
 import { about, agree, type Book, FILLER, medical, peopleAt, personAt, plain, PRIVATE, rawOf, SMALL, SPENT, tokens, type Token, WHEN } from "./familyQuestion.ts";
-import { parseFastPath } from "./fastPath.ts";
 import { type LocalNow, saidTime, statedStart } from "./saidTime.ts";
 import { samePerson } from "./scheduleGuard.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
@@ -66,7 +68,8 @@ export interface OutingChangePort {
   updateAppointment(ownerId: string, id: string, patch: { starts_at?: string; title?: string; place_label?: string | null }): Promise<boolean>;
   insertOffer(row: Record<string, unknown>): Promise<string | null>;
   notify(userId: string, title: string, body: string, typed?: readonly string[]): Promise<void>;
-  refreshAsks?(familyId: string, update: AskMoveUpdate): Promise<void>;
+  /** Rewrites the asks that hold the visit and gives back those it rewrote. */
+  refreshAsks?(familyId: string, update: AskMoveUpdate): Promise<AskRow[] | void>;
 }
 
 export interface OutingChangeResult {
@@ -107,6 +110,11 @@ const IN_HAND = new RegExp(
     "(?:\\s(?:الف|الاف|و\\S*ميه|جنيه|ريال|درهم|دينار|كاش|بس|(?:في|ف) (?:الدرج|المحفظه|البوك|الجيب|جيبي|ايدي)|بال(?:درج|محفظه|بوك|جيب)))*(?=\\s|$)",
   "g",
 );
+
+/** «الموعد صار …» with no word of which one: only the old hour says it. */
+const BARE_MOVE = /(?:^|\s)[وف]?(?:ال)?(?:ميعاد|موعد)(?:ي)?\s+(?:صار|بقي|اتغير|تغير|اتنقل|انتقل|تاجل|اتاجل|تاخر|اتاخر|تقدم|اتقدم)(?=\s|$)/;
+const OLD_HOUR = /(?:^|\s)(?:بدل|بدال|مش|مو|من) (?:الساعه )?(\d{1,2})(?=\s|$)/;
+const SAYS_TOMORROW = /(?:^|\s)[وف]?(?:بكره|بكرا|باجر|باكر|غدا)(?=\s|$)/;
 
 const OUTING_BLOCK =
   /(?:^|\s)[وف]?(?:كان|كانت|كانوا|فات|فاتت|رحت|رحنا|روحت|خلص|خلصت|اتلغي|اتلغت|ملغي|ملغيه|مفيش|مافيش|مافي|مافيه|ماكو|مش|مو|معندناش|ماعندناش)(?=\s|$)|(?:^|\s)[وف]?كل\s+(?:يوم|اسبوع|سبت|احد|حد|اتنين|اثنين|تلات|اربع|خميس|جمعه)(?=\s|$)/;
@@ -451,8 +459,10 @@ export async function handleOutingChange(
   const allAppts = await port.appointments(adults.map((m) => m.id), nowMs);
   const speakerAliases = [me.alias ?? "", self.alias].filter(Boolean);
   const saidWords = about(said).filter((w) => !ANY_APPT.test(w));
-  const candidates = allAppts.filter((a) => {
-    if (a.status !== "upcoming" || Date.parse(a.starts_at) <= nowMs || a.kind === "private" || isSurprise(a.title)) return false;
+  const open = allAppts.filter((a) => a.status === "upcoming" && Date.parse(a.starts_at) > nowMs && a.kind !== "private" && !isSurprise(a.title));
+  const tz = now.time_zone || "UTC";
+  const clockHour = (iso: string) => Number(new Date(iso).toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).slice(0, 2)) % 12 || 12;
+  let candidates = open.filter((a) => {
     if (parsed.kind === "outing") return a.kind !== "medical" && !medical(a.title) && matchesOuting(a, parsed);
     // Medical visits may only be moved by their owner or the family member the visit is for.
     const isMed = a.kind === "medical" || medical(a.title);
@@ -462,10 +472,19 @@ export async function handleOutingChange(
     const apptWords = about(hay);
     return saidWords.some((w) => apptWords.some((aw) => agree(w, aw)));
   });
+  // The patient's «الموعد صار ١٠ بدل ٩» is their own visit at that hour. shortcut: another visit of theirs that Zad never saved,
+  // at the same hour, would be taken for this one; ask which when the message names a doctor.
+  const p = plain(normalizeDigits(said)), oldHour = Number(OLD_HOUR.exec(p)?.[1] ?? 0);
+  if (!candidates.length && parsed.kind === "appointment" && oldHour && BARE_MOVE.test(p)) {
+    const tomorrow = new Date(nowMs + 86_400_000).toLocaleDateString("en-CA", { timeZone: tz });
+    candidates = open.filter((a) =>
+      (isSubjectOf(a, speakerAliases) || (a.user_id === userId && !a.for_person)) && clockHour(a.starts_at) === oldHour % 12 + (oldHour % 12 ? 0 : 12) &&
+      (!SAYS_TOMORROW.test(p) || new Date(a.starts_at).toLocaleDateString("en-CA", { timeZone: tz }) === tomorrow)
+    );
+  }
   if (candidates.length !== 1) return null;
 
   const appt = candidates[0];
-  const tz = now.time_zone || "UTC";
   const nextTitle = updatedOutingTitle(appt.title, parsed.newPlace, parsed.oldPlace, !!appt.place_label);
   const nextStart = parsed.timePhrase ? computeMovedStart(appt.starts_at, parsed.timePhrase, now) : null;
   if (!nextStart && nextTitle === appt.title && (!parsed.newPlace || parsed.newPlace === appt.place_label)) return null;
@@ -475,8 +494,7 @@ export async function handleOutingChange(
   if (nextTitle !== appt.title) patch.title = nextTitle;
   if (parsed.newPlace) patch.place_label = parsed.newPlace;
 
-  const oldHour24 = Number(new Date(appt.starts_at).toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }));
-  const oldClockHour = oldHour24 % 12 === 0 ? 12 : oldHour24 % 12;
+  const oldClockHour = clockHour(appt.starts_at);
   const whenLabel = formatClock(nextStart ?? appt.starts_at, tz);
   const placePart = parsed.newPlace ? ` في ${parsed.newPlace}` : "";
   const timePart = nextStart ? ` للساعة ${whenLabel}` : "";
@@ -490,14 +508,15 @@ export async function handleOutingChange(
   if (canWriteDirectly) {
     const ok = await port.updateAppointment(appt.user_id, appt.id, patch);
     if (!ok) return null;
+    let asks: AskRow[] = [];
     if (port.refreshAsks) {
-      await port.refreshAsks(me.familyId, {
+      asks = await port.refreshAsks(me.familyId, {
         appt,
         oldClockHour,
         newTimeLabel: whenLabel,
         newPlace: parsed.newPlace,
         oldPlace: parsed.oldPlace ?? appt.place_label,
-      });
+      }) ?? [];
     }
     const summary = `عدّلت ميعاد «${nextTitle}»${timePart}${placePart}.`;
     const toldOwner = appt.user_id !== userId;
@@ -508,6 +527,15 @@ export async function handleOutingChange(
         `اتعدّل «${nextTitle}»${timePart}${placePart}.`,
         [myAlias, nextTitle, ...(parsed.newPlace ? [parsed.newPlace] : [])],
       );
+    }
+    // Whoever has the job of taking them, or was asked and has not answered. The owner and the speaker already know.
+    const aliases = scope.members.map((m) => m.alias), visit = about(`${appt.title} ${appt.for_person ?? ""}`), told = new Set([userId, appt.user_id]);
+    for (const row of asks) {
+      const to = row.to_user_id ?? "";
+      const part = standing(row, aliases).left.find((l) => l.state !== "no" && !l.own && visit.filter((w) => about(l.part).some((x) => agree(w, x))).length >= 2);
+      if (!to || told.has(to) || !part) continue;
+      told.add(to);
+      await port.notify(to, `تعديل ميعاد من ${myAlias}`, `اتعدّل اللي عليك: «${part.part}».`, [myAlias, part.part]);
     }
     return {
       kind: "updated",
@@ -591,18 +619,22 @@ export function supabaseOutingChangePort(sb: SupabaseClient, userId: string): Ou
     async refreshAsks(familyId, update) {
       const since = new Date(Date.now() - 2 * 86_400_000).toISOString();
       const { data } = await sb.from("zad_agent_handoffs")
-        .select("id,status,payload")
+        .select("id,status,to_user_id,from_user_id,payload")
         .eq("family_id", familyId)
         .eq("handoff_kind", "agent_ask")
         .in("status", ["delivered", "done"])
         .gte("created_at", since)
         .limit(40);
-      for (const r of (data ?? []) as Array<{ id: string; payload: Record<string, unknown> }>) {
+      const rewritten: AskRow[] = [];
+      for (const r of (data ?? []) as unknown as AskRow[]) {
         if (r.payload?.free !== true || typeof r.payload.question !== "string") continue;
         const nextQ = rewriteAskForMove(r.payload.question, update);
         if (!nextQ) continue;
-        await sb.from("zad_agent_handoffs").update({ payload: { ...r.payload, question: nextQ, message: nextQ } }).eq("id", r.id);
+        const payload = { ...r.payload, question: nextQ, message: nextQ };
+        await sb.from("zad_agent_handoffs").update({ payload }).eq("id", r.id);
+        rewritten.push({ ...r, payload });
       }
+      return rewritten;
     },
   };
 }

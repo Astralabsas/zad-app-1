@@ -3062,14 +3062,14 @@ async function handleAgentTurnInLane(
     const me = familyOn ? await familyPort.who.sender(userId) : null;
     return me ? (await familyPort.asks.freeRows("family_id", me.familyId, Date.now())).filter((r) => r.from_user_id === userId || r.to_user_id === userId) : [];
   };
-  const planOf = async (day: number | null) => {
+  const planOf = async (day: number | null, of?: number) => {
     const [tz, asks] = await Promise.all([accountTimeZone(sb, userId), asksHere()]);
-    return { plan: await loadPlan(sb, userId, { tz, day, asks }), today: localNowContext(tz).date };
+    return { plan: await loadPlan(sb, userId, { tz, day, asks, of }), today: localNowContext(tz).date };
   };
   const planAsk = jokeTurn || said.confirmWrites || nonArabic ? null
     : planQuestion(said.message) ?? (mayAskAbout(said.message) ? planQuestionAbout(said.message, await asksHere().catch(() => [])) : null);
   if (planAsk) {
-    const { plan, today } = await planOf(planAsk.day).catch((e) => (console.error("open plan failed:", (e as Error)?.message), { plan: null, today: "" }));
+    const { plan, today } = await planOf(planAsk.day, planAsk.of).catch((e) => (console.error("open plan failed:", (e as Error)?.message), { plan: null, today: "" }));
     const text = plan && planText(planAsk, plan, today);
     if (text) {
       try {

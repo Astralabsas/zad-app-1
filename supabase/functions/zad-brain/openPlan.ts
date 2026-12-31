@@ -8,6 +8,7 @@ import { householdFilter } from "../_shared/household.ts";
 import { productFamilyOf } from "../_shared/productKind.ts";
 import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import type { AskRow } from "./execAgentAsk.ts";
+import { normalizeDigits } from "./fastPath.ts";
 import { about, agree, joinNames, plain, repliesOn, sameMatter, verdictOf } from "./familyQuestion.ts";
 import { AT_A_TIME, medical, standing, workSaid } from "./familyWork.ts";
 import { openNotes } from "./homeMatter.ts";
@@ -24,7 +25,8 @@ export const quietFor = (r: AskRow, nowMs: number): number =>
 
 // ── what is asked ────────────────────────────────────────────────────────────────────────────────────────────────────
 /** [day] = days from today; null = where things stand. */
-export interface PlanAsk { day: number | null; money: boolean }
+/** [of] = the amount the question itself names («كم باقي من ال٢٥٠»), used when no cash is recorded. */
+export interface PlanAsk { day: number | null; money: boolean; of?: number }
 const WHAT = "(?:ايه|ايش|وش|شنو|شو)";
 const PLAN = new RegExp(`(?:^| )(?:${WHAT} (?:هي )?(?:ال)?(?:خطه|خطتنا)|(?:ال)?(?:خطه|خطتنا) .{0,20}${WHAT}|(?:خطه|خطتنا) (?:بكره|بكرا|النهارده|اليوم))`);
 /** «عندنا إيه» alone is what there is to eat: it needs its day. */
@@ -44,7 +46,8 @@ export function planQuestion(said: string): PlanAsk | null {
   const plan = PLAN.test(p) || (AHEAD.test(p) && (A_DAY.test(p) || /ورانا/.test(p)));
   if (!plan && !STANDS.test(p)) return null;
   const day = /بعد (?:بكره|بكرا)/.test(p) ? 2 : /بكره|بكرا|باجر|غدا/.test(p) ? 1 : /النهارده|اليوم/.test(p) ? 0 : null;
-  return { day: plan ? day ?? 0 : day, money: MONEY.test(p) };
+  const money = MONEY.test(p), of = money ? Number(/(?:^| )من (?:ال ?)?(\d+)(?= |$)/.exec(normalizeDigits(p))?.[1] ?? 0) : 0;
+  return { day: plan ? day ?? 0 : day, money, ...(of ? { of } : {}) };
 }
 /** «وش صار على الثياب والمكيف وكم باقي من ال١٨٠٠؟»: where it stands, by the name of what was asked at home. */
 const HAPPENED = new RegExp(`(?:^| )[وف]?${WHAT} (?:اللي )?(?:صار|حصل|تم)(?= |$)`);
@@ -71,7 +74,7 @@ const list = (names: string[], max: number) => names.length > max ? `${names.sli
 
 /** null = a child, or somebody whose home could not be read. */
 export async function loadPlan(
-  sb: SupabaseClient, userId: string, i: { tz: string; day: number | null; asks: readonly AskRow[]; nowMs?: number },
+  sb: SupabaseClient, userId: string, i: { tz: string; day: number | null; asks: readonly AskRow[]; nowMs?: number; of?: number },
 ): Promise<OpenPlan | null> {
   const { tz, nowMs = Date.now() } = i, scope = await loadFamilyScope(sb, userId);
   if (scope.degraded || scope.members.find((m) => m.id === userId)?.minor) return null;
@@ -200,16 +203,18 @@ export async function loadPlan(
   const inHand = Number(cash.data);
   if (!cash.error && Number.isFinite(inHand) && inHand > 0) out.cash = inHand;
   const others = now.paid.filter((p) => p.by !== userId);
+  const named = out.cash === null && !cash.error && !!i.of && i.of > out.spent;
+  if (named) out.cash = i.of! - out.spent;
   if (out.cash !== null && others.length) {
     const since = others.map((p) => p.at).sort()[0];
     const [counted, books] = await Promise.all([
       sb.from("zad_transactions").select("created_at").eq("user_id", userId).like("title", "تسوية كاش%").order("created_at", { ascending: false }).limit(1),
       sb.from("zad_transactions").select("user_id,amount,created_at").in("user_id", [...new Set(others.map((p) => p.by))]).eq("txn_kind", "expense").gte("created_at", since).limit(200),
     ]);
-    const from = Date.parse(((counted.data ?? []) as Array<{ created_at: string }>)[0]?.created_at ?? ""), rows = [...(books.data ?? []) as Array<{ user_id: string; amount: number; created_at: string }>];
+    const from = named ? Date.parse(since) : Date.parse(((counted.data ?? []) as Array<{ created_at: string }>)[0]?.created_at ?? ""), rows = [...(books.data ?? []) as Array<{ user_id: string; amount: number; created_at: string }>];
     // Money nobody counted today is the reader's own pocket, and a relative's payment is not taken out of it.
     if (from > nowMs - 2 * DAY) {
-      out.home = others.filter((p) => Date.parse(p.at) > from).map((p) => {
+      out.home = others.filter((p) => named || Date.parse(p.at) > from).map((p) => {
         const at = rows.findIndex((r) => r.user_id === p.by && Number(r.amount) === p.amount && Date.parse(r.created_at) >= from);
         if (at >= 0) rows.splice(at, 1);
         return { name: p.name, amount: p.amount, sure: at >= 0 };

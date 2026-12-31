@@ -164,7 +164,9 @@ export const saysPaidIt = (said: string): boolean => PAID_IT.test(plain(said));
 export const mayReport = (said: string): boolean => ALL_DONE.test(plain(said)) || PAID_IT.test(plain(said)) || workSaid(said).some((s) => s.kind === "did");
 const NON_TIME_PREP = is("من|ل|الي|لحد|لغايه");
 const SPENT_TIME = is("امس|امبارح|النهارده|اليوم|البارح|البارحه");
-const SPENT_DROP = is(`[وب]?${CURRENCY}|ب|كلها|كله|كلهم|اونلاين|كاش|احتياط|تراي|تراني|ترا|توي|توني|تونا|بنفسي|بدري`);
+const SPENT_DROP = is(`[وب]?${CURRENCY}|ب|كلها|كله|كلهم|اونلاين|كاش|احتياط|تراي|تراني|ترا|توي|توني|تونا|بنفسي|بدري|الحين|الحينه|دلوقتي|دلوقت|هسه|هلا`);
+/** «فني التكييف وبدل القطعة»: the money is named by what came before the further work. */
+const MORE_WORK = is("وبدل");
 /** «شريت التمر والحلا ودفعت ٣٦٠ ريال» was spent on «التمر والحلا». */
 export function spentOn(said: string): string {
   const isTimeWord = (w: string) => (WHEN.test(w) && !NON_TIME_PREP.test(w)) || SPENT_TIME.test(w);
@@ -177,7 +179,8 @@ export function spentOn(said: string): string {
   return workSaid(said).filter((s) => s.kind === "did" && !s.went && s.words.length)
     .map((s) => {
       const t = tokens(s.text).filter((x) => x.word);
-      return trim(rawOf(t.filter((_, i) => !drop(t, i))));
+      const kept = t.filter((_, i) => !drop(t, i)), more = kept.findIndex((x, i) => i > 0 && MORE_WORK.test(x.word));
+      return trim(rawOf(more > 0 ? kept.slice(0, more) : kept));
     }).filter(Boolean).join("، ").slice(0, 60);
 }
 /** Never put off: the asker is told now that nobody has it. (Moved to familyQuestion.ts to avoid circular imports.) */
