@@ -207,11 +207,15 @@ def trail(fn, a, b, w=.3, h="mint", back=9, up=(0, 0, 1)):   # a ribbon of light
         for i in range(n): u = i / (n - 1); p = Vector(fn(max(a, q - back * u))); s = Vector(up) * w * (1 - u) ** .7 * min(1, u * 4 + .05) * (1 + .25 * math.sin(i * 2.1 + q)); v += [p - s, p + s]
         reshape(o, v)
     TICK.append(tk)
+def keylight(ks):   # [(from frame, direction)]: in the cuts that look the other way the drawn light moves with the lens
+    def tk(q): v = Vector([d for f, d in ks if f <= q][-1]).normalized(); [setattr(n.inputs[1], "default_value", v) for n in KEYDOT]
+    TICK.append(tk)
+FRONT, BEHIND = (-.5, -.62, .6), (.5, .62, .6)
 def flame(fn, a, b, r=1.1, tall=3.2, h="mint"):   # power standing round him: two torn tubes of light
     for k in (0, 1):
-        m = energy(f"flame{k}", HUES[h][0], 1.1, (1.6, 1.6, .5), .56 + .05 * k, 1.1); n = 28; J = 12
+        m = energy(f"flame{k}", HUES[h][0], 1.1, (1.6, 1.6, .5), .56 + .05 * k, 1.1); t = m.node_tree; ou = next(x for x in t.nodes if x.type == "OUTPUT_MATERIAL"); was = ou.inputs[0].links[0].from_socket; ge = t.nodes.new("ShaderNodeNewGeometry"); mx = t.nodes.new("ShaderNodeMixShader"); t.links.new(ge.outputs["Backfacing"], mx.inputs[0]); t.links.new(t.nodes.new("ShaderNodeBsdfTransparent").outputs[0], mx.inputs[1]); t.links.new(was, mx.inputs[2]); t.links.new(mx.outputs[0], ou.inputs[0]); n = 28   # only the far half burns, so it stands behind him and never over his face; J = 12
         def fv(q, k=k): return [((r * (1 + .25 * k) * (1 - .55 * j / J) * (1 + .12 * math.sin(3 * x + j * .8 - q * .9 + k))) * math.cos(x), (r * (1 + .25 * k) * (1 - .55 * j / J) * (1 + .12 * math.sin(3 * x + j * .8 - q * .9 + k))) * math.sin(x), tall * (j / J) * (1 - .2 * k)) for j in range(J + 1) for x in (2 * math.pi * i / n for i in range(n))]
-        o = smooth(obj(f"flame{k}", fv(1), [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(J) for i in range(n)], m)); o.visible_shadow = False; show(o, a, b); TICK.append(lambda q, o=o, fv=fv: a <= q < b and (reshape(o, fv(q)), setattr(o, "location", Vector(fn(q)))))
+        o = fixn(smooth(obj(f"flame{k}", fv(1), [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(J) for i in range(n)], m))); o.visible_shadow = False; show(o, a, b); TICK.append(lambda q, o=o, fv=fv: a <= q < b and (reshape(o, fv(q)), setattr(o, "location", Vector(fn(q)))))
 def spikes(shots, h="violet"):   # black shards: (from, to, leaves at, arrives at)
     m = cel("shard", "#0a0614", "#1d1233", "#4b3380", "#c79bff", lit=.2)
     for i, (p, q, a, b) in enumerate(shots):
@@ -245,17 +249,22 @@ def sunrise(a, b):   # between frames a and b the storm opens into morning (a = 
     L(sx.outputs[2], cr.inputs[0]); bw = N("RGBToBW"); L(im.outputs[0], bw.inputs[0]); mr = N("MapRange"); [mr.inputs[k].__setattr__("default_value", v) for k, v in ((1, .0), (2, .22), (3, .8), (4, 1.12))]; L(bw.outputs[0], mr.inputs[0]); mu = N("VectorMath"); mu.operation = "SCALE"; L(cr.outputs[0], mu.inputs[0]); L(mr.outputs[0], mu.inputs["Scale"]); mx = N("Mix"); mx.data_type = "RGBA"; L(src, mx.inputs[6]); L(mu.outputs[0], mx.inputs[7]); L(mx.outputs[2], em.inputs[0])
     ks = [(1, 1.), (max(2, END), 1.)] if a >= b else [(1, 0.), (a, 0.), (b, 1.), (max(END, b + 1), 1.)]
     for f, v in ks: mx.inputs[0].default_value = v; mx.inputs[0].keyframe_insert("default_value", frame=f)
+    for i, (h, w) in enumerate((("#8a5f78", .5), ("#c98a90", .66), ("#f0b4a0", .8))):   # morning haze takes the towers, the far ones most
+        T = bpy.data.materials[f"t{i}"].node_tree; e2 = next(n for n in T.nodes if n.type == "EMISSION"); m2 = T.nodes.new("ShaderNodeMix"); m2.data_type = "RGBA"; T.links.new(e2.inputs[0].links[0].from_socket, m2.inputs[6]); m2.inputs[7].default_value = lin(h); T.links.new(m2.outputs[2], e2.inputs[0])
+        for f, v in ks: m2.inputs[0].default_value = v * w; m2.inputs[0].keyframe_insert("default_value", frame=f)
     wd.node_tree.nodes["Background"].inputs[0].default_value = lin("#5a4a58" if a >= b else "#33343f"); s = lamp("sun", "SUN", (0, 0, 20), "#ffc07a", (-1.25, 0, .2), [(1, 0)]); s.data.animation_data_clear()
     for f, v in ks: s.data.energy = 4.2 * v; s.data.keyframe_insert("energy", frame=f)
-    disc = egg("sundisc", tuple(SUNAT), (4.6, .4, 4.6), shine("sunm", "#fff2cc", 3.0), line=0); disc.visible_shadow = False; wet = [rain, rings0]
+    disc = egg("sundisc", tuple(SUNAT), (4.6, .4, 4.6), shine("sunm", "#ffe08a", 1.7), line=0); disc.visible_shadow = False; hm, HN, HL, HS = mat("sunhalo"); tc = HN("TexCoord"); ln = HN("VectorMath", operation="LENGTH"); HL(tc.outputs["Object"], ln.inputs[0]); fr = HN("MapRange"); [fr.inputs[k].__setattr__("default_value", v) for k, v in ((1, .26), (2, 1), (3, .75), (4, 0))]; HL(ln.outputs["Value"], fr.inputs[0]); hx = HN("MixShader"); HL(fr.outputs[0], hx.inputs[0]); HL(HN("BsdfTransparent").outputs[0], hx.inputs[1]); HL(HN("Emission", Color=lin("#ffb060"), Strength=1.1).outputs[0], hx.inputs[2]); HL(hx.outputs[0], HS); halo_ = obj("sunhalo", [(0, 0, 0)] + [(math.cos(a), 0, math.sin(a)) for a in (2 * math.pi * i / 48 for i in range(48))], [(0, i + 1, (i + 1) % 48 + 1) for i in range(48)], hm); halo_.location = SUNAT - Vector((0, 1, 0)); halo_.scale = (17,) * 3; halo_.visible_shadow = False
+    [o.animation_data_clear() or setattr(o, "hide_render", True) for o in bpy.data.objects if o.name.startswith("bill") and a >= b]; wet = [rain, rings0]
     if a >= b: hide(wet, True); [o.animation_data_clear() for o in wet]; hide(wet, True)
     else:
-        for f, v in ks: key(disc, "location", f, (0, 0, -16 * (1 - v)))
+        for f, v in ks: key(disc, "location", f, (0, 0, -16 * (1 - v))); key(halo_, "location", f, SUNAT + Vector((0, -1, -16 * (1 - v))))
         [show(o, 1, (a + b) // 2 | 1) for o in wet]
 def person(x, y, h, m, kind="man", z=0., arm=0.):   # a member of the family, only ever an outline against the light
+    tube = lambda rows: smooth(obj("pb", [(X + a * math.cos(t), Y + b * math.sin(t), Z) for X, Y, Z, a, b in rows for t in (math.pi * i / 8 for i in range(16))], [(j * 16 + i, j * 16 + (i + 1) % 16, (j + 1) * 16 + (i + 1) % 16, (j + 1) * 16 + i) for j in range(len(rows) - 1) for i in range(16)], m))
     P = lambda *r: [(x + dx * h, y, z + hz * h, w * h, w * h * .6) for hz, w, dx in r]; out = [egg("ph", (x, y, z + .915 * h), (.062 * h, .062 * h, .08 * h), m, line=0)]
-    if kind == "man": out.append(loft("pb", P((.45, .085, 0), (.6, .09, 0), (.78, .125, 0), (.82, .09, 0), (.86, .035, 0)), m, line=0)); out += [pipe_((( x + s * .05 * h, y, z + .5 * h), (x + s * .055 * h, y, z + .25 * h), (x + s * .06 * h, y, z)), .048 * h, m) for s in (-1, 1)]
-    else: out.append(loft("pb", P((.02, .15, 0), (.3, .13, 0), (.58, .075, 0), (.78, .1, 0), (.83, .05, 0), (.86, .03, 0)), m, line=0)); out.append(egg("hair", (x, y + .01, z + (.9 if kind == "woman" else .92) * h), (.085 * h, .07 * h, .12 * h if kind == "woman" else .09 * h), m, line=0))
+    if kind == "man": out.append(tube(P((.45, .085, 0), (.6, .09, 0), (.78, .125, 0), (.82, .09, 0), (.86, .035, 0)))); out += [pipe_((( x + s * .05 * h, y, z + .5 * h), (x + s * .055 * h, y, z + .25 * h), (x + s * .06 * h, y, z)), .048 * h, m) for s in (-1, 1)]
+    else: out.append(tube(P((.02, .15, 0), (.3, .13, 0), (.58, .075, 0), (.78, .1, 0), (.83, .05, 0), (.86, .03, 0)))); out.append(egg("hair", (x, y + .01, z + (.9 if kind == "woman" else .92) * h), (.085 * h, .07 * h, .12 * h if kind == "woman" else .09 * h), m, line=0))
     if kind == "girl": out += [egg("tail", (x + s * .13 * h, y, z + .87 * h), (.04 * h, .04 * h, .1 * h), m, (0, s * -.5, 0), line=0) for s in (-1, 1)]
     out += [pipe_(((x + s * .11 * h, y, z + .78 * h), (x + s * (.17 + .03 * arm) * h, y, z + (.64 + .1 * arm) * h), (x + s * (.14 + .1 * arm) * h, y - .05 * h, z + (.48 + .32 * arm) * h)), .03 * h, m) for s in (-1, 1)]; return out
 def pipe_(p, r, m): v, f = sweep(p, (r, r), 10, 8); return smooth(obj("gp", v, f, m))

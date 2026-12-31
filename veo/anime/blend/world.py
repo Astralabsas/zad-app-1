@@ -85,8 +85,9 @@ def solid(name, r, m, rough, sub=1, line=.05):
     o.data.materials.append(m); o.data.materials.append(INK); q = o.modifiers.new("ink", "SOLIDIFY"); q.thickness = r * line; q.offset = 1; q.use_flip_normals = True; q.material_offset = 1; return o
 
 # ---------- characters: real models with drawn light (a fixed key direction cut into flat tones), posed on twos by pose(f)
+KEYDOT = []   # every drawn material's light direction, see keylight()
 def cel(name, dark, base, light, rim, hi=.62, lo=.02, face=None, lit=.22, vary=0, soft=0, gloss=0, rough=.25, wear=0, grain=0, streak=(1, 1, 7)):
-    m, N, L, S = mat(name); ge = N("NewGeometry"); dt = N("VectorMath", operation="DOT_PRODUCT"); dt.inputs[1].default_value = Vector((-.5, -.62, .6)).normalized(); L(ge.outputs["Normal"], dt.inputs[0]); last = dt.outputs["Value"]
+    m, N, L, S = mat(name); ge = N("NewGeometry"); dt = N("VectorMath", operation="DOT_PRODUCT"); dt.inputs[1].default_value = Vector((-.5, -.62, .6)).normalized(); KEYDOT.append(dt); L(ge.outputs["Normal"], dt.inputs[0]); last = dt.outputs["Value"]
     if vary:   # painter's uneven stone
         nz = N("TexNoise", Scale=2.6, Detail=7.0, Distortion=.8); tc = N("TexCoord"); mp = N("Mapping"); mp.inputs["Scale"].default_value = (1, 1, .38); mp.inputs["Rotation"].default_value = (.3, .5, 0); L(tc.outputs["Object"], mp.inputs["Vector"]); L(mp.outputs[0], nz.inputs["Vector"]); a = N("Math", operation="MULTIPLY_ADD"); L(nz.outputs[0], a.inputs[0]); a.inputs[1].default_value = vary; a.inputs[2].default_value = -vary / 2; b = N("Math", operation="ADD"); L(a.outputs[0], b.inputs[0]); L(last, b.inputs[1]); last = b.outputs[0]
     r = N("MapRange"); r.inputs[1].default_value = -1; L(last, r.inputs[0]); cr = N("ValToRGB"); cr.color_ramp.interpolation = "CONSTANT"; e = cr.color_ramp.elements; e.new(.5); T = [(0, lin(dark)), ((lo + 1) / 2, lin(base)), ((hi + 1) / 2, lin(light))]
