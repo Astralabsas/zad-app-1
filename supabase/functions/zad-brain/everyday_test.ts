@@ -6,6 +6,7 @@ import { moreForThem } from "./familyOrders.ts";
 import { matterSaid } from "./homeMatter.ts";
 import { buySteps, planQuestion } from "./openPlan.ts";
 import { asksWhatWasSaid } from "./saidBefore.ts";
+import { readShopAsk } from "./shopAsk.ts";
 
 const row = (answer?: string): AskRow => ({
   id: "r", status: answer ? "done" : "delivered", from_user_id: "a", to_user_id: "b", family_id: "f", created_at: new Date().toISOString(),
@@ -65,6 +66,16 @@ Deno.test("help with the budget, a need that passed, and what is cut every day",
   for (const s of ["المية بتتقطع كل يوم", "النت بيتقطع كل شوية", "المية بتتقطع كل يوم وبكرة زيه"]) assertEquals(matterSaid(s), [], s);
   assertEquals(matterSaid("الماي بتنقطع باجر").map((m) => m.state), ["due"]);
   for (const s of ["الماي مقطوعة", "الماي انقطع"]) assertEquals(matterSaid(s).map((m) => m.state), ["cut"], s);
+});
+
+Deno.test("shortages at work, a laundry basket, a trip and a study plan are not the shopping report", () => {
+  for (const s of [
+    "النواقص في الشغل كتير", "قولي النواقص في المشروع", "حدد الناقص في الورق", "هات سلة الغسيل", "هات السلة الغسيل من البلكونة",
+    "عايز سلة للغسيل", "خطة للمذاكرة", "اعملي خطة للسفر", "حدد الأماكن اللي نسافرلها", "الأماكن اللي أزورها في أسوان",
+    "خطة البيت الجديد في الشقة", "ضيف لبن للستة الطلبات", "الليستة دي بتاعة الامتحانات", "الطلبات في الشغل زادت",
+    "تقرير مشتريات الشهر اللي فات", "تقرير بالحاجات اللي اشتريتها الشهر ده", "تقرير المصاريف", "كشف الدكتور بكام",
+    "احتياجات المشروع كتير", "احتياجات البيت كتير أوي", "مشوار السوق كان متعب", "إيه اللي هيخلص الأول العيد ولا الشهر",
+  ]) assertEquals(readShopAsk(s), null, s);
 });
 
 Deno.test("everyday agreements and casual mentions are not recall questions", () => {

@@ -1,6 +1,7 @@
 // shopAsk.ts — Pure matcher for shopping-plan asks, durations, bare "make me a plan", and short follow-ups.
 // Zero I/O. Re-exported by shopPlan.ts so asksShopPlan(said) keeps its exact contract.
 
+import { isProactiveTurn } from "../_shared/conversationLog.ts";
 import { plain } from "./familyQuestion.ts";
 
 export interface ShopAsk {
@@ -19,7 +20,11 @@ export type RecentTurn = {
 const FOLLOWUP_WINDOW_MS = 30 * 60_000;
 
 /** Normalized plain text with tatweel stripped so «لـ10 أيام» and «ل10 أيام» match identically. */
-const norm = (s: string): string => plain(s).replace(/ـ+/g, "").replace(/\s+/g, " ").trim();
+const norm = (s: string): string =>
+  plain(s).replace(/ـ+/g, "").replace(/\s+/g, " ").trim()
+    // «ال نواقص» و«ليستة»: نفس الكلمة.
+    .replace(/(^| )([وفب]?ال|لل) (?=\S)/g, "$1$2")
+    .replace(/(^| )([وفبل]?(?:ال)?|لل)ليسته(?= |$)/g, "$1$2لسته");
 
 // ── Original asksShopPlan regexes (must keep passing all tests in shopPlan_test.ts) ────────────────
 
@@ -35,7 +40,7 @@ const OTHER = /(?:^| )[وفبل]?(?:ال|لل)?(?:هديه|هدايا|عيد|ل�
 
 /** Original single-message matcher (re-exported by shopPlan.ts). */
 export function asksShopPlan(said: string): boolean {
-  const p = plain(said);
+  const p = norm(said);
   if (p.length > 160 || OTHER.test(p)) return false;
   return (SHOP_PLAN.test(p) && (ASKS.test(p) || WHERE.test(p))) || ((BUY_WHAT.test(p) || MISSING.test(p)) && WHERE.test(p));
 }
@@ -54,11 +59,22 @@ const ASKS_MORE =
   /(?:^| )(?:اعمل|اعملي|اعمليلي|اعمللي|اعملنا|اعمللنا|عايز|عايزه|عايزين|عاوز|عاوزه|عاوزين|ابي|نبي|ابغي|نبغي|ابغا|نبغا|محتاج|محتاجه|محتاجين|ممكن|سوي|سويلي|سولي|سويلنا|سولنا|هات|هاتلي|اديني|عطني|اعطني|رتب|رتبلي|رتبلنا|جهز|جهزلي|جهزلنا|قولي|قوللي|قلي|اكتبلي|اكتبلنا|وريني)(?= |$)/;
 
 const GROCERY_BUNDLE =
-  /(?:^| )(?:ال|لل|ل)?(?:مقاضي|اغراض البيت|حاجات البيت|طلبات البيت|مستلزمات البيت|خزين البيت|مشتريات البيت|مشتريات الاسبوع|مشتريات الشهر|مشترياتنا)(?= |$)/;
+  /(?:^| )(?:ال|لل|ل)?(?:مقاضي|اغراض البيت|حاجات البيت|طلبات البيت|مستلزمات البيت|خزين البيت|مشتريات البيت|مشتريات الاسبوع|مشتريات الشهر|مشترياتنا|احتياجات البيت|احتياجات المطبخ|احتياجاتنا|(?:طلبات|مشوار) (?:ال)?(?:سوبر ?ماركت|سوق))(?= |$)/;
 
 const LASTS = /(?:^| )[وه]?(?:يكفي|تكفي|يكفينا|تكفينا|يكفيني|تكفيني|يكفيهم|تكفيهم|هيكفي|هتكفي|هيكفينا|هتكفينا|يمشي|يمشينا|يمشيني|تمشي|تمشينا|لمده|لكام يوم|لكم يوم)(?= |$)/;
 const QTY_WORD = /(?:^| )[وفبل]?(?:ال)?(?:كميه|كميات)(?= |$)/;
 const PLACE_PRICE_WORD = /(?:^| )[وفبل]?(?:ال)?(?:مكان|اماكن|محل|محلات|سوبر ?ماركت|اسعار|سعر|ارخص|اوفر)(?= |$)/;
+
+const SHORTAGE_PLAN = /(?:^| )[وف]?(?:ال)?(?:خطه|قايمه|قائمه|لسته) (?:ب|ل|ال|لل)?(?:نواقص|ناقص|طلبات|البيت)(?= |$)/;
+const SHORTAGES = /(?:^| )[وفب]?(?:ال|لل)(?:نواقص|سله)(?! (?:ال)?(?:غسيل|زباله|مهملات))(?= |$)/;
+const ASKS_SHORTAGES = /(?:^| )(?:حدد|حددلي|حددي|قول)(?= |$)/;
+const PLACES_TO_BUY = /(?:^| )[وف]?(?:ال)?(?:اماكن|محلات) (?:اللي )?(?:ه|ح)?(?:اشتري|نشتري|اجيب|نجيب) منها(?= |$)/;
+
+/** «تقرير بالحاجات اللي محتاج أشتريها ومنين»: اللي هيتشري. اللي اتشرى خلاص تقرير مصروف. */
+const REPORT = /(?:^| )(?:ال)?(?:تقرير|كشف)(?= |$)/;
+const TO_BUY = /(?:^| )[وفبل]?(?:ال|لل)?(?:(?:ه|ح)?(?:اشتري|نشتري|اجيب|نجيب)(?:ه|ها|هم)?|احتياجات|احتياجاتنا|نواقص|ناقصه|ناقصنا)(?= |$)/;
+const BOUGHT = /(?:^| )(?:فات|فاتت|الماضي|الماضيه|امبارح|امس|اشتريت\S*|اشترينا\S*|صرفت|صرفنا|دفعت|دفعنا)(?= |$)/;
+const RUNS_OUT = new RegExp(`(?:^| )[وف]?${WHAT} (?:اللي )?(?:خلص|خلصت|خلصان|خلصانه|قرب يخلص|قربت تخلص|قربوا يخلصوا|هيخلص)(?= |$)`);
 
 // ── Days parsing (digits & Arabic words, valid range 1..60) ────────────────────────────────────────
 
@@ -154,6 +170,11 @@ function directShopAsk(said: string): ShopAsk | null {
 
   if (asksShopPlan(said)) return { days };
 
+  if (SHORTAGE_PLAN.test(p) || PLACES_TO_BUY.test(p) || (SHORTAGES.test(p) && (ASKS_MORE.test(p) || ASKS_SHORTAGES.test(p)))) return { days };
+
+  if (REPORT.test(p) && TO_BUY.test(p) && !BOUGHT.test(p)) return { days };
+  if (RUNS_OUT.test(p) && (WHERE.test(p) || PLACE_PRICE_WORD.test(p))) return { days };
+
   // "what to buy / what's missing" + duration OR lasts OR quantities/places
   if ((BUY_WHAT.test(p) || MISSING.test(p)) && (days !== null || LASTS.test(p) || QTY_WORD.test(p) || PLACE_PRICE_WORD.test(p))) {
     return { days };
@@ -165,7 +186,7 @@ function directShopAsk(said: string): ShopAsk | null {
   }
 
   // Grocery bundles ("مقاضي أسبوع", "أغراض البيت لمدة 10 أيام", "حاجات البيت تكفي 5 أيام", "رتبلنا مقاضي أسبوعين بالأسعار والمحلات")
-  if (GROCERY_BUNDLE.test(p) && (days !== null || LASTS.test(p) || ASKS_MORE.test(p) || QTY_WORD.test(p) || PLACE_PRICE_WORD.test(p))) {
+  if (GROCERY_BUNDLE.test(p) && !BOUGHT.test(p) && (days !== null || LASTS.test(p) || ASKS_MORE.test(p) || QTY_WORD.test(p) || PLACE_PRICE_WORD.test(p))) {
     return { days };
   }
 
@@ -212,6 +233,7 @@ const FOLLOWUP_WORDS = new Set((
   "كميه كميات عدد العدد اعداد الاعداد عددهم الكميه الكميات واحده واحد حبه كيلو سعر السعر اسعار الاسعار سعرهم اسعارهم بكام بكم بقد هيكلف يكلف هيكلفوا التكلفه التكاليف يطلع هتطلع تطلع الاجمالي " +
   "يكفي تكفي يكفينا تكفينا يكفوا يكفونا يمشي يمشينا يمشيني تمشي تمشينا هيكفي هتكفي هيكفينا لمده المده مده لكام لكم يوم يومين ايام اسبوع الاسبوع اسبوعين اسابيع شهر الشهر شهرين نص نصف " +
   "خطه الخطه خطتي قايمه القايمه قائمه القائمه لسته اللسته الشرا الشراء شرا شراء مشتريات المشتريات المقاضي مقاضي البيت لبيت " +
+  "حدد حددلي حددي النواقص للنواقص نواقص الناقص ناقص السله سله منها منهم اللي جهز جهزلي جهزلنا " +
   "انا احنا اجيبه اشتريه بكره النهارده اليوم متوفر متوفره متوفرين موجود موجوده موجودين مين عنده عندهم المنتج المنتجات الحاجات حاجات الحاجه"
 ).split(" "));
 const isFollowUpWord = (w: string): boolean =>
@@ -287,6 +309,8 @@ function latestRecentTopic(recent: readonly RecentTurn[] | undefined, nowMs: num
     const t = fresh[i];
     const p = norm(t.text);
     if (!p || NEUTRAL_TURN.test(p)) continue;
+    // تذكير زاد من نفسه (إيجار، دوا) مش موضوع الكلام إلا لو هو نفسه عن الشرا.
+    if (t.role === "assistant" && isProactiveTurn(t.text) && !isShoppingTurn(t.text)) continue;
     if (isShoppingTurn(t.text)) return "shop";
     if (OTHER.test(p) || OTHER_TOPIC.test(p)) return "other";
     if (t.role === "user" && !isFollowUpCandidate(t.text)) return "other";

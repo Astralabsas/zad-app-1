@@ -49,21 +49,31 @@ const norm = (s: string) =>
   s.toLowerCase().replace(/[ًٌٍَُِّْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
 
 /** null = مش صنف بيتعاد شراه (شنطة الكاشير). */
+// كلمة كاملة: «ابيض» مش «بيض»، و«بنطلون» مش «بن»، و«زيتون» مش «زيت».
+export const words = (alts: string) => new RegExp(`(?:^|[^\\p{L}])و?(?:ال|لل)?(?:${alts})(?:ه|s|es)?(?=$|[^\\p{L}])`, "u");
+
 const PRIORS: ReadonlyArray<[RegExp, number | null]> = [
-  [/شنط|شنطه|اكياس|كيس بلاستيك|bag/, null],
-  [/عيش|خبز|صامولي|فينو|توست|بلدي|bread/, 2],
-  [/لبن|حليب|زبادي|رايب|milk|yogh?urt/, 4],
-  [/طماطم|خيار|بطاطس|بصل|خس|جزر|فلفل|كوسه|موز|برتقال|يوسفي|تفاح|فاكه|خضار|فواكه/, 5],
-  [/فراخ|دجاج|لحم|لحمه|سمك|كفته|بانيه|chicken|meat/, 7],
-  [/بيض|egg/, 7],
-  [/مياه|ميه|مايه|ماء|water/, 7],
-  [/جبن|جبنه|cheese/, 10],
-  [/رز|ارز|مكرونه|معكرونه|باستا|عدس|فول|rice|pasta/, 21],
-  [/زيت|سمن|زبده|oil|ghee|butter/, 30],
-  [/سكر|ملح|شاي|قهوه|بن|نشا|دقيق|حلاوه|مربي|عسل|بهارات|sugar|salt|tea|coffee/, 30],
-  [/مسحوق|صابون|منظف|كلور|ديتول|سائل|مطهر|اريال|تايد|برسيل|داوني|detergent/, 45],
-  [/مزيل|رول اون|شامبو|معجون|فرشه|كريم|لوشن|عطر|كولونيا|بلسم|deodorant|shampoo|lotion/, 60],
+  [words("شنط|شنطه|اكياس|كيس بلاستيك|bag"), null],
+  [/^(?:ال)?بلدي$/, 2],
+  [words("عيش|خبز|صامولي|فينو|توست|bread"), 2],
+  [words("لبن|حليب|زبادي|رايب|milk|yogh?urt"), 4],
+  [words("طماطم|خيار|بطاطس|بصل|خس|جزر|فلفل|كوسه|موز|برتقال|يوسفي|تفاح|فاكه|خضار|فواكه"), 5],
+  [words("فراخ|دجاج|لحم|لحمه|سمك|كفته|بانيه|chicken|meat"), 7],
+  [words("بيض|egg"), 7],
+  [words("مياه|ميه|مايه|ماء|water"), 7],
+  [words("جبن|جبنه|cheese"), 10],
+  [words("رز|ارز|مكرونه|معكرونه|باستا|عدس|فول|rice|pasta"), 21],
+  [words("زيت|سمن|زبده|oil|ghee|butter"), 30],
+  [words("سكر|ملح|شاي|قهوه|بن|نشا|دقيق|حلاوه|مربي|عسل|بهارات|sugar|salt|tea|coffee"), 30],
+  [words("مسحوق|صابون|منظف|منظفات|كلور|ديتول|سائل|مطهر|اريال|تايد|برسيل|داوني|detergent"), 45],
+  [words("مزيل|رول اون|شامبو|معجون|فرشه|كريم|لوشن|عطر|كولونيا|بلسم|deodorant|shampoo|lotion"), 60],
 ];
+
+/** Everyday food and supplies by a plain name («لبن», «زيت ذرة»), not one branded pack («جبنة مسدام … 250 جرام»). */
+export function isBasic(name: string): boolean {
+  const n = norm(name);
+  return !/\d/.test(n) && n.split(" ").length <= 3 && PRIORS.some(([re, days]) => days !== null && re.test(n));
+}
 
 const CATEGORY_PRIORS: ReadonlyArray<[RegExp, number]> = [
   [/الالبان|البان/, 5],
@@ -134,6 +144,8 @@ export interface RestockVerdict {
   daysSinceBought: number | null;
   /** أساسي في البيت (isEssential): بيتجاب بدري. */
   essential: boolean;
+  /** Different days this home bought it on. */
+  times?: number;
   reason: "empty" | "cycle" | "used_up" | "threshold" | "fresh" | "occasional" | "not_restocked" | "stocked";
 }
 

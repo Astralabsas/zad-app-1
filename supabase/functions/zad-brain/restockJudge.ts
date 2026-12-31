@@ -4,7 +4,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { factCycleMap, type FactCycleRow } from "./factCycles.ts";
 import { factInferenceEnabled } from "./factCheckIn.ts";
-import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, type RestockVerdict, restockVerdict } from "../_shared/restockCycle.ts";
+import { isBasic, PURCHASE_SOURCES, purchaseDaysByItem, restockKey, type RestockVerdict, restockVerdict } from "../_shared/restockCycle.ts";
 
 export interface JudgedRow {
   item_name: string | null;
@@ -70,10 +70,15 @@ export async function loadRestockVerdicts(
   return (row) => {
     const name = String(row.item_name ?? "");
     const bought = [...(days.get(restockKey(name)) ?? []), ...(row.created_at ? [row.created_at] : [])];
-    return restockVerdict({
+    const times = new Set(bought.map((d) => d.slice(0, 10))).size;
+    return { ...restockVerdict({
       name, category: row.category, quantity: row.quantity, threshold: row.low_stock_threshold,
       restockMode: row.restock_mode, purchaseDays: bought, cycleOverride: row.restock_cycle_days,
       factCycleDays: factCycles.get(restockKey(name)) ?? null,
-    }, now);
+    }, now), times };
   };
 }
+
+/** The home buys it again: an everyday basic, a marked staple, a cycle it set, or bought on two days. One box of chestnuts is not a need. */
+export const buysAgain = (row: JudgedRow, v: RestockVerdict): boolean =>
+  isBasic(String(row.item_name ?? "")) || row.restock_mode === "staple" || !!row.restock_cycle_days || (v.times ?? 0) >= 2;

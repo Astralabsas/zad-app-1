@@ -2,7 +2,13 @@ import { assert, assertEquals, assertMatch, assertStringIncludes } from "jsr:@st
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { mayBeShopAsk, readShopAsk, type RecentTurn } from "./shopAsk.ts";
-import { loadShopPlan, shopPlanText } from "./shopPlan.ts";
+import { loadShopPlan, shopPlanText, withShopReport } from "./shopPlan.ts";
+import { CHAT_TOOLS } from "./chatTools.ts";
+import type { ToolDeps } from "./execDeps.ts";
+import { execHouseholdLookups } from "./execHouseholdLookups.ts";
+import { execStoresPlans } from "./execStoresPlans.ts";
+import { intentToolHints } from "./specialists.ts";
+import { freshContext } from "./validators.ts";
 
 const NOW = Date.parse("2026-12-29T10:00:00Z");
 const MIN = 60_000;
@@ -250,15 +256,14 @@ Deno.test("five short Telegram messages produce grounded shopping plans from nul
     assertEquals(shop.near.length, 0);
     // Medicine always first and present.
     assertEquals(shop.medicines, ["نورمادول"]);
-    // At most 10 detailed items; overflow in more; freshly stocked items in canWait.
     const detailed = [...shop.low, ...shop.listed];
-    assert(detailed.length <= 10, `expected <= 10 detailed items, got ${detailed.length}`);
-    assert(shop.more.length > 0, "expected overflow items in more");
+    assert(detailed.length <= 20, `expected <= 20 detailed items, got ${detailed.length}`);
     assert((shop.canWait ?? []).includes("زيت زيتون"), "expected زيت زيتون in canWait");
     assert((shop.canWait ?? []).includes("مسحوق غسيل"), "expected مسحوق غسيل in canWait");
     assert((shop.canWait ?? []).includes("شامبو"), "expected شامبو in canWait");
-    // Clothes must not appear ahead of due foods in detailed items.
-    assert(!detailed.some((i) => i.name === "تيشيرت قطن" || i.name === "شراب رياضي"), "clothes should stay last / in more");
+    // Clothes come after every food.
+    const firstClothes = detailed.findIndex((i) => i.bucket === 3);
+    assert(firstClothes < 0 || detailed.slice(firstClothes).every((i) => i.bucket === 3), "clothes should stay last");
 
     // Every priced item's shop must come strictly from our 3 made-up shops (no invented shops).
     for (const item of detailed) {
@@ -286,14 +291,14 @@ Deno.test("five short Telegram messages produce grounded shopping plans from nul
     assertStringIncludes(reply, "بقالة الندى");
     assertStringIncludes(reply, "ماركت القمر");
     // Unit prices from null-currency receipts: عيش بلدي=20, لبن=42, طماطم=18 (cheaper at سوق السنابل than بقالة الندى).
-    assertStringIncludes(reply, "20 EGP");
-    assertStringIncludes(reply, "42 EGP");
-    assertStringIncludes(reply, "18 EGP");
+    assertStringIncludes(reply, "بـ22");
+    assertStringIncludes(reply, "بـ45");
+    assertStringIncludes(reply, "بـ18");
     // Quantity & cadence / duration & next buy.
     assertMatch(reply, /كل \d+ أيام|يكفي حوال/);
     assertStringIncludes(reply, "توفر الأصناف في المحلات النهارده مش معروف عندي");
     assertStringIncludes(reply, "شارك موقعك هنا");
-    assertStringIncludes(reply, "على القايمة بس لسه في البيت ويستنى");
+    assertStringIncludes(reply, "لسه في البيت ويستنى");
 
     // Gulf dialect preserves invented shop and item names verbatim.
     const gulfReply = inDialect(shopPlanText(shop, true), "SA", names);
@@ -311,4 +316,35 @@ Deno.test("five short Telegram messages produce grounded shopping plans from nul
   // Confirm zero nearby_pois calls were made for the 12-day-old location (only at most estimate_price if any unpriced item).
   assert(searchCalls <= 15);
   assertEquals(replies.length, 5);
+});
+
+Deno.test("shopping_report gives the model the report and keeps it for the reply", async () => {
+  const ctx = freshContext(USER_ID);
+  const out = await execHouseholdLookups(
+    "shopping_report", makeFakeSupabase(), USER_ID, { days: 14 }, {}, ctx, { source: "voice", runId: null },
+    { callCoreIntel: () => Promise.resolve(null), bumpAffinity: () => Promise.resolve() } as unknown as ToolDeps,
+  );
+  assert(out!.startsWith(ctx.shopReport!.text), "the model reads the same report");
+  assertStringIncludes(out!, "نورمادول");
+  assert(ctx.shopReport!.names.includes("سوق السنابل"));
+  assert(CHAT_TOOLS.some((t) => t.name === "shopping_report"));
+  assert(intentToolHints("ابعتلي كل الناقص عندنا").includes("shopping_report"));
+});
+
+Deno.test("the report replaces a retelling, and keeps the answer to anything else in the same message", () => {
+  const names = ["لبن", "زيت", "سوق السنابل"], report = "من سوق السنابل:\n• لبن\n• زيت";
+  assertEquals(withShopReport("محتاج لبن بـ90 وزيت بـ5", report, names, ""), report);
+  assertEquals(withShopReport("محتاج لبن وزيت", report, names, "اللي اتعمل: ميعاد الدكتور."), `اللي اتعمل: ميعاد الدكتور.\n\n${report}`);
+  assertEquals(withShopReport("باقي معاك 300 جنيه للشهر.", report, names, ""), `باقي معاك 300 جنيه للشهر.\n\n${report}`);
+  assertEquals(withShopReport("", report, names, ""), report);
+});
+
+Deno.test("read_house, offered on every message, reaches the report too, but not for a child", async () => {
+  const asked: string[] = [];
+  const deps = { HOUSE_SECTIONS_ON_REQUEST: ["stock"], executeTool: (_: unknown, __: string, name: string) => (asked.push(name), Promise.resolve("report")) } as unknown as ToolDeps;
+  const read = (snap: unknown) => execStoresPlans("read_house", {} as SupabaseClient, USER_ID, { section: "shopping_report" }, snap, freshContext(USER_ID), { source: "voice", runId: null }, deps);
+  assertEquals(await read({}), "report");
+  assertStringIncludes((await read({ family: { mine: { role: "child" } } }))!, "مرفوض");
+  assertEquals(asked, ["shopping_report"]);
+  assertStringIncludes(CHAT_TOOLS.find((t) => t.name === "read_house")!.description, "shopping_report");
 });

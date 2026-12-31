@@ -202,6 +202,59 @@ export async function ownPriceAnswer(
 // فواتير الحساب نفسه بس (zad_purchases مقروءة لصاحبها بس). السعر بيتعرض باسم البند اللي اتشرى، و«أرخص بكذا» بتتقال بس
 // لو هو نفس الاسم ونفس العبوة (رقم المقاس في الاسم، والوحدة قطعة) ونفس العملة — غير كده مفيش خصم مؤلَّف.
 
+// خضار وفاكهة ولحوم وسمك: بند «١» من غير وزن معناه المبلغ المدفوع، مش سعر الكيلو.
+const BY_WEIGHT = new RegExp(
+  "^(?:ال)?(?:طماطم|خيار|بطاطس|بطاطا|بصل|جزر|فلفل|كوسه|كوسا|باذنجان|موز|برتقال|يوسفي|تفاح|عنب|فراوله|مانجو|بطيخ|" +
+    "كمثري|خوخ|جوافه|خضار|فاكهه|فواكه|فراخ|دجاج|صدور|وراك|لحم|لحمه|سمك|جمبري|كبده|كفته|بانيه|سجق)(?= |$)",
+);
+const lineName = (raw: Record<string, unknown>) =>
+  [raw?.name, raw?.product].find((n): n is string => typeof n === "string" && n.trim().length > 0);
+const counted = (unit: unknown) => ["", "piece"].includes(unitKey(typeof unit === "string" ? unit : null));
+const unweighed = (raw: Record<string, unknown>) =>
+  counted(raw?.unit) && !(Number(raw?.quantity) > 1) && BY_WEIGHT.test(normalizeItemName(lineName(raw) ?? ""));
+
+export function dropUnweighed(rows: readonly PaidRow[]): PaidRow[] {
+  return rows.map((r) =>
+    Array.isArray(r.lines) ? { ...r, lines: (r.lines as Array<Record<string, unknown>>).filter((l) => !unweighed(l)) } : r
+  );
+}
+
+/** The latest amount this home paid for [item] on a line with no weight. */
+export function unweighedPaid(rows: readonly PaidRow[], item: string, currency: string): { price: number; at: string | null } | null {
+  const found: Array<{ price: number; at: string | null }> = [];
+  for (const r of rows) {
+    if (r.by_house === true || !Array.isArray(r.lines)) continue;
+    if (String(r.currency ?? "").trim().toUpperCase() !== currency.trim().toUpperCase()) continue;
+    for (const raw of r.lines as Array<Record<string, unknown>>) {
+      const name = lineName(raw), price = Number(raw?.price);
+      if (name && price > 0 && unweighed(raw) && matchesLineItem(name, item)) found.push({ price, at: r.created_at ?? null });
+    }
+  }
+  return found.sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")))[0] ?? null;
+}
+
+/** Lines of one item with both weighed and piece receipts: only the weighed ones count, per kilo. */
+function weighedFirst(rows: readonly PaidRow[], item: string): PaidRow[] {
+  const mine = (l: Record<string, unknown>) => {
+    const name = lineName(l);
+    return !!name && matchesLineItem(name, item);
+  };
+  const lines = rows.flatMap((r) => Array.isArray(r.lines) ? (r.lines as Array<Record<string, unknown>>).filter(mine) : []);
+  const weighed = (l: Record<string, unknown>) => ["g", "kg"].includes(canonicalUnit(typeof l?.unit === "string" ? l.unit : null));
+  const mixed = lines.some(weighed) && lines.some((l) => counted(l?.unit));
+  return dropUnweighed(rows).map((r) => {
+    if (!mixed || !Array.isArray(r.lines)) return r;
+    return {
+      ...r,
+      lines: (r.lines as Array<Record<string, unknown>>).filter((l) => mine(l) && weighed(l)).map((l) => ({
+        ...l,
+        unit: "كيلو",
+        quantity: (Number(l.quantity) > 0 ? Number(l.quantity) : 1) / (canonicalUnit(String(l.unit)) === "g" ? 1000 : 1),
+      })),
+    };
+  });
+}
+
 export interface PaidRow extends PurchaseRow {
   currency?: string | null;
   /** فاتورة فرد تاني في البيت شارك مصروفه معاه — بيتقال «البيت دفع»، من غير مين. */
@@ -365,7 +418,7 @@ export function ownShopPrices(
   const cur = String(currency ?? "").trim().toUpperCase();
   if (!cur || !item.trim()) return [];
   const candidates: Array<Omit<OwnShopPrice, "comparable">> = [];
-  for (const r of rows) {
+  for (const r of weighedFirst(rows, item)) {
     if (r.by_house === true) continue;
     const shop = typeof r.shop === "string" ? r.shop.trim() : "";
     if (!shop) continue;
@@ -420,7 +473,7 @@ export interface UsualBuy {
 export function usualBuy(rows: readonly PaidRow[], item: string): UsualBuy | null {
   if (!item.trim()) return null;
   const groups = new Map<string, { quantities: number[]; displayUnit: string | null; newestAt: string; unitAt: string }>();
-  for (const r of rows) {
+  for (const r of weighedFirst(rows, item)) {
     if (r.by_house === true || !Array.isArray(r.lines)) continue;
     const at = String(r.created_at ?? "");
     for (const raw of r.lines as Array<Record<string, unknown>>) {

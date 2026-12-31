@@ -232,7 +232,7 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
-import { loadShopPlan, shopPlanText } from "./shopPlan.ts";
+import { shopReport, withShopReport } from "./shopPlan.ts";
 import { mayBeShopAsk, readShopAsk } from "./shopAsk.ts";
 import { answerAbility, mayAskAbility } from "./abilityAnswer.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
@@ -261,7 +261,7 @@ import { forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
 import { fixSaidWeekday, keepStated } from "./clearAppointment.ts";
 import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
 import { guardReply } from "./guardReplies.ts";
-import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
+import { buysAgain, householdUserIds, type JudgedRow, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
 import { oneReadFetch } from "./oneRead.ts";
 import { judgeHybrid, judgeLayered } from "./orMeasure.ts";
@@ -3059,7 +3059,7 @@ async function handleAgentTurnInLane(
     const recent = (await loadSharedHistory(sb, userId)) ?? (Array.isArray(body.history) ? body.history as SharedTurn[] : []);
     const shopAsk = readShopAsk(said.message, recent);
     if (shopAsk) {
-      const shop = await loadShopPlan(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000), Date.now(), {
+      const shop = await shopReport(sb, userId, (action, payload) => callCoreIntel(action, payload, userId, 12_000), declaredSource === "telegram", {
         days: shopAsk.days, bare: shopAsk.bare,
       }).catch((e) => (console.error("shop plan failed:", (e as Error)?.message), null));
       if (shop) {
@@ -3069,12 +3069,8 @@ async function handleAgentTurnInLane(
           console.error("zad_agent_usage_record (shop plan) failed:", (e as Error)?.message ?? "failed");
         }
         countSystemAnswer(sb, userId, "shop_plan");
-        const names = [
-          ...shop.medicines, ...shop.more, ...(shop.canWait ?? []), ...shop.near.map((n) => n.name),
-          ...[...shop.low, ...shop.listed].flatMap((i) => [i.name, i.best?.shop ?? "", i.paid?.shop ?? "", ...(i.offers ?? []).map((o) => o.shop)]),
-        ].filter(Boolean);
         return new Response(JSON.stringify({
-          ok: true, reply: await withReport(inDialect(shopPlanText(shop, declaredSource === "telegram"), await customerDialect(sb, userId, said.message), names)),
+          ok: true, reply: await withReport(inDialect(shop.text, await customerDialect(sb, userId, said.message), shop.names)),
           executed: visibleReceipts(report?.executed ?? []), proposals: spentCard ? [spentCard] : [], tool_attempted: false, rejections: [], observations: [], fast_path: "shop_plan",
         }), { headers: CORS_HEADERS });
       }
@@ -4404,6 +4400,13 @@ async function handleAgentTurnInLane(
   afterResponse("promise drift", recordPromiseDrift(sb, userId, runId, declaredSource, reply, executed.map((x) => x.tool)));
   // The reply does not depend on the usage record or the run row (a failed turn is still recorded before it answers).
   afterResponse("run record", finishRun("success"));
+
+  // تقرير المشتريات بيتبعت زي ما هو: الموديل المجاني بيلخبط الأرقام لو حكاه بكلامه.
+  if (ctx.shopReport && lockedLanguage !== "en" && lockedLanguage !== "tr" && writesArabic(said.message)) {
+    const { text, names } = ctx.shopReport;
+    const done = executed.length > 0 ? brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary)) : "";
+    reply = withShopReport(reply, inDialect(text, await customerDialect(sb, userId, said.message), names), names, done);
+  }
 
   // «معايا ٤٦٠ كاش» والمصروف القديم اترفض: مفيش كارت يتأكد، والمبلغ هو المسجل أصلاً أو كارته جاي تحت.
   const have = proposals.length || executed.length || !ctx.rejections.some((r) => r.tool === "log_transaction") ? null : statedCash(said.message);
@@ -6209,7 +6212,12 @@ async function handleRequest(req: Request): Promise<Response> {
           ]);
           if (occErr) console.error(`[dream] occasional items failed for ${u.id}:`, occErr.message);
           // «خلص فعلاً؟» بدورة شرا البيت، مش الكمية ≤ الحد (بلاغ المالك ٦/١١: اللي اتشرى الصبح نزل القايمة بالليل).
-          const isDue = await loadRestockJudge(sbDream, u.id, dreamFamily);
+          // واللي البيت بيعيد شراه بس: علبة كستناء اتشرت مرة ماتنزلش القايمة لوحدها.
+          const verdict = await loadRestockVerdicts(sbDream, u.id, dreamFamily);
+          const isDue = (row: JudgedRow) => {
+            const v = verdict(row);
+            return v.due && buysAgain(row, v);
+          };
           const toAdd = lowStockToAdd(
             pantryItems, (openShop ?? []).map((r: { item_name: string | null }) => r.item_name),
             Array.isArray(occasional) ? (occasional as string[]) : [],

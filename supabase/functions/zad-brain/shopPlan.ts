@@ -5,9 +5,10 @@
 // or «مش معروف». Quantities come only from receipts (never invented), and stock availability today is never claimed.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { moneyIn } from "../_shared/arabicText.ts";
 import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
-import { dueAfterDays, priorCycleDays, type RestockVerdict } from "../_shared/restockCycle.ts";
+import { dueAfterDays, isBasic, priorCycleDays, type RestockVerdict, words } from "../_shared/restockCycle.ts";
 import { homeMap } from "./crowdFloor.ts";
 import { normalizeItemName, productFamilyOf } from "./lowStock.ts";
 import { identifyProduct } from "../_shared/productKind.ts";
@@ -15,15 +16,17 @@ import { medicineKey, type MedicinePrice } from "./medicinePrice.ts";
 import { medicineLow, type MedicineRow } from "./medicineStock.ts";
 import {
   loadPaidRows,
+  dropUnweighed,
   type OwnShopPrice,
   ownShopPrices,
   type PaidBefore,
   paidBefore,
   type PaidRow,
+  unweighedPaid,
   type UsualBuy,
   usualBuy,
 } from "./ownPurchasePrice.ts";
-import { type JudgedRow, loadRestockVerdicts } from "./restockJudge.ts";
+import { buysAgain, type JudgedRow, loadRestockVerdicts } from "./restockJudge.ts";
 import { sameStore } from "./shared.ts";
 import { dealCountry, NEARBY_POINT_MAX_AGE_DAYS } from "./tasteDeals.ts";
 import { WEB_PRICE_TTL_DAYS, webPrice } from "./webPrice.ts";
@@ -51,8 +54,14 @@ export interface PlanOffer {
 
 export interface PlanItem {
   name: string;
+  /** Other bread kinds that this one line stands for. */
+  alts?: string[];
+  /** Stock is zero, stocked but due by its cycle, or only written on the list. */
+  state?: ItemState;
+  /** A receipt amount for an unknown weight: never a unit price, never in a total. */
+  lump?: { price: number; at: string | null } | null;
   /** What this home paid last, in the same currency. */
-  paid?: { price: number; at: string | null; stale?: boolean; shop?: string | null } | null;
+  paid?: { price: number; at: string | null; stale?: boolean; shop?: string | null; /** The receipt's own name, when it is another one. */ what?: string } | null;
   /** The cheapest price known in a shop, with what it was read from. */
   best?: PlanOffer | null;
   /** Valid priced shop candidates for 1-or-2-shop planning. */
@@ -73,6 +82,9 @@ export interface PlanItem {
   bucket?: number;
 }
 
+export type ItemState = "out" | "due" | "listed";
+export interface PlanCounts { out: number; due: number; listed: number }
+
 export interface NearShop { name: string; distance_meters: number }
 
 export interface ShopPlan {
@@ -81,6 +93,7 @@ export interface ShopPlan {
   listed: PlanItem[];
   /** Things past the limit, by name only. */
   more: string[];
+  counts?: PlanCounts;
   /** Items on the shopping list that are still stocked in pantry and can wait past `days`. */
   canWait?: string[];
   currency: string;
@@ -100,6 +113,8 @@ export interface ShopPlanOptions {
 
 export interface SelectedPlanEntry {
   name: string;
+  alts?: string[];
+  state: ItemState;
   source: "low" | "listed";
   category?: string | null;
   cycleDays: number | null;
@@ -107,6 +122,7 @@ export interface SelectedPlanEntry {
   fresh: boolean;
   essential: boolean;
   bucket: number;
+  times?: number;
 }
 
 export interface BuiltPlanSelection {
@@ -114,6 +130,7 @@ export interface BuiltPlanSelection {
   listed: SelectedPlanEntry[];
   more: string[];
   canWait: string[];
+  counts: PlanCounts;
 }
 
 export interface WebPriceCandidate {
@@ -139,7 +156,7 @@ export interface TripSuggestion {
   unpricedCount: number;
 }
 
-const MAX_ITEMS = 10;
+const MAX_ITEMS = 20;
 const DEFAULT_DAYS = 7;
 const MAX_DAYS = 60;
 const STALE_PRICE_DAYS = 45;
@@ -157,20 +174,24 @@ const HOUSEHOLD_RE =
   /(?:منظف|منظفات|مسحوق|صابون|كلور|ديتول|مطهر|اريال|تايد|برسيل|داوني|شامبو|بلسم|معجون|فرشه|مزيل|رول اون|كريم|لوشن|عطر|كولونيا|مناديل|محارم|حفاض|بامبرز|فوط صحيه|سلك مواعين|اسفنجه|بريل|فيري|detergent|soap|shampoo|tissue|diaper)/;
 const HOUSEHOLD_CAT_RE = /(?:منظفات|عنايه|العنايه|نظافه)/;
 
-const FRESH_RE =
-  /(?:عيش|خبز|صامولي|فينو|توست|بلدي|لبن|حليب|زبادي|رايب|روب|طماطم|خيار|بطاطس|بصل|خس|جزر|فلفل|كوسه|جرجير|بقدونس|ملوخيه|سبانخ|باذنجان|كوسا|فاصوليا خضرا|موز|برتقال|يوسفي|تفاح|عنب|فراوله|مانجو|بطيخ|كمثري|خوخ|جوافه|فاكه|خضار|فواكه|فراخ|دجاج|لحم|لحمه|سمك|جمبري|كفته|بانيه|كبده|سجق|بيض|bread|milk|yogh?urt|vegetable|fruit|chicken|meat|fish|egg)/;
+const FRESH_RE = words(
+  "عيش|خبز|صامولي|فينو|توست|لبن|حليب|زبادي|رايب|روب|طماطم|خيار|بطاطس|بصل|خس|جزر|فلفل|كوسه|جرجير|بقدونس|ملوخيه|سبانخ|باذنجان|كوسا|فاصوليا خضرا|موز|برتقال|يوسفي|تفاح|عنب|فراوله|مانجو|بطيخ|كمثري|خوخ|جوافه|فاكه|خضار|فواكه|فراخ|دجاج|لحم|لحمه|سمك|جمبري|كفته|بانيه|كبده|سجق|بيض|bread|milk|yogh?urt|vegetable|fruit|chicken|meat|fish|egg",
+);
+// identifyProduct doesn't know these as bread.
+const OTHER_BREAD = words("خبز|فينو|توست|صامولي");
 const FRESH_CAT_RE = /(?:البان|خضار|فواكه|لحوم|دواجن|مخبوزات|اسماك)/;
 
 const CASHIER_BAG_RE = /(?:كيس بلاستيك|اكياس بلاستيك|شنط بلاستيك|شنطه كاشير|اكياس كاشير)/;
+
+/** Price-tag words that came in with the medicine's name from a photo. */
+export const shownMedicine = (name: string) =>
+  name.replace(/[\s(\[-]*(?:ال)?سعر\s+(?:ال)?(?:جديد|قديم)[\s)\]]*/g, " ").replace(/\s+/g, " ").trim() || name.trim();
 
 const day = (iso: string | null | undefined) => iso ? iso.slice(0, 10) : "";
 /** The map answers 0 when it did not measure. */
 const far = (m: number) => m <= 0 ? "" : m >= 1000 ? `، حوالي ${(m / 1000).toFixed(1)} كم` : `، حوالي ${Math.max(50, Math.round(m / 50) * 50)} متر`;
 const fmtNum = (n: number) => Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
 const fmtDays = (d: number) => d === 1 ? "يوم" : d === 2 ? "يومين" : d >= 3 && d <= 10 ? `${d} أيام` : `${d} يوم`;
-const fmtTimes = (n: number) => n === 1 ? "مرة" : n === 2 ? "مرتين" : n <= 10 ? `${n} مرات` : `${n} مرة`;
-const fmtQty = (amount: number, unit: string | null) => unit ? `${fmtNum(amount)} ${unit}` : `${fmtNum(amount)}`;
-const fmtUnpriced = (n: number) => n === 1 ? "وصنف من غير سعر" : n === 2 ? "وصنفين من غير سعر" : n <= 10 ? `و${n} أصناف من غير سعر` : `و${n} صنف من غير سعر`;
 
 export function normalizePlanDays(days?: number | null): number {
   if (typeof days !== "number" || !Number.isFinite(days) || days < 1) return DEFAULT_DAYS;
@@ -180,7 +201,7 @@ export function normalizePlanDays(days?: number | null): number {
 export function isFreshFood(name: string, category?: string | null, cycleDays?: number | null): boolean {
   const n = norm(name), c = norm(category ?? "");
   if (CLOTHES_NON_FOOD_RE.test(n) || CLOTHES_CAT_RE.test(c) || HOUSEHOLD_RE.test(n) || HOUSEHOLD_CAT_RE.test(c)) return false;
-  return FRESH_RE.test(n) || FRESH_CAT_RE.test(c) || (cycleDays !== null && cycleDays !== undefined && cycleDays <= 5);
+  return FRESH_RE.test(n) || /^(?:ال)?بلدي$/.test(n) || FRESH_CAT_RE.test(c) || (cycleDays !== null && cycleDays !== undefined && cycleDays <= 5);
 }
 
 /** 0 = fresh food, 1 = other food/groceries, 2 = household/cleaning, 3 = clothes/non-food. */
@@ -229,6 +250,7 @@ export function buildPlanItems(
   occasional: Iterable<string>,
   judge: (row: JudgedRow) => RestockVerdict,
   days = DEFAULT_DAYS,
+  opts: { asked?: readonly string[]; milkIsOne?: boolean } = {},
 ): BuiltPlanSelection {
   const horizon = normalizePlanDays(days);
   const occSet = new Set([...occasional].filter((n) => !!n?.trim()).map(normalizeItemName));
@@ -248,6 +270,8 @@ export function buildPlanItems(
     cycleDays: number | null;
     hasHistory: boolean;
     essential: boolean;
+    times: number;
+    again: boolean;
   }
 
   const groups = new Map<string, PantryGroup>();
@@ -285,6 +309,8 @@ export function buildPlanItems(
       if (v.cycleDays !== null && (prev.cycleDays === null || v.cycleDays < prev.cycleDays)) prev.cycleDays = v.cycleDays;
       prev.hasHistory = prev.hasHistory || v.daysSinceBought !== null;
       prev.essential = prev.essential || v.essential;
+      prev.times = Math.max(prev.times, v.times ?? 0);
+      prev.again = prev.again || buysAgain(row, v);
       if (!prev.category && row.category) prev.category = row.category;
     } else {
       groups.set(key, {
@@ -299,6 +325,8 @@ export function buildPlanItems(
         cycleDays: v.cycleDays,
         hasHistory: v.daysSinceBought !== null,
         essential: v.essential,
+        times: v.times ?? 0,
+        again: buysAgain(row, v),
       });
     }
   }
@@ -328,11 +356,13 @@ export function buildPlanItems(
       buyCandidates.push({
         name: g.rows > 1 ? g.name : name,
         source: g.neededFromPantry ? "low" : "listed",
+        state: !g.hasStock ? "out" : g.neededFromPantry ? "due" : "listed",
         category: g.category,
         cycleDays: cycle,
         cycleEstimated: !g.hasHistory,
         fresh: isFreshFood(name, g.category, cycle),
         essential: g.essential,
+        times: g.times,
         bucket: itemPriorityBucket(name, g.category, cycle),
       });
     } else {
@@ -341,6 +371,7 @@ export function buildPlanItems(
       buyCandidates.push({
         name,
         source: "listed",
+        state: "listed",
         cycleDays: cycle,
         cycleEstimated: true,
         fresh: isFreshFood(name, null, cycle),
@@ -353,29 +384,54 @@ export function buildPlanItems(
   // 2) Process remaining pantry groups that are due now or within `horizon`.
   for (const g of groups.values()) {
     if (seenBuy.has(g.key) || seenWait.has(g.key)) continue;
-    if (g.allOccasional || !g.neededFromPantry) continue;
+    if (g.allOccasional || !g.neededFromPantry || !g.again) continue;
     seenBuy.add(g.key);
     const cycle = g.cycleDays ?? priorCycleDays(g.name, g.category);
     buyCandidates.push({
       name: g.name,
       source: "low",
+      state: g.hasStock ? "due" : "out",
       category: g.category,
       cycleDays: cycle,
       cycleEstimated: !g.hasHistory,
       fresh: isFreshFood(g.name, g.category, cycle),
       essential: g.essential,
+      times: g.times,
       bucket: itemPriorityBucket(g.name, g.category, cycle),
     });
   }
 
-  const ordered = orderPlanItems(buyCandidates);
-  const kept = ordered.slice(0, MAX_ITEMS);
-  const more = ordered.slice(MAX_ITEMS).map((e) => e.name);
+  // احتياج واحد في سطر واحد: أنواع العيش اللي مالهاش معدل لوحدها، و«لبن» و«حليب» في مصر.
+  const need = (e: SelectedPlanEntry) =>
+    opts.milkIsOne && /^(?:لبن|حليب)$/.test(norm(e.name)) ? "milk"
+      : e.cycleEstimated && (identifyProduct(e.name).type === "عيش" || OTHER_BREAD.test(norm(e.name))) ? "bread" : null;
+  const ordered: SelectedPlanEntry[] = [];
+  const heads = new Map<string, SelectedPlanEntry>();
+  for (const e of orderPlanItems(buyCandidates)) {
+    const k = need(e), head = k ? heads.get(k) : undefined;
+    if (!head) {
+      ordered.push(e);
+      if (k) heads.set(k, e);
+      continue;
+    }
+    (head.alts ??= []).push(e.name);
+    if (e.state === "out") head.state = "out";
+    head.times = Math.max(head.times ?? 0, e.times ?? 0);
+  }
+  // Too many for a line each: first what this home keeps buying, its basics and what a person asked for. Clothes last.
+  const asked = new Set((opts.asked ?? []).map((n) => familyKey(n.trim())));
+  const weight = (e: SelectedPlanEntry) =>
+    (e.bucket >= 3 ? -100 : 0) + Math.min(e.times ?? 0, 6) * 10 + (asked.has(familyKey(e.name)) ? 25 : 0) + (isBasic(e.name) ? 30 : 0) +
+    (e.essential ? 15 : 0) + (e.state === "out" ? 8 : e.state === "listed" ? 6 : 0);
+  const chosen = new Set([...ordered].sort((a, b) => weight(b) - weight(a)).slice(0, MAX_ITEMS));
+  const kept = ordered.filter((e) => chosen.has(e));
+  const count = (state: ItemState) => ordered.filter((e) => e.state === state).length;
   return {
     low: kept.filter((e) => e.source === "low"),
     listed: kept.filter((e) => e.source === "listed"),
-    more,
+    more: ordered.filter((e) => !chosen.has(e)).map((e) => e.name),
     canWait,
+    counts: { out: count("out"), due: count("due"), listed: count("listed") },
   };
 }
 
@@ -391,15 +447,18 @@ export function computeItemQty(
     return { qty: null, qtyUnknown: true, priceMultiplier: 1 };
   }
   const trips = cycleDays && cycleDays > 0 ? Math.max(1, Math.round(horizon / cycleDays)) : 1;
+  // اللي بيتعد بيتجاب صحيح، والوزن واللتر لأقرب ربع.
+  const whole = (n: number) =>
+    MEASURED.test(usual.unit?.trim() ?? "") ? Math.max(0.25, Math.round(n * 4) / 4) : Math.ceil(n - 1e-9);
   if (fresh && cycleDays && cycleDays > 0 && trips > 1) {
     return {
-      qty: { amount: usual.quantity, unit: usual.unit, everyDays: cycleDays, times: trips },
+      qty: { amount: whole(usual.quantity), unit: usual.unit, everyDays: cycleDays, times: trips },
       qtyUnknown: false,
       priceMultiplier: trips,
     };
   }
   return {
-    qty: { amount: Math.round(usual.quantity * trips * 100) / 100, unit: usual.unit },
+    qty: { amount: whole(usual.quantity * trips), unit: usual.unit },
     qtyUnknown: false,
     priceMultiplier: trips,
   };
@@ -517,6 +576,7 @@ export function pickBestPrice(input: {
   return { best, offers, paid, ownRef };
 }
 
+const MEASURED = /^(?:كيلو.*|كجم|كغ|kgs?|جم|جرام|غرام|غ|g|gm|gr|grams?|مل|ملل|مللي|ملليلتر|ml|لتر|ليتر|l|liters?|litres?)$/i;
 const WEIGHED_SMALL = /^(?:g|gm|gr|gram|grams|ml|جم|جرام|غرام|غ|مل|ملل|مللي|ملليلتر)$/i;
 
 /**
@@ -636,77 +696,92 @@ export function planSuggestion(items: readonly PlanItem[]): TripSuggestion {
   };
 }
 
-function line(i: PlanItem, p: ShopPlan, compact = false): string {
-  const said: string[] = [];
-  const horizon = p.days ?? DEFAULT_DAYS;
+/** [one, two, 3-10, 11+, feminine] */
+const UNITS: ReadonlyArray<readonly [string, string, string, boolean]> = [
+  ["قطعة", "قطعتين", "قطع", true], ["علبة", "علبتين", "علب", true], ["كيس", "كيسين", "أكياس", false],
+  ["زجاجة", "زجاجتين", "زجاجات", true], ["ازازة", "ازازتين", "ازايز", true], ["رغيف", "رغيفين", "أرغفة", false],
+  ["عبوة", "عبوتين", "عبوات", true], ["باكت", "باكتين", "باكتات", false], ["كرتونة", "كرتونتين", "كراتين", true],
+  ["برطمان", "برطمانين", "برطمانات", false], ["طبق", "طبقين", "أطباق", false],
+];
+const KILO = /^(?:كيلو.*|كجم|كغ|kgs?)$/i;
+const LITRE = /^(?:لتر|ليتر|l|liters?|litres?)$/i;
+const PIECE = /^(?:قطعه|قطعة|pcs?|pieces?|ea)$/i;
 
-  if (i.best) {
-    const near = p.near.some((n) => sameStore(n.name, i.best!.shop));
-    const each = i.best.unit ? ` لكل ${i.best.unit}` : "";
-    const prefix = `${i.best.comparable === false ? "سعره" : "أرخص سعر أعرفه"} ${fmtNum(i.best.price)} ${p.currency}${each} في ${i.best.shop}`;
-    const note = i.best.comparable === false ? " (وحدات مختلفة)" : "";
-    said.push(`${prefix}${i.best.what ? ` («${i.best.what}»)` : ""}، ${i.best.from}${near ? "، وفيه فرع قريب منك" : ""}${note}`);
-  }
-
-  const sameAsBestOwn = Boolean(
-    i.best && i.paid && i.best.from.startsWith("من فاتورتك") &&
-      i.best.price === i.paid.price && (!i.paid.at || i.best.from.includes(day(i.paid.at))),
-  );
-  if (!compact && i.paid && !sameAsBestOwn) {
-    const staleNote = i.paid.stale ? " (ممكن يكون اتغيّر)" : "";
-    said.push(`آخر مرة اتدفع فيه ${fmtNum(i.paid.price)} ${p.currency}${i.paid.at ? ` يوم ${day(i.paid.at)}` : ""}${staleNote}`);
-  }
-
-  if (!compact) {
-    if (i.qty) {
-      if (i.qty.everyDays) {
-        const est = i.cycleEstimated ? " (تقدير)" : "";
-        said.push(`${fmtQty(i.qty.amount, i.qty.unit)} كل ${fmtDays(i.qty.everyDays)} (${fmtTimes(i.qty.times ?? 1)} في ${fmtDays(horizon)} عشان يفضل طازة${est})`);
-      } else {
-        const lasts = (i.cycleDays ?? 0) * (i.priceMultiplier ?? 1);
-        const cycleNote = lasts
-          ? ` (يكفي حوالي ${fmtDays(lasts)}، والمرة الجاية بعد ${fmtDays(lasts)}${i.cycleEstimated ? " — تقدير" : ""})`
-          : "";
-        said.push(`الكمية ${fmtQty(i.qty.amount, i.qty.unit)}${cycleNote}`);
-      }
-    } else if (i.qtyUnknown) {
-      const cycleNote = i.cycleDays
-        ? i.cycleEstimated
-          ? ` (تقدير: بيتجاب عادة كل ${fmtDays(i.cycleDays)})`
-          : ` (بيتجاب عادة كل ${fmtDays(i.cycleDays)})`
-        : "";
-      said.push(`الكمية مش معروفة من فواتيرك${cycleNote}`);
-    }
-  }
-
-  if (!i.best && !i.paid) {
-    return `• ${i.name}: سعره مش معروف عندي${said.length ? `. ${said.join(". ")}` : ""}`;
-  }
-  return `• ${i.name}: ${said.join(". ")}`;
+function unitForms(unit: string | null | undefined) {
+  const u = unit?.trim() ?? "";
+  if (PIECE.test(u)) return UNITS[0];
+  return UNITS.find((f) => norm(f[0]) === norm(u)) ?? null;
 }
 
-function formatSuggestion(s: TripSuggestion, currency: string): string | null {
-  const parts: string[] = [];
-  if (s.stops.length >= 1) {
-    const [first, second] = s.stops;
-    if (first.items.length > 1) {
-      if (second) {
-        parts.push(`لو مشوار واحد: ${first.shop}، فيه ${first.items.length} من ${s.totalItems} (${first.items.join("، ")})، ولو مشوار تاني: ${second.shop} (${second.items.join("، ")}).`);
-      } else {
-        parts.push(`لو مشوار واحد: ${first.shop}، فيه ${first.items.length} من ${s.totalItems} بأرخص سعر أعرفه (${first.items.join("، ")}).`);
-      }
-    } else if (second) {
-      parts.push(`اقتراح مشوارين: ${first.shop} (${first.items.join("، ")}) و${second.shop} (${second.items.join("، ")}).`);
-    } else {
-      parts.push(`اقتراح المشوار: ${first.shop} (${first.items.join("، ")}).`);
+function qtyText(amount: number, unit: string | null): string {
+  const n = fmtNum(amount), f = unitForms(unit);
+  if (f) {
+    const [one, two, few, fem] = f;
+    return amount === 1 ? `${one} ${fem ? "واحدة" : "واحد"}` : amount === 2 ? two : amount >= 3 && amount <= 10 ? `${n} ${few}` : `${n} ${one}`;
+  }
+  if (!unit) return amount === 1 ? "واحدة" : amount === 2 ? "اتنين" : n;
+  return KILO.test(unit) ? (amount === 1 ? "كيلو" : `${n} كيلو`) : `${n} ${unit}`;
+}
+
+/** «العلبة بـ45»; one counted thing is just «بـ45». */
+function priceText(o: PlanOffer, qty: PlanQty | null | undefined): string {
+  const price = `بـ${fmtNum(o.price)}`;
+  const f = unitForms(o.unit);
+  if (o.unit && KILO.test(o.unit)) return `الكيلو ${price}`;
+  if (o.unit && LITRE.test(o.unit)) return `اللتر ${price}`;
+  if (f) return qty?.amount === 1 ? price : `ال${f[0]} ${price}`;
+  if (o.unit) return `${price} لكل ${o.unit}`;
+  return qty && !qty.unit && qty.amount > 1 ? `الواحدة ${price}` : price;
+}
+
+const shortDay = (s: string) => s.replace(/(\d{4})-(\d\d)-(\d\d)/g, (_, _y, m, d) => `${Number(d)}/${Number(m)}`);
+
+const sourceText = (from: string) =>
+  shortDay(from).replace("من فاتورتك يوم ", "فاتورتك ").replace(" (ممكن يكون اتغيّر)", "، ممكن يكون اتغيّر");
+
+/** The cheapest way to buy [item] at [shop]. */
+function offerAt(item: PlanItem, shop: string): PlanOffer | null {
+  const list = item.offers?.length ? item.offers : item.best ? [item.best] : [];
+  return list.filter((o) => sameStore(o.shop, shop)).sort((a, b) => costAt(item, a) - costAt(item, b))[0] ?? null;
+}
+
+/** At least 10% cheaper in another shop, and priced the same way. */
+function cheaperElsewhere(item: PlanItem, at: PlanOffer): PlanOffer | null {
+  const perKind = (u?: string | null) => u && MEASURED.test(u.trim()) ? norm(u) : "";
+  if (at.comparable === false) return null;
+  return (item.offers ?? []).filter((o) =>
+    o.comparable !== false && !sameStore(o.shop, at.shop) && o.price <= at.price * 0.9 && perKind(o.unit) === perKind(at.unit)
+  ).sort((a, b) => a.price - b.price)[0] ?? null;
+}
+
+const itemName = (i: PlanItem) => i.alts?.length ? `${i.name} (أو ${i.alts.join("، ")})` : i.name;
+
+function itemLine(i: PlanItem, at: PlanOffer | null, money: (n: number) => string, compact: boolean): string {
+  const said: string[] = [];
+  if (i.qty) {
+    const every = i.qty.everyDays ? ` كل ${fmtDays(i.qty.everyDays)}${i.cycleEstimated ? " (تقدير)" : ""}` : "";
+    said.push(`${qtyText(i.qty.amount, i.qty.unit)}${every}`);
+  } else if (i.qtyUnknown) {
+    said.push("الكمية مش معروفة من فواتيرك");
+  }
+  if (at) {
+    const what = at.what ? ` («${at.what}»)` : "";
+    const unlike = at.comparable === false ? "، وحدات مختلفة" : "";
+    said.push(`${priceText(at, i.qty)}${what} (${sourceText(at.from)}${unlike})`);
+    const other = compact ? null : cheaperElsewhere(i, at);
+    if (other) said.push(`وأرخص في ${other.shop} بـ${fmtNum(other.price)} (${sourceText(other.from)})`);
+  } else {
+    const last = i.lump ?? i.paid;
+    if (last) {
+      const when = last.at ? ` يوم ${shortDay(day(last.at))}` : "";
+      said.push(
+        i.lump
+          ? `آخر مرة دفعت ${money(last.price)} من غير وزن في الفاتورة${when}`
+          : `آخر مرة اتدفع ${i.paid?.what ? `في «${i.paid.what}»` : "فيه"} ${money(last.price)}${when}${i.paid?.stale ? " (ممكن يكون اتغيّر)" : ""}`,
+      );
     }
   }
-  if (s.pricedCount > 0) {
-    parts.push(`إجمالي الأسعار المعروفة حوالي ${fmtNum(s.knownTotal)} ${currency}${s.unpricedCount > 0 ? ` (${fmtUnpriced(s.unpricedCount)})` : ""}.`);
-  } else if (s.totalItems > 1 && s.unpricedCount > 0) {
-    parts.push(`الأسعار مش معروفة لـ${s.unpricedCount} أصناف.`);
-  }
-  return parts.length ? parts.join(" ") : null;
+  return `• ${itemName(i)}${said.length ? `: ${said.join("، ")}` : ""}`;
 }
 
 /** [telegram]: how this person can send where they are. Always stays under 3000 characters and never drops medicines. */
@@ -714,58 +789,82 @@ export function shopPlanText(p: ShopPlan, telegram: boolean): string {
   const all = [...p.low, ...p.listed];
   if (!all.length && !p.medicines.length) {
     const empty = "مفيش حاجة ناقصة عندي: القايمة فاضية ومخزن البيت مفيهوش حاجة خلصت. قولي إيه اللي خلص عندكم، وأنا أرتبه بالأسعار والمحلات.";
-    const wait = p.canWait?.length ? `\n\nعلى القايمة بس لسه في البيت ويستنى: ${p.canWait.slice(0, 10).join("، ")}.` : "";
+    const wait = p.canWait?.length ? `\n\nعلى القايمة بس لسه في البيت ويستنى: ${p.canWait.join("، ")}.` : "";
     const bare = p.bare ? "\n\nولو قصدك خطة تانية، تقدر تسألني عن خطة اليوم أو بكرة أو خطة الميزانية." : "";
     return `${empty}${wait}${bare}`;
   }
 
-  // Split clothes/non-food strictly after foods if mixed across low + listed.
-  const isNonFood = (i: PlanItem) => (i.bucket ?? itemPriorityBucket(i.name, null, i.cycleDays)) >= 3;
-  const lowMain = p.low.filter((i) => !isNonFood(i));
-  const listedMain = p.listed.filter((i) => !isNonFood(i));
-  const nonFoodTail = [...p.low, ...p.listed].filter(isNonFood);
+  const money = moneyIn(p.currency);
+  const isNear = (shop: string) => p.near.some((n) => sameStore(n.name, shop));
+  // المحل أو المحلين المقترحين الأول، وبعدهم أي محل تاني للي مش عندهم.
+  const stops = planSuggestion(all).stops.map((s) => s.shop);
+  const shopOf = (i: PlanItem) => stops.find((s) => offerAt(i, s)) ?? i.best?.shop ?? null;
+  const placed = all.map((item) => {
+    const shop = shopOf(item);
+    return { item, shop, at: shop ? offerAt(item, shop) : null };
+  });
+  const priced = placed.filter((x) => x.at);
+  const total = priced.reduce((sum, x) => sum + costAt(x.item, x.at!), 0);
+  const states = p.counts ?? {
+    out: all.filter((i) => i.state === "out").length,
+    due: all.filter((i) => i.state === "due").length,
+    listed: all.filter((i) => i.state === "listed").length,
+  };
+  const count = all.length + p.more.length;
+  const things = (n: number) => n === 1 ? "صنف واحد" : n === 2 ? "صنفين" : n <= 10 ? `${n} أصناف` : `${n} صنف`;
+  const parts = [
+    states.out ? `${states.out === 1 ? "واحد خلص" : `${states.out} خلصوا`}` : "",
+    states.due ? `${states.due === 1 ? "واحد قرب يخلص" : `${states.due} قربوا يخلصوا`} على حسب معدل شراكم` : "",
+    states.listed ? `${states.listed === 1 ? "واحد" : states.listed} على القايمة` : "",
+  ].filter(Boolean);
+  const head = (p.more.length
+    ? `أهم ${things(all.length)} للبيت لـ${fmtDays(p.days ?? DEFAULT_DAYS)}، من ${things(count)} ناقصين أو على القايمة.`
+    : `مشتريات البيت لـ${fmtDays(p.days ?? DEFAULT_DAYS)}: ${things(count)}${parts.length ? `، ${parts.join(" و")}` : ""}.`) +
+    (priced.length ? ` المعروف سعره ${priced.length}، بحوالي ${money(Math.round(total))}.` : "");
 
-  const render = (opts: { compact: boolean; includeMore: boolean; includeWait: boolean; maxNear: number }): string => {
+  const render = (shown: number, compact: boolean, maxNear: number): string => {
     const out: string[] = [];
+    if (all.length) out.push(head);
     if (p.medicines.length) {
       out.push(`الأول الدوا، قرب يخلص أو خلص: ${p.medicines.join("، ")}. ده من الصيدلية ومايتأجلش.`);
     }
-    if (p.days && all.length) {
-      out.push(`خطة مشتريات لـ${fmtDays(p.days)}:`);
+    const detailed = placed.slice(0, shown);
+    const shops = [...new Set([...stops, ...detailed.flatMap((x) => x.shop ? [x.shop] : [])])];
+    for (const shop of shops) {
+      const here = detailed.filter((x) => x.shop === shop);
+      if (!here.length) continue;
+      const sum = here.reduce((s, x) => s + costAt(x.item, x.at!), 0);
+      out.push([
+        `من ${shop}${isNear(shop) ? " (فيه فرع قريب منك)" : ""}، حوالي ${money(Math.round(sum))}:`,
+        ...here.map((x) => itemLine(x.item, x.at, money, compact)),
+      ].join("\n"));
     }
-    if (lowMain.length) {
-      out.push(["ناقص فعلاً في البيت:", ...lowMain.map((i) => line(i, p, opts.compact))].join("\n"));
+    const unknown = detailed.filter((x) => !x.shop);
+    if (unknown.length) out.push(["مش عارف سعرهم:", ...unknown.map((x) => itemLine(x.item, null, money, compact))].join("\n"));
+    const rest = [...placed.slice(shown).map((x) => itemName(x.item)), ...p.more];
+    if (rest.length <= 8) {
+      if (rest.length) out.push(`وكمان: ${rest.join("، ")}.`);
+    } else {
+      const kinds = ["طازة", "بقالة وخزين", "نضافة وعناية", "حاجات تانية"].map((title, b) =>
+        [title, rest.filter((n) => itemPriorityBucket(n, null, priorCycleDays(n)) === b)] as const
+      ).filter(([, names]) => names.length);
+      out.push([`وباقي القايمة (${rest.length}):`, ...kinds.map(([title, names]) => `• ${title}: ${names.join("، ")}`)].join("\n"));
     }
-    if (listedMain.length) {
-      out.push([lowMain.length ? "وعلى القايمة كمان:" : "على القايمة:", ...listedMain.map((i) => line(i, p, opts.compact))].join("\n"));
-    }
-    if (nonFoodTail.length) {
-      out.push([lowMain.length || listedMain.length ? "وحاجات غير غذائية (آخر الأولوية):" : "على القايمة:", ...nonFoodTail.map((i) => line(i, p, opts.compact))].join("\n"));
-    }
-    if (opts.includeMore && p.more.length) {
-      out.push(`وكمان: ${p.more.slice(0, 10).join("، ")}.`);
-    }
-    if (opts.includeWait && p.canWait?.length) {
-      out.push(`على القايمة بس لسه في البيت ويستنى: ${p.canWait.slice(0, 10).join("، ")}.`);
-    }
+    if (p.canWait?.length) out.push(`لسه في البيت ويستنى: ${p.canWait.join("، ")}.`);
+    if (all.length) out.push("توفر الأصناف في المحلات النهارده مش معروف عندي.");
 
-    const suggestion = all.length ? formatSuggestion(planSuggestion(all), p.currency) : null;
-    if (suggestion) out.push(suggestion);
-
-    if (all.length) {
-      out.push("ملحوظة: توفر الأصناف في المحلات النهارده مش معروف عندي.");
-    }
-
-    if (p.near.length && opts.maxNear > 0) {
-      const old = p.pointHours !== null && p.pointHours > 14
-        ? ` (على آخر مكان أعرفه، من ${p.pointHours < 48 ? "يوم" : fmtDays(Math.round(p.pointHours / 24))})`
-        : "";
-      out.push([`أقرب محلات ليك${old}:`, ...p.near.slice(0, opts.maxNear).map((n) => `• ${n.name}${far(n.distance_meters)}`)].join("\n"));
+    if (p.near.length) {
+      if (maxNear > 0) {
+        const old = p.pointHours !== null && p.pointHours > 14
+          ? ` (على آخر مكان أعرفه، من ${p.pointHours < 48 ? "يوم" : fmtDays(Math.round(p.pointHours / 24))})`
+          : "";
+        out.push([`أقرب محلات ليك${old}:`, ...p.near.slice(0, maxNear).map((n) => `• ${n.name}${far(n.distance_meters)}`)].join("\n"));
+      }
     } else if (p.pointHours === null) {
       out.push(telegram
         ? "ومش عارف مكانك، فالأقرب مش معروف عندي. شارك موقعك هنا من علامة المشبك، واسألني تاني."
         : "ومش عارف مكانك، فالأقرب مش معروف عندي. افتح «القريب منك» في التطبيق وحدد مكانك، واسألني تاني.");
-    } else if (!p.near.length) {
+    } else {
       out.push("ودورت على محلات حواليك ومالقيتش نتيجة دلوقتي.");
     }
 
@@ -775,19 +874,12 @@ export function shopPlanText(p: ShopPlan, telegram: boolean): string {
     return out.join("\n\n");
   };
 
-  const attempts = [
-    { compact: false, includeMore: true, includeWait: true, maxNear: 4 },
-    { compact: false, includeMore: false, includeWait: true, maxNear: 4 },
-    { compact: false, includeMore: false, includeWait: false, maxNear: 2 },
-    { compact: true, includeMore: false, includeWait: false, maxNear: 2 },
-    { compact: true, includeMore: false, includeWait: false, maxNear: 0 },
-  ];
-  let text = "";
-  for (const cfg of attempts) {
-    text = render(cfg);
-    if (text.length <= MAX_TEXT_CHARS) return text;
-  }
-  return text.slice(0, MAX_TEXT_CHARS - 1).trimEnd() + "…";
+  let shown = placed.length;
+  let text = render(shown, false, 4);
+  if (text.length > MAX_TEXT_CHARS) text = render(shown, true, 2);
+  // Still too long: the last items go by name only, none is dropped.
+  while (text.length > MAX_TEXT_CHARS && shown > 0) text = render(--shown, true, 0);
+  return text.length <= MAX_TEXT_CHARS ? text : text.slice(0, MAX_TEXT_CHARS - 1).trimEnd() + "…";
 }
 
 type Search = (action: string, payload: Record<string, unknown>) => Promise<unknown>;
@@ -878,7 +970,7 @@ export async function loadShopPlan(
   const familyId = await householdFamilyId(sb, userId), mine = householdFilter(userId, familyId);
   const [user, list, pantry, meds, occasional, verdictFn, paid] = await Promise.all([
     sb.from("zad_users").select("country,currency,travel_country,travel_since,last_lat,last_lon,last_location_at").eq("id", userId).maybeSingle(),
-    sb.from("zad_shopping_list").select("item_name").or(mine).eq("is_purchased", false).limit(100),
+    sb.from("zad_shopping_list").select("item_name,priority").or(mine).eq("is_purchased", false).order("created_at", { ascending: false }).limit(300),
     sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold,category,restock_mode,restock_cycle_days,created_at").or(mine).limit(500),
     sb.from("zad_pharmacy_items").select("name,remaining_quantity,daily_dose_count,units_per_dose").eq("user_id", userId).limit(100),
     sb.rpc("zad_occasional_items", { p_user: userId }),
@@ -893,13 +985,17 @@ export async function loadShopPlan(
     last_lat?: number | null; last_lon?: number | null; last_location_at?: string | null;
   };
   const currency = me.currency ?? "", country = dealCountry(me, now);
-  const listedNames = ((list.data ?? []) as Array<{ item_name: string | null }>).map((r) => r.item_name?.trim() ?? "").filter(Boolean);
+  const lines = (list.data ?? []) as Array<{ item_name: string | null; priority?: string | null }>;
+  const listedNames = lines.map((r) => r.item_name?.trim() ?? "").filter(Boolean);
+  // The nightly run writes its own lines as medium.
+  const asked = lines.filter((r) => r.priority === "high").map((r) => r.item_name ?? "");
   const selected = buildPlanItems(
     (pantry.data ?? []) as JudgedRow[],
     listedNames,
     Array.isArray(occasional.data) ? occasional.data as string[] : [],
     verdictFn,
     days,
+    { asked, milkIsOne: country === "EG" },
   );
   const entries = [...selected.low, ...selected.listed];
   const names = entries.map((e) => e.name);
@@ -916,16 +1012,19 @@ export async function loadShopPlan(
   const items = entries.map((entry): PlanItem => {
     const w = whereToBuy(entry.name, where.rows, where.deals, now, where.homes, where.city);
     const ownShops = ownShopPrices(paid, entry.name, currency);
-    const before = paidBefore(paid, entry.name, 0, currency);
+    const before = paidBefore(dropUnweighed(paid), entry.name, 0, currency);
     const priced = pickBestPrice({ ownShops, before, where: w, web: savedWeb.get(entry.name) ?? null, now });
     ownRefs.set(entry.name, priced.ownRef);
     const usual = usualBuy(paid, entry.name);
     const qtyInfo = computeItemQty(usual, days, entry.cycleDays, entry.fresh);
     return {
       name: entry.name,
+      alts: entry.alts,
+      state: entry.state,
+      lump: ownShops.length || before ? null : unweighedPaid(paid, entry.name, currency),
       best: priced.best,
       offers: priced.offers,
-      paid: priced.paid,
+      paid: priced.paid && before && normalizeItemName(before.name) !== normalizeItemName(entry.name) ? { ...priced.paid, what: before.name } : priced.paid,
       cycleDays: entry.cycleDays,
       cycleEstimated: entry.cycleEstimated,
       fresh: entry.fresh,
@@ -954,10 +1053,11 @@ export async function loadShopPlan(
 
   const near = ((pois as { stores?: NearShop[] } | null)?.stores ?? []).filter((s) => s?.name && Number.isFinite(s.distance_meters));
   return {
-    medicines: ((meds.data ?? []) as Array<MedicineRow & { name: string }>).filter(medicineLow).map((m) => m.name.trim()),
+    medicines: ((meds.data ?? []) as Array<MedicineRow & { name: string }>).filter(medicineLow).map((m) => shownMedicine(m.name)),
     low: items.slice(0, selected.low.length),
     listed: items.slice(selected.low.length),
     more: selected.more,
+    counts: selected.counts,
     canWait: selected.canWait,
     currency,
     near: near.sort((a, b) => a.distance_meters - b.distance_meters),
@@ -965,4 +1065,30 @@ export async function loadShopPlan(
     days,
     bare,
   };
+}
+
+/** The one builder of the whole-list answer, for the fast path and the shopping_report tool. */
+export async function shopReport(
+  sb: SupabaseClient,
+  userId: string,
+  search: Search,
+  telegram: boolean,
+  opts?: ShopPlanOptions,
+): Promise<{ text: string; names: string[] }> {
+  const shop = await loadShopPlan(sb, userId, search, Date.now(), opts);
+  const names = [
+    ...shop.medicines, ...shop.more, ...[...shop.low, ...shop.listed].flatMap((i) => i.alts ?? []), ...(shop.canWait ?? []), ...shop.near.map((n) => n.name),
+    ...[...shop.low, ...shop.listed].flatMap((i) => [i.name, i.best?.shop ?? "", i.paid?.shop ?? "", ...(i.offers ?? []).map((o) => o.shop)]),
+  ].filter(Boolean);
+  return { text: shopPlanText(shop, telegram), names };
+}
+
+/** Goes to the model with the report. */
+export const SHOP_REPORT_NOTE =
+  "لو العميل بيكتب عربي، التقرير ده بيوصله كامل بعد ردك: ماتعيدش منه حاجة، ورد على باقي كلامه بس. لو بيكتب إنجليزي أو تركي احكيه بلغته.";
+
+/** The report under the model's reply. A reply that retells the list (two names or more) gives way to [done], what was saved this turn. */
+export function withShopReport(reply: string, report: string, names: readonly string[], done: string): string {
+  const retold = new Set(names.filter((n) => n.trim().length > 2 && reply.includes(n.trim()))).size > 1;
+  return [retold ? done : reply.trim(), report].filter(Boolean).join("\n\n");
 }

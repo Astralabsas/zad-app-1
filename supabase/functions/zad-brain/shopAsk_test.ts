@@ -1,4 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
+import { PROACTIVE_MARK } from "../_shared/conversationLog.ts";
 import { asksShopPlan, mayBeShopAsk, parseShopDays, readShopAsk, type RecentTurn } from "./shopAsk.ts";
 
 const NOW = Date.parse("2026-12-29T12:00:00Z");
@@ -211,3 +212,19 @@ Deno.test("right after the plan, a sentence that saves, sends or asks about some
     assert(readShopAsk(said, recent, now) !== null, said);
   }
 });
+
+Deno.test("shortage lists and the places to buy from are asks of their own", () => {
+  for (const q of [
+    "خطة للنواقص", "لستة النواقص", "ليستة النواقص", "اعملي ليستة الشرا", "اعملي لستة ال نواقص", "قايمة الطلبات",
+    "حدد النواقص", "جهز السلة", "قولي النواقص", "هات النواقص", "الأماكن اللي أشتري منها", "حدد المحلات اللي هنجيب منها",
+    "عاوز تقرير بالحاجات اللي محتاج أشتريها ومنين", "اعملي تقرير بالاحتياجات والأسعار", "ممكن تقولي احتياجات البيت كلها بالأماكن",
+    "جهزلي طلبات السوبر ماركت", "رتبلي مشوار السوق", "إيه اللي قرب يخلص عندنا وأجيبه منين",
+  ]) assert(readShopAsk(q, [], NOW) !== null, q);
+});
+
+Deno.test("a reminder Zad sent by itself is not the subject of the talk", () => {
+  const rent: RecentTurn = { role: "assistant", text: `${PROACTIVE_MARK}فكرة: إيجار الشقة بعد يومين`, at: minsAgo(1) };
+  assertEquals(readShopAsk("إعملي خطة", [rent], NOW), { days: null, bare: true });
+  assertEquals(readShopAsk("إعملي خطة", [{ ...rent, text: "إيجار الشقة بعد يومين" }], NOW), null);
+});
+

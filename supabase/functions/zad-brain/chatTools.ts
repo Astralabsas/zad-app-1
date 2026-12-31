@@ -1870,7 +1870,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       "ومعرّفاتها)، stock (صفوف المخزون كلها)، stock_unknown، notifications_sent (التنبيهات اللي اتبعتت)، " +
       "observations، lifestyle، behavior_profile (سلوك الصرف)، obligation_rows، obligation_detection، " +
       "cash_reconciliation، cycle_detection، self_review، debts، maintenance_due، dose_adherence، recent_outings، " +
-      "upcoming، anomalies، distinct_categories، dismissal_reasons، documents (الجواز والبطاقة والرخص وانتهاؤها). " +
+      "upcoming، anomalies، distinct_categories، dismissal_reasons، documents (الجواز والبطاقة والرخص وانتهاؤها)، shopping_report (كل اللي البيت محتاج يشتريه وكمياته ومنين وبكام). " +
       "نادِها قبل أي إجابة أو تعديل محتاج الجزء ده.",
     input_schema: {
       type: "object",
@@ -2086,6 +2086,17 @@ export const CHAT_TOOLS: ToolDef[] = [
       type: "object",
       properties: { item_name: { type: "string", description: "اسم الصنف زي ما العميل قاله، مثلاً «زيت عافية»" } },
       required: ["item_name"],
+    },
+  },
+  {
+    name: "shopping_report",
+    description:
+      "كل اللي البيت محتاجه في تقرير واحد: النواقص وكمياتها وتتجاب من أنهي محل وبكام. نادِها لأي طلب عن الناقص أو لستة أو " +
+      "خطة أو سلة مشتريات أو «نشتري إيه ومنين» للبيت، بأي صيغة. ماتناديهاش لصنف واحد (ده where_to_buy) ولا لهدية ولا لبس " +
+      "ولا دوا باسمه. الأرقام من الأداة بس.",
+    input_schema: {
+      type: "object",
+      properties: { days: { type: "integer", minimum: 1, maximum: 60, description: "المدة بالأيام لو قالها" } },
     },
   },
   {
