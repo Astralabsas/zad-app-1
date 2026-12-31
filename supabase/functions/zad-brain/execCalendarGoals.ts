@@ -24,7 +24,7 @@ import {
 } from "./memberGoalApply.ts";
 import { isExplicitApproval } from "./memberGoalWiring.ts";
 import { appointmentAgenda, type AppointmentRow, matchesAppointmentQuery, searchAppointments } from "./appointmentsQuery.ts";
-import { bookingConflicts, bookingQuestion } from "./scheduleGuard.ts";
+import { bookingConflicts, bookingQuestion, sameAppointmentTitle, samePerson } from "./scheduleGuard.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
 /** «صحيني» أو «اظبط المنبه»: المنبه يروح للموبايل كمان (خلف ZAD_NATIVE_ALARM). مااتبعتش ⇒ يتقال بصراحة. */
@@ -110,12 +110,26 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       if (!modelStart) return "مرفوض: الوقت مش مفهوم — اكتبه ISO بالمنطقة الزمنية (مثال 2026-09-19T17:00:00+03:00) أو اسأل العميل الساعة بالظبط.";
       const startsAt = correctedStart(modelStart, ctx.said, snap?.now_local);
       const tz = snap?.now_local?.time_zone ?? "UTC";
+      const forPerson = normalizeForPerson(input.for_person);
+      const existing = await clashCandidates(sb, userId, startsAt);
+      // Duplicate appointment on the same day/hour (e.g. «كشتة لروضة التنهات» then «كشتة بروضة التنهات»): never store twice.
+      const dup = existing.find((e) =>
+        (e.status ?? "upcoming") === "upcoming" &&
+        samePerson(e.for_person, forPerson) &&
+        e.starts_at != null &&
+        Math.abs(Date.parse(e.starts_at) - Date.parse(startsAt)) < 60 * 60_000 &&
+        sameAppointmentTitle(e.title ?? "", title)
+      );
+      if (dup) {
+        const when = new Date(dup.starts_at!).toLocaleString("ar-EG", { timeZone: tz, weekday: "long", hour: "numeric", minute: "2-digit" });
+        return `الميعاد «${dup.title ?? title}» متسجل أصلاً ${when} — ماكررتوش.`;
+      }
       // ٨ج.٥: المراجعة قبل الحجز — تعارض، شغل، نوم، جرعة متكررة ⇒ سؤال واحد بدل ميعاد غلط. فشل القراية = يتحجز.
       if (input.confirm_conflict !== true) {
         const conflicts = bookingConflicts({
           title, startsAt, kind: input.kind, recurrence: String(input.recurrence ?? "once"),
-          forPerson: normalizeForPerson(input.for_person), timeZone: tz,
-          existing: await clashCandidates(sb, userId, startsAt),
+          forPerson, timeZone: tz,
+          existing,
           workSchedule: snap?.customer?.work_schedule, sleep: snap?.sleep, medicines: snap?.medicines,
         });
         if (conflicts.length) return bookingQuestion(conflicts);

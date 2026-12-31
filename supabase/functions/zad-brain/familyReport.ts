@@ -1,6 +1,8 @@
 // «شريت التمر والحلا ودفعت ٣٦٠ ريال، بس الخياط كان مقفل»: said by whoever was asked, or by somebody nobody asked. The part that is
 // done closes, the asker hears what is done and what is left, and nobody is sent to do it again. Before the model; familyWork.ts reads
 // the words. What was paid is offered as an expense card to who paid it: only their press makes it spending.
+import { mayOrder, readOrders } from "./familyOrders.ts";
+import { groupOf } from "./execFamilyRelay.ts";
 import { plain, PRIVATE, ZAD_VERB, LEADS_WITH_ORDER, joinNames } from "./familyQuestion.ts";
 import { happenedAnswer, NEWS_BODY } from "./askHappened.ts";
 import { type AskRow } from "./execAgentAsk.ts";
@@ -64,7 +66,7 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   }
   // «آه» to «حصل؟» on a part agreed in the chat: that row and that part, nothing read from the words.
   const chat = happened ? happened.chat : undefined;
-  const { news, whole } = chat ? { news: "", whole: true } : newsIn(said);
+  let { news, whole } = chat ? { news: "", whole: true } : newsIn(said);
   if (!chat && !mayReport(news) && !mayTakeOver(news)) return null;
   const me = await port.who.sender(userId);
   const rows = me ? await port.asks.freeRows("family_id", me.familyId, nowMs) : [];
@@ -72,6 +74,7 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   const [scope, home] = await Promise.all([port.asks.scope(userId, me.familyId), homeOf(userId, port)]);
   const self = scope.members.find((m) => m.id === userId);
   if (!self || scope.degraded) return null;
+  if (whole && !chat && mayOrder(news) && readOrders(news, home.book, groupOf)) whole = false;
   const name = me.alias ?? self.alias, names = [...new Set([...home.names, ...scope.members.map((m) => m.alias)])];
   // A question kept between two people, or a grown-up matter for a child, is not theirs to hear about.
   const open = rows.filter((r) => {

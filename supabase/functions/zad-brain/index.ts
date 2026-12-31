@@ -108,6 +108,8 @@ import { isBackupModel, isBackupReply } from "./backupReply.ts";
 import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
 import { relayFailureReply, relayMissed } from "./execFamilyRelay.ts";
 import { askAfterClaim, familyQuestionTurn, needOffer, newsOffer, supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
+import { mayOrder } from "./familyOrders.ts";
+import { handleOutingChange, supabaseOutingChangePort } from "./outingChange.ts";
 import { answerKin, supabaseKinPort } from "./kinAsk.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
@@ -191,7 +193,7 @@ import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
 import { brokenReplyFallback, isBrokenReply } from "./brokenReply.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
 import { dayName } from "../_shared/arabicText.ts";
-import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isToolFailure, isWrite, lastChanceAllowed, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
+import { ANSWER_FROM_RESULTS_NOTE, customerLine, historyForAnswer, isToolFailure, isWrite, lastChanceAllowed, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, substantiveReply, visibleReceipts } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, type GateVerdict, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
@@ -2987,7 +2989,7 @@ async function handleAgentTurnInLane(
     said: said.message,
     last: String(((Array.isArray(body.history) ? body.history : []) as SharedTurn[]).findLast((t) => t?.role === "assistant")?.text ?? ""),
     quoted: /=== الرسالة اللي العميل بيرد عليها ===\n(.+)\n/.exec(message)?.[1] ?? null,
-    open: openQuestions, answered: askedMe.filter((r) => r.status === "done"), gulf,
+    open: openQuestions, answered: askedMe.filter((r) => r.status === "done"), gulf, reported: !!report,
   }, familyPort).catch((e) => (console.error("family question failed:", (e as Error)?.message), null));
   if (family) {
     const dialect = await customerDialect(sb, userId, said.message);
@@ -3006,6 +3008,26 @@ async function handleAgentTurnInLane(
       ok: true, executed: visibleReceipts([...report?.executed ?? [], ...family.executed]), proposals: [spentCard, cash].filter((c) => c !== null),
       reply: await withMatter(await withReport(inDialect(family.reply, dialect, family.names)), family.kind === "answer" ? openQuestions.map((q) => q.payload.question ?? "") : []),
       tool_attempted: family.executed.length > 0, rejections: [], observations: [], fast_path: `family:${family.kind}`,
+    }), { headers: CORS_HEADERS });
+  }
+  // تعديل وقت أو مكان طلعة عائلية مشتركة (outingChange.ts): بيحترم صلاحية التعديل أو يعرضه على صاحب الميعاد.
+  const outing = !familyOn || waits ? null : await handleOutingChange(
+    userId, said.message, supabaseOutingChangePort(sb, userId), localNowContext(await accountTimeZone(sb, userId)),
+  ).catch((e) => (console.error("outing change failed:", (e as Error)?.message), null));
+  if (outing) {
+    try {
+      await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+    } catch (e) {
+      console.error("zad_agent_usage_record (outing change) failed:", (e as Error)?.message ?? "failed");
+    }
+    countSystemAnswer(sb, userId, `outing:${outing.kind}`);
+    return new Response(JSON.stringify({
+      ok: true,
+      reply: await withReport(inDialect(outing.reply, await customerDialect(sb, userId, said.message), outing.names)),
+      executed: visibleReceipts([...report?.executed ?? [], ...outing.executed]),
+      proposals: spentCard ? [spentCard] : [],
+      tool_attempted: outing.executed.length > 0,
+      rejections: [], observations: [], fast_path: `outing:${outing.kind}`,
     }), { headers: CORS_HEADERS });
   }
   // «إيه الخطة لبكرة؟» و«إيه اللي خلص وإيه اللي فاضل؟»: من السجلات نفسها، من غير موديل (openPlan.ts).
@@ -4151,7 +4173,7 @@ async function handleAgentTurnInLane(
         anyToolAttempted = true;
         const before = ctx.mutationCount;
         const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
-        if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > before)) modelText = "تمام، اتعملت.";
+        if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > before)) modelText = customerLine(result);
       }
     } catch (e) {
       console.warn("[agent_turn] last chance retry failed:", (e as Error)?.message ?? e);
@@ -4239,13 +4261,19 @@ async function handleAgentTurnInLane(
   else if (!reached && !relayProblem && ctx.rejections.some((r) => r.tool === "relay_to_partner") && !mayRelay(said.message, priorAssistantText(history), homeNames.join("،")) &&
     unbackedRelayClaim("", claimed, "", homeNames)) reply = NOTHING_SENT_REPLY;
   else if (!reached &&
-    (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames))) {
+    ((executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames)) ||
+      (familyOn && !relayProblem && mayOrder(said.message)))) {
     const asked = familyOn && !relayProblem
       ? await askAfterClaim(userId, said.message, familyPort, gulf).catch((e) => (console.error("ask after claim failed:", (e as Error)?.message), null))
       : null;
-    const done = executed.length > 0 ? `${brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary))}\n` : "";
-    reply = done + (asked ? inDialect(asked.reply, await customerDialect(sb, userId, said.message), asked.names) : relayProblem ?? RELAY_NOT_SENT_REPLY);
-    if (asked) executed.push(...asked.executed);
+    if (asked) {
+      const done = executed.length > 0 ? `${visibleReceipts(executed).map((e) => e.summary).join("\n")}\n` : "";
+      reply = done + inDialect(asked.reply, await customerDialect(sb, userId, said.message), asked.names);
+      executed.push(...asked.executed);
+    } else if (executed.length === 0 ? unbackedRelayClaim(said.message, claimed, priorAssistantText(history), homeNames) : claimsAsking(claimed, homeNames)) {
+      const done = executed.length > 0 ? `${brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary))}\n` : "";
+      reply = done + (relayProblem ?? RELAY_NOT_SENT_REPLY);
+    }
   }
   // المشوار بمبلغ والموديل قال «بعتله» من غير ما يقول إن الصرف مستني موافقة (فحص الإنتاج ٢١/١٢).
   if (moneyWait && !/موافق/.test(reply)) reply = `${reply.trim()} ${moneyWait}`;
@@ -4289,6 +4317,7 @@ async function handleAgentTurnInLane(
     reply = glucoseVerdict.text;
   }
   reply = silentWriteFallback(reply, executed, proposals.length);
+  reply = substantiveReply(reply, executed, proposals);
   // م٤.٢: رقم في رد على أداة محرك مش جاي من نتيجتها ولا من العميل ⇒ نص الأداة نفسه بدل كلام الموديل.
   const numberVerdict = guardEngineReply(reply, message, engineOutputs);
   if (numberVerdict.replaced) {
@@ -4433,7 +4462,7 @@ async function handleAgentTurnInLane(
   if (report) {
     reply = await withReport(reply);
     executed.push(...report.executed);
-    if (spentCard && !proposals.length && !executed.some((e) => /transaction|bundle/.test(e.tool))) proposals.push(spentCard);
+    if (spentCard && !proposals.length && !executed.some((e) => /transaction|bundle|cash_spend/.test(e.tool))) proposals.push(spentCard);
   }
   if (matter) reply = await matter.finish(reply, ctx.mutations.map((x) => x.tool));
 

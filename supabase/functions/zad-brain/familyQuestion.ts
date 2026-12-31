@@ -337,10 +337,14 @@ const REFUSES = has(
 const AGREES = has(`${YES}|${CAN}|[هح]\\S{3,}`);
 const HOUR = "[0-9٠-٩]{1,2}(?::[0-9٠-٩]{2})?(?!\\s*(?:[اأ]يام|يوم|شهور|شهر|سن|[اأ]ساب|ساعات|مر|عيال|جن|ريال|[0-9٠-٩]))";
 const PART = "(?:\\s*(?:ونص|ونصف|وربع|وتلت|[إا]لا ربع|[إا]لا تلت))?(?:\\s*(?:الصبح|الضهر|الظهر|العصر|المغرب|العشا|بالليل|بليل|الفجر|مساء|صباحا))?";
+/** Never put off: the asker is told now that nobody has it. */
+export const medical = (text: string): boolean =>
+  /(?:^| )[وفبل]?(?:ال|لل)?(?:دوا(?:ه|ها|هم|ي|ك|نا)?|ادويه|علاج(?:ه|ها|هم|ي|ك|نا)?|انسولين|ابر|دكتور|دكتوره|طبيب|اشعه|تحليل|تحاليل|معمل|مستشفي|مستوصف|عمليه|كشف|صيدليه)(?= |$)/.test(plain(text));
+
 const TIMES = new RegExp(
   // «مش هقدر غير بعد ٥» without its «غير» says the opposite.
   `(?:(?<!\\p{L})(?:غير|[إا]لا)\\s+)?(?:(?:من|بعد|قبل|لحد|لغاية|على|لين)\\s+(?:الساعة\\s+|الساعه\\s+)?|الساعة\\s+|الساعه\\s+)${HOUR}${PART}(?:\\s*(?:لـ|لحد|لغاية|لين|إلى|الى|ل)\\s*(?:الساعة\\s+|الساعه\\s+)?${HOUR}${PART})?` +
-    "|يوم\\s+(?:السبت|الحد|ال[أا]حد|ال[إا]تنين|ال[إا]ثنين|التلات|الثلاثاء|ال[أا]ربع(?:اء|ا)?|الخميس|الجمع[ةه])|النهارد[ةه]|بكر[ةه]|(?<!\\p{L})(?:اليوم|باجر|باچر)(?!\\p{L})",
+    "|يوم\\s+(?:السبت|الحد|ال[أا]حد|ال[إا]تنين|ال[إا]ثنين|التلات|الثلاثاء|ال[أا]ربع(?:اء|ا)?|الخميس|الجمع[ةه])|النهارد[ةه]|بكر[ةه]|الليل[ةه]|(?<!\\p{L})(?:اليوم|باجر|باچر)(?!\\p{L})",
   "gu",
 );
 
@@ -512,10 +516,14 @@ export function answerNews(row: AskRow, sent: readonly AskRow[]): { title: strin
   const people = repliesOn(sent, row.payload.question ?? ""), question = cut(row.payload.question ?? ""), who = row.payload.to_alias ?? "العيلة";
   const waiting = people.filter((p) => !p.answer).map((p) => p.name);
   const typed = [question, who, row.payload.answer ?? "", ...people.flatMap((p) => [p.name, p.answer ?? ""])].filter(Boolean);
-  if (!waiting.length && people.length > 1) return { title: "كل اللي سألتهم ردوا", body: repliesText(people), typed };
+  const urgent = verdictOf(row.payload.answer ?? "") === "no" && !waiting.length &&
+    !people.some((p) => p.answer && verdictOf(p.answer) === "yes") && medical(row.payload.question ?? "")
+    ? "\nمحتاج حد تاني دلوقتي، ومايتأجلش."
+    : "";
+  if (!waiting.length && people.length > 1) return { title: "كل اللي سألتهم ردوا", body: repliesText(people) + urgent, typed };
   return {
     title: `رد من ${who}`,
-    body: `«${row.payload.answer}»\nعلى سؤالك: «${question}»` + (waiting.length ? `\nباقي رد ${joinNames(waiting)}.` : ""), typed,
+    body: `«${row.payload.answer}»\nعلى سؤالك: «${question}»` + (waiting.length ? `\nباقي رد ${joinNames(waiting)}.` : "") + urgent, typed,
   };
 }
 
@@ -608,7 +616,8 @@ export function changedAnswer(said: string, answered: readonly AskRow[], last: s
 }
 export const changedNews = (row: AskRow, answer: string) => ({
   title: `${row.payload.to_alias ?? "فرد من العيلة"}: الرد اتغيّر`,
-  body: `«${answer}»\nعلى سؤالك: «${cut(row.payload.question ?? "")}»`,
+  body: `«${answer}»\nعلى سؤالك: «${cut(row.payload.question ?? "")}»` +
+    (verdictOf(answer) === "no" && medical(row.payload.question ?? "") ? "\nمحتاج حد تاني دلوقتي، ومايتأجلش." : ""),
   typed: [row.payload.to_alias ?? "", answer, cut(row.payload.question ?? "")].filter(Boolean),
 });
 

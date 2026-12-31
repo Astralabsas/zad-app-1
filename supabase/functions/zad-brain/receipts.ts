@@ -72,6 +72,24 @@ export function silentWriteFallback(reply: string, executed: readonly { tool: st
   return "تمام";
 }
 
+const BARE_DONE_REPLY = /^(?:تمام|اتعملت|تم|حاضر|أبشر|ابشر|ماشي|ok|done)(?:[\s،,.!؟]+(?:اتعملت|تم|تمام))?[\s،,.!؟]*$/i;
+
+/** A bare «تمام، اتعملت.» when actions were executed or proposed hides what was done: list the real summaries instead. */
+export function substantiveReply(
+  reply: string,
+  executed: readonly { tool: string; summary: string }[],
+  proposals: readonly { summary: string }[],
+): string {
+  const trimmed = reply.trim();
+  if (!BARE_DONE_REPLY.test(trimmed)) return reply;
+  const shown = visibleReceipts(executed).map((e) => e.summary).filter(Boolean);
+  if (shown.length + proposals.length >= 2 || (/اتعملت/.test(trimmed) && shown.length >= 1)) {
+    const lines = shown.length ? shown : proposals.map((p) => p.summary).filter(Boolean);
+    if (lines.length) return lines.join("\n");
+  }
+  return reply;
+}
+
 /**
  * لفة نادت أدوات قراية بس (بحث على النت، قراية أسعار…) والموديل رجع بعد النتايج من غير ولا كلمة:
  * «كم سعر الذهب اليوم» على تليجرام ٢٠٢٦-١٠-٠١ ١١:٥٢ — web_search اتنده والرد فضي، فالبوت وقع

@@ -34,6 +34,8 @@ export interface AskRow {
     question?: string; domain?: string; answer?: string; free?: boolean; from_alias?: string; to_alias?: string;
     /** What was said about it since, by whoever did some of it (familyWork.ts). */
     notes?: WorkNote[];
+    /** Proposed move to a shared outing awaiting the owner's yes (outingChange.ts). */
+    move?: { appointment_id: string; starts_at: string; title?: string; place_label?: string | null };
   };
 }
 
