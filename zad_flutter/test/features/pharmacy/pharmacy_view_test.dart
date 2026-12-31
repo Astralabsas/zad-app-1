@@ -12,7 +12,11 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/pharmacy/presentation/medicine_tasks_strip.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_dose_rows.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_medicine_card.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_view.dart';
+import 'package:zad/features/pharmacy/presentation/relative_care_strip.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
@@ -22,6 +26,8 @@ import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as pc;
+import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
+import 'package:zad/shared/pharmacy/domain/dose_time.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
@@ -615,5 +621,48 @@ void main() {
     box.gate.complete();
     await tester.pumpAndSettle();
     expect(find.byType(ZadAiWaitAd), findsNothing);
+  });
+
+  testWidgets('the tools and what to buy are above a long medicine list', (
+    tester,
+  ) async {
+    final medicines = <Medicine>[for (var i = 0; i < 6; i++) _m('$i')];
+    await tester.binding.setSurfaceSize(const Size(420, 8000));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...quietOrbOverrides,
+          accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+          nowProvider.overrideWithValue(() => _now),
+          pc.pharmacyControllerProvider.overrideWith(
+            () => QuietPharmacy(
+              pc.PharmacyView(
+                medicines: medicines,
+                today: <DoseSlot>[
+                  DoseSlot(
+                    medicine: medicines.first,
+                    time: const DoseTime(21, 0),
+                    scheduledAt: DateTime.utc(2026, 9, 25, 18),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          budgetControllerProvider.overrideWith(_Budget.new),
+          transactionsControllerProvider.overrideWith(_Txns.new),
+          familyControllerProvider.overrideWith(_NoFamily.new),
+        ],
+        child: _shell(),
+      ),
+    );
+    await tester.pump();
+
+    double top(Finder f) => tester.getTopLeft(f.first).dy;
+    final tools = top(find.text(zadL10nArabic.glTitle));
+    final card = top(find.byType(MedicineCard));
+    expect(tools, lessThan(top(find.byType(OwnDoseRow))));
+    expect(tools, lessThan(card));
+    expect(top(find.byType(MedicineTasksStrip)), lessThanOrEqualTo(card));
+    expect(top(find.byType(RelativeCareStrip)), lessThanOrEqualTo(card));
   });
 }

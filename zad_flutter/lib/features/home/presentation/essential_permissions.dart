@@ -12,6 +12,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
@@ -209,6 +210,21 @@ class PermissionsSheet extends ConsumerStatefulWidget {
 
 class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
     with WidgetsBindingObserver {
+  bool _asking = false;
+
+  Future<void> _ask(EssentialPermission p) async {
+    if (_asking) return;
+    _asking = true;
+    try {
+      await requestEssential(context, ref, p);
+    } on PlatformException catch (e) {
+      // Keep the row so the customer can tap again.
+      debugPrint('permission request failed ($p): $e');
+    } finally {
+      _asking = false;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -280,9 +296,7 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
                                     style: FilledButton.styleFrom(
                                       minimumSize: const Size(64, 48),
                                     ),
-                                    onPressed: () => unawaited(
-                                      requestEssential(context, ref, p),
-                                    ),
+                                    onPressed: () => unawaited(_ask(p)),
                                     child: Text(l.permEnable),
                                   ),
                                 ),

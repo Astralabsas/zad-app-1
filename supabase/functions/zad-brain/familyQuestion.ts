@@ -247,7 +247,7 @@ const LATER = has("هقولك|هقوللك|[هب]?رد علي[كج]|بعدين|[
 export const SPENT = /جنيه|ريال|درهم|دينار|^(?:صرفت|دفعت|اشتريت|جبت|سجل)/;
 
 /** An order or a question to Zad, or «هقولك بعدين»: never an answer to somebody else. */
-function forZad(said: string): boolean {
+export function forZad(said: string): boolean {
   // «… من ١٢ ونص، ينفع؟» still answers.
   const text = said.replace(/[\s،,]+(?:ينفع|ماشي|تمام|اوك|أوك|كويس|موافق|موافقة)\s*[؟?]+\s*$/, "");
   const p = plain(text), fast = parseFastPath(text);

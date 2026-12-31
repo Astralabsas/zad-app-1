@@ -30,10 +30,10 @@ class MainActivity : FlutterFragmentActivity() {
     private var linkChannel: MethodChannel? = null
     private var pendingLink: Map<String, String?>? = null
 
-    // zad://open is read by readLink. Flutter's own deep linking would push it
-    // as a route the app does not have; every other link stays as it was.
-    override fun shouldHandleDeeplinking(): Boolean =
-        !isAppLink(intent) && super.shouldHandleDeeplinking()
+    // Every link the app takes has its own reader (readLink for zad://open,
+    // app_links via supabase_flutter for reset-password). Flutter's deep
+    // linking would push it as an unknown route on MaterialApp.
+    override fun shouldHandleDeeplinking(): Boolean = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -355,7 +355,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
-        // Before super: it asks shouldHandleDeeplinking, which reads this intent.
+        // Plugins and a recreated activity read the current intent.
         setIntent(intent)
         super.onNewIntent(intent)
         readShare(intent)

@@ -1,45 +1,12 @@
 // Pure helpers for the Telegram bot — no grammY, no Supabase, no network, same rule as telegram.ts.
 // There is no prompt here: every conversational reply is the zad-brain agent turn (one brain, 3.6).
 
+import { isolate, sanitizeName } from "../_shared/arabicText.ts";
+export { isolate, sanitizeName };
+
 export function money(amount: number, currency: string): string {
   if (!currency || currency === "غير معروف") return `${Math.round(amount * 100) / 100}`;
   return `${Math.round(amount * 100) / 100} ${currency}`;
-}
-
-// U+2066..U+2069 (directional isolates), U+202A..U+202E (embeddings/overrides), U+200E/U+200F
-// (LRM/RLM). Stripped from stored names before they're re-emitted.
-const BIDI_CONTROLS = /[⁦-⁩‪-‮‎‏]/g;
-
-/**
- * Names as stored are not display-safe. Two separate problems, both seen in real rows:
- *
- * 1. Trailing/leading whitespace ("كريم ", "كونكور ") — the app writes them unstripped,
- *    and a trailing space before a following ":" or "(" changes where the bidi algorithm
- *    puts the punctuation.
- * 2. Any bidi control character already inside the stored string, which would leak out and
- *    re-order the *rest* of the message around it.
- *
- * Neither is a UTF-16 encoding fault — the bytes in the database are correct Arabic. What
- * users reported as corrupted medicine names ("وكريميم.") is the Unicode bidirectional
- * algorithm reordering an Arabic name against the neutral characters around it (digits,
- * ":", "(", "-"). [isolate] is the actual fix for that; this is the cleanup that has to
- * happen first.
- */
-export function sanitizeName(raw: string | null | undefined): string {
-  return (raw ?? "").replace(BIDI_CONTROLS, "").replace(/\s+/g, " ").trim();
-}
-
-/**
- * Wraps a value in FIRST STRONG ISOLATE / POP DIRECTIONAL ISOLATE so its direction is
- * resolved on its own and it cannot re-order against the surrounding text. This is what
- * stops "متبقي 0 قرص" and an Arabic drug name from visually interleaving into nonsense in
- * the Telegram client.
- *
- * Applied to user-visible message text only, never to the prompt sections — a model reads
- * the characters, so isolates there are pure noise.
- */
-export function isolate(value: string | number): string {
-  return `⁨${value}⁩`;
 }
 
 /** Spend-intent parsing prompt. Kept strictly separate from the chat prompt so a

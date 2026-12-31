@@ -116,3 +116,20 @@ Deno.test("a customer in a country with no Amazon store never lands on amazon.sa
     true,
   );
 });
+
+Deno.test("a search word the model garbled is dropped, the good words and the tag stay", () => {
+  const broken = `https://www.amazon.eg/s?${new URLSearchParams({ k: "alpha \uFFFD% beta" })}`;
+  assertEquals(commissionAmazonUrl(broken, { country: "EG", env: noEnv }), "https://www.amazon.eg/s?k=alpha+beta&tag=zad04-21");
+});
+
+Deno.test("when every search word is garbled the asked term is used", () => {
+  const broken = `https://www.amazon.eg/s?${new URLSearchParams({ k: "\uFFFD%" })}`;
+  assertEquals(commissionAmazonUrl(broken, { country: "EG", env: noEnv, term: "rice" }), "https://www.amazon.eg/s?k=rice&tag=zad04-21");
+});
+
+Deno.test("a healthy Arabic search keeps its term and tag", () => {
+  const ok = `https://www.amazon.eg/s?${new URLSearchParams({ k: "زيت زيتون", tag: "x-20" })}`;
+  const out = commissionAmazonUrl(ok, { country: "EG", env: noEnv });
+  assertEquals(new URL(out!).searchParams.get("k"), "زيت زيتون");
+  assertEquals(new URL(out!).searchParams.get("tag"), "zad04-21");
+});

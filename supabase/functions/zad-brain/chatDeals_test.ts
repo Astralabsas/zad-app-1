@@ -96,6 +96,14 @@ Deno.test("find_deals: a SHEIN link goes out letter for letter, with the commiss
   assert(!out.includes("B8U6U"));
 });
 
+Deno.test("find_deals asks for prices only when it found one", () => {
+  const link = describeChatDeals({ deals: [], codes: [], shein: [shein("بيجامة قطن")] }, "", "بيجامة");
+  assertStringIncludes(link, "ماتقولش «بأسعارها»");
+  assert(!link.includes("بأسعارهم"));
+  const priced = describeChatDeals({ deals: [{ item_name: "لبن", store: "محل", price: 40, currency: "EGP" }], codes: [] } as never, "", "لبن");
+  assertStringIncludes(priced, "بأسعارهم");
+});
+
 Deno.test("find_deals is offered on SHEIN or clothes and home asked for", () => {
   for (const m of ["عايز فستان من شي ان", "عندك حاجة من shein؟", "عايزة لبس للعيال", "محتاج مفارش جديدة"]) {
     assert(intentToolHints(m).includes("find_deals"), m);

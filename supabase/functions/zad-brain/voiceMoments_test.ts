@@ -344,6 +344,13 @@ Deno.test("the morning fallback ends with the day's question", () => {
   assertStringIncludes(m.speech ?? "", "بتقبض يوم كام");
 });
 
+Deno.test("the morning greeting keeps a long daily question whole, not cut mid-sentence", () => {
+  const longQ = "بتقبض مرتبك يوم كام في الشهر؟ لو بيتغير من شهر للتاني قولي، وأنا هفضل أفكر معاك في الميزانية كل أسبوع عشان الفلوس تكفي لحد آخر الشهر. ده سؤال عادي وإنت حر تجاوبه براحتك كمان.";
+  assert(longQ.length > 120);
+  const m = momentFallback("morning_greeting", { daily_question: longQ });
+  assertStringIncludes(m.text, "حر تجاوبه براحتك كمان");
+});
+
 Deno.test("the day's moments are spaced out; doses and appointments never wait", () => {
   const now = Date.parse("2026-09-30T18:00:00Z");
   assertEquals(tooSoonAfterLast("good_night", now - 5 * 60_000, now), true);

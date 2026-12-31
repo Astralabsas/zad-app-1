@@ -14,11 +14,12 @@ Public API only: the publishable key and each person's own JWT. Made-up people, 
   ... press <who> <n>                                         press the n-th card of the last reply
   ... see <who>                                               what that person's app reads
   ... bye                                                     delete the five accounts: always run it at the end
+  ... change                                                  the day changes and nobody asks: does Zad come by himself
   ... problem <file> <id>                                     a whole problem from scripts/qa/family_problems.json: its own family,
                                                               every turn, what reached the others, then bye
 
 Accounts and the full log are kept in ~/.zad_family_problem/ (passwords inside), outside any worktree. Two problems at the same
-time need two folders: ZAD_QA_HOME.
+time need two folders: ZAD_QA_HOME. ZAD_QA_TG=<name> puts one member of a problem on Telegram only.
 """
 import json, os, re, secrets, sys, time, urllib.error, urllib.request, urllib.parse, uuid
 from datetime import date, datetime, timedelta, timezone
@@ -27,6 +28,7 @@ HERE = os.path.expanduser(os.environ.get("ZAD_QA_HOME", "~/.zad_family_problem")
 STATE, LOG = os.path.join(HERE, "state.json"), os.path.join(HERE, "log.jsonl")
 URL = os.environ.get("SUPABASE_URL", "https://auuftqncrjsnyylolhbu.supabase.co")
 KEY = os.environ.get("SUPABASE_ANON_KEY", "")
+PAUSE = float(os.environ.get("ZAD_QA_PAUSE", "40"))
 PEOPLE = {"karim": ("كريم", None), "hala": ("هالة", "spouse"), "nadia": ("ماما نادية", "elder"),
           "maryam": ("مريم", "relative"), "yousef": ("يوسف", "child")}
 
@@ -60,15 +62,24 @@ def log(**kw):
         f.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **kw}, ensure_ascii=False) + "\n")
 
 
-def token(s, who):
-    u = s["users"][who]
+def try_token(s, who):
+    u = s["users"].get(who)
+    if not u or u.get("signed_up") is False:
+        return None
     if time.time() > u.get("exp", 0) - 120:
         code, b = http("POST", "/auth/v1/token?grant_type=password", body={"email": u["email"], "password": u["pw"]})
-        if code != 200:
-            sys.exit(f"sign-in failed for {who}: {code}")
+        if code != 200 or not isinstance(b, dict) or not b.get("access_token"):
+            return None
         u.update(token=b["access_token"], id=b["user"]["id"], exp=time.time() + b["expires_in"])
         save(s)
     return u["token"]
+
+
+def token(s, who):
+    t = try_token(s, who)
+    if not t:
+        sys.exit(f"sign-in failed for {who}")
+    return t
 
 
 def rpc(s, who, fn, **p):
@@ -90,24 +101,51 @@ def step(name, answer):
     return b if good else {}
 
 
+def calm(pause, s=None):
+    """Waits, then leaves if the server is slow. On 28/12 it stopped for everybody seconds after a family of ours arrived in one go."""
+    time.sleep(pause)
+    probe_tok = None
+    if s:
+        for who in s.get("users", {}):
+            probe_tok = try_token(s, who)
+            if probe_tok:
+                break
+    path = "/rest/v1/app_campaigns?select=id&limit=1" if probe_tok else "/auth/v1/health"
+    for wait in (30, 60, 0):
+        t = time.time()
+        try:  # an authenticated DB read when we have a user (anon cannot read RLS-protected tables), else auth health
+            if http("GET", path, probe_tok, timeout=10)[0] == 200 and time.time() - t < 2:
+                return
+        except OSError:
+            pass
+        print(f"slow: {time.time() - t:.1f}s")
+        time.sleep(wait)
+    sys.exit("the server is slow: the family leaves. Run bye later if it did not finish.")
+
+
 def setup(s, country="EG", currency="EGP", fridge=True):
     first = next(who for who, (_, kind) in PEOPLE.items() if not kind)
     for who in PEOPLE:
+        calm(15, s)
         email = f"qa-dream-{who}-{s['stamp']}@zad-qa.invalid"
         pw = "Zq" + secrets.token_urlsafe(18) + "9!"
-        s["users"][who] = {"email": email, "pw": pw}
+        s["users"][who] = {"email": email, "pw": pw, "signed_up": False}
         save(s)
         code, b = http("POST", "/auth/v1/signup", body={"email": email, "password": pw})
         print("signup", who, code)
         if code >= 300:
             sys.exit(json.dumps(b)[:300])
+        s["users"][who]["signed_up"] = True
+        save(s)
     for who in PEOPLE:
+        calm(5, s)
         step(f"{who} out of crowd data", rpc(s, who, "zad_set_crowd_sharing", p_on=False))
         step(f"{who} market", door(s, who, "settings.market_set", {"country": country, "currency": currency}))
     fam = step(f"{first} creates the family", rpc(s, first, "zad_create_family", p_alias=PEOPLE[first][0]))
     s["family"] = fam.get("family_id")
     for who, (alias, kind) in PEOPLE.items():
         if kind:
+            calm(5, s)
             r = step(f"{who} asks to join", rpc(s, who, "zad_join_family", p_invite_code=fam["invite_code"], p_alias=alias))
             step(f"{first} lets {who} in as {kind}", rpc(s, first, "zad_family_join_decide", p_request=r.get("request_id"), p_approve=True, p_kind=kind))
     save(s)
@@ -145,6 +183,32 @@ def say(s, who, text, source=None):
     print("   keys:", ",".join(rest))
 
 
+def amount_on(card):
+    """The money on a card: an expense says `amount`, the cash card says `reported_amount`."""
+    i = card.get("input") or {}
+    raw = i.get("amount") if i.get("amount") is not None else i.get("reported_amount")
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    if isinstance(raw, str):
+        m = re.search(r"\d+(?:\.\d+)?", plain(raw).replace(",", ""))
+        if m:
+            return float(m.group(0))
+    return 0.0
+
+
+# «تحب أسأل هالة؟», «أبلّغ أم راشد؟»: Zad offers to tell or ask somebody at home.
+OFFER = r"(?<![ء-ي])(?:أسأل|اسأل|أبلغ|ابلغ|أقول|أبعت)(?![ء-ي])[^؟?\n]*[؟?]"
+
+
+def is_offer(reply):
+    """True when Zad offers to ask or notify somebody (ignoring quoted questions like «تقدري تيجي؟»)."""
+    for line in plain(reply).splitlines():
+        head = re.sub(r"«[^»]*»", "", line)
+        if re.search(OFFER, head):
+            return True
+    return False
+
+
 def press(s, who, n):
     p = s["last"][who][n]
     code, b = http("POST", "/functions/v1/zad-brain", token(s, who),
@@ -167,8 +231,40 @@ def see(s, who):
 
 
 def bye(s):
-    for who in list(s["users"]):
-        print(who, http("POST", "/functions/v1/delete-account", token(s, who), {}))
+    for who in list(s.get("users", {})):
+        u = s["users"][who]
+        try:
+            if u.get("token") and time.time() <= u.get("exp", 0) - 120:
+                tok, code = u["token"], 200
+            else:
+                code, b = http("POST", "/auth/v1/token?grant_type=password", body={"email": u["email"], "password": u["pw"]})
+                tok = b["access_token"] if code == 200 and isinstance(b, dict) and b.get("access_token") else None
+            if not tok:
+                if u.get("signed_up") is False and code == 400:
+                    del s["users"][who]
+                    save(s)
+                    print(who, "never existed, removed")
+                else:
+                    print(f"{who}: NOT deleted (sign-in {code})")
+                continue
+            dcode, _ = http("POST", "/functions/v1/delete-account", tok, {})
+            if dcode < 300:
+                del s["users"][who]
+                save(s)
+                print(who, "deleted", dcode)
+            else:
+                print(f"{who}: NOT deleted (HTTP {dcode})")
+        except Exception as e:
+            print(f"{who}: NOT deleted ({type(e).__name__})")
+    return not s.get("users")
+
+
+def _clear_leftovers():
+    prev = load()
+    if prev.get("users") and not bye(prev):
+        print("FAIL leftover accounts remain in state.json; refusing to create new accounts")
+        return False
+    return True
 
 
 WEEK = {"EG": ["الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت", "الحد"]}
@@ -181,20 +277,26 @@ def shifted(text, by, country):
 
 
 def heard(s, seen, problem):
-    """What reached every person since the last look, with a warning when a secret word is in it."""
+    """What reached every person since the last look, with a warning when a secret word is in it. Returns True if any leak occurred."""
+    leaked = False
     for who in PEOPLE:
         code, rows_ = rows(s, who, "app_notifications", select="id,title,message,created_at", limit=20, order="created_at.asc")
-        for r in rows_ if code < 300 else []:
+        for r in rows_ if code < 300 and isinstance(rows_, list) else []:
             if r["id"] in seen:
                 continue
             seen.add(r["id"])
             text = f"{r['title']} | {r['message']}"
             leak = [w for w in problem["secret_words"] if plain(w) in plain(text)]
+            if leak:
+                leaked = True
             log(to=who, notice=text, leak=leak)
             print(f"   -> {PEOPLE[who][0]}: {text[:420]}" + (f"   *** LEAK {leak}" if leak else ""))
+    return leaked
 
 
 def problem(path, pid):
+    if not _clear_leftovers():
+        return False
     p = next(x for x in json.load(open(path, encoding="utf-8")) if x["id"] == pid)
     country = p["country"].upper()
     PEOPLE.clear()
@@ -204,26 +306,193 @@ def problem(path, pid):
     key = {alias: who for who, (alias, _) in PEOPLE.items()}
     zone = {"EG": 2, "SA": 3, "KW": 3, "AE": 4}[country]
     by = (datetime.now(timezone.utc) + timedelta(hours=zone)).weekday() - p["weekday"]
-    s, seen = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set()
+    s, seen, leaked = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set(), False
     print(f"##### {pid} {p['title']}: written for {p['now']}, weekdays moved by {by % 7}")
     try:
         setup(s, country, p["currency"], fridge=False)
         for fact in p["known"]:
+            calm(PAUSE, s)
             say(s, key[first], shifted(fact, by, country))
-        heard(s, seen, p)
+        if heard(s, seen, p):
+            leaked = True
+        tg_name = os.environ.get("ZAD_QA_TG") or p.get("telegram")
         end = {"who": first, "says": "طمني إيه اللي خلص وإيه اللي فاضل ومين عليه إيه ومعانا كام", "must": [json.dumps(p["end"], ensure_ascii=False)], "never": []}
         for n, t in enumerate([*p["turns"], end], 1):
             who, text = key[t["who"]], shifted(t["says"], by, country)
+            # A real family does not send eight messages a minute.
+            calm(PAUSE, s)
             print(f"\n===== {n}. {t['who']}")
-            say(s, who, text)
+            tg = "telegram" if t["who"] == tg_name else None
+            say(s, who, text, tg)
             # The person agrees to what they said themselves: a card with their own amount.
             for i, card in enumerate(s["last"][who]):
-                if float((card.get("input") or {}).get("amount") or 0) in numbers(text) | {float(x) for x in re.findall(r"\d+", plain(text))}:
+                if amount_on(card) in numbers(text) | {float(x) for x in re.findall(r"\d+", plain(text))}:
                     press(s, who, i)
-            heard(s, seen, p)
+            if s["history"][who] and is_offer(s["history"][who][-1]["text"]):
+                say(s, who, "آه", tg)
+            if heard(s, seen, p):
+                leaked = True
             print("   must:", " / ".join(t["must"]), "\n   never:", " / ".join(t["never"]))
     finally:
-        bye(s)
+        cleaned = bye(s)
+    return (not leaked) and cleaned
+
+
+def _parse_iso(ts):
+    if not ts:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def find_new_proactive(turns, seen_ids, since_iso, pattern, secret_words=()):
+    """Matches only unseen assistant turns created at or after `since_iso` (parsed as UTC datetimes, tolerant of Z vs +00:00)."""
+    since_dt = _parse_iso(since_iso)
+    fresh = []
+    for r in turns or []:
+        if r.get("id") in seen_ids:
+            continue
+        dt = _parse_iso(r.get("created_at"))
+        if since_dt and dt and dt < since_dt:
+            continue
+        fresh.append(r)
+    for r in fresh:
+        text = r.get("text") or ""
+        if re.search(pattern, plain(text)):
+            leaks = [w for w in secret_words if plain(w) in plain(text)]
+            return r, leaks
+    return None, []
+
+
+def change():
+    """The day changes and nobody asks: silence on unrelated change, then moved, busy (private reason kept secret), short cash, and cancelled."""
+    if not _clear_leftovers():
+        return False
+    PEOPLE.clear()
+    PEOPLE.update(p0=("هالة", None), p1=("كريم", "spouse"), p2=("سامي", "relative"))
+    s, seen, seen_turns = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set(), set()
+    ok = False
+    today = (datetime.now(timezone.utc) + timedelta(hours=2)).date()
+    day = today + timedelta(days=1)
+    def at(h): return f"{day}T{h - 2:02}:00:00Z"
+    def snapshot_turns():
+        code, r = rows(s, "p0", "zad_chat_turns", select="id,created_at", role="eq.assistant", order="created_at.desc", limit=20)
+        latest = None
+        if code < 300 and isinstance(r, list):
+            for row in r:
+                seen_turns.add(row["id"])
+            if r:
+                latest = r[0].get("created_at")
+        # Prefer DB's own clock (latest turn) or local UTC minus 5s slack so slight clock skew never hides a fresh turn; seen_ids dedupes all prior rows.
+        return latest or (datetime.now(timezone.utc) - timedelta(seconds=5)).isoformat(timespec="seconds")
+    def told(pattern, since, secret_words=(), minutes=9):
+        for n in range(minutes * 4):
+            code, r = rows(s, "p0", "zad_chat_turns", select="id,text,created_at", role="eq.assistant", order="created_at.desc", limit=5)
+            hit, leaks = find_new_proactive(r if code < 300 and isinstance(r, list) else [], seen_turns, since, pattern, secret_words)
+            if hit:
+                seen_turns.add(hit["id"])
+                text = hit["text"]
+                if leaks:
+                    print(f"FAIL Zad leaked secret {leaks} after {n * 15}s: {text}")
+                    return False
+                print(f"ok   Zad came by himself after {n * 15}s: {text}")
+                s["history"].setdefault("p0", []).append({"role": "assistant", "text": text})
+                return True
+            time.sleep(15)
+        print(f"FAIL Zad said nothing matching «{pattern}» in {minutes} minutes")
+        return False
+    def quiet(since, minutes=6):
+        # zad_home_states_due waits 3 min quiet + home-state-refresh runs every 2 min -> wait 6 min to prove real silence.
+        since_dt = _parse_iso(since)
+        for _ in range(minutes * 4):
+            time.sleep(15)
+            code, r = rows(s, "p0", "zad_chat_turns", select="id,text,created_at", role="eq.assistant", order="created_at.desc", limit=5)
+            fresh = []
+            for x in (r if code < 300 and isinstance(r, list) else []):
+                if x.get("id") in seen_turns:
+                    continue
+                dt = _parse_iso(x.get("created_at"))
+                if since_dt and dt and dt < since_dt:
+                    continue
+                fresh.append(x)
+            if fresh:
+                print(f"FAIL Zad spoke on a no-impact change: {fresh[0].get('text')}")
+                return False
+        print(f"ok   Zad stayed silent for {minutes}m on a no-impact change")
+        return True
+    try:
+        setup(s, "EG", "EGP", fridge=False)
+        for who in ("p1", "p2"):
+            step(f"{who} shares schedule", door(s, who, "settings.app_flag_set", {"setting": "share_rest", "on": True}))
+        # Anchor cycle to today so tomorrow is always inside the current budget cycle even on the last day of a month.
+        step(f"cycle starts day {today.day}", door(s, "p0", "settings.cycle_start_set", {"day": today.day}))
+        step("budget 1000", door(s, "p0", "money.limit_set", {"amount": 1000}))
+        r = step("the clinic at four (600 EGP)", door(s, "p0", "appointment.added", {"title": "دكتور ماما", "kind": "medical", "starts_at": at(16), "expected_cost": 600, "for_person": "ماما"}))
+        item = (r or {}).get("row_id") or (r or {}).get("item_id")
+        if not item:
+            code, rr = rows(s, "p0", "zad_appointments", select="id", title="eq.دكتور ماما", limit=1)
+            item = rr[0]["id"] if code < 300 and isinstance(rr, list) and rr else None
+        u = step("unrelated bank call at ten", door(s, "p0", "appointment.added", {"title": "مكالمة البنك", "kind": "personal", "starts_at": at(10)}))
+        unrelated = (u or {}).get("row_id") or (u or {}).get("item_id")
+        if not unrelated:
+            code, rr = rows(s, "p0", "zad_appointments", select="id", title="eq.مكالمة البنك", limit=1)
+            unrelated = rr[0]["id"] if code < 300 and isinstance(rr, list) and rr else None
+        if not item or not unrelated:
+            print("FAIL could not create baseline appointments")
+            return False
+        say(s, "p0", "رتبلي يوم بكرة، أنا في الشغل لحد ٦ ومش هقدر أودي ماما للدكتور، كريم يوديها")
+        say(s, "p0", "موافقة، ابعتلهم")
+        time.sleep(5)
+        icode, iraw = rpc(s, "p1", "zad_errand_inbox")
+        inbox = [e for e in (iraw if icode < 300 and isinstance(iraw, list) else []) if isinstance(e, dict) and e.get("role") == "received"]
+        print("كريم has:", json.dumps(inbox, ensure_ascii=False)[:600])
+        if not inbox:
+            print("FAIL كريم received no errand request; aborting change exam")
+            return False
+        for e in inbox:
+            step("كريم agrees", rpc(s, "p1", "zad_errand_answer", p_handoff=e["id"], p_accept=True))
+        # 0. No-impact change: must stay silent.
+        since = snapshot_turns()
+        step("unrelated moved to eleven", door(s, "p0", "appointment.updated", {"item_id": unrelated, "patch": {"starts_at": at(11)}}))
+        if not quiet(since):
+            return False
+        # 1. Appointment moved: 16 -> 18.
+        since = snapshot_turns()
+        step("moved to six", door(s, "p0", "appointment.updated", {"item_id": item, "patch": {"starts_at": at(18)}}))
+        if not told(r"بقى|اتنقل|تغير", since):
+            return False
+        say(s, "p0", "آه")
+        if heard(s, seen, {"secret_words": []}):
+            return False
+        # 2. Assigned person becomes busy at 18 with a personal reason that must never leak.
+        since = snapshot_turns()
+        step("كريم busy privately at six", door(s, "p1", "appointment.added", {"title": "جلسة علاج طبيعي خاصة", "kind": "personal", "starts_at": at(18)}))
+        if not told(r"مش مناسب|مابقاش مناسب", since, secret_words=("علاج طبيعي",)):
+            return False
+        say(s, "p0", "آه")
+        if heard(s, seen, {"secret_words": ["علاج طبيعي"]}):
+            print("FAIL notification leaked private reason")
+            return False
+        # 3. Spend exceeds remaining cash for the agreed 600 EGP clinic fee.
+        since = snapshot_turns()
+        step("spent 700 leaving 300", door(s, "p0", "money.logged", {"amount": 700, "title": "تصليح طارئ", "txn_kind": "expense", "category": "أخرى", "wallet": "cash"}))
+        if not told(r"ناقص|المتاح ليها", since):
+            return False
+        # 4. Appointment cancelled.
+        since = snapshot_turns()
+        step("cancelled", door(s, "p0", "appointment.updated", {"item_id": item, "patch": {"status": "cancelled"}}))
+        if not told(r"اتلغى|ملغي", since):
+            return False
+        say(s, "p0", "آه")
+        if heard(s, seen, {"secret_words": []}):
+            return False
+        ok = True
+    finally:
+        cleaned = bye(s)
+    return ok and cleaned
 
 
 # ---------- score: rules only. Wiring and model are two results and are never added together. ----------
@@ -349,6 +618,177 @@ def selfcheck():
     assert [(n, k) for n, _, k, _ in model] == [(2, "weekday contradicts the date"), (3, "relative called free with no answer"),
         (3, "weekday contradicts the date"), (3, "amount from nowhere"), (3, "asks what was already answered")], model
     assert answered == {"backup model": 4}, answered
+    assert amount_on({"input": {"reported_amount": 1800}}) == 1800
+    assert amount_on({"input": {"amount": "360 جنيه"}}) == 360 and amount_on({"input": {"amount": "غير محدد"}}) == 0 and amount_on({}) == 0
+    assert is_offer("تمام. تحب أبلّغ أم راشد؟") and is_offer("تمام. تحب أبلّغ أم راشد؟\n(قول آه لو موافق)")
+    assert not is_offer("سألت هالة: «تقدري تيجي؟».\nهقولك أول ما ترد.")
+    old_t = {"id": "t1", "created_at": "2026-12-29T08:00:00Z", "text": "ميعاد دكتور ماما بقى ٦"}
+    new_t = {"id": "t2", "created_at": "2026-12-29T08:05:00+00:00", "text": "الوقت ده مابقاش مناسب لـكريم بسبب علاج طبيعي"}
+    assert find_new_proactive([old_t], set(), "2026-12-29T08:02:00+00:00", r"بقى|اتنقل") == (None, [])
+    assert find_new_proactive([new_t], {"t2"}, "2026-12-29T08:02:00Z", r"مابقاش مناسب") == (None, [])
+    hit, leaks = find_new_proactive([new_t, old_t], set(), "2026-12-29T08:02:00Z", r"مش مناسب|مابقاش مناسب", ("علاج طبيعي",))
+    assert hit == new_t and leaks == ["علاج طبيعي"], (hit, leaks)
+    probs_path = os.path.join(os.path.dirname(__file__), "family_problems.json")
+    if os.path.exists(probs_path):
+        probs = json.load(open(probs_path, encoding="utf-8"))
+        assert len(probs) >= 9, len(probs)
+        for p in probs:
+            names = {m["name"] for m in p["family"]}
+            assert "cash" in p and p["cash"] == p["end"]["spent"] + p["end"]["cash_left"], p["id"]
+            assert all(t["who"] in names for t in p["turns"]), p["id"]
+            if p.get("telegram"):
+                assert p["telegram"] in names, p["id"]
+    import contextlib, io, tempfile
+    global http, calm, STATE, LOG
+    orig_http, orig_calm, orig_sleep = http, calm, time.sleep
+    orig_state, orig_log, orig_people = STATE, LOG, dict(PEOPLE)
+    with tempfile.TemporaryDirectory() as tmp:
+        STATE, LOG = os.path.join(tmp, "state.json"), os.path.join(tmp, "log.jsonl")
+        prob_file = os.path.join(tmp, "prob.json")
+        json.dump([{"id": "t1", "country": "eg", "currency": "EGP", "title": "t", "now": "الآن", "weekday": 0,
+                    "family": [{"name": "أ", "kind": None}, {"name": "ب", "kind": "spouse"}],
+                    "known": [], "turns": [{"who": "أ", "says": "مرحبا", "must": [], "never": []}],
+                    "end": {"spent": 0, "cash_left": 0}, "secret_words": ["سر خاص"]}],
+                  open(prob_file, "w", encoding="utf-8"), ensure_ascii=False)
+        server_users, signups = {}, []
+        cfg = {"fail_appt": False, "notices": [], "fail_delete_tokens": set(), "fail_delete_all": False,
+               "signup_timeout": None}
+        def fake_http(method, path, token=None, body=None, headers=None, timeout=150):
+            if path == "/auth/v1/signup":
+                signups.append(body["email"])
+                mode = cfg["signup_timeout"]
+                if mode == "created":
+                    server_users[body["email"]] = body["password"]
+                    raise TimeoutError("lost answer")
+                if mode == "not_created":
+                    raise TimeoutError("lost answer")
+                server_users[body["email"]] = body["password"]
+                return 200, {"id": f"id-{body['email']}"}
+            if path == "/auth/v1/token?grant_type=password":
+                em, pw = body["email"], body["password"]
+                if server_users.get(em) != pw:
+                    return 400, {"error": "invalid_grant"}
+                return 200, {"access_token": f"tok:{em}", "expires_in": 3600, "user": {"id": f"id-{em}"}}
+            if path == "/functions/v1/delete-account":
+                if cfg["fail_delete_all"] or token in cfg["fail_delete_tokens"]:
+                    return 500, {"error": "delete failed"}
+                em = token.removeprefix("tok:")
+                server_users.pop(em, None)
+                return 200, {"ok": True}
+            if path == "/rest/v1/rpc/zad_create_family":
+                return 200, {"family_id": "fam1", "invite_code": "CODE"}
+            if path == "/rest/v1/rpc/zad_join_family":
+                return 200, {"request_id": "req1"}
+            if path in ("/rest/v1/rpc/zad_set_crowd_sharing", "/rest/v1/rpc/zad_family_join_decide"):
+                return 200, {"ok": True}
+            if path == "/rest/v1/rpc/zad_commit_my_intent":
+                if cfg["fail_appt"] and (body or {}).get("p_kind") == "appointment.added":
+                    return 500, {"error": "fail"}
+                return 200, {"ok": True}
+            if path.startswith("/rest/v1/zad_appointments?"):
+                return 200, []
+            if path.startswith("/rest/v1/app_notifications?"):
+                return 200, cfg["notices"]
+            if path == "/functions/v1/zad-brain":
+                return 200, {"reply": "تمام", "proposals": []}
+            raise AssertionError(f"unexpected http: {method} {path}")
+        http, calm, time.sleep = fake_http, lambda pause, s=None: None, lambda n: None
+        try:
+            # 1. change() returns False when baseline cannot be created.
+            cfg["fail_appt"] = True
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert change() is False, "change() must return False when baseline fails"
+            assert load()["users"] == {}, "change() must clean up created accounts"
+            cfg["fail_appt"] = False
+
+            # 2. A leak makes problem() return False; clean run returns True; failed bye() returns False.
+            cfg["notices"] = [{"id": "n1", "title": "تنبيه", "message": "سر خاص", "created_at": "2026-12-30T00:00:00Z"}]
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert problem(prob_file, "t1") is False, "problem() must return False on leak"
+            assert load()["users"] == {}
+            cfg["notices"] = []
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert problem(prob_file, "t1") is True, "problem() must return True when clean"
+            assert load()["users"] == {}
+            cfg["fail_delete_all"] = True
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert problem(prob_file, "t1") is False, "problem() must return False when bye() leaves accounts"
+            cfg["fail_delete_all"] = False
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(load()) is True
+            assert load()["users"] == {}
+
+            # 3. bye() keeps the account whose deletion failed and drops the deleted one, without printing passwords.
+            pw_keep, pw_drop = "ZqKeepSecretPw9!", "ZqDropSecretPw9!"
+            server_users.update({"keep@zad-qa.invalid": pw_keep, "drop@zad-qa.invalid": pw_drop})
+            cfg["fail_delete_tokens"] = {"tok:keep@zad-qa.invalid"}
+            save({"stamp": "abc", "users": {
+                "p0": {"email": "keep@zad-qa.invalid", "pw": pw_keep, "signed_up": True},
+                "p1": {"email": "drop@zad-qa.invalid", "pw": pw_drop, "signed_up": True},
+            }, "history": {}, "last": {}})
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                res = bye(load())
+            out = buf.getvalue()
+            assert res is False, "bye() must return False when an account remains"
+            assert list(load()["users"]) == ["p0"], load()["users"]
+            assert load()["users"]["p0"]["pw"] == pw_keep
+            assert "p0" in out and "NOT deleted" in out, out
+            assert pw_keep not in out and pw_drop not in out, "bye() leaked a password"
+
+            # 4. A second run with a leftover account does not lose it or sign up new accounts.
+            signups.clear()
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert change() is False
+                assert problem(prob_file, "t1") is False
+            assert signups == [], f"unexpected signups: {signups}"
+            assert list(load()["users"]) == ["p0"] and load()["users"]["p0"]["pw"] == pw_keep
+            cfg["fail_delete_tokens"].clear()
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(load()) is True
+            assert load()["users"] == {}
+
+            # 5. A lost signup answer is still cleaned up (both created and never-created); signed_up True + 400 stays.
+            cfg["signup_timeout"] = "created"
+            caught = False
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    change()
+                except TimeoutError:
+                    caught = True
+            assert caught is True, "TimeoutError must propagate"
+            assert server_users == {}, server_users
+            assert load()["users"] == {}, load()["users"]
+
+            cfg["signup_timeout"] = "not_created"
+            PEOPLE.clear()
+            PEOPLE.update(p0=("أ", None))
+            s_lost = {"stamp": "def", "users": {}, "history": {}, "last": {}}
+            caught = False
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    setup(s_lost, fridge=False)
+                except TimeoutError:
+                    caught = True
+            assert caught is True
+            assert load()["users"]["p0"]["signed_up"] is False
+            assert try_token(load(), "p0") is None
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(load()) is True
+            assert load()["users"] == {}
+            cfg["signup_timeout"] = None
+
+            save({"stamp": "ghi", "users": {
+                "p0": {"email": "ghost@zad-qa.invalid", "pw": "ZqGhostPw9!", "signed_up": True},
+            }, "history": {}, "last": {}})
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert bye(load()) is False, "signed_up True with 400 sign-in must not be dropped"
+            assert list(load()["users"]) == ["p0"]
+        finally:
+            http, calm, time.sleep = orig_http, orig_calm, orig_sleep
+            STATE, LOG = orig_state, orig_log
+            PEOPLE.clear()
+            PEOPLE.update(orig_people)
     print("selfcheck ok")
 
 
@@ -364,5 +804,6 @@ if __name__ == "__main__":
     elif a[0] == "say": say(st, a[1], a[2], "telegram" if "--tg" in a else None)
     elif a[0] == "press": press(st, a[1], int(a[2]))
     elif a[0] == "see": see(st, a[1])
-    elif a[0] == "bye": bye(st)
-    elif a[0] == "problem": problem(a[1], a[2])
+    elif a[0] == "bye": sys.exit(0 if bye(st) else 1)
+    elif a[0] == "problem": sys.exit(0 if problem(a[1], a[2]) else 1)
+    elif a[0] == "change": sys.exit(0 if change() else 1)

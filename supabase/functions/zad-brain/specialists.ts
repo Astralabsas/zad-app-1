@@ -959,12 +959,18 @@ export function claimsAsking(reply: string, names: readonly string[]): boolean {
     .some((s) => !/[؟?]\s*$/.test(s) && !IF_THEY_WANT.test(s) && (ASKED_THEM.test(s) || !!named?.test(s)));
 }
 
+/** «وصلت لهالة: «وتعمل الغدا»»: this very message quoted as delivered, when nothing went (production, 29 Dec). */
+function quotesAsSent(message: string, reply: string): boolean {
+  const words = (s: string) => normalize(s).replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim(), said = words(message);
+  return said.length > 3 && [...affirmed(reply).matchAll(/(?:^|\s)و?(?:وصل|بعت|بلغ|ارسل|قلت|سالت)[^«»؟?\n]{0,60}«([^»]+)»(?!\s*[؟?])/g)].some((m) => words(m[1]) === said);
+}
+
 /**
  * طلب «ابعت/قول لحد» والرد بيقول إنه وصل، من غير ما relay_to_partner تنجح ⇒ كذب. وكمان «هسأل هالة» لأي رسالة،
  * لما [names] تتبعت.
  */
 export function unbackedRelayClaim(message: string, reply: string, priorReply = "", names: readonly string[] = []): boolean {
-  if (names.length && claimsAsking(reply, names)) return true;
+  if ((names.length && claimsAsking(reply, names)) || quotesAsSent(message, reply)) return true;
   const said = statements(reply);
   if (SENT_TO_SOMEONE.test(said) && !/[؟?]/.test(message)) return true;
   return intentToolHints(message, priorReply).includes("relay_to_partner") && SENT_CLAIM.test(said);
