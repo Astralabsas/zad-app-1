@@ -472,7 +472,7 @@ const MOMENT_GUIDANCE: Record<string, string> = {
     "ومن غير أي كلام عن فلوس أو لوم.",
   monthly_story:
     "حكاية البيت الشهرية للشهر اللي خلص (month). لو فيه from وto بدل month: شهر العميل من القبض للقبض، قولي التاريخين دول. text: من ٤ لـ٦ سطور قصيرة بأرقام من البيانات بس: المصروف ومقارنته بالشهر اللي قبله، " +
-    "أكبر فئة، أغلى أسبوع وأهداه، ولو فيه learned (حاجات العميل قال عليها «صح») سطر واحد منها، وآخر سطر حاجة واحدة للشهر الجاي. " +
+    "أكبر فئة، أغلى أسبوع، وأهدى أسبوع لو فيه lowest بس، ولو فيه learned (حاجات العميل قال عليها «صح») سطر واحد منها، وآخر سطر حاجة واحدة للشهر الجاي. " +
     "speech: من ٤ لـ٦ جمل بتحكي الشهر بدفء. ماتذكريش أسامي محلات ولا حركات، ومن غير لوم.",
   weekly_money_story:
     "ده تقرير «فين راحت فلوسي؟» الأسبوعي. text: من ٣ لـ٥ سطور قصيرة بأرقام من البيانات بس (المصروف، المقارنة، أكبر فئة، الهدر لو فيه) " +
@@ -911,7 +911,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const cur = str(facts.currency, 10);
       const money = (v: unknown) => `${Math.round(Number(v) || 0)}${cur ? ` ${cur}` : ""}`;
       const tops = Array.isArray(facts.top_categories) ? (facts.top_categories as Array<{ name?: string; amount?: number }>) : [];
-      const weeks = (facts.weeks ?? {}) as { count?: number; highest?: { spent?: number }; lowest?: { spent?: number } };
+      const weeks = storyWeeks(facts) ?? {};
       const learned = Array.isArray(facts.learned) ? (facts.learned as unknown[]).map((l) => str(l, 160)).filter(Boolean) : [];
       const last = Number(facts.last_month_spent) || 0;
       const top = tops[0]?.name ? str(tops[0].name, 40) : "";
@@ -920,8 +920,8 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const lines = [
         `صرفت ${money(facts.spent)} ${month}${last > 0 ? ` (اللي قبله ${money(last)})` : ""}.`,
         top ? `أغلبها راح على ${top}: ${money(tops[0].amount)}.` : "",
-        (Number(weeks.count) || 0) > 1 && weeks.highest && weeks.lowest
-          ? `أغلى أسبوع ${money(weeks.highest.spent)} وأهداه ${money(weeks.lowest.spent)}.`
+        (Number(weeks.count) || 0) > 1 && weeks.highest
+          ? `أغلى أسبوع ${money(weeks.highest.spent)}${weeks.lowest ? ` وأهداه ${money(weeks.lowest.spent)}` : ""}.`
           : "",
         learned.length ? `واتعلمت إن ${learned[0]}` : "",
         "الشهر الجاي: نبص على أكبر فئة سوا.",
@@ -1258,7 +1258,18 @@ export function factsForModel(facts: Record<string, unknown>): Record<string, un
     }
     return out;
   };
-  return walk(facts);
+  const weeks = storyWeeks(facts);
+  return weeks ? { ...walk(facts), weeks } : walk(facts);
+}
+
+interface StoryWeeks { count?: number; highest?: { from?: string; spent?: number }; lowest?: { from?: string; spent?: number } }
+/** The weeks of «حكاية الشهر», with a quietest one only when it had its seven days: the last «week» of a month is often two. */
+function storyWeeks(facts: Record<string, unknown>): StoryWeeks | null {
+  const weeks = facts.weeks as StoryWeeks | null | undefined;
+  if (!weeks?.lowest) return null;
+  const from = Date.parse(`${weeks.lowest.from}T00:00Z`), [year, month] = str(facts.month, 7).split("-").map(Number);
+  const last = facts.to ? Date.parse(`${str(facts.to, 10)}T00:00Z`) : Date.UTC(year, month, 0);
+  return new Date(from).getUTCDay() === 1 && from + 6 * 86_400_000 <= last ? weeks : { ...weeks, lowest: undefined };
 }
 
 /** يستخرج JSON الرد حتى لو الموديل لفّه في ```json. null لو ناقص أو طويل بشكل غريب. */
