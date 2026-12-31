@@ -1,5 +1,5 @@
 {"fps":24,"end":35,"shots":[
 ["clash",0,2],["home",2,5],["chains",5,8],["leap",8,9.5],["slam",9.5,11.5],["orb",11.5,13.5],["down",13.5,16.5],
 ["girl",16.5,19.5],["rise",19.5,22],["ring",22,25],["blast",25,27],["fall",27,29],["dawn",29,35]],
-"voice":[["mom",2.7],["rosette",5.3],["girl",17.3],["zado1",20.1],["zado2",22.4],["end",30.9]],
-"pick":{"rosette":"rosette-Charon","zado1":"zado1-Fenrir","zado2":"zado2-Fenrir","girl":"girl-Zephyr","mom":"mom-Kore"}}
+"voice":[["mom",2.7],["rosette",5.3],["girl",17.3],["zado1",20.1],["zado2",22.4],["end",30.4]],
+"pick":{"rosette":"rosette-Charon2","zado1":"zado1-Fenrir","zado2":"zado2-Fenrir","girl":"girl-Zephyr2","end":"end-Algieba2","mom":"mom-Kore"}}
