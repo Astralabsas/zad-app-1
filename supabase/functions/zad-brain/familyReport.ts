@@ -136,6 +136,15 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
     if (!await port.asks.settle(row.id, row.status, to, { ...next.payload })) continue;
     takenHit.push({ row: { ...next, status: to }, parts: picked, had });
   }
+  if (!hit.length && takenHit.length > 0 && !chat) {
+    const myOpen = curOpen.filter((r) => r.to_user_id === userId && !takenHit.some((t) => t.row.id === r.id));
+    for (const { row, note } of reportsOn(news, by, myOpen, names, { includeNext: true })) {
+      if (!note.next || row.payload.notes?.some((n) => n.by === userId && n.next === note.next)) continue;
+      const next: AskRow = { ...row, payload: { ...row.payload, notes: [...row.payload.notes ?? [], note] } };
+      if (!await port.asks.settle(row.id, row.status, row.status === "done" ? "done" : "delivered", { ...next.payload })) continue;
+      hit.push({ row: next, was: [], now: standing(next, names).left.map((l) => l.part), note });
+    }
+  }
   if (!hit.length && !takenHit.length) return null;
 
   const settled = new Map<string, AskRow>([...hit.map((h) => [h.row.id, h.row] as const), ...takenHit.map((h) => [h.row.id, h.row] as const)]);

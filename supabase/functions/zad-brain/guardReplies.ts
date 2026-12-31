@@ -5,7 +5,7 @@ import { CANCEL_WHAT, NOT_RUNG } from "./alarmTalk.ts";
 import { NO_SURE_LINK } from "./dealLink.ts";
 import { SCAM_REPLY, TRANSFER_NOT_DONE_REPLY } from "./moneySafety.ts";
 import {
-  DELETE_NOT_DONE_REPLY, LIMIT_NOT_CHANGED_REPLY, NAME_AND_AMOUNT_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, RENAME_NOT_DONE_REPLY,
+  BILL_NO_AMOUNT_REPLY, DELETE_NOT_DONE_REPLY, LIMIT_NOT_CHANGED_REPLY, NAME_AND_AMOUNT_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, RENAME_NOT_DONE_REPLY,
   SNAPSHOT_REFUSAL_REPLY, unbackedReminderReply, WRITE_NOT_DONE_REPLY,
 } from "./specialists.ts";
 
@@ -22,6 +22,7 @@ export const GUARD_REPLIES: ReadonlyArray<readonly [string, string]> = [
   [CONFLICT_REPLY, "عندي ملاحظة قديمة قريبة منها ومختلفة. أي وحدة الصح؟"],
   [RENAME_NOT_DONE_REPLY, "للحين **ما غيّرت** شي: ما أقدر أغيّر أسماء أغراض المطبخ من هنا. إذا تحب، أمسح الغرض وأضيفه بالاسم الجديد."],
   [WRITE_NOT_DONE_REPLY, "للحين **ما سويت** هالشي، وما تغيّر شي. وش تبيني أسوي بالضبط: أحطه في قائمة المشتريات، ولا أذكّرك فيه، ولا أكتبه في الصيدلية؟"],
+  [BILL_NO_AMOUNT_REPLY, "للحين **ما سجّلت** هالفاتورة. قل لي المبلغ كم عشان أسجّلها في الالتزامات، أو قل لي «ذكّرني فيها» لو تبي تذكير بموعدها بس."],
   [DELETE_NOT_DONE_REPLY, "للحين **ما شلته**، واللي صار هو اللي تحت بس. قل لي «امسحه» وأنا أشيله نهائي."],
   [TRANSFER_NOT_DONE_REPLY, "أنا **ما أحوّل** فلوس بين المحافظ أو الحسابات، وما انتقلت أي فلوس. التحويل يصير من تطبيق المحفظة أو البنك نفسه، وإذا سويته قل لي المبلغ وأنا أسجله."],
   [SCAM_REPLY, "انتبه: هذي رسالة **نصب** معروفة. ما فيه جايزة حقيقية تطلب رسوم أول. **لا ترسل** ولا فلس، ولا تضغط على أي رابط، ولا تعطي أحد رمز وصلك. امسح الرسالة واحظر الرقم."],

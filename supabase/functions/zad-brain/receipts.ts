@@ -81,8 +81,12 @@ export function substantiveReply(
   proposals: readonly { summary: string }[],
 ): string {
   const trimmed = reply.trim();
-  if (!BARE_DONE_REPLY.test(trimmed)) return reply;
   const shown = visibleReceipts(executed).map((e) => e.summary).filter(Boolean);
+  if (!trimmed) {
+    const lines = shown.length ? shown : proposals.map((p) => p.summary).filter(Boolean);
+    return lines.length ? lines.join("\n") : reply;
+  }
+  if (!BARE_DONE_REPLY.test(trimmed)) return reply;
   if (shown.length + proposals.length >= 2 || (/اتعملت/.test(trimmed) && shown.length >= 1)) {
     const lines = shown.length ? shown : proposals.map((p) => p.summary).filter(Boolean);
     if (lines.length) return lines.join("\n");

@@ -61,6 +61,9 @@ const IN_THE_WAY = has("[وف]?(?:مالقيت|مالقيتها|مالقيته|�
 const COMING = is("[وف]?(?:جاي|جايه|جايين|راجع|راجعه|طالع|طالعه|رايح|رايحه|نازل|نازله|[هحب]?[يتن]?(?:جي|يجي|وصل|رجع|كمل|خلص|عبي|ركب|سلم)\\S{0,3}|[هح]\\S{3,}|ب[اترن]\\S{2,}|بي\\S{2,})");
 const BUT = is("[وف]?(?:بس|لكن|لاكن)"), THEN = is("و(?:الحين|الحينه|دلوقتي|دلوقت|بعدين|بعدها)"), BECAUSE = is("[وف]?(?:عشان|علشان|عشاني|لان\\S*|اصل|اصلي|بسبب)");
 const SAID = is("[وف]?(?:قال|قالي|قالوا|قالت|قالتلي|قالولي)");
+const FORGOT_TELL = /^[وف]?نسي(?:ت|نا)\s+(?:اقول|اقولك|اقولكم|اقولج|اخبر|اخبرك|اخبركم|ابلغ|ابلغك|ابلغكم|اعلم|اعلمك|اعلمكم|اعرفك|اعرفكم)(?:\s+(?:لك|لكم|لج))?(?:\s+ان(?:ي|نا)?)?(?=\s|$)/;
+const TOOK_CASH = /^[وف]?سحب(?:ت|نا)(?:ها|هم|ه)?$/;
+const PAID_ACTION = /^[وف]?(?:دفع|سدد|حاسب|شر[يه]|اشتر[يه]|جب|جيب|يب)(?:ت|نا)(?:ها|هم|ه)?$/;
 const NOT_A_REPORT = is("[وف]?(?:لو|اذا|لما|ياريت|يمكن|ممكن|كنت|كان)");
 // Where a person starts talking about themself: cut there, so a reason never travels.
 const OWN = is("[وف]انا|[وف]?(?:عندي|ورايا|تعبان\\S*|مشغول\\S*|مضطر\\S*|مشوار\\S*)");
@@ -92,8 +95,14 @@ export function workSaid(said: string): Said[] {
     if (before && (/[،,.؛!\n]$/.test(before.raw) || opens) && !(last.length === 1 && BUT.test(before.word))) pieces.push([x]);
     else last.push(x);
   }
-  return pieces.flatMap((c, i): Said[] => {
+  const tookCash: Array<{ i: number; amount: number }> = [];
+  const out = pieces.flatMap((c, i): Said[] => {
     if (BECAUSE.test(c[0]?.word ?? "")) return []; // why it was not done stays with them
+    const leadMatch = FORGOT_TELL.exec(c.map((x) => x.word).join(" "));
+    if (leadMatch) {
+      c = c.slice(leadMatch[0].trim().split(/\s+/).length);
+      if (!c.length) return []; // «ونسيت اعلمكم» alone reports nothing
+    }
     const quoted = c.some((x, j) => j < 2 && SAID.test(x.word)); // «قال …» is somebody else's words
     let droppedSelf = false;
     while (c.length > 1 && (BUT.test(c[0].word) || LEAD_IN.test(c[0].word) || c[0].word === "يا")) {
@@ -112,7 +121,11 @@ export function workSaid(said: string): Said[] {
     const no = blocked || CANNOT.test(w.slice(mine).join(" ")) || FORGOT.test(joined) || w.some((x) => NEGATED.test(x));
     const plannedLater = at < 0 && !no && w.some((x) => COMING.test(x)) && AT_A_TIME(joined);
     const kind = no ? "not" : at >= 0 ? "did" : plannedLater ? "next" : (at < 0 && w.some((x, j) => NOT.test(x) && j + 1 < w.length)) ? "not" : w.some((x) => COMING.test(x)) ? "next" : null;
-    if (!kind || (quoted && !blocked && !(kind === "next" && AT_A_TIME(joined)))) return [];
+    if (!kind || (quoted && !blocked && !(kind === "next" && AT_A_TIME(joined)))) {
+      const cashAmt = !quoted && !no && w.some((x, j) => TOOK_CASH.test(x) && !negBefore(j)) ? paidIn(rawOf(c)) : 0;
+      if (cashAmt > 0) tookCash.push({ i, amount: cashAmt });
+      return [];
+    }
     // «توني اتذكرت اقول لكم انا شريت …»: from what they did on. «تيتة خلصت» keeps who.
     const from = kind === "did" ? mine : 0;
     const rest = w[from]?.slice(1) ?? "";
@@ -123,6 +136,11 @@ export function workSaid(said: string): Said[] {
     const went = kind === "did" && !w.some((x) => PART_DID.test(x)) && w.every((x) => !didWord(x) || I_WENT.test(x));
     return [{ kind, i, raw: trim(rawOf(c)), text, words, paid, went, blocked: blocked && !FORGOT.test(joined) }];
   });
+  if (tookCash.length === 1 && !out.some((s) => s.kind === "did" && s.paid > 0)) {
+    const payIdx = out.findIndex((s) => s.kind === "did" && tokens(s.text).some((x) => PAID_ACTION.test(x.word)));
+    if (payIdx >= 0) out[payIdx] = { ...out[payIdx], paid: tookCash[0].amount };
+  }
+  return out;
 }
 
 /** «خلصتهم», «تم»: all of it, with no word of what. */
@@ -288,6 +306,7 @@ function quote(work: readonly Said[]): string {
 /** The rows [said] reports on, and what it adds to each. A private message reports nothing. */
 export function reportsOn(
   said: string, who: { by: string; name: string; at: string }, rows: readonly AskRow[], names: readonly string[] = [],
+  opts: { includeNext?: boolean } = {},
 ): Array<{ row: AskRow; note: WorkNote }> {
   const work = workSaid(said), all = ALL_DONE.test(plain(said));
   if (!(all || work.length) || PRIVATE.test(plain(said)) || sensitiveTopic(said)) return [];
@@ -311,7 +330,11 @@ export function reportsOn(
     }
     // Asked, and working on it: part of it is paid or in the way, and nothing is closed.
     const working = asked && parts.some((p) => !clash(p.who, did.flatMap((s) => s.words).filter(isHome)) && did.some((s) => !s.went && names_(s.words, p)));
-    if (!done.length && !cant.length && !working) return [];
+    const planned = !!opts.includeNext && asked && !!next && parts.some((p) =>
+      !clash(p.who, work.filter((s) => s.kind === "next").flatMap((s) => s.words).filter(isHome)) &&
+      work.some((s) => s.kind === "next" && AT_A_TIME(s.text) && names_(s.words, p))
+    );
+    if (!done.length && !cant.length && !working && !planned) return [];
     const note: WorkNote = { ...who };
     const text = quote(work) || (whole ? parts.map((p) => p.text).join("، ") : "");
     if (text) note.did = text;
@@ -437,7 +460,10 @@ const MAY_MARK = /(?:^| )[وف]?(?:بدال\S*|بدل\S*|مكان\S*|عن(?:ك|�
 export function mayTakeOver(said: string): boolean {
   if (!said || /[؟?]/.test(said) || said.length > 500) return false;
   const p = plain(said);
-  return MAY_ON_ME.test(p) || (MAY_MARK.test(p) && p.split(" ").some((w) => WILL_DO.test(w)));
+  const w = p.split(" ");
+  const hasWill = w.some((x) => WILL_DO.test(x));
+  const emphAna = w.some((x, i) => WILL_DO.test(x) && SELF_PRON.test(w[i + 1] ?? ""));
+  return MAY_ON_ME.test(p) || (hasWill && (MAY_MARK.test(p) || emphAna || /(?:^| )(?:انا|اني) فاضي[ه]?(?= |$)/.test(p)));
 }
 
 /** Parts somebody else is taking over. [] = not a takeover, or any doubt. */
@@ -511,7 +537,7 @@ export function takesOver(
     .map((s) => s.trim()).filter(Boolean);
 
   const picked = new Map<string, Set<number>>();
-  let prevQuote = false, prevCond = false;
+  let prevQuote = false, prevCond = false, priorAvailable = false;
   for (const clause of rawClauses) {
     const t = tokens(clause).filter((x) => x.word), w = t.map((x) => x.word), joined = w.join(" ");
     const endsQuote = w.length > 0 && QUOTE_VERB.test(w.at(-1)!);
@@ -526,6 +552,7 @@ export function takesOver(
     let reassured = false;
     const cleaned = joined.replace(REASSURE, () => (reassured = true, " ")).replace(/\s+/g, " ").trim();
     if (!cleaned || TAKE_NEG.test(cleaned)) continue;
+    if (/(?:^| )(?:انا|اني) (?:فاضي[ه]?|متفرغ[ه]?)(?= |$)/.test(cleaned)) priorAvailable = true;
 
     // «إني» is Gulf women's «أنا» only at a subject position (or after «علي» with no verb); «قلتلك/أعرف/مع إني…» means "that I".
     const cw = cleaned.split(" "), inniAt = cw.findIndex((x) => is("[وف]?اني").test(x));
@@ -577,7 +604,10 @@ export function takesOver(
       verbAt = i;
       break;
     }
-    const stepsIn = verbAt >= 0 && !hasRepl && !anaIlli && (reassured || STEP_IN.test(joined)) && hasAna;
+    const emphaticTake = verbAt >= 0 && SELF_PRON.test(w[verbAt + 1] ?? "");
+    const stepsIn = verbAt >= 0 && !hasRepl && !anaIlli && (
+      emphaticTake || ((reassured || STEP_IN.test(joined) || priorAvailable) && (hasAna || priorAvailable))
+    );
     const willTake = verbAt >= 0 && (hasRepl || anaIlli || stepsIn);
 
     let onIdx = -1;
@@ -633,8 +663,8 @@ export function takesOver(
     }
     // «الدوا غالي عليا»: alone before «عليا» stands the job itself, not what it is like.
     if (!willTake && !hasLeave && !onAna && !hasRepl) chosen = chosen.filter((c) => names_([w[onIdx - 1]], c.part));
-    // «أنا هاخد الدوا» may be her own dose: a medicine job never moves on that.
-    if (verbAt >= 0 && /اخ[ذد]/.test(w[verbAt]) && !hasRepl && !onMe) chosen = chosen.filter((c) => !medical(c.part.text));
+    // «أنا هاخد الدوا» may be her own dose: a medicine job never moves on that unless it names who is taken.
+    if (verbAt >= 0 && /اخ[ذد]/.test(w[verbAt]) && !hasRepl && !onMe && !namedHome.length) chosen = chosen.filter((c) => !medical(c.part.text));
     for (const c of chosen) (picked.get(c.row.id) ?? picked.set(c.row.id, new Set()).get(c.row.id)!).add(c.index);
   }
 

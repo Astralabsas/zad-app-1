@@ -201,7 +201,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { asksForId, asksRename, claimsAsking, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mayRelay, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, withoutAsked, withoutRelayClaims, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
+import { asksForId, asksRename, billDueWithoutAmount, claimsAsking, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mayRelay, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, withoutAsked, withoutRelayClaims, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, writeNotDoneReply, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -4155,7 +4155,7 @@ async function handleAgentTurnInLane(
   // «ملحوظه الشاي خلص» ⇒ ادعاء من غير أداة حتى بعد الإعادة، والعميل كان بياخد «ابعتلي طلبك تاني» (إنتاج ديسمبر).
   // محاولة أخيرة والنداء إجباري: أدوات الكتابة من غير المسح والفلوس (دول ليهم كارت وطريقهم فوق).
   if (!kept && executed.length === 0 && proposals.length === 0 && !jokeTurn && !adviceQuestion(message) && !transferRequest(message) && !scamMessage(message) &&
-    said.message.trim().split(/\s+/).length >= 3 && !asksRename(said.message) && unbackedWriteClaim(said.message, modelText)) {
+    said.message.trim().split(/\s+/).length >= 3 && !asksRename(said.message) && !billDueWithoutAmount(said.message) && unbackedWriteClaim(said.message, modelText)) {
     const writeTools = CHAT_TOOLS.filter((t) =>
       MUTATING_TOOLS.includes(t.name) && !CONFIRM_REQUIRED_TOOLS.includes(t.name) && lastChanceAllowed(t.name));
     try {
@@ -4279,7 +4279,7 @@ async function handleAgentTurnInLane(
   if (moneyWait && !/موافق/.test(reply)) reply = `${reply.trim()} ${moneyWait}`;
   // «افتكر إن…» وremember قالت «متعارضة»: ماتخزنش حاجة، فالرد «اتعملت» كدب (فحص الإنتاج ٢١/١٢). اسأل أنهي الصح.
   if (executed.length === 0 && proposals.length === 0 && lastRemember !== null && rememberOutcome(lastRemember) === "conflict") reply = CONFLICT_REPLY;
-  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = claimsRename(reply) ? RENAME_NOT_DONE_REPLY : WRITE_NOT_DONE_REPLY;
+  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = claimsRename(reply) ? RENAME_NOT_DONE_REPLY : writeNotDoneReply(said.message);
   // F4: «عدلت» من غير كتابة = كذب. فيه كارت مستني ⇒ الرد من الكارت؛ طلب تعديل/مسح من غير أي كتابة ⇒ «لسه».
   if (proposals.length > 0 && claimsMoneyDone(reply)) {
     reply = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool));
@@ -4344,8 +4344,10 @@ async function handleAgentTurnInLane(
   });
   // لفة خلصت من غير ولا كلمة ولا تنفيذ: العميل كان هيشوف رد فاضي (اختبار القبول ٢٠٢٦-١٠-٠١، سؤال
   // عام بعد بحث فاضي). جملة صريحة أحسن من صمت، ومن غير ما نخترع إجابة.
-  if (!reply.trim() && executed.length === 0 && proposals.length === 0) {
-    reply = "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.";
+  if (!reply.trim()) {
+    reply = substantiveReply("", executed, proposals) ||
+      silentWriteFallback("", executed, proposals.length) ||
+      "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.";
   }
   if (proposals.length === 0 && asksForId(reply)) reply = NAME_AND_AMOUNT_REPLY;
   reply = await guardReply(reply, gulf);
