@@ -136,7 +136,9 @@ export async function consume(
  * older server, and then it reads as the daily refill too.
  * `tz` is the account's market zone, so the time is the one on the customer's wall.
  */
-export function lockedReply(d: EntitlementDecision, tz = "UTC", ad?: AdInvitation): string {
+export function lockedReply(d: EntitlementDecision, tz = "UTC", ad?: AdInvitation, lang: "ar" | "en" | "tr" = "ar"): string {
+  if (lang === "en") return lockedReplyEn(d, tz, ad);
+  if (lang === "tr") return lockedReplyTr(d, tz, ad);
   if (d.reason === "retry_limit") {
     return "الرسالة دي اتعادت كتير — اكتبها من جديد.";
   }
@@ -168,6 +170,75 @@ export function lockedReply(d: EntitlementDecision, tz = "UTC", ad?: AdInvitatio
   ];
   if (weekly) lines.push(weekly);
   return lines.join("\n");
+}
+
+function lockedReplyEn(d: EntitlementDecision, tz: string, ad?: AdInvitation): string {
+  if (d.reason === "retry_limit") return "This message was retried too many times — please send it again.";
+  if (d.reason === "premium_only") return "This feature is for subscribers. Open the app to subscribe and unlock it.";
+  if (d.reason === "quota_exhausted" && d.tier !== "free") {
+    const when = d.cycle_reset_at ? ` Your balance resets on ${formatDate(d.cycle_reset_at, tz, "en-US", "soon")}.` : "";
+    return `You've used all your plan's attempts for this month.${when} You can upgrade in the app.`;
+  }
+  const need = typeof d.cost === "number" && typeof d.left === "number"
+    ? `This request needs ${attemptsEn(d.cost)} and you have ${attemptsEn(d.left)} left.`
+    : "You're out of attempts for now.";
+  const refill = d.cycle_reset_at
+    ? ` Your free balance refills at ${formatTime(d.cycle_reset_at, tz, "en-US", "soon")} (daily).`
+    : " Your free balance refills daily.";
+  const weekly = d.next_weekly_free_at ? `Your next free weekly consultation is on ${formatDate(d.next_weekly_free_at, tz, "en-US", "soon")}.` : "";
+  if (ad && !ad.show) return [need + refill, "", "Subscribing unlocks Zad without this limit.", ...(weekly ? [weekly] : [])].join("\n");
+  const lines = [
+    need + refill,
+    "",
+    (ad?.badge ? `${ad.badge} — ` : "") + "Watch a short ad in the app for instant attempts, or subscribe to use Zad ad-free.",
+  ];
+  if (weekly) lines.push(weekly);
+  return lines.join("\n");
+}
+
+function lockedReplyTr(d: EntitlementDecision, tz: string, ad?: AdInvitation): string {
+  if (d.reason === "retry_limit") return "Bu mesaj çok fazla tekrarlandı — lütfen yeniden gönderin.";
+  if (d.reason === "premium_only") return "Bu özellik abonelere özel. Etkinleştirmek için uygulamayı açıp abone olun.";
+  if (d.reason === "quota_exhausted" && d.tier !== "free") {
+    const when = d.cycle_reset_at ? ` Hakkınız ${formatDate(d.cycle_reset_at, tz, "tr-TR", "yakında")} tarihinde yenilenir.` : "";
+    return `Bu ayki paket hakkınızı kullandınız.${when} Uygulamadan paketinizi yükseltebilirsiniz.`;
+  }
+  const need = typeof d.cost === "number" && typeof d.left === "number"
+    ? `Bu istek ${Math.max(0, Math.floor(d.cost))} hak gerektiriyor, kalan hakkınız ${Math.max(0, Math.floor(d.left))}.`
+    : "Şu an kullanım hakkınız kalmadı.";
+  const refill = d.cycle_reset_at
+    ? ` Ücretsiz hakkınız ${formatTime(d.cycle_reset_at, tz, "tr-TR", "yakında")} saatinde yenilenir (günlük).`
+    : " Ücretsiz hakkınız her gün yenilenir.";
+  const weekly = d.next_weekly_free_at ? `Bir sonraki ücretsiz haftalık danışmanlığınız ${formatDate(d.next_weekly_free_at, tz, "tr-TR", "yakında")} tarihinde.` : "";
+  if (ad && !ad.show) return [need + refill, "", "Abone olarak Zad'ı bu sınır olmadan kullanabilirsiniz.", ...(weekly ? [weekly] : [])].join("\n");
+  const lines = [
+    need + refill,
+    "",
+    (ad?.badge ? `${ad.badge} — ` : "") + "Anında hak kazanmak için uygulamada kısa bir reklam izleyin veya reklamsız kullanmak için abone olun.",
+  ];
+  if (weekly) lines.push(weekly);
+  return lines.join("\n");
+}
+
+function attemptsEn(n: number): string {
+  const k = Math.max(0, Math.floor(n));
+  return k === 1 ? "1 attempt" : `${k} attempts`;
+}
+
+function formatDate(iso: string, tz: string, locale: string, fallback: string): string {
+  try {
+    return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: tz });
+  } catch {
+    return fallback;
+  }
+}
+
+function formatTime(iso: string, tz: string, locale: string, fallback: string): string {
+  try {
+    return new Date(iso).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: tz });
+  } catch {
+    return fallback;
+  }
 }
 
 export { type AdInvitation, adInvitation };
