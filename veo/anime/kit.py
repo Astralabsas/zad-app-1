@@ -37,7 +37,7 @@ def finish():
     json.dump(times, open(os.path.splitext(sys.argv[2])[0] + ".json", "w")); print(times)
     duck = uniform_filter1d(duck, 9600)[:, None]
     g = lambda b, k: b.dry + reverb(b.send) * k
-    mix = (g(mus, .9) * 0.8 + g(fx, .9) * 0.8) * duck + g(vo, .9) * 1.5
+    mix = g(mus, .9) * 0.8 * duck + g(fx, .9) * 0.8 * (.45 + .55 * duck) + g(vo, .9) * 1.5
     fade = np.clip((END - np.arange(N) / SR) / 0.5, 0, 1)[:, None]; mix = np.tanh(mix * 1.15 * fade); mix *= 0.89 / np.abs(mix).max()
     w = wave.open(sys.argv[2], "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes()); w.close()
     assert not np.isnan(mix).any()
