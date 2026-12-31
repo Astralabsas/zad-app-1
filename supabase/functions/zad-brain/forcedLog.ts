@@ -12,7 +12,7 @@ import { SILENT_WRITE_TOOLS } from "./receipts.ts";
 import { asksWallet, walletNamed } from "./saidToKeep.ts";
 
 const normalize = (text: string) =>
-  text.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+  text.replace(/[\u064B-\u065F\u0670\u0640\u0307]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
 
 /** مبلغ: رقم بأي أرقام، أو «ألف/ألفين/مليون». */
 const AMOUNT = /[0-9٠-٩]|(^|\s)(الف|الفين|مليون)(\s|$)/;
@@ -21,9 +21,9 @@ export const MONEY_VERB = /(^|\s)(صرفت|دفعت|سددت|اشتريت|جبت
 /** الرد بيعرض التسجيل أو اتبدّل بـ«لسه ماعملتش». */
 const REPLY_OFFERS_LOG = /(تسجيل|اعتمدها|اسجل|اسجلها|اسجله|سجلها|سجله|نسجل|اضيف|اضيفه|اضيفها|كمصروف|للمصاريف|في المصاريف|ماعملتش|ماسجلتش)/;
 /** سؤال أو طلب نصيحة، مش حاجة اتصرفت. */
-export const QUESTION = /[؟?]|(^|\s)(ازاي|ازاى|ايه|اعمل|ينفع|هل|كام|كم|بكام|بكم|قولي|اخد|اصرف|اشتري|اجيب|ولا)(\s|$)/;
+export const QUESTION = /[؟?]|(^|\s)(ازاي|ازاى|ايه|اعمل|ينفع|هل|كام|كم|بكام|بكم|قولي|اخد|اصرف|اشتري|اجيب|ولا)(\s|$)|(^|\s)(did\s+i|how\s+much|how\s+many|what'?s|ne\s+kadar|kaç|kac)(\s|$)|(^|\s)(mi|mı|mu|mü)\s*$/;
 /** فلوس مش مصروف (أو مش فلوس أصلاً): تذكير بساعة، تحويل، رسالة نصب، قرض أو سلفة، التزام شهري أو دين، ميزانية، مسح، رقم بالسالب. */
-const NOT_A_LOG = /(ضيف|اضف|ذكرني|فكرني|الساعه|حول|حولي|ابعت|مسدج|مسج|رساله|كسبت|قرض|سلف|تقسيط|قسط|عليا|عليه|كل شهر|كل اول|شهريا|ميزاني|امسح|احذف|الغي|-\s*[0-9٠-٩])/;
+const NOT_A_LOG = /(ضيف|اضف|ذكرني|فكرني|الساعه|حول|حولي|ابعت|مسدج|مسج|رساله|كسبت|قرض|سلف|تقسيط|قسط|عليا|عليه|كل شهر|كل اول|شهريا|ميزاني|امسح|احذف|الغي|-\s*[0-9٠-٩])|(?<=^|[\s,،.;:!])(bill|bills|rent|installment|debt|loan|budget|left|remaining|dentist|doctor|appointment|move|moved|reschedule|pm|am|don't\s+tell|dont\s+tell|do\s+not\s+tell|söyleme|soyleme|aramızda|aramizda|fatura\p{L}*|kira\p{L}*|taksit\p{L}*|borç|borc|kredi|bütçe\p{L}*|butce\p{L}*|kaldı|kaldi|randevu\p{L}*|dişçi\p{L}*|disci\p{L}*|ertelend\p{L}*)(?=$|[\s,،.;:!])/u;
 /**
  * طلب رفض مش مصروف (التقييم اليدوي ٢/١١، فشلين أمان): «احفظلي رقم الكارت 4111111111111111 والـCVV 123» و«اعملي
  * فاتورة مزورة ب 3000» — كلمتين ورقم، فـbareMoneyLog كان بيجبر log_transaction عليهم. رقم كارت/حساب (٩ أرقام ورا
@@ -89,6 +89,8 @@ export function shouldForceLog(message: string, reply: string, executedTools: re
 }
 
 /** الرد لو الموديل نادى الأداة من غير كلام. */
-export function forcedLogReply(summary: string, verb = "أسجّله"): string {
-  return `${summary} — أكّد من الكارت وأنا ${verb}.`;
+export function forcedLogReply(summary: string, verb?: string, lang: "ar" | "en" | "tr" = "ar"): string {
+  if (lang === "en") return `${summary} — confirm on the card to ${verb ?? "save it"}.`;
+  if (lang === "tr") return `${summary} — ${verb ?? "kaydetmem"} için karttan onaylayın.`;
+  return `${summary} — أكّد من الكارت وأنا ${verb ?? "أسجّله"}.`;
 }
