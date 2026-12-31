@@ -982,10 +982,10 @@
   "financesCategoryBudgets": "ميزانيات الفئات",
   "financesSetCategory": "حدّد فئة",
   "financesNoCategories": "لسه ما حددتش ميزانية لأي فئة. اضغط «حدّد فئة» عشان زاد يتابعلك كل فئة لوحدها.",
-  "financesAvailable": "متاح",
+  "financesAvailable": "معاك",
   "financesEditBalance": "تعديل الرصيد",
   "financesNoBudget": "لسه محددتش ميزانيتك",
-  "financesRemainingCommitted": "متبقي {remaining} · محجوز {committed}",
+  "financesRemainingCommitted": "محجوز {committed} · بعد دفعه يفضل {remaining}",
   "@financesRemainingCommitted": {
     "placeholders": {
       "remaining": {
@@ -5532,7 +5532,7 @@
       }
     }
   },
-  "budgetWorldState": "متاح {amount} · {perDay} في اليوم",
+  "budgetWorldState": "معاك {amount} · {perDay} في اليوم",
   "@budgetWorldState": {
     "description": "Budget world: the state line — the real available amount and what it allows per day until payday.",
     "placeholders": {
@@ -5544,7 +5544,7 @@
       }
     }
   },
-  "budgetWorldAvailable": "متاح {amount}",
+  "budgetWorldAvailable": "معاك {amount}",
   "@budgetWorldAvailable": {
     "description": "Budget world: the state line when nothing is left per day.",
     "placeholders": {
@@ -6272,7 +6272,7 @@
     }
   },
   "homeNowTitle": "الأهم دلوقتي",
-  "homeFigureMoney": "متاح للصرف",
+  "homeFigureMoney": "معاك",
   "homeFigureDoses": "جرعات باقية",
   "homeTodayTitle": "النهارده في بيتك",
   "homeTodayEmpty": "مفيش نواقص ولا جرعات ولا تجديدات قريبة",
@@ -7297,7 +7297,7 @@
       }
     }
   },
-  "wsAvailable": "المتاح",
+  "wsAvailable": "معاك",
   "wsPerDay": "{amount} في اليوم",
   "@wsPerDay": {
     "description": "World status card.",
@@ -8227,7 +8227,7 @@
   "@familyLoungeBudget": {
     "description": "Living-room card: the family budget total, adults only."
   },
-  "familyLoungeRealAvailable": "المتاح الحقيقي للعيلة",
+  "familyLoungeRealAvailable": "اللي مع العيلة",
   "@familyLoungeRealAvailable": {
     "description": "Living-room card (family admin): money available across members who share spending, after reserved commitments."
   },
@@ -14582,7 +14582,7 @@
   "@homeGlanceUnknown": {
     "description": "Home: parent quick-look card."
   },
-  "homeGlanceMoneyNeg": "ناقص {amount}",
+  "homeGlanceMoneyNeg": "المحجوز أكتر من اللي معاكم بـ{amount}",
   "@homeGlanceMoneyNeg": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -14591,7 +14591,7 @@
       }
     }
   },
-  "homeGlanceMoneyLow": "فاضل {amount} بس",
+  "homeGlanceMoneyLow": "بعد المحجوز يفضل {amount} بس",
   "@homeGlanceMoneyLow": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -14600,7 +14600,7 @@
       }
     }
   },
-  "homeGlanceMoneyOk": "متاح {amount}",
+  "homeGlanceMoneyOk": "معاكم {amount}",
   "@homeGlanceMoneyOk": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -18746,5 +18746,14 @@
   "psSoundSilentNotAllowed": "المنبّه لازم يكون ليه صوت. دوس «تغيير» واختار نغمة، أو دوس «رجّع نغمة زاد».",
   "psSoundRefused": "الموبايل ماقدرش يشغّل النغمة دي، فرجّعنا نغمة زاد. دوس «تغيير» واختار نغمة من الموبايل.",
   "psSoundNotifsOff": "إشعارات زاد مقفولة، فالمنبّه مش هيرن. دوس «فعّل» وافتحها.",
-  "psSoundUnavailable": "إعدادات المنبّه مش جاهزة دلوقتي. اقفل الصفحة وافتحها تاني."
+  "psSoundUnavailable": "إعدادات المنبّه مش جاهزة دلوقتي. اقفل الصفحة وافتحها تاني.",
+  "salaryAskTitle": "نزلّك {amount}. ده المرتب؟",
+  "@salaryAskTitle": {"placeholders": {"amount": {"type": "String"}}},
+  "salaryAskBody": "لو أيوه، الشهر يبدأ من يوم {day}.",
+  "@salaryAskBody": {"placeholders": {"day": {"type": "String"}}},
+  "salaryAskYes": "أيوه، ابدأ الشهر",
+  "salaryAskNo": "لأ، مش المرتب",
+  "salaryAskDone": "تمام، الشهر بدأ من يوم {day}.",
+  "@salaryAskDone": {"placeholders": {"day": {"type": "String"}}},
+  "salaryAskFailed": "ماوصلش. جرّب تاني كمان شوية."
 }

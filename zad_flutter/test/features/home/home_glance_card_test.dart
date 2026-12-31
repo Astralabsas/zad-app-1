@@ -25,7 +25,8 @@ void main() {
     final overrides = <Override>[
       homeIsParentProvider.overrideWithValue(parent),
       familyMoneyViewProvider.overrideWith(
-        (ref) async => (available: -50.0, reserved: 10.0, currency: 'ج.م'),
+        (ref) async =>
+            (available: -50.0, balance: -40.0, reserved: 10.0, currency: 'ج.م'),
       ),
       familyRosterProvider.overrideWith(
         (ref) async => const FamilyRoster(<RosterMember>[

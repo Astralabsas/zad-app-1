@@ -429,10 +429,10 @@
   "financesCategoryBudgets": "Category budgets",
   "financesSetCategory": "Set a category",
   "financesNoCategories": "You haven't set a budget for any category yet. Tap \"Set a category\" so Zad follows each one on its own.",
-  "financesAvailable": "Available",
+  "financesAvailable": "You have",
   "financesEditBalance": "Edit balance",
   "financesNoBudget": "You haven't set your budget yet",
-  "financesRemainingCommitted": "{remaining} left · {committed} committed",
+  "financesRemainingCommitted": "{committed} reserved · {remaining} left once paid",
   "financesNoLimit": "{amount} — no limit",
   "financesSmartAnalysis": "Smart analysis",
   "financesSetCategoryBudget": "Set a category budget",
@@ -2122,8 +2122,8 @@
   "txSourceManual": "Typed by you",
   "budgetWorldUntil": "Until day {day}",
   "budgetWorldDaysLeft": "{count, plural, =0{Last day} =1{1 day left} other{{count} days left}}",
-  "budgetWorldState": "{amount} available · {perDay} a day",
-  "budgetWorldAvailable": "{amount} available",
+  "budgetWorldState": "You have {amount} · {perDay} a day",
+  "budgetWorldAvailable": "You have {amount}",
   "statementWorldStateLess": "You spent {pct}% less than the same days last month",
   "statementWorldStateMore": "You spent {pct}% more than the same days last month",
   "statementWorldStateSame": "Your spending is level with last month",
@@ -2327,7 +2327,7 @@
     }
   },
   "homeNowTitle": "Most important now",
-  "homeFigureMoney": "Available",
+  "homeFigureMoney": "You have",
   "homeFigureDoses": "Doses left",
   "homeTodayTitle": "Today in your home",
   "homeTodayEmpty": "No shortages, doses or renewals coming up",
@@ -3201,7 +3201,7 @@
       }
     }
   },
-  "wsAvailable": "Available",
+  "wsAvailable": "You have",
   "wsPerDay": "{amount} a day",
   "@wsPerDay": {
     "description": "World status card.",
@@ -3769,7 +3769,7 @@
   "familyLoungeChores": "Open chores",
   "familyLoungeAdults": "Adults at home",
   "familyLoungeBudget": "Family budget total",
-  "familyLoungeRealAvailable": "Family's real available",
+  "familyLoungeRealAvailable": "What the family has",
   "familyLoungeReservedValue": "{available} ({reserved} reserved)",
   "memberScoreLabel": "Done",
   "memberTasksLabel": "Chores",
@@ -6657,7 +6657,7 @@
   "@homeGlanceUnknown": {
     "description": "Home: parent quick-look card."
   },
-  "homeGlanceMoneyNeg": "Short by {amount}",
+  "homeGlanceMoneyNeg": "Reserved bills are {amount} over what you have",
   "@homeGlanceMoneyNeg": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -6666,7 +6666,7 @@
       }
     }
   },
-  "homeGlanceMoneyLow": "Only {amount} left",
+  "homeGlanceMoneyLow": "Only {amount} left after reserved bills",
   "@homeGlanceMoneyLow": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -6675,7 +6675,7 @@
       }
     }
   },
-  "homeGlanceMoneyOk": "{amount} available",
+  "homeGlanceMoneyOk": "You have {amount}",
   "@homeGlanceMoneyOk": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -9486,5 +9486,11 @@
   "psSoundSilentNotAllowed": "The alarm needs a sound. Tap “Change” to pick a tone, or tap “Use Zad tone”.",
   "psSoundRefused": "Your phone could not use that tone, so we kept Zad tone. Tap “Change” and pick a built-in tone.",
   "psSoundNotifsOff": "Zad's notifications are off, so the alarm cannot ring. Tap “Enable” to turn them on.",
-  "psSoundUnavailable": "Alarm settings are not ready right now. Close this page and open it again."
+  "psSoundUnavailable": "Alarm settings are not ready right now. Close this page and open it again.",
+  "salaryAskTitle": "{amount} came in. Is it your salary?",
+  "salaryAskBody": "If so, your month starts on day {day}.",
+  "salaryAskYes": "Yes, start the month",
+  "salaryAskNo": "No, it is not",
+  "salaryAskDone": "Done, your month started on day {day}.",
+  "salaryAskFailed": "It did not go through. Try again in a bit."
 }

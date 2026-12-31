@@ -1,4 +1,4 @@
-/// The top of the budget world's body: what is available (with the pencil
+/// The top of the budget world's body: the money in hand (with the pencil
 /// that edits the balance), income against spending against the budget, and
 /// the one-line read of the month that opens a chat with Zad.
 library;
@@ -23,8 +23,8 @@ import 'package:zad/shared/worlds/world_card.dart';
 /// A figure as the budget prints it.
 String budgetMoney(double v) => NumberFormat('#,##0.##', 'en').format(v);
 
-/// المتاح: the pencil, "≈" when unconfirmed, and "متبقي X · محجوز Y" when
-/// something is held back.
+/// معاك: the pencil, "≈" when unconfirmed, and what is held for coming bills
+/// under it. A bill leaves the big figure only once it is paid.
 class BudgetAvailableCard extends StatelessWidget {
   /// Creates the card.
   const new({required this.view, required this.currency, super.key});
@@ -38,7 +38,7 @@ class BudgetAvailableCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final available = view.spendable;
+    final balance = view.balance;
     final snapshot = view.snapshot;
     final unsure = view.isStale || view.pendingSpend > 0;
     return ZadWorldCard(
@@ -63,7 +63,7 @@ class BudgetAvailableCard extends StatelessWidget {
               ),
             ],
           ),
-          if (available == null)
+          if (balance == null)
             Text(
               // No answer yet is not «no budget».
               snapshot != null
@@ -82,12 +82,12 @@ class BudgetAvailableCard extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      '${unsure ? '≈ ' : ''}${budgetMoney(available)}',
+                      '${unsure ? '≈ ' : ''}${budgetMoney(balance)}',
                       // «≈» stays on the left of the figure: in the Arabic
                       // paragraph it jumped to the far side of the number.
                       textDirection: TextDirection.ltr,
                       style: ZadType.figure(34).copyWith(
-                        color: available < 0
+                        color: balance < 0
                             ? ZadColors.terracottaRust
                             : ZadColors.ink,
                       ),
@@ -107,17 +107,17 @@ class BudgetAvailableCard extends StatelessWidget {
             ),
           if (snapshot != null &&
               snapshot.committed > 0 &&
-              snapshot.remaining != null) ...<Widget>[
+              view.spendable != null) ...<Widget>[
             const SizedBox(height: ZadSpacing.xs),
             Text(
               l.financesRemainingCommitted(
-                budgetMoney(snapshot.remaining!),
+                budgetMoney(view.spendable!),
                 budgetMoney(snapshot.committed),
               ),
               style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
             ),
           ],
-          if (available != null)
+          if (balance != null)
             TextButton.icon(
               key: const ValueKey<String>('why-changed'),
               onPressed: () => ZadScreens.openWhyChanged(context),

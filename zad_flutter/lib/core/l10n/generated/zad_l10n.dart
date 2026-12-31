@@ -2675,7 +2675,7 @@ abstract class ZadL10n {
   /// No description provided for @financesAvailable.
   ///
   /// In ar, this message translates to:
-  /// **'متاح'**
+  /// **'معاك'**
   String get financesAvailable;
 
   /// No description provided for @financesEditBalance.
@@ -2693,7 +2693,7 @@ abstract class ZadL10n {
   /// No description provided for @financesRemainingCommitted.
   ///
   /// In ar, this message translates to:
-  /// **'متبقي {remaining} · محجوز {committed}'**
+  /// **'محجوز {committed} · بعد دفعه يفضل {remaining}'**
   String financesRemainingCommitted(String remaining, String committed);
 
   /// No description provided for @financesNoLimit.
@@ -10385,13 +10385,13 @@ abstract class ZadL10n {
   /// Budget world: the state line — the real available amount and what it allows per day until payday.
   ///
   /// In ar, this message translates to:
-  /// **'متاح {amount} · {perDay} في اليوم'**
+  /// **'معاك {amount} · {perDay} في اليوم'**
   String budgetWorldState(String amount, String perDay);
 
   /// Budget world: the state line when nothing is left per day.
   ///
   /// In ar, this message translates to:
-  /// **'متاح {amount}'**
+  /// **'معاك {amount}'**
   String budgetWorldAvailable(String amount);
 
   /// Statement world: the state line when this month is running under last month at the same day.
@@ -11291,7 +11291,7 @@ abstract class ZadL10n {
   /// No description provided for @homeFigureMoney.
   ///
   /// In ar, this message translates to:
-  /// **'متاح للصرف'**
+  /// **'معاك'**
   String get homeFigureMoney;
 
   /// No description provided for @homeFigureDoses.
@@ -13319,7 +13319,7 @@ abstract class ZadL10n {
   /// No description provided for @wsAvailable.
   ///
   /// In ar, this message translates to:
-  /// **'المتاح'**
+  /// **'معاك'**
   String get wsAvailable;
 
   /// World status card.
@@ -14789,7 +14789,7 @@ abstract class ZadL10n {
   /// Living-room card (family admin): money available across members who share spending, after reserved commitments.
   ///
   /// In ar, this message translates to:
-  /// **'المتاح الحقيقي للعيلة'**
+  /// **'اللي مع العيلة'**
   String get familyLoungeRealAvailable;
 
   /// Available amount with the reserved commitments in brackets.
@@ -26021,19 +26021,19 @@ abstract class ZadL10n {
   /// Home: parent quick-look card.
   ///
   /// In ar, this message translates to:
-  /// **'ناقص {amount}'**
+  /// **'المحجوز أكتر من اللي معاكم بـ{amount}'**
   String homeGlanceMoneyNeg(String amount);
 
   /// Home: parent quick-look card.
   ///
   /// In ar, this message translates to:
-  /// **'فاضل {amount} بس'**
+  /// **'بعد المحجوز يفضل {amount} بس'**
   String homeGlanceMoneyLow(String amount);
 
   /// Home: parent quick-look card.
   ///
   /// In ar, this message translates to:
-  /// **'متاح {amount}'**
+  /// **'معاكم {amount}'**
   String homeGlanceMoneyOk(String amount);
 
   /// Home: parent quick-look card.
@@ -37381,6 +37381,42 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'إعدادات المنبّه مش جاهزة دلوقتي. اقفل الصفحة وافتحها تاني.'**
   String get psSoundUnavailable;
+
+  /// No description provided for @salaryAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزلّك {amount}. ده المرتب؟'**
+  String salaryAskTitle(String amount);
+
+  /// No description provided for @salaryAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو أيوه، الشهر يبدأ من يوم {day}.'**
+  String salaryAskBody(String day);
+
+  /// No description provided for @salaryAskYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، ابدأ الشهر'**
+  String get salaryAskYes;
+
+  /// No description provided for @salaryAskNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، مش المرتب'**
+  String get salaryAskNo;
+
+  /// No description provided for @salaryAskDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، الشهر بدأ من يوم {day}.'**
+  String salaryAskDone(String day);
+
+  /// No description provided for @salaryAskFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماوصلش. جرّب تاني كمان شوية.'**
+  String get salaryAskFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

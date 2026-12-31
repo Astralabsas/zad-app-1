@@ -13,6 +13,7 @@ const String _home = 'lib/features/home/presentation';
 const List<String> _onHome = <String>[
   'InteractiveHouseMap',
   'HomeMoneyCard',
+  'SalaryAskCard',
   '_GuideDoors',
   'HomeFigures',
   'HomeNowCard',

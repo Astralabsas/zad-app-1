@@ -1478,7 +1478,7 @@ class ZadL10nEn extends ZadL10n {
   String get financesNoCategories => 'You haven\'t set a budget for any category yet. Tap \"Set a category\" so Zad follows each one on its own.';
 
   @override
-  String get financesAvailable => 'Available';
+  String get financesAvailable => 'You have';
 
   @override
   String get financesEditBalance => 'Edit balance';
@@ -1488,7 +1488,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String financesRemainingCommitted(String remaining, String committed) {
-    return '$remaining left · $committed committed';
+    return '$committed reserved · $remaining left once paid';
   }
 
   @override
@@ -5943,12 +5943,12 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String budgetWorldState(String amount, String perDay) {
-    return '$amount available · $perDay a day';
+    return 'You have $amount · $perDay a day';
   }
 
   @override
   String budgetWorldAvailable(String amount) {
-    return '$amount available';
+    return 'You have $amount';
   }
 
   @override
@@ -6504,7 +6504,7 @@ class ZadL10nEn extends ZadL10n {
   String get homeNowTitle => 'Most important now';
 
   @override
-  String get homeFigureMoney => 'Available';
+  String get homeFigureMoney => 'You have';
 
   @override
   String get homeFigureDoses => 'Doses left';
@@ -7697,7 +7697,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get wsAvailable => 'Available';
+  String get wsAvailable => 'You have';
 
   @override
   String wsPerDay(String amount) {
@@ -8607,7 +8607,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyLoungeBudget => 'Family budget total';
 
   @override
-  String get familyLoungeRealAvailable => 'Family\'s real available';
+  String get familyLoungeRealAvailable => 'What the family has';
 
   @override
   String familyLoungeReservedValue(String available, String reserved) {
@@ -15064,17 +15064,17 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String homeGlanceMoneyNeg(String amount) {
-    return 'Short by $amount';
+    return 'Reserved bills are $amount over what you have';
   }
 
   @override
   String homeGlanceMoneyLow(String amount) {
-    return 'Only $amount left';
+    return 'Only $amount left after reserved bills';
   }
 
   @override
   String homeGlanceMoneyOk(String amount) {
-    return '$amount available';
+    return 'You have $amount';
   }
 
   @override
@@ -22031,4 +22031,28 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get psSoundUnavailable => 'Alarm settings are not ready right now. Close this page and open it again.';
+
+  @override
+  String salaryAskTitle(String amount) {
+    return '$amount came in. Is it your salary?';
+  }
+
+  @override
+  String salaryAskBody(String day) {
+    return 'If so, your month starts on day $day.';
+  }
+
+  @override
+  String get salaryAskYes => 'Yes, start the month';
+
+  @override
+  String get salaryAskNo => 'No, it is not';
+
+  @override
+  String salaryAskDone(String day) {
+    return 'Done, your month started on day $day.';
+  }
+
+  @override
+  String get salaryAskFailed => 'It did not go through. Try again in a bit.';
 }

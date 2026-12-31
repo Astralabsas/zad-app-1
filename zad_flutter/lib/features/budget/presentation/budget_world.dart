@@ -122,6 +122,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
     // computation is only the fallback while it is unavailable.
     final server = ref.watch(moneyViewProvider).value;
     final available = server?.available?.value ?? budget.spendable;
+    final balance = server?.balance?.value ?? budget.balance;
     final perDay =
         server?.dailyAllowanceLeft?.value ??
         (available == null || snapshot == null
@@ -145,7 +146,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
             final s => l.budgetWorldDaysLeft(s.daysLeft),
           },
           title: l.worldLabelBudget,
-          stateLine: available == null
+          stateLine: balance == null
               // No answer yet is not «no budget».
               ? (snapshot != null
                     ? l.financesNoBudget
@@ -154,11 +155,11 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                     : l.homeGlanceUnknown)
               : perDay > 0
               ? l.budgetWorldState(
-                  money(available),
+                  money(balance),
                   // The currency once: «متاح 5,427 EGP · 180 في اليوم».
                   NumberFormat('#,##0', 'en').format(perDay),
                 )
-              : l.budgetWorldAvailable(money(available)),
+              : l.budgetWorldAvailable(money(balance)),
           scene: (loop) => BudgetWorldScene(loop, _coin, jars),
           zado: ZadWorldZado(
             left: 16,

@@ -327,7 +327,7 @@ Future<void> _expense(_Journey j, ProviderContainer container) async {
     final available = find.byType(BudgetAvailableCard);
     await j.reveal(available, 'the available card');
     j.check(
-      'المتاح to read 850',
+      'معاك to read 850',
       ok: j.shows(available, '≈ 850') || j.shows(available, '850'),
     );
   });

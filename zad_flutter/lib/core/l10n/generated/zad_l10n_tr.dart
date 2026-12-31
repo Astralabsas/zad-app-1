@@ -1478,7 +1478,7 @@ class ZadL10nTr extends ZadL10n {
   String get financesNoCategories => 'Henüz hiçbir kategori için bütçe belirlemedin. \"Kategori belirle\"ye dokun; Zad her birini ayrı takip etsin.';
 
   @override
-  String get financesAvailable => 'Kullanılabilir';
+  String get financesAvailable => 'Elinizdeki';
 
   @override
   String get financesEditBalance => 'Bakiyeyi düzenle';
@@ -1488,7 +1488,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String financesRemainingCommitted(String remaining, String committed) {
-    return '$remaining kaldı · $committed ayrıldı';
+    return '$committed ayrıldı · ödenince $remaining kalır';
   }
 
   @override
@@ -5943,12 +5943,12 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String budgetWorldState(String amount, String perDay) {
-    return '$amount kullanılabilir · günde $perDay';
+    return 'Elinizde $amount · günde $perDay';
   }
 
   @override
   String budgetWorldAvailable(String amount) {
-    return '$amount kullanılabilir';
+    return 'Elinizde $amount';
   }
 
   @override
@@ -6504,7 +6504,7 @@ class ZadL10nTr extends ZadL10n {
   String get homeNowTitle => 'Şu an en önemlisi';
 
   @override
-  String get homeFigureMoney => 'Harcanabilir';
+  String get homeFigureMoney => 'Elinizdeki';
 
   @override
   String get homeFigureDoses => 'Kalan doz';
@@ -7697,7 +7697,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get wsAvailable => 'Kullanılabilir';
+  String get wsAvailable => 'Elinizdeki';
 
   @override
   String wsPerDay(String amount) {
@@ -8607,7 +8607,7 @@ class ZadL10nTr extends ZadL10n {
   String get familyLoungeBudget => 'Toplam aile bütçesi';
 
   @override
-  String get familyLoungeRealAvailable => 'Ailenin gerçek kullanılabilir tutarı';
+  String get familyLoungeRealAvailable => 'Ailenin elindeki';
 
   @override
   String familyLoungeReservedValue(String available, String reserved) {
@@ -15063,17 +15063,17 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String homeGlanceMoneyNeg(String amount) {
-    return '$amount eksik';
+    return 'Ayrılan ödemeler elinizdekinden $amount fazla';
   }
 
   @override
   String homeGlanceMoneyLow(String amount) {
-    return 'Sadece $amount kaldı';
+    return 'Ayrılanlardan sonra sadece $amount kalıyor';
   }
 
   @override
   String homeGlanceMoneyOk(String amount) {
-    return '$amount kullanılabilir';
+    return 'Elinizde $amount';
   }
 
   @override
@@ -21978,4 +21978,28 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get psSoundUnavailable => 'Alarm ayarları şu an hazır değil. Sayfayı kapatıp tekrar aç.';
+
+  @override
+  String salaryAskTitle(String amount) {
+    return '$amount geldi. Bu maaşınız mı?';
+  }
+
+  @override
+  String salaryAskBody(String day) {
+    return 'Evetse, ayınız $day. günde başlar.';
+  }
+
+  @override
+  String get salaryAskYes => 'Evet, ayı başlat';
+
+  @override
+  String get salaryAskNo => 'Hayır, maaş değil';
+
+  @override
+  String salaryAskDone(String day) {
+    return 'Tamam, ayınız $day. günde başladı.';
+  }
+
+  @override
+  String get salaryAskFailed => 'Gönderilemedi. Birazdan tekrar deneyin.';
 }
