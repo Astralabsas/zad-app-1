@@ -39,6 +39,6 @@ void main() {
       await tester.tap(target);
       await tester.pumpAndSettle();
     }
-    expect(ticks, List<String>.filled(3, 'HapticFeedbackType.selectionClick'));
+    expect(ticks, List<String>.filled(3, 'HapticFeedbackType.lightImpact'));
   });
 }

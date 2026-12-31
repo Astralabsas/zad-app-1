@@ -15564,7 +15564,22 @@ class ZadL10nAr extends ZadL10n {
   String get acctNotifications => 'الإشعارات والأذونات';
 
   @override
-  String get acctNotificationsSub => 'تنبيهات المساعد وبوت تليجرام';
+  String get acctNotificationsSub => 'المنبّه ونغمته، والتطبيقات اللي زاد يقراها، وأماكنك';
+
+  @override
+  String get acctGroupPhone => 'زاد على موبايلك';
+
+  @override
+  String get acctToneSub => 'اختار نغمة منبّه زاد وجرّبها';
+
+  @override
+  String get acctAppsSub => 'اختار تطبيقات زاد يقرا إشعاراتها: أبشر، الصيدلية، العروض، النت';
+
+  @override
+  String get acctPlacesTitle => 'أماكنك وتنبيهات الشارع';
+
+  @override
+  String get acctPlacesSub => 'زاد يعرف البيت والشغل، ويفكّرك وإنت جنب المحل';
 
   @override
   String get acctPrivacy => 'الخصوصية والأمان';
@@ -29538,6 +29553,24 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get vaultEmergencyKind => 'بطاقة طوارئ';
+
+  @override
+  String get acctNotificationsSub => 'المنبّه ونغمته، والتطبيقات اللي يقرأها زاد، وأماكنك';
+
+  @override
+  String get acctGroupPhone => 'زاد على جوالك';
+
+  @override
+  String get acctToneSub => 'اختر نغمة منبّه زاد وجرّبها';
+
+  @override
+  String get acctAppsSub => 'اختر تطبيقات يقرأ زاد إشعاراتها: أبشر، الصيدلية، العروض، النت';
+
+  @override
+  String get acctPlacesTitle => 'أماكنك وتنبيهات الشارع';
+
+  @override
+  String get acctPlacesSub => 'زاد يعرف البيت والدوام، ويذكّرك وأنت جنب المحل';
 
   @override
   String get voiceBargeInMicOn => 'المايك مفتوح: تكلم وزاد يسكت';

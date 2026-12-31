@@ -26939,8 +26939,38 @@ abstract class ZadL10n {
   /// No description provided for @acctNotificationsSub.
   ///
   /// In ar, this message translates to:
-  /// **'تنبيهات المساعد وبوت تليجرام'**
+  /// **'المنبّه ونغمته، والتطبيقات اللي زاد يقراها، وأماكنك'**
   String get acctNotificationsSub;
+
+  /// No description provided for @acctGroupPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد على موبايلك'**
+  String get acctGroupPhone;
+
+  /// No description provided for @acctToneSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار نغمة منبّه زاد وجرّبها'**
+  String get acctToneSub;
+
+  /// No description provided for @acctAppsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار تطبيقات زاد يقرا إشعاراتها: أبشر، الصيدلية، العروض، النت'**
+  String get acctAppsSub;
+
+  /// No description provided for @acctPlacesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أماكنك وتنبيهات الشارع'**
+  String get acctPlacesTitle;
+
+  /// No description provided for @acctPlacesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يعرف البيت والشغل، ويفكّرك وإنت جنب المحل'**
+  String get acctPlacesSub;
 
   /// No description provided for @acctPrivacy.
   ///

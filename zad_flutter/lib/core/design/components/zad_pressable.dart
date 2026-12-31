@@ -65,9 +65,10 @@ class _ZadPressableState extends State<ZadPressable> {
     if (!_enabled || _down == down) return;
     setState(() => _down = down);
     if (down && widget.haptic) {
-      // selectionClick, not mediumImpact: this is an acknowledgement, and the
-      // heavier impacts belong to something completing or failing.
-      unawaited(HapticFeedback.selectionClick());
+      // lightImpact: Android's selectionClick is a clock tick many phones do
+      // not make felt. The heavier impacts belong to something completing or
+      // failing.
+      unawaited(HapticFeedback.lightImpact());
     }
   }
 

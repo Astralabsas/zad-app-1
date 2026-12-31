@@ -15559,7 +15559,22 @@ class ZadL10nTr extends ZadL10n {
   String get acctNotifications => 'Bildirimler ve izinler';
 
   @override
-  String get acctNotificationsSub => 'Asistan uyarıları ve Telegram botu';
+  String get acctNotificationsSub => 'Alarm ve sesi, Zad\'ın okuduğu uygulamalar ve yerlerin';
+
+  @override
+  String get acctGroupPhone => 'Telefonunda Zad';
+
+  @override
+  String get acctToneSub => 'Zad\'ın alarm sesini seç ve dene';
+
+  @override
+  String get acctAppsSub => 'Zad\'ın okuyacağı uygulamaları seç: Absher, eczane, fırsatlar, internet';
+
+  @override
+  String get acctPlacesTitle => 'Yerlerin ve sokak uyarıları';
+
+  @override
+  String get acctPlacesSub => 'Zad evini ve işini bilir, dükkânın yanındayken hatırlatır';
 
   @override
   String get acctPrivacy => 'Gizlilik ve güvenlik';

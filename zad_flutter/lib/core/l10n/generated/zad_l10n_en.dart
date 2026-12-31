@@ -15560,7 +15560,22 @@ class ZadL10nEn extends ZadL10n {
   String get acctNotifications => 'Notifications and permissions';
 
   @override
-  String get acctNotificationsSub => 'Assistant alerts and the Telegram bot';
+  String get acctNotificationsSub => 'Alarm and its tone, the apps Zad reads, and your places';
+
+  @override
+  String get acctGroupPhone => 'Zad on your phone';
+
+  @override
+  String get acctToneSub => 'Pick Zad\'s alarm tone and try it';
+
+  @override
+  String get acctAppsSub => 'Choose the apps Zad reads: Absher, pharmacy, offers, internet';
+
+  @override
+  String get acctPlacesTitle => 'Your places and street alerts';
+
+  @override
+  String get acctPlacesSub => 'Zad knows home and work, and reminds you near the shop';
 
   @override
   String get acctPrivacy => 'Privacy and security';
