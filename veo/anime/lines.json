@@ -63,7 +63,7 @@
   ],
   "style": "A young anime hero, youthful voice, natural Saudi dialect. He has just landed between giants and the home he protects. Firm, brave, challenging.",
   "text": "هالبيت... وراه أنا!",
-  "redo": 3
+  "redo": 4
  },
  {
   "id": "unite",
@@ -73,7 +73,7 @@
   ],
   "style": "Three merged anime villains speaking as one colossal monster. Extremely deep, slow, crushing, arrogant. Arabic.",
   "text": "انتهى أمرك... يا صغير!",
-  "redo": 3
+  "redo": 4
  },
  {
   "id": "gag",
@@ -83,6 +83,6 @@
   ],
   "style": "A young anime hero, youthful voice, natural Saudi dialect. After saving the world he relaxes, short sigh, then asks his family with dry comic timing, amused and accusing.",
   "text": "خلصنا... الحين، مين عليه المواعين؟",
-  "redo": 3
+  "redo": 4
  }
 ]

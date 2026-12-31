@@ -6,7 +6,7 @@ on:
     branches: [promo/zado-anime]
     paths: ['veo/anime/anisora.json', 'veo/anime/anisora.py']
 
-concurrency: { group: promo-zado-anime-kaggle, cancel-in-progress: false }
+concurrency: { group: promo-zado-anime-kaggle-2, cancel-in-progress: false }
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
     needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 355
-    strategy: { fail-fast: false, max-parallel: 1, matrix: { b: "${{ fromJSON(needs.plan.outputs.b) }}" } }
+    strategy: { fail-fast: false, max-parallel: 2, matrix: { b: "${{ fromJSON(needs.plan.outputs.b) }}" } }
     env: { KAGGLE_API_TOKEN: "${{ secrets.KAGGLE_API_TOKEN }}", GH_TOKEN: "${{ github.token }}", B: "${{ matrix.b }}" }
     steps:
       - name: Key is there
@@ -55,25 +55,34 @@ jobs:
           jobs = [j for j in json.load(open("veo/anime/anisora.json")) if j["batch"] == os.environ["B"] and os.path.exists(f"veo/anime/key/{j['img']}.png")]
           assert jobs, "no drawings"
           name = "anime-" + os.environ["B"]
-          for j in jobs:
-              b = io.BytesIO()
-              ImageOps.fit(Image.open(f"veo/anime/key/{j['img']}.png").convert("RGB"), (480, 832), Image.LANCZOS).save(b, "JPEG", quality=95)
-              j["jpg"] = base64.b64encode(b.getvalue()).decode()
-          os.makedirs("k")
-          open("k/run.py", "w").write(open("veo/anime/anisora.py").read().replace("@@JOBS@@", base64.b64encode(json.dumps(jobs).encode()).decode()))
+          os.makedirs("k"); src = open("veo/anime/anisora.py").read()
+          for q in (92, 86, 80, 70):  # Kaggle refuses a script above about 1 MB
+              for j in jobs:
+                  b = io.BytesIO()
+                  ImageOps.fit(Image.open(f"veo/anime/key/{j['img']}.png").convert("RGB"), (480, 832), Image.LANCZOS).save(b, "WEBP", quality=q)
+                  j["img64"] = base64.b64encode(b.getvalue()).decode()
+              out = src.replace("@@JOBS@@", json.dumps(jobs))
+              print("quality", q, len(out), "bytes")
+              if len(out) < 900_000: break
+          else: raise SystemExit("still too big, use fewer shots per batch")
+          open("k/run.py", "w").write(out)
           json.dump({"id": f"{user}/{name}", "title": name.replace("-", " "), "code_file": "run.py", "language": "python", "kernel_type": "script",
                      "is_private": True, "enable_gpu": True, "enable_internet": True, "machine_shape": "NvidiaTeslaT4"}, open("k/kernel-metadata.json", "w"))
           open(os.environ["GITHUB_ENV"], "a").write(f"K={user}/{name}\n")
           P
           ls -la k
-          kaggle kernels push -p k --accelerator NvidiaTeslaT4 | tee push.txt
-          ! grep -qiE 'error|not valid|denied' push.txt
+          for i in $(seq 40); do  # Kaggle limits how many GPU sessions run at once: try again until there is room
+            kaggle kernels push -p k --accelerator NvidiaTeslaT4 2>&1 | tee push.txt || true
+            grep -q 'successfully pushed' push.txt && exit 0
+            grep -qi 'session' push.txt || exit 1
+            sleep 300
+          done; exit 1
       - name: Wait
         run: |
           sleep 60
           for i in $(seq 265); do
             S=$(kaggle kernels status "$K" 2>&1 | tail -1); echo "$(date +%T) $S"
-            case "${S^^}" in *COMPLETE*) exit 0;; *ERROR*|*CANCEL*) exit 1;; esac
+            case "${S^^}" in *COMPLETE*) exit 0;; *KERNELWORKERSTATUS.ERROR*|*CANCEL*) exit 1;; *RUNNING*|*QUEUED*) M=0;; *) M=$((M+1)); [ $M -lt 5 ] || exit 1;; esac
             sleep 60
           done; exit 1
       - name: Bring back

@@ -1,5 +1,2 @@
-memory
-stand
-giant
-dash
-dishes
+memory2
+dishes2
