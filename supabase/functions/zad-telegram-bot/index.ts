@@ -30,6 +30,7 @@ import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
 import { type ForecastInput, lastAskedDaysAgo, weeklyGateClosed, weeklyPick } from "./weeklyCheckin.ts";
 import { proactiveTurn, recordConversation, trimProactive } from "../_shared/conversationLog.ts";
 import { claimBill, dueBills, formatRenewalAlert } from "../_shared/dueBills.ts";
+import { billKeyboard, payloadBills, pressBill, rowsAfterBillPress } from "./billPaid.ts";
 import { Bot, type Context, InlineKeyboard, webhookCallback } from "npm:grammy@1";
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { mediaGate } from "./entitlement.ts";
@@ -838,7 +839,7 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient, run: RunPart = {})
       for (const bill of bills) {
         if (!await claimBill(sb, b.user_id, bill)) continue;
         const alertText = formatRenewalAlert(bill.kind, bill.title, bill.amount, currency, bill.daysLeft, dialect);
-        await sendTelegramMessage(b.chat_id, alertText);
+        await sendTelegramMessage(b.chat_id, alertText, billKeyboard([bill], dialect));
         await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
         alertsSent++;
       }
@@ -1097,12 +1098,12 @@ function bankTwinNote(summary: string | undefined): string {
     more.map((line) => `\n${line}`).join("");
 }
 
-async function agentConfirm(userId: string, tool: string, input: Record<string, unknown>): Promise<{ ok: boolean; summary?: string }> {
+async function agentConfirm(userId: string, tool: string, input: Record<string, unknown>, eventId?: string): Promise<{ ok: boolean; summary?: string }> {
   try {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-brain`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${SERVICE_ROLE_KEY}` },
-      body: JSON.stringify({ action: "agent_confirm", user_id: userId, tool, input, source: "telegram" }),
+      body: JSON.stringify({ action: "agent_confirm", user_id: userId, tool, input, source: "telegram", client_event_id: eventId }),
     });
     if (!res.ok) {
       console.error("agentConfirm: zad-brain returned", res.status, await res.text().catch(() => ""));
@@ -2886,6 +2887,17 @@ bot.on("callback_query:data", async (ctx) => {
     return;
   }
 
+  // «دفعته» / «لسه» under a bill reminder (billPaid.ts): the press is the confirmation.
+  const bill = data.startsWith("bp:") ? await pressBill(sb, userId, data, await accountDialect(sb, userId), agentConfirm) : null;
+  if (bill) {
+    if (bill.settled) {
+      const rows = rowsAfterBillPress(ctx.callbackQuery.message?.reply_markup?.inline_keyboard ?? [], data);
+      await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: rows } }).catch(() => {});
+    }
+    if (bill.reply) await ctx.reply(bill.reply);
+    return;
+  }
+
   const country = parseCountryCallback(data);
   if (country) {
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
@@ -4544,7 +4556,11 @@ Deno.serve(async (req: Request) => {
       const lifeRows = life_event_id && /^[0-9a-fA-F-]{36}$/.test(life_event_id)
         ? lifeEventKeyboard(life_event_id, life_event_offer === true, life_event_link)
         : [];
-      const keyboard = lifeRows.length
+      // A bill reminder answers with «دفعته» / «لسه»; of the refusal buttons only «بلاش النوع ده» stays.
+      const billRows = billKeyboard(payloadBills((payload as { bills?: unknown }).bills), dialect);
+      const keyboard = billRows.length
+        ? [...billRows, ...(validTask ? [[proactiveDismissKeyboard(dismiss_task_id!)[1][1]]] : [])]
+        : lifeRows.length
         ? lifeRows
         : errand_id && /^[0-9a-fA-F-]{36}$/.test(errand_id)
         ? errandKeyboard(errand_id).inline_keyboard
