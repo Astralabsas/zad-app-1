@@ -243,6 +243,8 @@
   "amazonName": "Amazon",
   "amazonDisclosure": "Affiliate link — Zad earns a commission at no extra cost to you",
   "amazonOut": "Ran out",
+  "shopPlanButton": "Shopping plan: what to buy and where",
+  "shopPlanAsk": "Make me a shopping plan: what do I need to buy, where, and where is it cheapest?",
   "shopPhotoCredit": "Photos provided by Pexels",
   "sheinUnsplashCredit": "Illustrative photos from Unsplash, not the item itself",
   "sheinPexelsCredit": "Illustrative photos from Pexels, not the item itself",
@@ -9479,5 +9481,10 @@
   "brainGroupKnows": "How well Zad knows you",
   "brainGroupWork": "Zad's work",
   "anSince": "Worked out from your spending since {date}",
-  "anCellTimes": " over {times}."
+  "anCellTimes": " over {times}.",
+  "psSoundPickerUnavailable": "No ringtone picker is available on this phone. Keep Zad tone and tap “Test the alarm”.",
+  "psSoundSilentNotAllowed": "The alarm needs a sound. Tap “Change” to pick a tone, or tap “Use Zad tone”.",
+  "psSoundRefused": "Your phone could not use that tone, so we kept Zad tone. Tap “Change” and pick a built-in tone.",
+  "psSoundNotifsOff": "Zad's notifications are off, so the alarm cannot ring. Tap “Enable” to turn them on.",
+  "psSoundUnavailable": "Alarm settings are not ready right now. Close this page and open it again."
 }

@@ -582,6 +582,8 @@
   "amazonName": "أمازون",
   "amazonDisclosure": "رابط شراء أفلييت — عمولة لزاد بدون أي زيادة عليك",
   "amazonOut": "خلص",
+  "shopPlanButton": "خطة الشرا: أشتري إيه ومنين",
+  "shopPlanAsk": "اعملي خطة شرا: أشتري إيه ومنين والأرخص فين؟",
   "shopPhotoCredit": "الصور من Pexels",
   "sheinUnsplashCredit": "صور توضيحية من Unsplash، مش صورة المنتج نفسه",
   "sheinPexelsCredit": "صور توضيحية من Pexels، مش صورة المنتج نفسه",
@@ -18739,5 +18741,10 @@
   "anSince": "محسوب على مصروفك من يوم {date}",
   "anCellTimes": " في {times}.",
   "@anSince": {"placeholders": {"date": {"type": "String"}}},
-  "@anCellTimes": {"placeholders": {"times": {"type": "String"}}}
+  "@anCellTimes": {"placeholders": {"times": {"type": "String"}}},
+  "psSoundPickerUnavailable": "مفيش قايمة نغمات على الموبايل ده. سيب نغمة زاد ودوس «جرّب المنبّه».",
+  "psSoundSilentNotAllowed": "المنبّه لازم يكون ليه صوت. دوس «تغيير» واختار نغمة، أو دوس «رجّع نغمة زاد».",
+  "psSoundRefused": "الموبايل ماقدرش يشغّل النغمة دي، فرجّعنا نغمة زاد. دوس «تغيير» واختار نغمة من الموبايل.",
+  "psSoundNotifsOff": "إشعارات زاد مقفولة، فالمنبّه مش هيرن. دوس «فعّل» وافتحها.",
+  "psSoundUnavailable": "إعدادات المنبّه مش جاهزة دلوقتي. اقفل الصفحة وافتحها تاني."
 }

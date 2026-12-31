@@ -838,6 +838,12 @@ class ZadL10nEn extends ZadL10n {
   String get amazonOut => 'Ran out';
 
   @override
+  String get shopPlanButton => 'Shopping plan: what to buy and where';
+
+  @override
+  String get shopPlanAsk => 'Make me a shopping plan: what do I need to buy, where, and where is it cheapest?';
+
+  @override
   String get shopPhotoCredit => 'Photos provided by Pexels';
 
   @override
@@ -22010,4 +22016,19 @@ class ZadL10nEn extends ZadL10n {
   String anCellTimes(String times) {
     return ' over $times.';
   }
+
+  @override
+  String get psSoundPickerUnavailable => 'No ringtone picker is available on this phone. Keep Zad tone and tap “Test the alarm”.';
+
+  @override
+  String get psSoundSilentNotAllowed => 'The alarm needs a sound. Tap “Change” to pick a tone, or tap “Use Zad tone”.';
+
+  @override
+  String get psSoundRefused => 'Your phone could not use that tone, so we kept Zad tone. Tap “Change” and pick a built-in tone.';
+
+  @override
+  String get psSoundNotifsOff => 'Zad\'s notifications are off, so the alarm cannot ring. Tap “Enable” to turn them on.';
+
+  @override
+  String get psSoundUnavailable => 'Alarm settings are not ready right now. Close this page and open it again.';
 }

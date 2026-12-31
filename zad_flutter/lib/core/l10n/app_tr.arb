@@ -246,6 +246,8 @@
   "amazonName": "Amazon",
   "amazonDisclosure": "Ortaklık bağlantısı — sana ek maliyet olmadan Zad komisyon kazanır",
   "amazonOut": "Bitti",
+  "shopPlanButton": "Alışveriş planı: ne, nereden",
+  "shopPlanAsk": "Bana bir alışveriş planı yap: ne almalıyım, nereden ve en ucuzu nerede?",
   "shopPhotoCredit": "Fotoğraflar: Pexels",
   "sheinUnsplashCredit": "Temsili fotoğraflar Unsplash'tan, ürünün kendisi değil",
   "sheinPexelsCredit": "Temsili fotoğraflar Pexels'ten, ürünün kendisi değil",
@@ -7497,5 +7499,10 @@
   "brainGroupKnows": "Zad seni ne kadar tanıyor",
   "brainGroupWork": "Zad'ın işleri",
   "anSince": "{date} gününden beri harcamalarına göre",
-  "anCellTimes": ", {times}."
+  "anCellTimes": ", {times}.",
+  "psSoundPickerUnavailable": "Bu telefonda zil sesi seçici yok. Zad zil sesini bırakıp “Alarmı dene”ye dokun.",
+  "psSoundSilentNotAllowed": "Alarmın bir sesi olmalı. Başka bir ses seçmek için “Değiştir”e veya “Zad zil sesini kullan”a dokun.",
+  "psSoundRefused": "Telefonun bu sesi kullanamadı, Zad zil sesine döndük. “Değiştir”e dokunup telefonun seslerinden seç.",
+  "psSoundNotifsOff": "Zad bildirimleri kapalı, alarm çalamaz. Açmak için “Etkinleştir”e dokun.",
+  "psSoundUnavailable": "Alarm ayarları şu an hazır değil. Sayfayı kapatıp tekrar aç."
 }

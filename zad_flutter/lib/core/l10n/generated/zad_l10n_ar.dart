@@ -823,6 +823,12 @@ class ZadL10nAr extends ZadL10n {
   String get amazonOut => 'خلص';
 
   @override
+  String get shopPlanButton => 'خطة الشرا: أشتري إيه ومنين';
+
+  @override
+  String get shopPlanAsk => 'اعملي خطة شرا: أشتري إيه ومنين والأرخص فين؟';
+
+  @override
   String get shopPhotoCredit => 'الصور من Pexels';
 
   @override
@@ -21891,6 +21897,21 @@ class ZadL10nAr extends ZadL10n {
   String anCellTimes(String times) {
     return ' في $times.';
   }
+
+  @override
+  String get psSoundPickerUnavailable => 'مفيش قايمة نغمات على الموبايل ده. سيب نغمة زاد ودوس «جرّب المنبّه».';
+
+  @override
+  String get psSoundSilentNotAllowed => 'المنبّه لازم يكون ليه صوت. دوس «تغيير» واختار نغمة، أو دوس «رجّع نغمة زاد».';
+
+  @override
+  String get psSoundRefused => 'الموبايل ماقدرش يشغّل النغمة دي، فرجّعنا نغمة زاد. دوس «تغيير» واختار نغمة من الموبايل.';
+
+  @override
+  String get psSoundNotifsOff => 'إشعارات زاد مقفولة، فالمنبّه مش هيرن. دوس «فعّل» وافتحها.';
+
+  @override
+  String get psSoundUnavailable => 'إعدادات المنبّه مش جاهزة دلوقتي. اقفل الصفحة وافتحها تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -22184,6 +22205,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get amazonDisclosure => 'رابط شراء بالعمولة — زاد ياخذ عمولة بدون أي زيادة عليك';
+
+  @override
+  String get shopPlanButton => 'خطة الشراء: وش أشتري ومن وين';
+
+  @override
+  String get shopPlanAsk => 'سولي خطة شراء: وش أشتري ومن وين والأرخص وين؟';
 
   @override
   String get shopPhotoCredit => 'الصور من Pexels';
@@ -32193,4 +32220,19 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get brainGroupKnows => 'قد إيش يعرفك زاد';
+
+  @override
+  String get psSoundPickerUnavailable => 'ما فيه قائمة نغمات على هالجوال. خلّ نغمة زاد واضغط «جرّب المنبّه».';
+
+  @override
+  String get psSoundSilentNotAllowed => 'المنبّه لازم يكون له صوت. اضغط «تغيير» واختر نغمة، أو اضغط «رجّع نغمة زاد».';
+
+  @override
+  String get psSoundRefused => 'الجوال ما قدر يشغّل هالنغمة، فرجّعنا نغمة زاد. اضغط «تغيير» واختر نغمة من الجوال.';
+
+  @override
+  String get psSoundNotifsOff => 'إشعارات زاد مقفلة، فالمنبّه ما بيرن. اضغط «فعّل» وافتحها.';
+
+  @override
+  String get psSoundUnavailable => 'إعدادات المنبّه غير جاهزة الحين. اقفل الصفحة وافتحها مرة ثانية.';
 }

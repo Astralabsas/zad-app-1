@@ -838,6 +838,12 @@ class ZadL10nTr extends ZadL10n {
   String get amazonOut => 'Bitti';
 
   @override
+  String get shopPlanButton => 'Alışveriş planı: ne, nereden';
+
+  @override
+  String get shopPlanAsk => 'Bana bir alışveriş planı yap: ne almalıyım, nereden ve en ucuzu nerede?';
+
+  @override
   String get shopPhotoCredit => 'Fotoğraflar: Pexels';
 
   @override
@@ -21957,4 +21963,19 @@ class ZadL10nTr extends ZadL10n {
   String anCellTimes(String times) {
     return ', $times.';
   }
+
+  @override
+  String get psSoundPickerUnavailable => 'Bu telefonda zil sesi seçici yok. Zad zil sesini bırakıp “Alarmı dene”ye dokun.';
+
+  @override
+  String get psSoundSilentNotAllowed => 'Alarmın bir sesi olmalı. Başka bir ses seçmek için “Değiştir”e veya “Zad zil sesini kullan”a dokun.';
+
+  @override
+  String get psSoundRefused => 'Telefonun bu sesi kullanamadı, Zad zil sesine döndük. “Değiştir”e dokunup telefonun seslerinden seç.';
+
+  @override
+  String get psSoundNotifsOff => 'Zad bildirimleri kapalı, alarm çalamaz. Açmak için “Etkinleştir”e dokun.';
+
+  @override
+  String get psSoundUnavailable => 'Alarm ayarları şu an hazır değil. Sayfayı kapatıp tekrar aç.';
 }

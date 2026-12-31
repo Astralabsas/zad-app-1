@@ -34,6 +34,7 @@ import 'package:zad/shared/affiliate/application/affiliate_match_controller.dart
 import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
+import 'package:zad/shared/chat/presentation/shop_plan_button.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/inventory/application/household_shopping_flag.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -360,6 +361,8 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
               limit: budget.snapshot?.openingBalance,
               currency: currency,
             ),
+            const SizedBox(height: ZadSpacing.md),
+            const ShopPlanButton(),
             // Right under the budget card so the dock never hides them.
             const SizedBox(height: ZadSpacing.md),
             Wrap(

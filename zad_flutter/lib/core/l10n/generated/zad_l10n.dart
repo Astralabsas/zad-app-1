@@ -1556,6 +1556,18 @@ abstract class ZadL10n {
   /// **'خلص'**
   String get amazonOut;
 
+  /// No description provided for @shopPlanButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة الشرا: أشتري إيه ومنين'**
+  String get shopPlanButton;
+
+  /// No description provided for @shopPlanAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعملي خطة شرا: أشتري إيه ومنين والأرخص فين؟'**
+  String get shopPlanAsk;
+
   /// No description provided for @shopPhotoCredit.
   ///
   /// In ar, this message translates to:
@@ -37339,6 +37351,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **' في {times}.'**
   String anCellTimes(String times);
+
+  /// No description provided for @psSoundPickerUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش قايمة نغمات على الموبايل ده. سيب نغمة زاد ودوس «جرّب المنبّه».'**
+  String get psSoundPickerUnavailable;
+
+  /// No description provided for @psSoundSilentNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّه لازم يكون ليه صوت. دوس «تغيير» واختار نغمة، أو دوس «رجّع نغمة زاد».'**
+  String get psSoundSilentNotAllowed;
+
+  /// No description provided for @psSoundRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل ماقدرش يشغّل النغمة دي، فرجّعنا نغمة زاد. دوس «تغيير» واختار نغمة من الموبايل.'**
+  String get psSoundRefused;
+
+  /// No description provided for @psSoundNotifsOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات زاد مقفولة، فالمنبّه مش هيرن. دوس «فعّل» وافتحها.'**
+  String get psSoundNotifsOff;
+
+  /// No description provided for @psSoundUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المنبّه مش جاهزة دلوقتي. اقفل الصفحة وافتحها تاني.'**
+  String get psSoundUnavailable;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
