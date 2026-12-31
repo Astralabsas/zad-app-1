@@ -323,6 +323,17 @@ bool _tokenAppears(String lowerText, String token) {
 
 // ─── 4) the classification, and the gate ────────────────────────────────────
 
+/// Money that came in, in words, and a figure of three digits or more.
+final RegExp _depositWord = _re(
+  r'[إا]يداع|راتب|مرتب|معاش|حوال[ةه] وارد[ةه]|'
+  r'[إا]ضاف[ةه].{0,40}حساب|حساب.{0,40}[إا]ضاف[ةه]|'
+  r'\bsalary\b|\bdeposit|\bcredited\b|maaş',
+);
+final RegExp _threeDigits = RegExp(r'\d[\d,.]*\d\d');
+
+bool _looksLikeDeposit(String text) =>
+    _depositWord.hasMatch(text) && _threeDigits.hasMatch(normalizeDigits(text));
+
 /// Classifies one notification.
 BankNotificationVerdict classifyBankNotification({
   required String title,
@@ -381,6 +392,13 @@ BankNotificationVerdict classifyBankNotification({
   }
 
   final amount = extractAmount(full);
+  // «تم اضافة 5000.00 لحسابكم»: no currency and no «مبلغ», so no amount is
+  // read here. The server reads it; dropped, a salary was lost with no trace.
+  if (amount == null && _looksLikeDeposit(full)) {
+    return const BankNotificationVerdict(
+      classification: BankNotificationClass.ambiguous,
+    );
+  }
   return BankNotificationVerdict(
     classification: amount == null
         ? BankNotificationClass.informationalOnly
