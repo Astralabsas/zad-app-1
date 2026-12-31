@@ -162,14 +162,17 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                 if (member != null)
                   FamilyMemberSection(member: member)
                 else ...<Widget>[
-                  // What to take and what is in the box come first; the
-                  // numbers and the other tools are under them.
-                  const PharmacyOwnSection(),
-                  const SizedBox(height: ZadSpacing.md),
-                  const RelativeCareStrip(),
-                  const MedicineTasksStrip(),
-                  const PharmacyStatusCard(),
+                  // The tools and what needs an action come before the medicine
+                  // list: under a long one they were never reached.
                   const PharmacyQuickActions(),
+                  const PharmacyOwnSection(
+                    beforeMedicines: <Widget>[
+                      MedicineTasksStrip(),
+                      RelativeCareStrip(),
+                    ],
+                  ),
+                  const SizedBox(height: ZadSpacing.md),
+                  const PharmacyStatusCard(),
                 ],
                 // Play's health policy: not a medical device, ask a doctor.
                 const SizedBox(height: ZadSpacing.md),

@@ -1,6 +1,5 @@
-/// The pharmacy's other tools, under the medicines: the pharmacy radar, the
-/// glucose log, and «حالتي الصحية» with what is declared on it once something
-/// is. Every medicine photo starts from the docked «صوّر الدوا»: no door twice.
+/// The pharmacy's tools, above the medicines so they are always reached: the
+/// glucose log, «حالتي الصحية» and the radar. No photo door: that is docked.
 library;
 
 import 'dart:async';
@@ -45,32 +44,30 @@ class PharmacyQuickActions extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             _Action(
-              icon: Icons.local_pharmacy_outlined,
-              label: l.rxTitle,
-              onTap: () => ZadScreens.showPharmacyRadar(context),
-            ),
-            const SizedBox(width: ZadSpacing.sm),
-            _Action(
               icon: Icons.water_drop,
               label: l.glTitle,
               onTap: () => ZadScreens.showGlucoseScreen(context),
             ),
-            if (names.isNotEmpty) ...<Widget>[
-              const SizedBox(width: ZadSpacing.sm),
-              _Action(
-                icon: Icons.favorite,
-                label: l.hcTitle,
-                badge: switch (names) {
-                  [final first, ...final rest] when rest.isNotEmpty =>
-                    '$first +${rest.length}',
-                  _ => names.first,
-                },
-                onTap: () async {
-                  await ZadScreens.showHealthContextScreen(context);
-                  if (context.mounted) ref.invalidate(healthConditionsProvider);
-                },
-              ),
-            ],
+            const SizedBox(width: ZadSpacing.sm),
+            _Action(
+              icon: Icons.favorite,
+              label: l.hcTitle,
+              badge: switch (names) {
+                [] => null,
+                [final first] => first,
+                [final first, ...final rest] => '$first +${rest.length}',
+              },
+              onTap: () async {
+                await ZadScreens.showHealthContextScreen(context);
+                if (context.mounted) ref.invalidate(healthConditionsProvider);
+              },
+            ),
+            const SizedBox(width: ZadSpacing.sm),
+            _Action(
+              icon: Icons.local_pharmacy_outlined,
+              label: l.rxTitle,
+              onTap: () => ZadScreens.showPharmacyRadar(context),
+            ),
           ],
         ),
       ),
@@ -93,32 +90,41 @@ class _Action extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Material(
-      color: ZadColors.surface,
-      borderRadius: BorderRadius.circular(ZadRadii.card),
-      child: InkWell(
+    // InkWell gives the tap but not the button role.
+    child: Semantics(
+      container: true,
+      button: true,
+      child: Material(
+        color: ZadColors.surface,
         borderRadius: BorderRadius.circular(ZadRadii.card),
-        onTap: () => unawaited(onTap()),
-        child: Padding(
-          padding: const EdgeInsets.all(ZadSpacing.sm),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(icon, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: ZadSpacing.xs),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: ZadType.labelMedium,
-              ),
-              if (badge case final b?) ...<Widget>[
+        child: InkWell(
+          borderRadius: BorderRadius.circular(ZadRadii.card),
+          onTap: () => unawaited(onTap()),
+          child: Padding(
+            padding: const EdgeInsets.all(ZadSpacing.sm),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Icon(icon, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(height: ZadSpacing.xs),
-                Badge(
-                  backgroundColor: ZadColors.terracottaRust,
-                  label: Text(b, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: ZadType.labelMedium,
                 ),
+                if (badge case final b?) ...<Widget>[
+                  const SizedBox(height: ZadSpacing.xs),
+                  Badge(
+                    backgroundColor: ZadColors.terracottaRust,
+                    label: Text(
+                      b,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -1,5 +1,5 @@
-/// The customer's own tab of the pharmacy world: today's doses, the medicine
-/// cards — or the empty state — then the numbers.
+/// The customer's own tab of the pharmacy world: today's doses, whatever needs
+/// an action, then the long medicine list so it buries nothing, then numbers.
 library;
 
 import 'package:flutter/material.dart';
@@ -29,7 +29,10 @@ import 'package:zad/shared/worlds/art/art.dart';
 /// The own tab.
 class PharmacyOwnSection extends ConsumerWidget {
   /// Creates the section.
-  const new({super.key});
+  const new({this.beforeMedicines = const <Widget>[], super.key});
+
+  /// Shown between today's doses and the medicines.
+  final List<Widget> beforeMedicines;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -104,6 +107,7 @@ class PharmacyOwnSection extends ConsumerWidget {
               ),
           ],
           const SizedBox(height: ZadSpacing.lg),
+          ...beforeMedicines,
           if (medicines.isEmpty)
             ZadEmptyState(
               icon: ZadIcons.pharmacy,
