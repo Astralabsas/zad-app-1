@@ -18,6 +18,12 @@ def blade(name, r, a0, m, turn=2.5, wide=.2, back=0, k=20, n=8):   # one curved 
     o = fixn(smooth(obj(name, v, f, m))); o.rotation_mode = "QUATERNION"; return inked(o, .009 if r > .25 else .007)
 def knot(name, r, count, bone, spin=0): return [add(blade(f"{name}{i}", r, 2 * math.pi * i / count + spin, silver), bone) for i in range(count)]
 
+def link(name, half=.075, r=.058, t=.021, m=silver, n=20, k=8):   # one stadium-shaped chain link standing along Z
+    v = []
+    for i in range(n):
+        a = 2 * math.pi * i / n; c = Vector((math.cos(a) * r, 0, math.sin(a) * r + (half if math.sin(a) > 1e-6 else -half if math.sin(a) < -1e-6 else 0))); d = Vector((math.cos(a), 0, math.sin(a))); v += [c + d * math.cos(b) * t + Vector((0, 1, 0)) * math.sin(b) * t for b in (2 * math.pi * j / k for j in range(k))]
+    o = fixn(smooth(obj(name, v, [(i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k)], m))); o.rotation_mode = "QUATERNION"; return inked(o, .009)
+
 # trunk
 add(loft("trunk", [(0, .01, 1.5, .1, .09), (0, .01, 1.56, .21, .15), (0, 0, 1.72, .205, .145), (0, 0, 1.9, .195, .135), (0, 0, 2.1, .25, .16), (0, .01, 2.32, .34, .195), (0, .02, 2.5, .375, .195), (0, .03, 2.62, .3, .16), (0, .03, 2.7, .14, .11), (0, .02, 2.86, .085, .085), (0, .01, 2.95, .07, .07)], suit))
 for s in (-1, 1):
