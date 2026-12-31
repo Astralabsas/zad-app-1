@@ -204,7 +204,7 @@ def trail(fn, a, b, w=.3, h="mint", back=9, up=(0, 0, 1)):   # a ribbon of light
     def tk(q):
         if not a <= q < b: return
         v = []
-        for i in range(n): u = i / (n - 1); p = Vector(fn(max(a, q - back * u))); s = Vector(up) * w * (1 - u) ** .7 * (1 + .25 * math.sin(i * 2.1 + q)); v += [p - s, p + s]
+        for i in range(n): u = i / (n - 1); p = Vector(fn(max(a, q - back * u))); s = Vector(up) * w * (1 - u) ** .7 * min(1, u * 4 + .05) * (1 + .25 * math.sin(i * 2.1 + q)); v += [p - s, p + s]
         reshape(o, v)
     TICK.append(tk)
 def flame(fn, a, b, r=1.1, tall=3.2, h="mint"):   # power standing round him: two torn tubes of light
