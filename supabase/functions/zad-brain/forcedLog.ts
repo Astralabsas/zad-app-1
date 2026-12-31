@@ -46,7 +46,7 @@ const NOT_A_PRICE = /(كيلو|كيلوجرام|كجم|جرام|جم|لتر|عل
  */
 const NOT_MONEY = /(^|\s)(ال)?(سكر\s+[0-9٠-٩]|(سكري|سكره|سكرها|ضغط|ضغطي|ضغطه|ضغطها|نبض|نبضي|حراره|حرارتي|حرارته|حرارتها|قياس|قياسي|صايم|فاطر|وزن|وزني|طولي|عمري|عمره|عمرها|مقاس|مقاسي|درجه|درجتي|كود|كودي|رقم|رقمي|عداد|اسمي|سوره|صفحه|بقت|بقي|بقوا|غلي|غليت|رخص|رخصت|زادت|وصلت)(\s|$))/;
 /** أمنية أو واجب لسه ماحصلش: «نفسي في موبايل ب 9000»، «المفروض ادفع 300»، «محتاج 200 جنيه». «عايز اسجل 50 قهوة» تسجيل عادي. */
-const NOT_YET = /(^|\s)(المفروض|لازم|محتاج\S*|عايز\S*|عاوز\S*|نفسي|ابي|ابغي|ابغا|بدي|ادفع|ندفع|اسدد|نسدد)(?!\s+(اسجل|تسجل|نسجل|اضيف|تضيف)(\s|$))(\s|$)/;
+const NOT_YET = /(^|\s)(المفروض|لازم|محتاج\S*|عايز\S*|عاوز\S*|نفسي|ابي|ابغي|ابغا|بدي|ادفع|ندفع|اسدد|نسدد|اديني|ادينا|عطني|اعطني|هات|هاتي)(?!\s+(اسجل|تسجل|نسجل|اضيف|تضيف)(\s|$))(\s|$)/;
 /** ساعة مش سعر: «مش هنام دلوقتي هنام علي 12» (٨/١١) اتقرت مصروف، والموديل جاب ٥٠ جنيه بقالة من تاريخ المحادثة. */
 const CLOCK_NOT_PRICE = /(^|\s)(نام|انام|هنام|بنام|نايم|اصحي|هصحي|بصحي|صاحي)(\s|$)|(^|\s)علي\s+[0-9٠-٩]{1,2}(\s|$)/;
 /** رقم لوحده كتوكن: «80»، «ب 135»، «ب٢٧٫٥»، «14,500». */
@@ -56,6 +56,8 @@ const PRICE_TOKEN = /(^|\s)ب?\s?[0-9٠-٩][0-9٠-٩.,٫٬]*(\s|$)/;
 // بعد #٤٥٤ وفحص القبول بعد النشر وقع (9_pushback_big_purchase، ١٠/١١).
 const WORD_PRICE = /(?<![0-9٠-٩][\s.,٫٬]*)(^|\s)(الف|الفين|مليون)\s+(جنيه|ريال|درهم|دينار)(\s|$)/;
 
+/** Arabic in Latin letters («ma3aya 9000», «nawi ashtery b 1500»): its digits are letters, so no price is read from it here. «coffee 45» still is one. */
+const FRANCO = /[a-z][2357](?![0-9])|(?<![0-9a-z])[2357][a-z]{2}|(?:^|\s)(?:el|al|ana|yom|mesh|msh|nawi|ashtery|moratab|b)(?=\s|$)/i;
 /**
  * «حلاقة 80»، «كتب المدرسة 1250»، «انبوبة البوتاجاز ب 200»: صنف ومبلغ وبس — من غير فعل. ده تسجيل مصروف.
  * التقييم ٢/١١: الرسايل دي راحت لوكيل المخزن والبيت والعيلة بالكلمة («قهوة»، «انبوبة»، «المدرسة»)، وواحدة
@@ -63,7 +65,7 @@ const WORD_PRICE = /(?<![0-9٠-٩][\s.,٫٬]*)(^|\s)(الف|الفين|مليو�
  */
 export function bareMoneyLog(message: string): boolean {
   const m = normalize(message ?? "").trim();
-  if (!m || m.length > 80 || !(PRICE_TOKEN.test(m) || WORD_PRICE.test(m)) || QUESTION.test(m) || NOT_A_LOG.test(m) || NOT_A_PRICE.test(m) || NOT_MONEY.test(m) || NOT_YET.test(m) || CLOCK_NOT_PRICE.test(m) || REFUSAL_SHAPE.test(m)) return false;
+  if (!m || FRANCO.test(m) || m.length > 80 || !(PRICE_TOKEN.test(m) || WORD_PRICE.test(m)) || QUESTION.test(m) || NOT_A_LOG.test(m) || NOT_A_PRICE.test(m) || NOT_MONEY.test(m) || NOT_YET.test(m) || CLOCK_NOT_PRICE.test(m) || REFUSAL_SHAPE.test(m)) return false;
   const words = m.split(/\s+/).filter((w) => !/^ب?[0-9٠-٩.,٫٬]+$/.test(w) && w !== "ب");
   return words.length >= 1 && words.length <= 6;
 }

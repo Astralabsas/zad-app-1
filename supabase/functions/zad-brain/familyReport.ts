@@ -7,7 +7,7 @@ import { about, agree, plain, PRIVATE, ZAD_VERB, LEADS_WITH_ORDER, joinNames } f
 import { happenedAnswer, NEWS_BODY } from "./askHappened.ts";
 import { type AskRow } from "./execAgentAsk.ts";
 import { type FamilyTurnPort, homeOf } from "./familyQuestionTurn.ts";
-import { mayReport, mayTakeOver, medical, partPhrase, partsOf, reportsOn, spentOn, standing, takesOver } from "./familyWork.ts";
+import { mayReport, saysPaidIt, mayTakeOver, medical, partPhrase, partsOf, reportsOn, spentOn, standing, takesOver } from "./familyWork.ts";
 import { mayBuy } from "./openPlan.ts";
 import { sensitiveTopic } from "./sensitiveMemory.ts";
 
@@ -90,7 +90,7 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   const by = { by: userId, name, at: new Date(nowMs).toISOString() };
   const reported = chat
     ? open.filter((r) => r.id === chat.row.id).map((row) => ({ row, note: { ...by, did: q(NEWS_BODY.replace("{what}", chat.part)).slice(1, -1), parts: [chat.index] } }))
-    : mayReport(news) ? reportsOn(news, by, open, names) : [];
+    : mayReport(news) ? reportsOn(news, by, open, names, { last: saysPaidIt(news) ? (await port.lastSaid())?.text ?? "" : "" }) : [];
   for (const { row, note } of reported as ReturnType<typeof reportsOn>) {
     if (row.payload.notes?.some((n) => n.by === userId && n.did === note.did)) continue; // said twice
     const next: AskRow = { ...row, payload: { ...row.payload, notes: [...row.payload.notes ?? [], note] } };

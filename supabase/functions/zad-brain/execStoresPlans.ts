@@ -10,6 +10,7 @@ import type { RunContext } from "./validators.ts";
 import type { ToolDeps } from "./execDeps.ts";
 import { lowStockToAdd } from "./lowStock.ts";
 import { categoryForCharge, doseSlotToSnooze, paidRenewal } from "./appByVoice.ts";
+import { fold } from "./fastPath.ts";
 import { mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { buildSupportEmail, DEFAULT_SUPPORT_INBOX, sendSupportEmail } from "../zad-support/email.ts";
 import { CONFIRM_REQUIRED_TOOLS, isChildSnapshot } from "./validators.ts";
@@ -438,8 +439,15 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
         .select("id,title,amount,renewal_date,due_day,billing_cycle,category,type,is_active")
         .eq("user_id", userId).eq("is_active", true);
       const rows = (subs ?? []) as Array<{ id: string; title: string; amount: number; renewal_date: string | null; due_day: number | null; billing_cycle: string | null; category: string | null; type: string | null }>;
-      const b = spoken.toLowerCase();
-      const hits = rows.filter((r) => { const a = r.title.trim().toLowerCase(); return a.includes(b) || b.includes(a); });
+      const normSub = (s: string) => fold(s).split(/\s+/).map((w) => w.replace(/^ال(?=\S{2,})/, "")).filter(Boolean).join(" ");
+      const b = normSub(spoken);
+      const exact = rows.filter((r) => normSub(r.title) === b);
+      const hits = exact.length ? exact : b.length < 2 ? [] : rows.filter((r) => {
+        const a = normSub(r.title);
+        // «كهربا» is «كهرباء» and «نتفلي» is «نتفليكس», but «نت» is not «بنت»: whole words, or a long enough start of one.
+        const [few, many] = [a.split(" "), b.split(" ")].sort((x, y) => x.length - y.length);
+        return a.length >= 2 && few.every((w) => many.some((m) => m === w || (Math.min(m.length, w.length) >= 4 && (m.startsWith(w) || w.startsWith(m)))));
+      });
       if (hits.length > 1) return `مرفوض: "${spoken}" بيطابق أكتر من اشتراك (${hits.map((h) => h.title).join("، ")}) — اسأله أنهي واحد.`;
       const sub = hits[0];
       if (!sub) return `مرفوض: مفيش اشتراك شغال اسمه "${spoken}". المسجّل: ${rows.map((r) => r.title).join("، ") || "ولا حاجة"}.`;
