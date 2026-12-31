@@ -52,7 +52,7 @@ lvl = np.interp(tt(L), [0, cut["home"], cut["home"] + .1, cut["chains"], cut["do
 fx.dry[:len(rain)] += rain * lvl[:, None]
 for n, g in (("clash", -3), ("chains", -7), ("slam", -1), ("down", -2), ("ring", -3), ("blast", 0), ("fall", -1)): fx.add(boom(), cut[n], g, 0, -10)
 for n in ("home", "leap", "orb", "blast", "fall"): fx.add(sweep(0.5, (500, 5000, 900)) * swell(0.5, 0.6), max(cut[n] - 0.3, 0), -11, 0, -14)
-for t in (0.05, 6.9, 12.9): fx.add(noise(2.2, 40, 420) * env(2.2, 0.02, 0.7), t, -8, 0.4, -9)                       # thunder
+for t in (0.05, 9.0, 12.9): fx.add(noise(2.2, 40, 420) * env(2.2, 0.02, 0.7), t, -8, 0.4, -9)                       # thunder
 for k in range(70): fx.add(noise(0.07, 1800, 9000) * env(0.07, 0.004, 0.02), cut["home"] + rng.random() * 3, -21, rng.uniform(-.9, .9))   # paper
 for k in range(26): fx.add(metal(int(rng.integers(82, 98)), 0.3, 0.06), cut["chains"] + 0.1 + k * 0.11, -23, rng.uniform(-.8, .8))         # chains
 for k in range(18): fx.add(metal(int(rng.integers(96, 108)), 0.5, 0.12), cut["down"] - 0.35 + rng.random() * 0.4, -19, rng.uniform(-.9, .9))  # glass
@@ -73,10 +73,10 @@ duck = np.ones(N); pick = tl.get("pick", {}); times = {}
 for n, t in tl["voice"]:
     c = sorted(f for f in os.listdir(sys.argv[1]) if f.startswith(n + "-") and f.endswith(".wav")); f = pick.get(n, c[0][:-4]) + ".wav"
     x = load(os.path.join(sys.argv[1], f))
-    if n == "rosette": x = resample_poly(x, 20, 19); x = x + 0.5 * np.interp(np.arange(len(x)) * 0.5, np.arange(len(x)), x)       # a second, lower throat
+    if n == "rosette": x = resample_poly(x, 20, 19); x = x + 0.2 * np.interp(np.arange(len(x)) * 0.5, np.arange(len(x)), x)       # a second, lower throat
     d = len(x) / SR; assert t + d < END, (n, t + d); times[n] = [t, round(t + d, 2)]
     vo.add(x, t, 1 if n in ("zado2", "end") else 0, 0, -9 if n in ("rosette", "zado2") else -20)
-    i = int(t * SR); duck[max(i - 4800, 0):i + len(x) + 4800] = 0.42
+    i = int(t * SR); duck[max(i - 4800, 0):i + len(x) + 4800] = 0.25
 json.dump(times, open(os.path.splitext(sys.argv[2])[0] + ".json", "w")); print(times)
 duck = uniform_filter1d(duck, 9600)[:, None]
 g = lambda b, k: b.dry + reverb(b.send) * k
