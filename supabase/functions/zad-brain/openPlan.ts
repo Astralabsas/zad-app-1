@@ -165,7 +165,7 @@ export async function loadPlan(
     if (l.own) out.set.push(`${q(l.part)}: عليك`);
     else if (l.state === "no") (medical(l.part) ? out.now : out.left).push(`${q(l.part)}: محتاج حد تاني${medical(l.part) ? " دلوقتي، ومايتأجلش" : ""}`);
     else if (quiet(r)) out.left.push(`${q(l.part)}: ${who}، حصل؟`);
-    else (l.state === "yes" ? out.set : out.left).push(l.state === "yes" ? `${q(l.part)}: ${who} «أيوه»` : `${q(l.part)}: لسه على ${who}`);
+    else (l.state === "yes" ? out.set : out.left).push(l.state === "yes" ? `${q(l.part)}: أيوه من ${who}` : `${q(l.part)}: لسه على ${who}`);
     if (l.state === "yes" && !quiet(r)) jobs.push(q(l.part));
   }
   const covers = (job: string, a: { title: string; hour: number }) => {

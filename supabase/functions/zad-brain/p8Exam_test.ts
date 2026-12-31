@@ -533,7 +533,7 @@ Deno.test("p8 steps 1-8 full replay: Turn 7 and 8 summaries", async () => {
     assertStringIncludes(res.plan, "2,400");
     assertEquals(res.plan.split("دكتور القلب").length - 1, 1, `${label} the visit is shown once: ${res.plan}`);
     assert(!/وافق|تأكيده|لسه مش محلول/.test(res.plan), `${label}: ${res.plan}`);
-    assertStringIncludes(res.plan, "المدرسة بكرة ٧ ونص الصبح»: سلمى «أيوه»");
+    assertStringIncludes(res.plan, "المدرسة بكرة ٧ ونص الصبح»: أيوه من سلمى");
     assertStringIncludes(res.plan, "فرع الدقي");
     assertStringIncludes(res.plan, "1:00");
     assert(!/المهندسين|11:00/.test(res.plan), `${label} stale place/time: ${res.plan}`);
