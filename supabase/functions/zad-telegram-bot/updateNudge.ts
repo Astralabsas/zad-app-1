@@ -21,7 +21,7 @@ export const RELEASE: { version: string; ar: Words; en: Words; tr: Words } = {
     title: "زاد نزل له تحديث جديد",
     news: [
       "وزّع شغل البيت من الشات. جرّب تكتب: «بابا يجيب العيش واللبن، وسارة تودّي ماما الدكتور بكرة ٥». زاد يبلّغ كل واحد ويتابع معاه.",
-      "وبعدها اسأله: «إيه اللي فاضل ومين عليه إيه؟»",
+      "وبعدها اسأله: «إيه اللي فاضل ومين عليه إيه؟» ولو نازل تشتري، دوس «خطة الشرا» في الرئيسية: تشتري إيه ومنين.",
       "نغمة المنبّه بقت في صفحة حسابك: اختارها وجرّبها. المنبّهات القديمة اعملها من جديد عشان تاخد النغمة.",
       "من حسابك كمان: تختار التطبيقات اللي زاد يقرا إشعاراتها، زي أبشر والصيدلية، وأماكنك عشان يفكّرك وإنت جنب المحل.",
       "«مواعيد التقويم» ماكانتش بتتفعّل، واتصلّحت: فعّلها وزاد يفكّرك بمواعيد موبايلك.",
@@ -34,7 +34,7 @@ export const RELEASE: { version: string; ar: Words; en: Words; tr: Words } = {
     title: "A new version of Zad is here",
     news: [
       "Share out the housework from the chat. Try typing: «Dad gets the bread and milk, and Sara takes Mum to the doctor tomorrow at 5». Zad tells each person and follows up.",
-      "Then ask: «What is left, and who has it?»",
+      "Then ask: «What is left, and who has it?» Going shopping? Tap «Shopping plan» on Home: what to buy and where.",
       "The alarm tone is now on your account page: pick it and try it. Set your old alarms again so they use the new tone.",
       "Also there: choose which apps' notifications Zad may read, such as a pharmacy or a delivery app, and add your places so it reminds you near the shop.",
       "The «Calendar events» switch did not work, and now it does: turn it on and Zad reminds you of your phone's events.",
@@ -47,7 +47,7 @@ export const RELEASE: { version: string; ar: Words; en: Words; tr: Words } = {
     title: "Zad'ın yeni sürümü geldi",
     news: [
       "Ev işlerini sohbetten paylaştır. Şunu yazmayı dene: «Babam ekmek ve süt alsın, Sara yarın 5'te annemi doktora götürsün». Zad herkese haber verir ve takip eder.",
-      "Sonra sor: «Ne kaldı, kimde ne var?»",
+      "Sonra sor: «Ne kaldı, kimde ne var?» Alışverişe mi çıkıyorsun? Ana sayfada «Alışveriş planı»na dokun: ne alacağını ve nereden alacağını söyler.",
       "Alarm sesi artık hesap sayfanda: seç ve dene. Yeni sesi kullanmaları için eski alarmlarını yeniden kur.",
       "Yine hesabında: Zad'ın hangi uygulamaların bildirimlerini okuyacağını seç, örneğin eczane veya kargo; yerlerini ekle, markete yaklaşınca hatırlatsın.",
       "«Takvim etkinlikleri» düğmesi çalışmıyordu, düzeldi: aç, Zad telefonundaki etkinlikleri hatırlatsın.",
