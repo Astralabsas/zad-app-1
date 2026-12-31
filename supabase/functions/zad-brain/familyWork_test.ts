@@ -499,3 +499,15 @@ Deno.test("B.3: planned-only row gets only next, marks part as yes (not done), a
   assertEquals(eHits.find((h) => h.row.id === e2.id)!.note.did, undefined);
   assertEquals(sum([e2]).left, ["yes: تجيب اللبن", "yes: البيض"]);
 });
+
+Deno.test("p8 point 5: saying they will do that very thing ends the old trouble, and only theirs about it", () => {
+  const stuck = { by: "u2", name: "يوسف", at: "2026-12-31T12:00:00Z", open: "السوبرماركت كان قافل، فلسه ماجبتش اللبن والعيش" };
+  const after = (by: string, name: string, next: string) =>
+    standing({
+      id: "r", from_user_id: "u1", to_user_id: "u2", payload: { question: "تقدر تجيب لبن وعيش؟", notes: [stuck, { by, name, at: "2026-12-31T13:00:00Z", next }] },
+    } as never).open.length;
+  assertEquals(after("u2", "يوسف", "هعدي النهاردة بالليل أجيب اللبن والعيش"), 0);
+  assertEquals(after("u2", "يوسف", "بكرة الصبح هشتري العيش"), 0);
+  assertEquals(after("u2", "يوسف", "بالليل هجيب الدوا"), 1);
+  assertEquals(after("u3", "خالد", "بالليل هجيب العيش"), 1);
+});

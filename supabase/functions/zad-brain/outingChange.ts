@@ -10,8 +10,8 @@ import type { FamilyScope } from "../_shared/familyScope.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
 import { commitIntent } from "./commitIntent.ts";
 import { isSurprise } from "./execFamilyRelay.ts";
-import { mayOrder } from "./familyOrders.ts";
-import { about, agree, FILLER, medical, plain, PRIVATE, rawOf, SMALL, SPENT, tokens, type Token, WHEN } from "./familyQuestion.ts";
+import { mayOrder, VERB } from "./familyOrders.ts";
+import { about, agree, type Book, FILLER, medical, peopleAt, personAt, plain, PRIVATE, rawOf, SMALL, SPENT, tokens, type Token, WHEN } from "./familyQuestion.ts";
 import { parseFastPath } from "./fastPath.ts";
 import { type LocalNow, saidTime, statedStart } from "./saidTime.ts";
 import { samePerson } from "./scheduleGuard.ts";
@@ -29,7 +29,8 @@ export interface StatedOuting {
   title: string;
   starts_at: string;
   place_label: string | null;
-  kind: "personal";
+  kind: "personal" | "medical";
+  for_person?: string;
 }
 
 export interface OutingAppt {
@@ -262,6 +263,47 @@ export function outingRemainder(
     outing: { title, starts_at: startsAt, place_label: place?.placeLabel ?? null, kind: "personal" },
     leftWords,
   };
+}
+
+const TAKE_STEM = /^(?:ودي|وصل|اخد|اخذ)$/;
+const TAKE_IMP = /^[وف]?(?:ودي|وصلي|خد|خدي|خذ|خذي)$/;
+const VISIT_NOUN = /^[وف]?(?:ال|لل|ل|ب)?(?:دكتور|دكتوره|طبيب|كشف|متابعه|مراجعه|ميعاد|موعد|جلسه|عياده|مستشفي|مستوصف)$/;
+const NOT_PLANNED = /^[وف]?(?:مش|مو|ما|لا|بلاش|كان|كانت|كانوا)$/;
+
+/**
+ * Medical visits inside an order to take somebody: «… وتودي تيتة دكتور العيون بكرة ١١ الصبح في عيادة النور». One per person named
+ * after the verb, saved as the sender's appointment for them. A dose, a condition, the past or an unclear hour gives nothing.
+ */
+export function statedVisits(said: string, book: Book, now: LocalNow & { time_zone?: string }): StatedOuting[] {
+  if (said.length > 600 || /[؟?]/.test(said) || JOKE.test(said) || PRIVATE.test(plain(said)) || sensitiveTopic(said)) return [];
+  const t = tokens(said), out: StatedOuting[] = [];
+  const ends = (x: Token) => /[.!\n]$/.test(x.raw);
+  for (let i = 0; i < t.length; i++) {
+    const verb = VERB.exec(t[i].word);
+    if (!(verb ? TAKE_STEM.test(verb[4]) : TAKE_IMP.test(t[i].word)) || NOT_PLANNED.test(t[i - 1]?.word ?? "")) continue;
+    const who = peopleAt(t, i + 1, book, false);
+    if (who?.people.length !== 1) continue;
+    let noun = who.next;
+    if (/^(?:عند|الي|ل)$/.test(t[noun]?.word ?? "")) noun++;
+    if (!VISIT_NOUN.test(t[noun]?.word ?? "")) continue;
+    let end = noun + 1;
+    while (end < t.length && !ends(t[end - 1]) && !(t[end].word.startsWith("و") && (VERB.test(t[end].word) || personAt(t, end, book, false, true)))) end++;
+    let start = i;
+    while (start > 0 && !ends(t[start - 1])) start--;
+    const clause = rawOf(t.slice(i, end)), cp = plain(clause);
+    if (COND_OR_PAST.test(plain(rawOf(t.slice(start, end)))) || OUTING_BLOCK.test(cp) || MED_DOSE_PHRASE.test(cp) || !medical(clause)) continue;
+    const startsAt = statedStart(clause, now);
+    if (!startsAt) continue;
+    const title = [trimPunct(t[noun].raw).replace(/^[وف]?(?:ال|لل|ل|ب)/, "")];
+    let place: string | null = null;
+    for (let j = noun + 1; j < end; j++) {
+      place = matchPlaceAt(t.slice(0, end), j)?.placeLabel ?? null;
+      if (place) break;
+      if (j === noun + title.length && title.length < 3 && !/\d/.test(t[j].word) && !TOPIC_STOP_WORD.test(t[j].word)) title.push(trimPunct(t[j].raw));
+    }
+    out.push({ title: title.join(" "), starts_at: startsAt, place_label: place, kind: "medical", for_person: who.people[0].name });
+  }
+  return out;
 }
 
 /** Pure parser for a clearly stated personal outing or non-medical appointment. null = do not save. */

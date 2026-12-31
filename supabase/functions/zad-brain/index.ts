@@ -109,7 +109,7 @@ import { ANY_TOOL, callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inL
 import { relayFailureReply, relayMissed } from "./execFamilyRelay.ts";
 import { askAfterClaim, familyQuestionTurn, needOffer, newsOffer, supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
 import { mayOrder } from "./familyOrders.ts";
-import { handleOutingChange, supabaseOutingChangePort } from "./outingChange.ts";
+import { handleOutingChange, type StatedOuting, supabaseOutingChangePort } from "./outingChange.ts";
 import { answerKin, supabaseKinPort } from "./kinAsk.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
@@ -2947,7 +2947,13 @@ async function handleAgentTurnInLane(
   const familyPort = {
     ...supabaseFamilyTurnPort(sb, userId, (to, text) =>
       runTool(sb, userId, "relay_to_partner", { to, text }, {}, freshContext(userId), { source: declaredSource, runId: null })),
-    async addAppointment(input: { title: string; starts_at: string; kind: "personal"; place_label: string | null }, now: { date: string; time: string; utc_offset: string; time_zone?: string }) {
+    async addAppointment(input: StatedOuting, now: { date: string; time: string; utc_offset: string; time_zone?: string }) {
+      if (input.kind === "medical") {
+        // The model may have saved the same visit under another title this turn.
+        const { data } = await sb.from("zad_appointments").select("id").eq("user_id", userId).eq("status", "upcoming")
+          .eq("starts_at", input.starts_at).limit(1);
+        if (data?.length) return { wrote: false, duplicate: true, summary: "" };
+      }
       const apptCtx = freshContext(userId);
       const result = await runTool(sb, userId, "add_appointment", { ...input, confirm_conflict: true }, { now_local: now }, apptCtx, { source: declaredSource, runId: null });
       return { wrote: apptCtx.mutationCount > 0, duplicate: result.includes("ماكررتوش") || result === DUPLICATE_REPLY, summary: result };

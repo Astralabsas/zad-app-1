@@ -302,6 +302,11 @@ function makeFakeHome(opts: { scheduleGrants?: Array<[string, string]>; minors?:
   });
 
   const port = (me: string): FamilyTurnPort => ({
+    async addAppointment(input, nowLocal) {
+      const ctx = freshContext(me);
+      const summary = await runTool(makeSb(me), me, "add_appointment", { ...input, confirm_conflict: true }, { now_local: nowLocal }, ctx, { source: "app_chat", runId: null });
+      return { wrote: ctx.mutationCount > 0, summary };
+    },
     relay: async (to, text) => await execFamilyRelay("relay_to_partner", me, { to, text }, relayPort(me), now) ?? "",
     who: relayPort(me),
     withoutAccount: () => Promise.resolve([]),
@@ -402,16 +407,8 @@ function makeFakeHome(opts: { scheduleGrants?: Array<[string, string]>; minors?:
   };
 
   const seedTurn1 = async () => {
-    await runTool(makeSb("منال"), "منال", "add_appointment", {
-      title: "دكتور شريف - القلب",
-      starts_at: FRI_11AM,
-      kind: "medical",
-      for_person: "تيتة نادية",
-      place_label: "عيادة المهندسين",
-      confirm_conflict: true,
-    }, { now_local: NOW_LOCAL }, freshContext("منال"), { source: "app_chat", runId: null });
     confirmCashCount("منال", 3500);
-    return await askAfterClaim("منال", T1_MANAL, port("منال"), () => Promise.resolve(false));
+    return await askAfterClaim("منال", T1_MANAL, port("منال"), () => Promise.resolve(false), [], NOW_LOCAL);
   };
 
   return { rows, appts, txns, chat, news, replies, makeSb, port, outingPort, say, confirmCashCount, confirmSpend, seedTurn1, now: () => now };
@@ -500,6 +497,11 @@ Deno.test("p8 step 6: يوسف takes doctor trip and keeps milk & bread tonight 
   await h.say("سلمى", T4_SALMA);
   await h.say("تيتة نادية", T5_NADIA);
   const t6 = await h.say("يوسف", T6_YOUSEF);
+  // Point 6: what he said he will bring tonight is not listed again as left.
+  const toManal = h.news.filter((n) => n.to === "منال").at(-1)!.body;
+  assertStringIncludes(toManal, "هعدي النهاردة بالليل أجيب اللبن والعيش");
+  assert(!/لسه فاضل: «(?:لبن|عيش)»/.test(toManal), toManal);
+  assertStringIncludes(toManal, "المدرسة");
   assert(t6.report, `Step 6 failed: يوسف takeover report was null: ${JSON.stringify(t6)}`);
   assertEquals(h.appts.length, 1, "must make no second appointment");
   assert(t6.report.whole, "Step 6 should end cleanly without duplicating milk/bread");
@@ -529,6 +531,9 @@ Deno.test("p8 steps 1-8 full replay: Turn 7 and 8 summaries", async () => {
     assert(res.plan, `${label} failed: openPlan returned null for "${qText}"`);
     assertStringIncludes(res.plan, "1,100");
     assertStringIncludes(res.plan, "2,400");
+    assertEquals(res.plan.split("دكتور القلب").length - 1, 1, `${label} the visit is shown once: ${res.plan}`);
+    assert(!/وافق|تأكيده|لسه مش محلول/.test(res.plan), `${label}: ${res.plan}`);
+    assertStringIncludes(res.plan, "المدرسة بكرة ٧ ونص الصبح»: سلمى «أيوه»");
     assertStringIncludes(res.plan, "فرع الدقي");
     assertStringIncludes(res.plan, "1:00");
     assert(!/المهندسين|11:00/.test(res.plan), `${label} stale place/time: ${res.plan}`);
@@ -642,4 +647,43 @@ Deno.test("p8 unseen Egyptian & Gulf variants and negatives", async () => {
   assertStringIncludes(substantiveReply("", [{ tool: "add_appointment", summary: "تم تسجيل الميعاد" }], []), "تم تسجيل الميعاد");
   assertStringIncludes(substantiveReply("", [], [{ summary: "أسجّل إن معاك 3500 كاش؟" }]), "3500");
   assertEquals(substantiveReply("", [], []), "");
+});
+
+const visit = async (said: string) => {
+  const h = makeFakeHome();
+  await askAfterClaim("منال", said, h.port("منال"), () => Promise.resolve(false), [], NOW_LOCAL);
+  return h.appts.map((a) => [a.title, a.starts_at, a.place_label, a.for_person, a.kind]);
+};
+
+Deno.test("p8 point 1: a visit inside a member's order is saved once, with its own hour and place", async () => {
+  assertEquals(await visit(T1_MANAL), [["دكتور القلب", new Date(FRI_11AM).toISOString(), "عيادة المهندسين", "تيتة نادية", "medical"]]);
+  assertEquals(await visit("يوسف ياخد تيتة نادية كشف العيون بكرة الساعة ٥ العصر في مستشفى النور، وسلمى تجيب العيش"), [
+    ["كشف العيون", "2027-01-01T15:00:00.000Z", "مستشفى النور", "تيتة نادية", "medical"],
+  ]);
+  // All orders already sent by the model: the visit is still saved, and a second reading adds nothing.
+  const h = makeFakeHome();
+  for (let i = 0; i < 2; i++) {
+    await askAfterClaim("منال", T1_MANAL, h.port("منال"), () => Promise.resolve(false), ["سألت يوسف وسلمى"], NOW_LOCAL);
+  }
+  assertEquals(h.appts.length, 1);
+});
+
+Deno.test("p8 point 1: a dose, a condition, the past, a question or an unclear hour saves no visit", async () => {
+  for (const said of [
+    "سلمى تدي تيتة نادية دوا القلب بكرة ١١ الصبح، ويوسف يجيب العيش",
+    "لو سلمى فاضية تودي تيتة نادية دكتور القلب بكرة ١١ الصبح، ويوسف يجيب العيش",
+    "سلمى تودي تيتة نادية دكتور القلب بكرة، ويوسف يجيب العيش",
+    "سلمى تودي تيتة نادية دكتور القلب، ويوسف يجيب العيش بكرة ١١ الصبح",
+    "سلمى كانت تودي تيتة نادية دكتور القلب بكرة ١١ الصبح، ويوسف يجيب العيش",
+    "سلمى تودي تيتة نادية دكتور القلب بكرة ١١ الصبح؟",
+  ]) assertEquals(await visit(said), [], said);
+});
+
+Deno.test("p8 points 3 and 6: another home, the visit is shown once and an unrelated job stays left", async () => {
+  const h = makeFakeHome();
+  await askAfterClaim("منال", "يوسف ياخد تيتة نادية دكتور العيون بكرة ١٠ الصبح، وسلمى تجيب العيش", h.port("منال"), () => Promise.resolve(false), [], NOW_LOCAL);
+  await h.say("يوسف", "أيوه");
+  const plan = (await h.say("منال", T7_MANAL)).plan!;
+  assertEquals(plan.split("العيون").length - 1, 1, plan);
+  assertStringIncludes(plan, "العيش");
 });

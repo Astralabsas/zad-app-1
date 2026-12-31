@@ -455,10 +455,13 @@ export function standing(rows: AskRow | readonly AskRow[], names: readonly strin
       // What was in the way and is done now is not in the way.
       const now = about(n.did ?? "").filter(isThing);
       open = open.filter((o) => !hits(about(o.text).filter(isThing), now));
+      // «هعدي بالليل أجيب العيش»: the one it stopped says they will do that very thing, so it is no longer unsolved.
+      const will = !!n.next && plain(n.next).split(" ").some((w) => WILL_DO.test(w));
+      if (will) open = open.filter((o) => o.name !== n.name || !hits(about(o.text).filter(isThing), about(n.next!).filter(isThing)));
       if (n.open) open.push({ text: n.open, name: n.name });
       next = n.next ? [{ text: n.next, name: n.name }] : [];
-      if (n.next && n.by === row.to_user_id && plain(n.next).split(" ").some((w) => WILL_DO.test(w))) {
-        const nw = about(n.next);
+      if (will && n.by === row.to_user_id) {
+        const nw = about(n.next!);
         parts.forEach((p, i) => {
           if (!done.has(i) && !handed.has(i) && !n.cant?.includes(i) && state[i] !== "no" && names_(nw, p)) state[i] = "yes";
         });

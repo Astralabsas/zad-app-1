@@ -106,6 +106,7 @@ export async function loadPlan(
   const out: OpenPlan = { now: notes, done: [], set: [], left: [], spent: 0, cash: null, currency: String((who.data as { currency?: string } | null)?.currency ?? "") };
   const money = moneyIn(out.currency), name = (id: string) => scope.members.find((m) => m.id === id)?.alias ?? "فرد من البيت";
 
+  const coming: Array<{ line: string; title: string; hour: number }> = [];
   for (const a of (appts.data ?? []) as Appt[]) {
     const at = Date.parse(a.starts_at), when = new Date(at).toLocaleTimeString("ar-EG-u-nu-latn", { timeZone: tz, hour: "numeric", minute: "2-digit" });
     const place = a.place_label && !plain(a.title).includes(plain(a.place_label)) ? ` (${a.place_label})` : "";
@@ -113,8 +114,14 @@ export async function loadPlan(
     if (a.status === "done") out.done.push(line);
     // Its hour passed and nobody said how it went: asked about, never called missed.
     else if (at < nowMs) out.left.push(`${line}: عدّى ميعاده، حصل؟`);
-    else out.set.push(line);
+    else {
+      const hour = Number(new Date(at).toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).slice(0, 2)) % 12 || 12;
+      coming.push({ line, title: a.title, hour });
+      out.set.push(line);
+    }
   }
+  // The visit and the job of taking somebody to it are one thing: the job says who, so it is the line that stays.
+  const jobs: string[] = [];
   const mine = i.asks.filter((r) => r.from_user_id === userId), names = scope.members.map((m) => m.alias), now = standing(mine, names);
   const matters: AskRow[] = [];
   const quiet = (r: AskRow) => quietFor(r, nowMs) > 0;
@@ -141,6 +148,7 @@ export async function loadPlan(
     }
     if (!yes.length && !waiting.length && medical(m.payload.question ?? "")) out.now.push(`${line}. محتاج حد تاني دلوقتي، ومايتأجلش`);
     else (yes.length ? out.set : out.left).push(yes.length || !words.length ? line : `${line}، ولسه محدش أكّد`);
+    if (yes.length) jobs.push(line.split("»")[0]);
   }
   for (const l of now.left) {
     const r = mine.find((r) => r.id === l.row), who = r?.payload.to_alias ?? "فرد من البيت";
@@ -154,8 +162,15 @@ export async function loadPlan(
     if (l.own) out.set.push(`${q(l.part)}: عليك`);
     else if (l.state === "no") (medical(l.part) ? out.now : out.left).push(`${q(l.part)}: محتاج حد تاني${medical(l.part) ? " دلوقتي، ومايتأجلش" : ""}`);
     else if (quiet(r)) out.left.push(`${q(l.part)}: ${who}، حصل؟`);
-    else (l.state === "yes" ? out.set : out.left).push(l.state === "yes" ? `${q(l.part)}: ${who} وافق، ومستنيين تأكيده` : `${q(l.part)}: لسه على ${who}`);
+    else (l.state === "yes" ? out.set : out.left).push(l.state === "yes" ? `${q(l.part)}: ${who} «أيوه»` : `${q(l.part)}: لسه على ${who}`);
+    if (l.state === "yes" && !quiet(r)) jobs.push(q(l.part));
   }
+  const covers = (job: string, a: { title: string; hour: number }) => {
+    const said = about(job), title = about(a.title);
+    return title.length > 0 && title.every((w) => said.some((x) => agree(w, x))) && new RegExp(`(?<![\\d:])${a.hour}(?!\\d)`).test(plain(job));
+  };
+  const twice = new Set(coming.filter((a) => jobs.some((j) => covers(j, a))).map((a) => a.line));
+  out.set = out.set.filter((l) => !twice.has(l));
   out.set.push(...now.next.map((n) => `${n.name}: ${q(n.text)}`));
   out.left.push(...now.open.map((o) => `لسه مش محلول: ${q(o.text)}`));
   const onMe = i.asks.filter((r) => r.to_user_id === userId && r.from_user_id !== userId);
@@ -168,7 +183,7 @@ export async function loadPlan(
     if (what === "«»") continue;
     // A part of a day plan is «done» from the moment it is agreed to, so it is only agreed.
     if (e.status === "done" && e.done_at) out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
-    else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: ${name(e.to_user_id)} وافق، ومستنيين تأكيده`);
+    else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: أيوه من ${name(e.to_user_id)}، ومستنيين التأكيد`);
     else if (/declined|unavailable/.test(e.status)) { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
     else out.left.push(mine ? `${what}: مستني ردك على ${name(e.from_user_id)}` : `${what}: مستنيين رد ${name(e.to_user_id)}`);
   }

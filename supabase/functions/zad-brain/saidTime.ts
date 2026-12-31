@@ -85,7 +85,8 @@ const UNSURE = new RegExp(
     "\\d (?:يناير|فبراير|مارس|ابريل|مايو|يونيو|يوليو|اغسطس|سبتمبر|اكتوبر|نوفمبر|ديسمبر|january|february|march|april|may|june|july|august|" +
     "september|october|november|december|ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)|" +
     "(?:january|february|march|april|june|july|august|september|october|november|december) \\d|\\d(?:st|nd|rd|th)(?: |$)|" +
-    "(?:الاتنين|الاثنين|الحد|الاحد|التلات|الثلاثاء|الاربع|الاربعاء|الخميس|الجمعه|السبت|day) \\d",
+    // «بكره الجمعه ١١»: the day is already «بكره», so the number is the clock, not the date «الجمعه ١١».
+    "(?<!(?:بكره|بكرا|باجر|باكر|غدا) )(?:الاتنين|الاثنين|الحد|الاحد|التلات|الثلاثاء|الاربع|الاربعاء|الخميس|الجمعه|السبت|day) \\d",
 );
 
 const offsetMs = (utc: string): number => {

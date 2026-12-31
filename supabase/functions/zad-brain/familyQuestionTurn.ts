@@ -17,7 +17,7 @@ import { loadSharedHistory } from "./sharedConversation.ts";
 import { type HappenedPort, supabaseHappenedPort } from "./askHappened.ts";
 import { AT_A_TIME, partPhrase, partsOf, standing, workSaid } from "./familyWork.ts";
 import { commitIntent } from "./commitIntent.ts";
-import { outingRemainder, type StatedOuting } from "./outingChange.ts";
+import { outingRemainder, type StatedOuting, statedVisits } from "./outingChange.ts";
 import type { LocalNow } from "./saidTime.ts";
 
 export interface FamilyTurnPort {
@@ -83,27 +83,34 @@ const SAY = {
   savedOuting: (title: string, day: string, clock: string) => `سجّلت «${title}» يوم ${day} الساعة ${clock}.`,
 };
 
+/** Saves the outing before the orders, and the medical visits inside them. */
 async function saveOutingIfAny(
-  orders: FamilyOrders | null,
-  now: (LocalNow & { time_zone?: string }) | undefined,
-  port: FamilyTurnPort,
-): Promise<{ line: string; executed: FamilyTurn["executed"][number]; names: string[] } | null> {
-  if (!orders?.around || !now || !port.addAppointment) return null;
-  const rem = outingRemainder(orders.around, now);
-  if (!rem) return null;
-  const res = await port.addAppointment(rem.outing, now);
-  if (!res.wrote) return null;
+  orders: FamilyOrders | null, said: string, book: Book, now: (LocalNow & { time_zone?: string }) | undefined, port: FamilyTurnPort,
+  outingSaved = false,
+): Promise<Pick<FamilyTurn, "reply" | "executed" | "names"> | null> {
+  if (!orders || !now || !port.addAppointment) return null;
+  const outing = !outingSaved && orders.around ? outingRemainder(orders.around, now)?.outing : undefined;
+  const lines: string[] = [], executed: FamilyTurn["executed"] = [], names: string[] = [];
   const tz = now.time_zone ?? "UTC";
-  const when = new Date(rem.outing.starts_at);
-  const day = when.toLocaleDateString("ar-EG", { timeZone: tz, weekday: "long" });
-  const clock = when.toLocaleTimeString("ar-EG-u-nu-latn", { timeZone: tz, hour: "numeric", minute: "2-digit" });
-  const line = SAY.savedOuting(rem.outing.title, day, clock);
-  return {
-    line,
-    executed: { tool: "add_appointment", ok: true, summary: line.slice(0, -1) },
-    names: rem.outing.place_label ? [rem.outing.place_label] : [],
-  };
+  for (const one of [...(outing ? [outing] : []), ...statedVisits(said, book, now)]) {
+    if (!(await port.addAppointment(one, now)).wrote) continue;
+    const when = new Date(one.starts_at);
+    const day = when.toLocaleDateString("ar-EG", { timeZone: tz, weekday: "long" });
+    const clock = when.toLocaleTimeString("ar-EG-u-nu-latn", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+    const line = SAY.savedOuting(one.title, day, clock);
+    lines.push(line);
+    executed.push({ tool: "add_appointment", ok: true, summary: line.slice(0, -1) });
+    names.push(...[one.place_label, one.for_person].filter((n): n is string => !!n));
+  }
+  return lines.length ? { reply: lines.join("\n"), executed, names } : null;
 }
+
+const withSaved = (saved: Pick<FamilyTurn, "reply" | "executed" | "names">, res: FamilyTurn): FamilyTurn => ({
+  ...res,
+  reply: [saved.reply, res.reply].filter(Boolean).join("\n"),
+  executed: [...saved.executed, ...res.executed],
+  names: [...saved.names, ...res.names],
+});
 
 interface Home { book: Book; names: string[] }
 export async function homeOf(userId: string, port: FamilyTurnPort): Promise<Home> {
@@ -284,14 +291,8 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
   if (orders?.whole || reportedOnly || outingWhole) {
     const sent = await send(orders!.orders, await atHome(), port, userId, nowMs);
     if (!sent) return null;
-    const saved = await saveOutingIfAny(orders, turn.now, port);
-    if (!saved) return sent;
-    return {
-      ...sent,
-      reply: [saved.line, sent.reply].filter(Boolean).join("\n"),
-      executed: [saved.executed, ...sent.executed],
-      names: [...saved.names, ...sent.names],
-    };
+    const saved = await saveOutingIfAny(orders, said, (await atHome()).book, turn.now, port);
+    return saved ? withSaved(saved, sent) : sent;
   }
   const who = whoGoes(said);
   if (who) {
@@ -436,18 +437,17 @@ export async function askAfterClaim(
   const orders = alreadySentTo.length
     ? rawOrders.filter((o) => !o.to.length || o.to.some((p) => !sentTo(alreadySentTo, p.name, home.names)))
     : rawOrders;
+  // A visit inside an order is saved even when the model saved something else; the port refuses one already there.
   const withOuting = async (res: FamilyTurn | null): Promise<FamilyTurn | null> => {
-    if (!res || alreadySavedAppt) return res;
-    const saved = await saveOutingIfAny(fullOrders, now, port);
-    if (!saved) return res;
-    return {
-      ...res,
-      reply: [saved.line, res.reply].filter(Boolean).join("\n"),
-      executed: [saved.executed, ...res.executed],
-      names: [...saved.names, ...res.names],
-    };
+    if (!res) return res;
+    const saved = await saveOutingIfAny(fullOrders, said, home.book, now, port, alreadySavedAppt);
+    return saved ? withSaved(saved, res) : res;
   };
-  if (alreadySentTo.length && rawOrders.length) return orders.length ? await withOuting(await send(orders, home, port, userId)) : null;
+  if (alreadySentTo.length && rawOrders.length) {
+    if (orders.length) return await withOuting(await send(orders, home, port, userId));
+    const saved = await saveOutingIfAny(fullOrders, said, home.book, now, port, alreadySavedAppt);
+    return saved && { kind: "ask", ...saved };
+  }
   const preferOrders = orders.length > 0 && !QUESTION_WORD.test(plain(said));
   const ask = !preferOrders && orders.length < 2 ? readAsk(said, home.book, groupOf, true) : null;
   return await withOuting(ask ? await send([ask], home, port, userId) : orders.length ? await send(orders, home, port, userId) : null);

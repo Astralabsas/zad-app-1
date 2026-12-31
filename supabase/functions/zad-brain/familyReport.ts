@@ -158,10 +158,15 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
 
   const settled = new Map<string, AskRow>([...hit.map((h) => [h.row.id, h.row] as const), ...takenHit.map((h) => [h.row.id, h.row] as const)]);
   const all = rows.map((r) => settled.get(r.id) ?? r);
+  /** Said once: a part they just said they will do is not listed again as left. */
+  const isComing = (part: string, nexts: readonly string[]) => {
+    const words = nexts.flatMap((n) => about(n));
+    return about(part).some((w) => words.some((nw) => agree(w, nw)));
+  };
   /** What still needs somebody, among [mine]. */
-  const leftOf = (asker: string, mine: readonly AskRow[]) => {
+  const leftOf = (asker: string, mine: readonly AskRow[], coming: readonly string[] = []) => {
     const ids = new Set(mine.map((r) => r.id));
-    return standing(all.filter((r) => r.from_user_id === asker), names).left.filter((l) => ids.has(l.row))
+    return standing(all.filter((r) => r.from_user_id === asker), names).left.filter((l) => ids.has(l.row) && !isComing(l.part, coming))
       .map((l) => (l.state !== "no" ? SAY.left : medical(l.part) ? SAY.urgent : SAY.someone)(q(l.part)));
   };
   const uniq = (xs: Array<string | undefined>) => [...new Set(xs.filter((s): s is string => !!s))];
@@ -178,7 +183,7 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
       ...dids.map(q), ...(paidAmt ? [SAY.paid(`${paidAmt}${currency ? ` ${currency}` : ""}`)] : []),
       ...opens.map((o) => SAY.open(q(o))), ...nexts.map((x) => SAY.next(q(x))),
       ...took.flatMap((t) => t.parts.map((p) => SAY.taken(q(p), name))),
-      ...leftOf(asker, [...theirs.map((h) => h.row), ...took.map((t) => t.row)]),
+      ...leftOf(asker, [...theirs.map((h) => h.row), ...took.map((t) => t.row)], nexts),
     ];
     await port.asks.notify(asker, SAY.news(name), lines.join("\n"), [
       name, ...names, ...dids, ...opens, ...nexts,
@@ -210,10 +215,9 @@ export async function familyReport(userId: string, said: string, port: FamilyTur
   const mine = hit.filter((h) => h.row.to_user_id === userId || h.row.from_user_id === userId);
   const woman = mine.some((h) => h.row.to_user_id === userId && isWomanAsk(h.row.payload.question ?? ""));
   const rest = [...new Set(mine.flatMap((h) => {
-    const nextWords = about(h.note.next ?? "");
     const ids = new Set([h.row.id]);
     return standing(all.filter((r) => r.from_user_id === h.row.from_user_id), names).left
-      .filter((l) => ids.has(l.row) && (!nextWords.length || !about(l.part).some((w) => nextWords.some((nw) => agree(w, nw)))))
+      .filter((l) => ids.has(l.row) && !isComing(l.part, h.note.next ? [h.note.next] : []))
       .map((l) => (l.state !== "no" ? SAY.left : medical(l.part) ? SAY.urgent : SAY.someone)(q(l.part)));
   }))];
   const paidHit = hit.find((h) => h.note.paid);
