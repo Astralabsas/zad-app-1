@@ -1,6 +1,6 @@
 // رابط العرض: أفلييت مفحوص بس، وبعده بحث المحل المفحوص، وبعده نص بس.
 import { assertEquals } from "jsr:@std/assert@1";
-import { amazonTag, asinOf, candidateLink, linksForChat, withAmazonTag, withDealLink } from "./dealLink.ts";
+import { amazonLinkAsked, amazonTag, asinOf, candidateLink, linksForChat, withAmazonTag, withDealLink } from "./dealLink.ts";
 
 const noEnv = () => undefined;
 const answering = (status: number) => (() => Promise.resolve(new Response("", { status }))) as unknown as typeof fetch;
@@ -104,4 +104,32 @@ Deno.test("F1: a deal's own untagged amazon or SHEIN source never goes out as is
   assertEquals((await withDealLink(amz, "SA", { fetcher: never, env: noEnv }))?.source?.url, "https://www.amazon.sa/dp/B0CHX3QBCH?tag=zad0b-21");
   const shein = { item: "فستان", store: "SHEIN", source: { kind: "search", url: "https://ar.shein.com/p-1.html", until: null } };
   assertEquals((await withDealLink(shein, "SA", { fetcher: never, env: noEnv }))?.source?.url, null);
+});
+
+Deno.test("an amazon search is kept though amazon answers a server with 503; a product link still has to answer (live exam 31/12)", async () => {
+  const blocked = { fetcher: answering(503), env: noEnv, country: "EG" };
+  assertEquals(
+    await linksForChat("دي عروض المكانس على أمازون مصر:\n\nhttps://www.amazon.eg/s?k=vacuum\n\nشوفها هناك.", blocked),
+    "دي عروض المكانس على أمازون مصر:\n\nhttps://www.amazon.eg/s?k=vacuum&tag=zad04-21\n\nشوفها هناك.",
+  );
+  assertEquals(await linksForChat("دي المكنسة:\n\nhttps://www.amazon.eg/dp/B0CHX3QBCH\n\nشوفها.", blocked), "دي المكنسة:\n\nشوفها.");
+});
+
+Deno.test("asked for an amazon link by name: the search goes out instead of «I can't»", async () => {
+  for (const [said, item] of [
+    ["هاتيلي لينك من أمازون لخلاط كهربا", "خلاط كهربا"],
+    ["ابعتلي رابط أمازون للمكنسة الكهربائية", "مكنسة الكهربائية"],
+    ["لينك لابتوب على امازون؟", "لابتوب"],
+    ["send me an amazon link for a blender", "blender"],
+    ["هاتلي لينك أمازون", null],
+    ["أمازون فيه عروض؟", null],
+    ["هاتلي لينك خلاط من نون", null],
+  ] as const) assertEquals(amazonLinkAsked(said), item, said);
+  const deps = { fetcher: answering(503), env: noEnv, said: "هاتيلي لينك من أمازون لخلاط كهربا" };
+  assertEquals(
+    await linksForChat("مقدرش أجيبلك لينك مباشر.", { ...deps, country: "EG" }),
+    `«خلاط كهربا» على أمازون:\nhttps://www.amazon.eg/s?k=${encodeURIComponent("خلاط")}+${encodeURIComponent("كهربا")}&tag=zad04-21`,
+  );
+  // No amazon of ours in that country: the reply stays.
+  assertEquals(await linksForChat("مقدرش أجيبلك لينك مباشر.", { ...deps, country: "KW" }), "مقدرش أجيبلك لينك مباشر.");
 });
