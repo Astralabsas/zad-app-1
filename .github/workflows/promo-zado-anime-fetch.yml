@@ -1,0 +1,30 @@
+name: Promo zado anime fetch
+
+# Brings back clips from Kaggle scripts that outlived the workflow that sent them. Reads only.
+on:
+  push:
+    branches: [promo/zado-anime]
+    paths: ['veo/anime/fetch.txt']  # one script name per line
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { KAGGLE_API_TOKEN: "${{ secrets.KAGGLE_API_TOKEN }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: veo/anime }
+      - run: |
+          pip install -q kaggle
+          U=$(python -c "from kaggle.api.kaggle_api_extended import KaggleApi as K; a=K(); a.authenticate(); print(a.config_values['username'])" | tail -1); echo "::add-mask::$U"
+          for n in $(cat veo/anime/fetch.txt); do
+            echo "== $n"; kaggle kernels status "$U/$n" || true
+            kaggle kernels output "$U/$n" -p "out/$n" || true
+          done
+          find out -type f | xargs -r ls -la
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fetched, path: out/, retention-days: 14 }
