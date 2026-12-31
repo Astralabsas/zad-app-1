@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      max-parallel: 16   # leaves runners for the rest of the repo
       matrix: { job: "${{ fromJSON(needs.plan.outputs.r).jobs }}" }
     steps:
       - uses: actions/checkout@v4
