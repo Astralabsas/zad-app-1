@@ -1,4 +1,5 @@
 import { assert, assertEquals, assertFalse, assertLess, assertStringIncludes } from "jsr:@std/assert@1";
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { priorCycleDays, restockVerdict } from "../_shared/restockCycle.ts";
 import { type OwnShopPrice, ownShopPrices, unweighedPaid, type UsualBuy, usualBuy } from "./ownPurchasePrice.ts";
 import { buysAgain, type JudgedRow } from "./restockJudge.ts";
@@ -6,6 +7,7 @@ import {
   buildPlanItems,
   computeItemQty,
   isFreshFood,
+  loadWhere,
   normalizePlanDays,
   orderPlanItems,
   pickBestPrice,
@@ -499,7 +501,7 @@ Deno.test("golden: a house of twelve things reads as a list grouped by shop", ()
 من سوق الندى (فيه فرع قريب منك)، حوالي 438 جنيه:
 • لبن: 4 علب، العلبة بـ45 (فاتورتك 12/12)
 • عيش بلدي (أو فينو): 10 أرغفة، الرغيف بـ2 (فاتورتك 12/12)
-• زيت: زجاجة واحدة، بـ110 (عرض لحد 2/1)، وأرخص في محل الربيع بـ95 (من فواتير عملاء زاد امبارح)
+• زيت: زجاجة واحدة، بـ110 (عرض لحد 2/1)
 • سكر: كيسين، الكيس بـ34 (فاتورتك 12/12)
 • شاي: 12 علبة، العلبة بـ5 (فاتورتك 12/12)
 
@@ -531,4 +533,121 @@ Deno.test("twenty-four things stay under the limit and every one is named", () =
   assertLess(text.length, 2951);
   assertStringIncludes(text, "دوا تجريبي");
   for (const name of [...low.map((i) => i.name), ...more]) assertStringIncludes(text, name);
+});
+
+Deno.test("item 4: shopPlanText labels per-kilo paidBefore price instead of a bare fraction", () => {
+  const picked = pickBestPrice({
+    ownShops: [],
+    before: { name: "جبنة", price: 180, unit: "كيلو", at: "2026-12-20T10:00:00Z", cheaper_by: null },
+    where: emptyWhere("جبنة"),
+    web: null,
+    now: NOW,
+  });
+  const text = shopPlanText(house([{ name: "جبنة", paid: picked.paid }]), true);
+  assertStringIncludes(text, "180 جنيه للكيلو");
+  assertFalse(text.includes("0.18"));
+});
+
+Deno.test("item 5: loadWhere filters zad_deals by customer currency and skips deals query when currency is blank", async () => {
+  const mkSb = () => {
+    const dealQueries: Array<Record<string, unknown>> = [];
+    const deals = [
+      { store: "سوق النور", item_name: "رز 1 كيلو", price: 35, country: "EG", currency: "EGP", price_before: 40, valid_until: null, source_kind: "flyer", source_url: "https://carrefouregypt.com/offer" },
+      { store: "سوق بنده", item_name: "رز 1 كيلو", price: 10, country: "EG", currency: "SAR", price_before: 12, valid_until: null, source_kind: "flyer", source_url: "https://panda.com.sa/offer" },
+    ];
+    const from = (table: string) => {
+      const eqs: Record<string, unknown> = {};
+      // deno-lint-ignore no-explicit-any
+      const q: any = {
+        select: () => q,
+        eq: (c: string, v: unknown) => { eqs[c] = v; return q; },
+        not: () => q,
+        gte: () => q,
+        gt: () => q,
+        order: () => q,
+        limit: () => q,
+        maybeSingle: () => Promise.resolve({ data: table === "zad_customer_profile" ? { city: "القاهرة" } : null, error: null }),
+        then: (res: (v: unknown) => unknown) => {
+          if (table === "zad_deals") {
+            dealQueries.push({ ...eqs });
+            const filtered = deals.filter((d) => Object.entries(eqs).every(([k, v]) => (d as Record<string, unknown>)[k] === v));
+            return Promise.resolve({ data: filtered, error: null }).then(res);
+          }
+          return Promise.resolve({ data: [], error: null }).then(res);
+        },
+      };
+      return q;
+    };
+    return { sb: { from } as unknown as SupabaseClient, dealQueries };
+  };
+
+  const withCur = mkSb();
+  const resEgp = await loadWhere(withCur.sb, "u1", "EGP", "EG");
+  assertEquals(withCur.dealQueries.length, 1);
+  assertEquals(withCur.dealQueries[0].currency, "EGP");
+  assertEquals(resEgp.deals.map((d) => d.store), ["سوق النور"]);
+
+  const blankCur = mkSb();
+  const resBlank = await loadWhere(blankCur.sb, "u1", "   ", "EG");
+  assertEquals(blankCur.dealQueries.length, 0);
+  assertEquals(resBlank.deals, []);
+});
+
+Deno.test("item 6: pack deal is never multiplied by a fraction of a kilo, and cheaperElsewhere requires matching known units", () => {
+  // Pack deal (90 EGP) with 0.5 كيلو qty => 90 for 1 trip, 180 for 2 trips
+  const dealOffer = { shop: "ماركت الواحة", price: 90, from: "عرض" };
+  assertEquals(
+    planSuggestion([{ name: "جبنة", best: dealOffer, offers: [dealOffer], qty: { amount: 0.5, unit: "كيلو" }, priceMultiplier: 1 }]).knownTotal,
+    90,
+  );
+  assertEquals(
+    planSuggestion([{ name: "جبنة", best: dealOffer, offers: [dealOffer], qty: { amount: 0.5, unit: "كيلو", everyDays: 3, times: 2 }, priceMultiplier: 2 }]).knownTotal,
+    180,
+  );
+  // Own receipt per kilo (180 per كيلو) for 0.5 كيلو => 90
+  const ownOffer = { shop: "ماركت الواحة", price: 180, from: "من فاتورتك يوم 2026-12-20", unit: "كيلو" };
+  assertEquals(
+    planSuggestion([{ name: "جبنة", best: ownOffer, offers: [ownOffer], qty: { amount: 0.5, unit: "كيلو" }, priceMultiplier: 1 }]).knownTotal,
+    90,
+  );
+
+  // Unknown units => no "وأرخص في" (anchor سوق الندى with another item so it is chosen as the stop)
+  const anchor = {
+    name: "سكر",
+    best: { shop: "سوق الندى", price: 30, from: "من فاتورتك يوم 2026-12-20", unit: "كيس" },
+    offers: [{ shop: "سوق الندى", price: 30, from: "من فاتورتك يوم 2026-12-20", unit: "كيس" }],
+  };
+  const unknownUnitsText = shopPlanText(house([anchor, {
+    name: "زيت",
+    best: { shop: "سوق الندى", price: 110, from: "عرض", unit: null },
+    offers: [
+      { shop: "سوق الندى", price: 110, from: "عرض", unit: null },
+      { shop: "محل الربيع", price: 95, from: "من فواتير عملاء زاد", unit: null },
+    ],
+  }]), true);
+  assertStringIncludes(unknownUnitsText, "من سوق الندى");
+  assertFalse(unknownUnitsText.includes("وأرخص في"));
+
+  // Different known units (علبة vs كرتونة) => no "وأرخص في"
+  const diffUnitsText = shopPlanText(house([anchor, {
+    name: "لبن",
+    best: { shop: "سوق الندى", price: 400, from: "من فاتورتك يوم 2026-12-20", unit: "كرتونة" },
+    offers: [
+      { shop: "سوق الندى", price: 400, from: "من فاتورتك يوم 2026-12-20", unit: "كرتونة" },
+      { shop: "محل الربيع", price: 45, from: "من فاتورتك يوم 2026-12-20", unit: "علبة" },
+    ],
+  }]), true);
+  assertStringIncludes(diffUnitsText, "من سوق الندى");
+  assertFalse(diffUnitsText.includes("وأرخص في"));
+
+  // Equivalent known units (كيلو vs كجم) => shows "وأرخص في"
+  const sameUnitsText = shopPlanText(house([anchor, {
+    name: "رز",
+    best: { shop: "سوق الندى", price: 50, from: "من فاتورتك يوم 2026-12-20", unit: "كيلو" },
+    offers: [
+      { shop: "سوق الندى", price: 50, from: "من فاتورتك يوم 2026-12-20", unit: "كيلو" },
+      { shop: "محل الربيع", price: 40, from: "من فاتورتك يوم 2026-12-20", unit: "كجم" },
+    ],
+  }]), true);
+  assertStringIncludes(sameUnitsText, "وأرخص في محل الربيع بـ40");
 });

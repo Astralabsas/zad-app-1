@@ -228,3 +228,15 @@ Deno.test("a reminder Zad sent by itself is not the subject of the talk", () => 
   assertEquals(readShopAsk("إعملي خطة", [{ ...rent, text: "إيجار الشقة بعد يومين" }], NOW), null);
 });
 
+Deno.test("item 2: new Gulf/Levantine askings match readShopAsk", () => {
+  for (const q of [
+    "بدي قائمة المشتريات",
+    "أعطيني النواقص",
+    "شو بدي أشتري للبيت؟",
+    "وش أشتري للبيت؟",
+  ]) {
+    assert(readShopAsk(q, [], NOW) !== null, `expected match: ${q}`);
+    assert(mayBeShopAsk(q), `expected mayBeShopAsk: ${q}`);
+  }
+});
+

@@ -90,3 +90,38 @@ Deno.test("an occasional item that ran out does not go on the list (ZAD_PLAN ٣.
   assertEquals(lowStockToAdd(pantry, [], ["  رنجه "]), ["لبن", "رز بسمتي"]);
   assertEquals(lowStockToAdd(pantry, []), ["رنجة", "لبن", "رز بسمتي"]);
 });
+
+Deno.test("item 8: in one product family, due stays AND while rebuys (buys again) is OR", async () => {
+  const pair = [
+    { item_name: "مياه صافي 1.5 لتر", quantity: 0 },
+    { item_name: "مياه بركة 1.5 لتر", quantity: 0 },
+  ];
+  // Both due, only one rebuys => included as family
+  assertEquals(
+    lowStockToAdd(pair, [], [], () => true, (r) => r.item_name === "مياه صافي 1.5 لتر"),
+    ["مياه"],
+  );
+  // Only one due, same one rebuys => excluded (due is AND)
+  assertEquals(
+    lowStockToAdd(pair, [], [], (r) => r.item_name === "مياه صافي 1.5 لتر", (r) => r.item_name === "مياه صافي 1.5 لتر"),
+    [],
+  );
+  // Both due, neither rebuys => excluded (rebuys is OR)
+  assertEquals(
+    lowStockToAdd(pair, [], [], () => true, () => false),
+    [],
+  );
+  // Standalone item: due=true, rebuys=false => excluded
+  assertEquals(
+    lowStockToAdd([{ item_name: "كستناء مقشرة", quantity: 0 }], [], [], () => true, () => false),
+    [],
+  );
+
+  // Night job caller in index.ts passes due and buysAgain separately
+  const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  const at = src.indexOf("const verdict = await loadRestockVerdicts(sbDream, u.id, dreamFamily);");
+  assertEquals(at > 0, true);
+  const block = src.slice(at, src.indexOf("if (toAdd.length)", at));
+  assertEquals(block.includes("(row: JudgedRow) => verdict(row).due"), true);
+  assertEquals(block.includes("(row: JudgedRow) => buysAgain(row, verdict(row))"), true);
+});
