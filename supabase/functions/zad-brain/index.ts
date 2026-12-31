@@ -4423,7 +4423,7 @@ async function handleAgentTurnInLane(
         }
       }
       const offer = await needOffer(userId, said.message, familyPort) ??
-        (executed.some((e) => /relay_to_partner|ask_member_agent/.test(e.tool)) ? null : await newsOffer(userId, said.message, familyPort));
+        (executed.some((e) => /relay_to_partner|ask_member_agent/.test(e.tool)) ? null : await newsOffer(userId, said.message, familyPort, gulf));
       if (offer) lines.push(offer);
     } catch (e) {
       console.error("open plan step failed:", (e as Error)?.message);

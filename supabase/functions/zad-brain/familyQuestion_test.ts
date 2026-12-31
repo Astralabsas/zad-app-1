@@ -5,7 +5,7 @@ import type { FamilyPartner } from "../_shared/familyRelay.ts";
 import { type AgentAskPort, type AskRow, execAnswerMemberAgent, freeAskTracker } from "./execAgentAsk.ts";
 import { execFamilyRelay, type RelayPort } from "./execFamilyRelay.ts";
 import { type FamilyTurnPort, askAfterClaim, familyQuestionTurn, newsOffer } from "./familyQuestionTurn.ts";
-import { answerNews, changedAnswer, matchAnswer, mayChangeAnswer, plain, PRIVATE, shareable, verdictOf } from "./familyQuestion.ts";
+import { answerNews, changedAnswer, matchAnswer, mayAgreeToOffer, mayAgreeToTell, mayChangeAnswer, plain, PRIVATE, readYesToOffer, readYesToTell, shareable, verdictOf } from "./familyQuestion.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { wordNotice } from "../_shared/notifyWording.ts";
 import { unbackedRelayClaim } from "./specialists.ts";
@@ -647,4 +647,144 @@ Deno.test("private Gulf/Egyptian refusals with ليش/ليه match, change answe
   assertEquals(matchAnswer("ليه المصروف خلص بدري الشهر ده", [open]), null);
   assertEquals(matchAnswer("ما تعرف ليه الكهربا مش هتقدر تتدفع", [{ ...open, payload: { ...open.payload, question: "تقدر تدفع الكهربا؟" } }]), null);
   assert(!mayChangeAnswer("الرومانسية حلوة في الأفلام"));
+});
+
+// ── Handover in a news message becomes an offer to ask that person ──────────────────────────────────────────────────
+
+const SAMI = "sami", SPEAKER = "mona", FAHD = "fahd";
+function examHome() {
+  const names: Record<string, string> = {
+    [SPEAKER]: "منى", [KARIM]: "كريم", [SAMI]: "سامي", [NADIA]: "ماما", [YOUSSEF]: "يوسف", [FAHD]: "فهد",
+  };
+  const ids = Object.keys(names);
+  const people = [{ name: "عم سيد", relation: "uncle" }];
+  const rows: Array<AskRow & { to_user_id: string }> = [];
+  const chat: Array<{ from: string; text: string }> = [];
+  const news: Array<{ to: string; title: string; body: string }> = [];
+  const last = new Map<string, Said>();
+  const now = NOW;
+  const partner = (id: string): FamilyPartner => ({
+    userId: id, memberId: `m-${id}`, alias: names[id], role: id === YOUSSEF ? "child" : "member", chatId: null,
+    ...(id === NADIA ? { relation: "mother" } : {}),
+  });
+  const minor = (id: string) => id === YOUSSEF;
+  const asks = {
+    scope: () =>
+      Promise.resolve({
+        members: ids.map((id) => ({ id, alias: names[id], minor: minor(id), guardian: !minor(id) && id !== NADIA, consent: true })),
+        can: () => false,
+        grants: () => false,
+        degraded: false,
+      }),
+    household: (id: string) => {
+      const members = ids.map((m) => ({ ...partner(m), familyId: "fam" }));
+      return Promise.resolve({ sender: members.find((m) => m.userId === id)!, members });
+    },
+    facts: () => Promise.resolve([]),
+    insert: (row: Record<string, unknown>) => {
+      rows.push({ id: `r${rows.length + 1}`, created_at: new Date(now).toISOString(), ...row } as unknown as AskRow & { to_user_id: string });
+      return Promise.resolve(null);
+    },
+    get: (id: string, userId: string) => Promise.resolve(rows.find((r) => r.id === id && r.to_user_id === userId) ?? null),
+    settle: () => Promise.resolve(false),
+    notify: (to: string, title: string, body: string) => (news.push({ to, title, body }), Promise.resolve()),
+    quiet: () => Promise.resolve(false),
+    freeRows: () => Promise.resolve([]),
+  } as unknown as AgentAskPort;
+  const relayPort = (me: string): RelayPort => ({
+    sender: () => Promise.resolve({ memberId: `m-${me}`, familyId: "fam", alias: names[me] }),
+    partners: () => Promise.resolve(ids.filter((id) => id !== me).map(partner)),
+    pantryGranted: () => Promise.resolve(false),
+    pantryRows: () => Promise.resolve([]),
+    dailyCount: () => Promise.resolve(0),
+    homeMemberIds: () => Promise.resolve(ids.map((id) => `m-${id}`)),
+    insertPrivate: () => Promise.resolve(null),
+    insertMessage: (r) => (chat.push({ from: me, text: r.message }), Promise.resolve(null)),
+    sendTelegram: () => Promise.resolve(),
+    track: freeAskTracker(asks, () => now),
+  });
+  const port = (me: string): FamilyTurnPort => ({
+    relay: async (to, text) => await execFamilyRelay("relay_to_partner", me, { to, text }, relayPort(me), now) ?? "",
+    who: relayPort(me),
+    withoutAccount: () => Promise.resolve(people),
+    asks,
+    lastSaid: () => Promise.resolve(last.get(me) ?? null),
+  });
+  const say = async (me: string, said: string, gulf?: () => Promise<boolean>) => {
+    const turn = await familyQuestionTurn(me, { said, last: last.get(me)?.text ?? "", quoted: null, open: [], gulf }, port(me), now);
+    if (turn) last.set(me, { text: turn.reply, at: new Date(now).toISOString() });
+    return turn?.reply ?? null;
+  };
+  const offer = async (me: string, said: string, gulf?: () => Promise<boolean>) => {
+    const text = await newsOffer(me, said, port(me), gulf);
+    if (text) last.set(me, { text, at: new Date(now).toISOString() });
+    return text;
+  };
+  return { rows, chat, news, last, port, say, offer, names };
+}
+
+Deno.test("live exam: handover offers to ask كريم only, and «موافقة، ابعتلهم» sends an open ask row for كريم only", async () => {
+  const h = examHome();
+  const exam = "رتبلي يوم بكرة، أنا في الشغل لحد ٦ ومش هقدر أودي ماما للدكتور، كريم يوديها";
+  assertEquals(await h.say(SPEAKER, exam), null);
+  const offeredText = await h.offer(SPEAKER, exam);
+  assertEquals(offeredText, "أسأل كريم: «تقدر تودي ماما للدكتور؟»؟");
+  assertEquals(h.chat, []);
+  assertEquals(h.rows, []);
+
+  const reply = await h.say(SPEAKER, "موافقة، ابعتلهم");
+  assertEquals(reply, "سألت كريم: «تقدر تودي ماما للدكتور؟». هقولك أول ما يوصل رد.");
+  assertEquals(h.rows.length, 1);
+  assertEquals(h.rows[0].to_user_id, KARIM);
+  assertEquals(h.rows[0].status, "delivered");
+  assertEquals(h.rows[0].payload.free, true);
+  assertEquals(h.rows[0].payload.question, "تقدر تودي ماما للدكتور؟");
+  assertEquals(h.rows.filter((r) => r.to_user_id === SAMI).length, 0);
+  assertEquals(h.chat.map((c) => c.text), ["تقدر تودي ماما للدكتور؟"]);
+});
+
+Deno.test("agreement send-words work for both ask offers and news offers, and reject extra/unrelated text", async () => {
+  const h = examHome();
+  const { book } = await (async () => {
+    const partners = await h.port(SPEAKER).who.partners(SPEAKER);
+    const people = await h.port(SPEAKER).withoutAccount();
+    return { book: (await import("./familyQuestion.ts")).nameBook(partners, people, null) };
+  })();
+  const askOffer = "أسأل كريم: «تقدر تودي ماما للدكتور؟»؟";
+  const tellOffer = "تحب أبلّغ كريم وسامي: «مش هقدر أودي ماما للدكتور»؟";
+  for (const yes of ["موافقة، ابعتلهم", "موافق ابعتله", "آه ابعت", "ابعتلهم", "إي أرسل له"]) {
+    assert(mayAgreeToOffer(yes, askOffer), `offer yes: ${yes}`);
+    assertEquals(readYesToOffer(yes, askOffer, book)?.text, "تقدر تودي ماما للدكتور؟", `read offer: ${yes}`);
+    assert(mayAgreeToTell(yes, tellOffer), `tell yes: ${yes}`);
+    assertEquals(readYesToTell(yes, tellOffer, book)?.text, "مش هقدر أودي ماما للدكتور", `read tell: ${yes}`);
+  }
+  for (const no of ["لا", "موافقة، ابعتلهم إن ماما تعبانة", "ابعت لكريم ٥٠٠ جنيه"]) {
+    assertEquals(mayAgreeToOffer(no, askOffer), false, `offer no: ${no}`);
+    assertEquals(mayAgreeToTell(no, tellOffer), false, `tell no: ${no}`);
+  }
+});
+
+Deno.test("newsOffer: child and no-account return null; mixed «خلي كريم يوديها» is not stolen by readOrders", async () => {
+  const h = examHome();
+  assertEquals(await h.offer(SPEAKER, "مش هقدر أودي ماما للدكتور، يوسف يوديها"), null);
+  assertEquals(await h.offer(SPEAKER, "مش هقدر أودي ماما للدكتور، عم سيد يوديها"), null);
+
+  const mixed = "رتبلي يوم بكرة، أنا في الشغل لحد ٦ ومش هقدر أودي ماما للدكتور، خلي كريم يوديها";
+  assertEquals(await h.say(SPEAKER, mixed), null);
+  assertEquals(await h.offer(SPEAKER, mixed), "أسأل كريم: «تقدر تودي ماما للدكتور؟»؟");
+  assertEquals(h.rows, []);
+});
+
+Deno.test("Gulf handover: «ما اقدر اودي امي للدكتور، فهد يوديها» then «موافق ابعتله»", async () => {
+  const h = examHome();
+  const gulf = () => Promise.resolve(true);
+  const said = "ما اقدر اودي امي للدكتور، فهد يوديها";
+  assertEquals(await h.offer(SPEAKER, said, gulf), "أسأل فهد: «تقدر تودي امي للدكتور؟»؟");
+  assertEquals(h.rows, []);
+  await h.say(SPEAKER, "موافق ابعتله", gulf);
+  assertEquals(h.rows.length, 1);
+  assertEquals(h.rows[0].to_user_id, FAHD);
+  assertEquals(h.rows[0].status, "delivered");
+  assertEquals(h.rows[0].payload.free, true);
+  assertEquals(h.rows[0].payload.question, "تقدر تودي امي للدكتور؟");
 });

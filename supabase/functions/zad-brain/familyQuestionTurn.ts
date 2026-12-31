@@ -264,13 +264,20 @@ async function tell({ to, text }: { to: FamilyAsk["to"]; text: string }, { names
 }
 
 /** «ما بروم اجيب حمودي», which nobody asked about: the offer to tell, for the end of the reply. */
-export async function newsOffer(userId: string, said: string, port: FamilyTurnPort): Promise<string | null> {
+export async function newsOffer(userId: string, said: string, port: FamilyTurnPort, gulf?: () => Promise<boolean>): Promise<string | null> {
   if (!mayBeNews(said)) return null;
-  const news = readNews(said, (await homeOf(userId, port)).book);
+  const { book } = await homeOf(userId, port);
+  const first = readNews(said, book);
+  if (!first) return null;
+  const news = first.ask && await gulf?.() ? readNews(said, book, true) : first;
   if (!news) return null;
   const me = await port.who.sender(userId);
   const scope = me && await port.asks.scope(userId, me.familyId), self = scope?.members.find((m) => m.id === userId);
   if (!scope || !self || scope.degraded || self.minor) return null;
+  if (news.ask) {
+    const who = scope.members.find((m) => m.id === news.ask!.to.id && m.id !== userId && !m.minor);
+    return who ? offerToAsk([who.alias], news.ask.text) : null;
+  }
   const adults = scope.members.filter((m) => m.id !== userId && !m.minor && !news.about.includes(m.id)).map((m) => m.alias);
   return adults.length ? SAY.offerTell(joinNames(adults), news.text) : null;
 }
