@@ -1,1 +1,13 @@
-[{"id":"clash","n":57,"p":"Japanese anime battle scene, hand-drawn 2D animation. Heavy rain falls, lightning flashes in the storm clouds. The small mint-green hero in front trembles with rage, clenches his fists, mint-green energy crackles and flares around him. The black-armored warrior slowly swings his chain, the giant stone colossus breathes with glowing lava cracks and leans forward, the black glass sphere floats up and down with violet energy. Camera slowly pushes in. Stable character designs, no text."}]
+[
+ {
+  "id": "clash",
+  "n": 49,
+  "seed": 21,
+  "p": "Hand-drawn 2D Japanese anime, cel shaded, inked lines. The small mint-green egg-shaped hero in front trembles with rage and clenches his fists, mint energy crackles around him. Behind him the three villains hold their poses like statues: the head of the black-armored figure is only a smooth silver metal knot with no face, no eyes, no hair, and it does not change; the red stone cube with two tall glowing eyes stays one solid cube with a flat top; the black glass sphere hovers. Only the coat hem, chain, smoke, rain and lightning move. The camera pushes in very slowly. Every design stays exactly as in the image, no text, no new objects."
+ },
+ {
+  "id": "home",
+  "n": 57,
+  "p": "Hand-drawn 2D Japanese anime, cel shaded, inked lines. White paper bills stream in through the burst window and swirl around the kneeling man in a white robe, the woman in a teal headscarf and the small girl in a yellow sweater, who huddle tighter together. Cold lightning flashes across the room, and the warm lamp flickers, while their clothing ripples gently in the wind. The camera slowly pushes in toward the family. Stable character design, no text, no new objects."
+ }
+]
