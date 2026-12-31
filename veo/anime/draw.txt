@@ -1,0 +1,12 @@
+home
+chains
+leap
+slam
+orb
+down
+girl
+rise
+ring
+blast
+fall
+dawn
