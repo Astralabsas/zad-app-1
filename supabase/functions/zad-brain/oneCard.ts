@@ -99,6 +99,7 @@ export interface ReceiptBundleOptions {
   currency?: string | null;
   maxInventoryItems?: number;
   maxShoppingItems?: number;
+  lang?: "ar" | "en" | "tr";
 }
 
 /** Sanitizes free-text OCR/receipt fields: strips base64 blobs, control chars, prompt delimiters, and PII. */
@@ -140,8 +141,9 @@ function formatMoneySummary(amount: number, currency: string): string {
  */
 export function buildReceiptBundleLines(
   rawReceipt: unknown,
-  options: Pick<ReceiptBundleOptions, "currency" | "maxInventoryItems" | "maxShoppingItems"> = {},
+  options: Pick<ReceiptBundleOptions, "currency" | "maxInventoryItems" | "maxShoppingItems" | "lang"> = {},
 ): BundleLine[] {
+  const lang = options.lang ?? "ar";
   if (!rawReceipt || typeof rawReceipt !== "object" || Array.isArray(rawReceipt)) return [];
   const r = rawReceipt as Record<string, unknown>;
 
@@ -173,8 +175,10 @@ export function buildReceiptBundleLines(
   lines.push({
     tool: "log_transaction",
     input: txnInput,
-    summary: `مصروف: ${formatMoneySummary(amount, currency)} — ${title}` +
-      (occurredOn ? ` — بتاريخ ${occurredOn}` : "") +
+    summary: (lang === "en" ? `Expense: ${formatMoneySummary(amount, currency)} — ${title}`
+      : lang === "tr" ? `Harcama: ${formatMoneySummary(amount, currency)} — ${title}`
+      : `مصروف: ${formatMoneySummary(amount, currency)} — ${title}`) +
+      (occurredOn ? (lang === "en" ? ` — on ${occurredOn}` : lang === "tr" ? ` — ${occurredOn}` : ` — بتاريخ ${occurredOn}`) : "") +
       (category ? ` (${category})` : ""),
   });
 
@@ -215,7 +219,9 @@ export function buildReceiptBundleLines(
       lines.push({
         tool: "add_shopping_item",
         input: { item_name: name, quantity },
-        summary: `قايمة الشرا: ${name} × ${quantity}`,
+        summary: lang === "en" ? `Shopping list: ${name} × ${quantity}`
+          : lang === "tr" ? `Alışveriş listesi: ${name} × ${quantity}`
+          : `قايمة الشرا: ${name} × ${quantity}`,
       });
       shopCount++;
       continue;
@@ -235,7 +241,9 @@ export function buildReceiptBundleLines(
         category: invCategory,
         ...(unit ? { unit } : {}),
       },
-      summary: `مخزون: ${name} × ${quantity}`,
+      summary: lang === "en" ? `Pantry: ${name} × ${quantity}`
+        : lang === "tr" ? `Kiler: ${name} × ${quantity}`
+        : `مخزون: ${name} × ${quantity}`,
     });
     invCount++;
   }
@@ -256,7 +264,9 @@ export function buildReceiptBundleLines(
     lines.push({
       tool: "add_shopping_item",
       input: { item_name: name, quantity },
-      summary: `قايمة الشرا: ${name} × ${quantity}`,
+      summary: lang === "en" ? `Shopping list: ${name} × ${quantity}`
+        : lang === "tr" ? `Alışveriş listesi: ${name} × ${quantity}`
+        : `قايمة الشرا: ${name} × ${quantity}`,
     });
     shopCount++;
   }
@@ -277,7 +287,9 @@ export function buildReceiptBundleLines(
           ...(forPerson ? { for_person: forPerson } : {}),
           ...(kind ? { kind } : {}),
         },
-        summary: `ميعاد: ${apptTitle}${forPerson ? ` (${forPerson})` : ""} — ${startsAt}`,
+        summary: lang === "en" ? `Appointment: ${apptTitle}${forPerson ? ` (${forPerson})` : ""} — ${startsAt}`
+          : lang === "tr" ? `Randevu: ${apptTitle}${forPerson ? ` (${forPerson})` : ""} — ${startsAt}`
+          : `ميعاد: ${apptTitle}${forPerson ? ` (${forPerson})` : ""} — ${startsAt}`,
       });
     }
   }
@@ -300,9 +312,12 @@ export function bundleReceiptWrites(
   return bundleProposal(lines);
 }
 
-/** Concise Arabic confirmation prompt for a receipt bundle card. */
-export function receiptBundleReply(card: BundleCard): string {
-  return `جهّزتلك ${card.input.items.length} عمليات من الفاتورة في كارت واحد: ${card.summary}. راجعهم وقول تمام.`;
+/** Confirmation prompt for a receipt bundle card. */
+export function receiptBundleReply(card: BundleCard, lang: "ar" | "en" | "tr" = "ar"): string {
+  const n = card.input.items.length;
+  if (lang === "en") return `I prepared ${n} items from the receipt in one card: ${card.input.items.map((l) => l.summary).join(", ")}. Review and confirm.`;
+  if (lang === "tr") return `Fişten ${n} işlemi tek kartta hazırladım: ${card.input.items.map((l) => l.summary).join(", ")}. Kontrol edip onaylayın.`;
+  return `جهّزتلك ${n} عمليات من الفاتورة في كارت واحد: ${card.summary}. راجعهم وقول تمام.`;
 }
 
 export interface BundleOutcome { ok: boolean; summary: string; results: Array<{ tool: string; ok: boolean; summary: string }> }

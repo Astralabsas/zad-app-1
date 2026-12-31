@@ -233,6 +233,7 @@ import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescuePla
 import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
+import { userLanguage, type UserLanguage } from "./userLanguage.ts";
 import { FACT_NOT_SAVED_REPLY, toldFact } from "./toldFact.ts";
 import { guaranteedItem, guaranteeUntil, statedPayDay, withoutAskedWallet } from "./saidToKeep.ts";
 import { shopReport, withShopReport } from "./shopPlan.ts";
@@ -2868,6 +2869,11 @@ async function handleAgentTurnInLane(
   // الطلب، فأي قيمة غير معروفة بترجع للافتراضي بدل ما تتقبل عمياني وتكسر الـ CHECK.
   const declaredSource = body.source === "telegram" ? "telegram" as const : "app_chat" as const;
   const lockedLanguage = normalizeLockedLanguage(body.language);
+  // Fixed replies and Arabic-only rules. Words written in Arabic stay Arabic, even with the phone's app in English:
+  // the family rules must not switch off for them on Telegram, where no language is sent.
+  const effectiveLang: UserLanguage = lockedLanguage ??
+    (writesArabic(message) ? "ar" : await userLanguage(sb, userId).catch(() => "ar" as UserLanguage));
+  const nonArabic = effectiveLang === "en" || effectiveLang === "tr";
 
   // ── The deterministic layer (gaps item 4) ────────────────────────────────────
   // Placed before the daily cap, buildSnapshot and callModel on purpose: a message this can
@@ -2877,7 +2883,7 @@ async function handleAgentTurnInLane(
   // parseFastPath under-matches by design — see fastPath.ts. Anything it returns null for
   // falls straight through to the model path below, unchanged.
   // P3.1: رد «آه»/«لأ» على سؤال الحقيقة اليومي (ZAD_FACT_INFERENCE مقفول = null من غير قراية).
-  const factAnswer = await handleFactAnswer(sb, userId, message);
+  const factAnswer = await handleFactAnswer(sb, userId, message, { lang: effectiveLang });
   if (factAnswer) {
     return new Response(JSON.stringify({
       ok: true, reply: factAnswer, executed: [], proposals: [], tool_attempted: false, rejections: [], observations: [], fast_path: "fact_answer",
@@ -2891,6 +2897,7 @@ async function handleAgentTurnInLane(
       const receiptCard = bundleReceiptWrites(body.receipt ?? body.receipt_facts, {
         enabled: true,
         currency: typeof body.currency === "string" ? body.currency : null,
+        lang: effectiveLang,
       });
       if (receiptCard) {
         try {
@@ -2900,7 +2907,7 @@ async function handleAgentTurnInLane(
         }
         return new Response(JSON.stringify({
           ok: true,
-          reply: receiptBundleReply(receiptCard),
+          reply: receiptBundleReply(receiptCard, effectiveLang),
           executed: [],
           proposals: [receiptCard],
           tool_attempted: true,
@@ -2921,7 +2928,7 @@ async function handleAgentTurnInLane(
     confirmWrites: body.confirm_writes === true || body.surface === "support",
   };
   // «بابا» مش معروف ⇒ زاد بتسأل مرة، وبتكمل الطلب بعد الجواب (kinAsk.ts).
-  const kin = jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr" ? null : await answerKin(
+  const kin = jokeTurn || said.confirmWrites || nonArabic ? null : await answerKin(
     said.message,
     supabaseKinPort(sb, userId, {
       dialect: () => customerDialect(sb, userId, said.message),
@@ -2939,16 +2946,16 @@ async function handleAgentTurnInLane(
   // سؤال لفرد من البيت، أو رد عليه، أو «ردوا عليك؟»، أو «هالة فاضية؟» (familyQuestionTurn.ts): قبل المسار السريع والسقف والموديل.
   const familyPort = supabaseFamilyTurnPort(sb, userId, (to, text) =>
     runTool(sb, userId, "relay_to_partner", { to, text }, {}, freshContext(userId), { source: declaredSource, runId: null }));
-  const familyOn = familyMeshEnabled() && !jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr";
+  const familyOn = familyMeshEnabled() && !jokeTurn && !said.confirmWrites && !nonArabic;
   // «آه اتصلحت» لفرد سأل، و«قول لهالة إن التلاجة عطلت»، ورسالة بعد ما الرصيد خلص: موضوع البيت بيتسجل في الردود اللي قبل الموديل كمان (homeMatter.ts).
   const withMatter = async (reply: string, answered: readonly string[] = []): Promise<string> => {
-    if (jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr") return reply;
+    if (jokeTurn || said.confirmWrites || nonArabic) return reply;
     const line = await matterAside(sb, userId, said.message, answered, () => accountTimeZone(sb, userId))
       .catch((e) => (console.error("home matter failed:", (e as Error)?.message), null));
     return line ? `${reply}\n\n${inDialect(line, await customerDialect(sb, userId, said.message))}` : reply;
   };
   const gulf = async () => ["SA", "GULF"].includes(await customerDialect(sb, userId, said.message));
-  const alarm = jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr" ? null
+  const alarm = jokeTurn || said.confirmWrites || nonArabic ? null
     : await alarmForLastReminder(sb, userId, said.message, () => accountTimeZone(sb, userId), gulf)
       .catch((e) => (console.error("alarm follow-up failed:", (e as Error)?.message), null));
   if (alarm) {
@@ -3045,7 +3052,7 @@ async function handleAgentTurnInLane(
     const [tz, asks] = await Promise.all([accountTimeZone(sb, userId), asksHere()]);
     return { plan: await loadPlan(sb, userId, { tz, day, asks }), today: localNowContext(tz).date };
   };
-  const planAsk = jokeTurn || said.confirmWrites || lockedLanguage === "en" || lockedLanguage === "tr" ? null
+  const planAsk = jokeTurn || said.confirmWrites || nonArabic ? null
     : planQuestion(said.message) ?? (mayAskAbout(said.message) ? planQuestionAbout(said.message, await asksHere().catch(() => [])) : null);
   if (planAsk) {
     const { plan, today } = await planOf(planAsk.day).catch((e) => (console.error("open plan failed:", (e as Error)?.message), { plan: null, today: "" }));
@@ -3064,7 +3071,7 @@ async function handleAgentTurnInLane(
     }
   }
   // «بتقرا إشعارات التطبيقات؟» و«تقدر تبعت لمراتي؟»: إجابات ثابتة وحقيقية قبل الموديل (abilityAnswer.ts).
-  if (!jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr" && mayAskAbility(said.message)) {
+  if (!jokeTurn && !said.confirmWrites && !nonArabic && mayAskAbility(said.message)) {
     const ability = await answerAbility(sb, userId, said.message, {
       familyPort, familyOn, isMinor: await isMinorAccount(sb, userId),
     }).catch((e) => (console.error("ability answer failed:", (e as Error)?.message), null));
@@ -3082,7 +3089,7 @@ async function handleAgentTurnInLane(
     }
   }
   // «أشتري إيه ومنين وإيه الأرخص؟» والمتابعات القصيرة خلال ٣٠ دقيقة: من الجداول، قبل الموديل (shopAsk.ts + shopPlan.ts).
-  if (!jokeTurn && !said.confirmWrites && lockedLanguage !== "en" && lockedLanguage !== "tr" && mayBeShopAsk(said.message)) {
+  if (!jokeTurn && !said.confirmWrites && !nonArabic && mayBeShopAsk(said.message)) {
     const recent = (await loadSharedHistory(sb, userId)) ?? (Array.isArray(body.history) ? body.history as SharedTurn[] : []);
     const shopAsk = readShopAsk(said.message, recent);
     if (shopAsk && !await isMinorAccount(sb, userId)) {
@@ -3104,7 +3111,7 @@ async function handleAgentTurnInLane(
     }
   }
   const fast = jokeTurn ? null : parseFastPath(said.message);
-  if (fast && lockedLanguage !== "en" && lockedLanguage !== "tr") {
+  if (fast && !nonArabic) {
     const [fastReply, dialect] = await Promise.all([
       answerFastPath(sb, userId, fast, declaredSource, said), customerDialect(sb, userId, said.message),
     ]);
@@ -3132,7 +3139,7 @@ async function handleAgentTurnInLane(
   // The system answers from facts it already has (systemAnswers.ts): no model call. A missing fact falls
   // through, and the snapshot built here is the one the model path then uses.
   let prebuilt: Awaited<ReturnType<typeof buildSnapshot>> | null = null;
-  const ask = jokeTurn || lockedLanguage === "en" || lockedLanguage === "tr" ? null : parseAsk(said.message) ?? matterQuestion(said.message);
+  const ask = jokeTurn || nonArabic ? null : parseAsk(said.message) ?? matterQuestion(said.message);
   if (ask) {
     try {
       const [{ facts, snapshot }, dialect] = await Promise.all([
@@ -3188,16 +3195,30 @@ async function handleAgentTurnInLane(
     if (overFreeQuota) {
       // خصم واحد للرسالة (gate.ts): الروتينية من هنا، وغيرها من البوابة التجارية تحت.
       if (!await openDailyCapCharge(sb, userId, message, String(body.tz ?? "UTC"), charge, chargeKey)) {
-        const ad = await adInvitationFor(sb, userId, message, body.language);
-        const adReply = "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.";
+        const ad = await adInvitationFor(sb, userId, message, effectiveLang);
+        const adReply = effectiveLang === "en"
+          ? "Watch a short ad in the app for extra attempts, or subscribe to use Zad ad-free."
+          : effectiveLang === "tr"
+          ? "Ek hak kazanmak için uygulamada kısa bir reklam izleyin veya reklamsız kullanmak için abone olun."
+          : "تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.";
+        const outOfFree = effectiveLang === "en"
+          ? "I've reached my free daily limit."
+          : effectiveLang === "tr"
+          ? "Bugünkü ücretsiz kullanım sınırıma ulaştım."
+          : "خلص رصيدي المجاني لليوم.";
+        const noAdLine = effectiveLang === "en"
+          ? "It resets automatically tomorrow, and subscribing unlocks Zad without this limit."
+          : effectiveLang === "tr"
+          ? "Yarın otomatik olarak yenilenir; abone olarak Zad'ı bu sınır olmadan kullanabilirsiniz."
+          : "هيتجدد لوحده بكرة، والاشتراك بيفتح زاد من غير الحد ده.";
         return new Response(JSON.stringify({
           ok: true,
           // 6.2 (ZAD_SSV_ONLY_ADS): ad = بادج «إعلان» أول النص؛ طفل/رعاية = حد من غير دعوة إعلان ومن غير needs_ad_credit.
           reply: await withMatter(!ad
-            ? `خلص رصيدي المجاني لليوم. ${adReply}`
+            ? `${outOfFree} ${adReply}`
             : ad.show
-            ? `${ad.badge} — خلص رصيدي المجاني لليوم. ${adReply}`
-            : "خلص رصيدي المجاني لليوم. هيتجدد لوحده بكرة، والاشتراك بيفتح زاد من غير الحد ده."),
+            ? `${ad.badge} — ${outOfFree} ${adReply}`
+            : `${outOfFree} ${noAdLine}`),
           executed: [], proposals: [], tool_attempted: false, rate_limited: true,
           // الكلاينت بيقرا ده عشان يفتح شاشة الإعلانات بدل ما يعرض نص وبس.
           ...(ad && !ad.show ? {} : { needs_ad_credit: true }),
@@ -3224,10 +3245,10 @@ async function handleAgentTurnInLane(
     // entitlement جنبه هي اللي الواجهة بتقرا منها عشان تفتح شاشة الباقات/الإعلانات.
     const adSells = entitlement.reason !== "retry_limit" && entitlement.reason !== "premium_only" &&
       !(entitlement.reason === "quota_exhausted" && entitlement.tier !== "free");
-    const ad = adSells ? await adInvitationFor(sb, userId, message, body.language) : null;
+    const ad = adSells ? await adInvitationFor(sb, userId, message, effectiveLang) : null;
     return new Response(JSON.stringify({
       ok: true,
-      reply: await withMatter(lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined)),
+      reply: await withMatter(lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined, effectiveLang)),
       executed: [], proposals: [], tool_attempted: false,
       // حد الإعادات مش «خلص رصيدك»: من غيرها التطبيق مايعرضش إعلان. (6.2: طفل/رعاية = من غير بلوك الإعلان برضو.)
       ...(entitlement.reason === "retry_limit" || (ad && !ad.show) ? {} : { entitlement }),
@@ -3411,7 +3432,7 @@ async function handleAgentTurnInLane(
   ctx.said = String(message ?? "");
   ctx.asked = priorAssistantText(history);
   // «التلاجة عطلت» is kept here, before the model, which may not answer at all (homeMatter.ts). Arabic rules, as parseAsk above.
-  const matter = jokeTurn || lockedLanguage === "en" || lockedLanguage === "tr" ? null : await homeMatterTurn(sb, userId, {
+  const matter = jokeTurn || nonArabic ? null : await homeMatterTurn(sb, userId, {
     message: said.message, asked: ctx.asked, mayWrite: !said.confirmWrites, payDay: Number(snap?.customer?.pay_day) || null,
     tz: snap?.now_local?.time_zone ?? "UTC", morning: snap?.asked_this_morning, dialect: () => customerDialect(sb, userId, said.message),
   }).catch((e) => (console.error("home matter failed:", (e as Error)?.message), null));
@@ -3768,7 +3789,7 @@ async function handleAgentTurnInLane(
       if (mentionsGlucose(message)) {
         const reply = writesArabic(message)
           ? inDialect(HEALTH_CLOSED_REPLY.ar, await customerDialect(sb, userId, said.message))
-          : HEALTH_CLOSED_REPLY[lockedLanguage === "tr" ? "tr" : "en"];
+          : HEALTH_CLOSED_REPLY[effectiveLang === "tr" ? "tr" : "en"];
         return new Response(
           JSON.stringify({ ok: true, error: "health_model_closed", reply: await matter?.finish(reply, []) ?? reply, executed: [], proposals: [], tool_attempted: false }),
           { headers: CORS_HEADERS },
@@ -3970,7 +3991,14 @@ async function handleAgentTurnInLane(
     }
     turnClock.lap(`tools_${turn}`);
     if (bundleLines.length > 0 && bundleLines.length === reply.toolCalls.length) {
-      modelText = `جهّزتلك ${bundleLines.length} عمليات في كارت واحد: ${proposals[proposals.length - 1].summary}. راجعهم وقول تمام.`;
+      const bundleSummary = effectiveLang === "ar"
+        ? proposals[proposals.length - 1].summary
+        : bundleLines.map((l) => l.summary).join(", ");
+      modelText = effectiveLang === "en"
+        ? `I prepared ${bundleLines.length} actions in one card: ${bundleSummary}. Review and confirm.`
+        : effectiveLang === "tr"
+        ? `${bundleLines.length} işlemi tek kartta hazırladım: ${bundleSummary}. Kontrol edip onaylayın.`
+        : `جهّزتلك ${bundleLines.length} عمليات في كارت واحد: ${bundleSummary}. راجعهم وقول تمام.`;
       calls.stopped++;
       break;
     }
@@ -3980,7 +4008,7 @@ async function handleAgentTurnInLane(
       hintedTools: turnHints, confirmTools: CONFIRM_REQUIRED_TOOLS, totalProposals: proposals.length, message,
       calledBefore: history.flatMap((t) => "toolCalls" in t && Array.isArray(t.toolCalls) ? t.toolCalls.map((c) => c.name) : []),
     })) {
-      modelText = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool));
+      modelText = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool), effectiveLang);
       calls.stopped++;
       break;
     }
@@ -4040,12 +4068,12 @@ async function handleAgentTurnInLane(
           } else if (v.ok && explicit(call.name, call.input)) {
             const done = await writeNow(call.name, call.input);
             // نص الموديل القديم («تبي أسجلها؟») مابقاش صح: الرد = اللي حصل، أو مفيش كتابة.
-            modelText = done.wrote ? done.result : WRITE_NOT_DONE_REPLY;
+            modelText = done.wrote ? done.result : writeNotDoneReply("", effectiveLang);
           } else if (v.ok) {
             ctx.counts[call.name] = (ctx.counts[call.name] ?? 0) + 1;
             const summary = describeProposal(call.name, call.input, snap.currency ?? "غير معروف", snap.recent_transactions ?? []);
             proposals.push({ tool: call.name, input: call.input, summary });
-            modelText = forcedLogReply(summary);
+            modelText = forcedLogReply(summary, undefined, effectiveLang);
           }
         }
       } catch (e) {
@@ -4248,7 +4276,7 @@ async function handleAgentTurnInLane(
     calls.model++;
     calls.retries++;
     return again.text;
-  }, writesArabic(message) ? NO_PRICE_REPLY.ar : msgDialect === "TR" ? NO_PRICE_REPLY.tr : NO_PRICE_REPLY.en);
+  }, writesArabic(message) ? NO_PRICE_REPLY.ar : (effectiveLang === "tr" || msgDialect === "TR") ? NO_PRICE_REPLY.tr : NO_PRICE_REPLY.en);
   if (money.reply === NO_PRICE_REPLY.ar) money.reply = inDialect(money.reply, await customerDialect(sb, userId, message));
   if (money.unknown.length) console.warn("[agent_turn] amounts from nowhere:", money.unknown.length);
   money.reply = withoutInventedLinks(money.reply, [systemPrompt, message, JSON.stringify(body.history ?? []), JSON.stringify(promptSnap ?? ""),
@@ -4305,12 +4333,12 @@ async function handleAgentTurnInLane(
   if (moneyWait && !/موافق/.test(reply)) reply = `${reply.trim()} ${moneyWait}`;
   // «افتكر إن…» وremember قالت «متعارضة»: ماتخزنش حاجة، فالرد «اتعملت» كدب (فحص الإنتاج ٢١/١٢). اسأل أنهي الصح.
   if (executed.length === 0 && proposals.length === 0 && lastRemember !== null && rememberOutcome(lastRemember) === "conflict") reply = CONFLICT_REPLY;
-  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = claimsRename(reply) ? RENAME_NOT_DONE_REPLY : writeNotDoneReply(said.message);
+  else if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = claimsRename(reply) ? RENAME_NOT_DONE_REPLY : writeNotDoneReply(said.message, effectiveLang);
   // F4: «عدلت» من غير كتابة = كذب. فيه كارت مستني ⇒ الرد من الكارت؛ طلب تعديل/مسح من غير أي كتابة ⇒ «لسه».
   if (proposals.length > 0 && claimsMoneyDone(reply)) {
-    reply = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool));
+    reply = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool), effectiveLang);
   } else if (visibleReceipts(executed).length === 0 && proposals.length === 0 && asksToChange(said.message) && claimsMoneyDone(reply)) {
-    reply = WRITE_NOT_DONE_REPLY;
+    reply = writeNotDoneReply("", effectiveLang);
   }
   if (executed.length > 0 && unbackedDeleteClaim(reply, executed.filter((e) => e.ok).map((e) => e.tool))) reply = DELETE_NOT_DONE_REPLY;
   // E31: كتابة نجحت وواحدة اترفضت والرد قال الاتنين ⇒ المرفوض بيتسمّى.
@@ -4373,14 +4401,18 @@ async function handleAgentTurnInLane(
   if (!reply.trim()) {
     reply = substantiveReply("", executed, proposals) ||
       silentWriteFallback("", executed, proposals.length) ||
-      "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.";
+      (effectiveLang === "en"
+        ? "Sorry, I couldn't reach a reliable answer right now. Try asking again in a different way or in a moment."
+        : effectiveLang === "tr"
+        ? "Üzgünüm, şu an güvenilir bir cevaba ulaşamadım. Biraz sonra veya farklı bir şekilde tekrar deneyin."
+        : "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.");
   }
   if (proposals.length === 0 && asksForId(reply)) reply = NAME_AND_AMOUNT_REPLY;
   reply = await guardReply(reply, gulf);
   // آخر بوابة لأي مزوّد: الرد المكسور مابيطلعش، واللي اتكتب بيتقال من الإيصالات.
   if (isBrokenReply(reply)) {
     reply = proposals.length > 0
-      ? proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool))
+      ? proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool), effectiveLang)
       : brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary));
   }
 
@@ -4459,7 +4491,7 @@ async function handleAgentTurnInLane(
   afterResponse("run record", finishRun("success"));
 
   // تقرير المشتريات بيتبعت زي ما هو: الموديل المجاني بيلخبط الأرقام لو حكاه بكلامه.
-  if (ctx.shopReport && lockedLanguage !== "en" && lockedLanguage !== "tr" && writesArabic(said.message)) {
+  if (ctx.shopReport && !nonArabic && writesArabic(said.message)) {
     const { text, names } = ctx.shopReport;
     const done = executed.length > 0 ? brokenReplyFallback(visibleReceipts(executed).map((e) => e.summary)) : "";
     reply = withShopReport(reply, inDialect(text, await customerDialect(sb, userId, said.message), names), names, done);
@@ -4498,7 +4530,7 @@ async function handleAgentTurnInLane(
   if (!jokeTurn && !said.confirmWrites && !isChildSnapshot(snap) && !transferRequest(message) && !scamMessage(message)) {
     const card = await statedCashCard(sb, userId, said.message, {
       previousReply: priorAssistantText(history), cards: proposals.length, tools: [...consulted, ...executed.map((x) => x.tool)],
-      language: lockedLanguage, dialect: () => customerDialect(sb, userId, said.message),
+      language: effectiveLang, dialect: () => customerDialect(sb, userId, said.message),
     });
     if (card) proposals.push(card);
   }
