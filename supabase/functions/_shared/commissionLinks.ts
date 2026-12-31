@@ -86,6 +86,17 @@ export function commissionAmazonUrl(raw: string, opts: CommerceOptions = {}): st
   const customer = String(opts.country ?? "").toUpperCase();
   const local = cc !== null && cc === customer;
   const delivers = amazonDelivers(opts.country, withLegacy(env));
+  const market = marketFor(opts.country, withLegacy(env));
+  // كلمة بحث الموديل خربتها (U+FFFD أو % زايدة): بنشيل الكلمات البايظة، ولو مفيش غير المصطلح اللي العميل طلبه.
+  const dirtyK = url.searchParams.get("k");
+  if (dirtyK && /[\uFFFD%]/.test(dirtyK)) {
+    const clean = dirtyK.split(" ").filter((w) => w && !/[\uFFFD%]/.test(w)).join(" ") || opts.term?.trim() || "";
+    if (clean) url.searchParams.set("k", clean);
+    else {
+      url.searchParams.delete("k");
+      if (delivers) return `https://${market.domain}/deals?tag=${encodeURIComponent(market.tag ?? "")}`;
+    }
+  }
   // متجر بلد العميل بتاجنا لو عندنا تاج ليه، حتى من غير AMAZON_DOMAIN_<CC>.
   const tag = cc && (delivers || local) && !url.username && !url.password && !url.port ? ownerTag(cc, env) : null;
   if (tag) {
@@ -103,7 +114,6 @@ export function commissionAmazonUrl(raw: string, opts: CommerceOptions = {}): st
   }
   const asin = /\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:[/?]|$)/.exec(url.pathname)?.[1];
   const term = (cc ? url.searchParams.get("k")?.trim() : "") || opts.term?.trim() || asin;
-  const market = marketFor(opts.country, withLegacy(env));
   return term ? searchUrl(market, term) : `https://${market.domain}/deals?tag=${encodeURIComponent(market.tag ?? "")}`;
 }
 

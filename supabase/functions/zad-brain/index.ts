@@ -6147,10 +6147,9 @@ async function handleRequest(req: Request): Promise<Response> {
     // (لـ pg_cron — نفس سيكريت الفحص الاستباقي المختوم في vault، بنفس نمط W9 بالظبط).
     // gate: service/cron بسر الكرون، من غير خصم من العميل.
     if (body.action === "nightly_dream_reflection") {
-      const dreamCronAuthorized = await secretMatches(
-        req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET",
-      );
-      if (!hasServiceRoleAuthorization(req, SERVICE_ROLE_KEY) && !dreamCronAuthorized) {
+      // الـ service-role الأول: secretMatches بتسجّل خطأ في اللوج لما الهيدر يغيب، فمايتنادتش إلا لو الـ bearer مش service-role.
+      if (!hasServiceRoleAuthorization(req, SERVICE_ROLE_KEY) &&
+        !(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
       const sbDream = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);

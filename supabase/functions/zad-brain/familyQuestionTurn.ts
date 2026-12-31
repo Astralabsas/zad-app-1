@@ -11,7 +11,7 @@ import {
   readYesToTell, verdictOf, whoGoes, whoText,
 } from "./familyQuestion.ts";
 import { mayBeNews, readNews } from "./familyNews.ts";
-import { type FamilyOrders, mayOrder, readOrders } from "./familyOrders.ts";
+import { type FamilyOrders, mayOrder, moreForThem, readOrders } from "./familyOrders.ts";
 import { loadSharedHistory } from "./sharedConversation.ts";
 import { type HappenedPort, supabaseHappenedPort } from "./askHappened.ts";
 import { partPhrase, partsOf } from "./familyWork.ts";
@@ -180,7 +180,7 @@ export async function familyQuestionTurn(userId: string, turn: FamilyTurnInput, 
   }
 
   // «اسأل فهد يجيب التمر وشوف أبو فهد يكلم الفني»: each order goes to its own person. With more in the message the model reads it all.
-  const orders = await ordersIn(said, atHome, turn.gulf);
+  const orders = await ordersIn(moreForThem(said, last) ?? said, atHome, turn.gulf);
   const ask = (orders?.orders.length ?? 0) < 2 && mayAsk(said) ? readAsk(said, (await atHome()).book, groupOf, askedFirst(said)) : null;
   if (ask) return await send([ask], await atHome(), port);
   if (orders?.whole) return await send(orders.orders, await atHome(), port);

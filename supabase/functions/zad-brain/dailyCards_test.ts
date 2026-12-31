@@ -88,13 +88,13 @@ Deno.test("money below zero without a rescue plan", () => {
   assertMatch(cardCandidates(later, [], false)[0].input.dedupe_key, /^money_negative_/);
 });
 
-Deno.test("the same facts on the next day give the same keys", () => {
-  const next = new Date(NOW + 86_400_000);
-  const tomorrow = snapshot({ now_local: { date: next.toISOString().slice(0, 10), time_zone: "UTC" } });
-  assertEquals(
-    keys(cardCandidates(tomorrow, staffNotes(input, next), false, facts)),
-    keys(cardCandidates(snapshot(), notes(), false, facts)),
-  );
+Deno.test("the same facts on the next day give the same keys, and a new month says the medicine again", () => {
+  // Fixed dates: from today this failed on the last day of every month.
+  const keysOn = (date: string) =>
+    keys(cardCandidates(snapshot({ now_local: { date, time_zone: "UTC" } }), staffNotes(input, new Date(`${date}T06:00:00Z`)), false, facts));
+  assertEquals(keysOn("2026-12-11"), keysOn("2026-12-10"));
+  const medicineOn = (date: string) => keysOn(date).find((k) => k.startsWith("medication_low_"));
+  assert(medicineOn("2027-01-01") !== medicineOn("2026-12-31"));
 });
 
 Deno.test("at most three cards, one question among them", () => {
