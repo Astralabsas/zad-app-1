@@ -44,50 +44,17 @@ def show(o, a, b=END + 1):
     for f, h in ((0, True), (a, False), (b, True)): o.hide_render = h; o.keyframe_insert("hide_render", frame=f)
     if a <= 1: o.hide_render = False; o.keyframe_insert("hide_render", frame=0)
 
-# ---------- the painter's camera: horizon at 480 px, eye 1.7 m over the roof, looking along +Y
-W, H, YH, F, EYE = 1885, 1002, 480, 1346, 1.7
-ray = lambda px, py: Vector(((px - W / 2) / F, 1, (YH - py) / F))
-floor = lambda px, py: Vector((0, 0, EYE)) + ray(px, py) * (EYE * F / (py - YH))
-def uvp(p): return (.5 + p.x / p.y * F / W, 1 - (YH - (p.z - EYE) / p.y * F) / H)
-def grid(name, m, P, nu, nv, uv):
-    v = [P(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)]; f = [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)]
-    return obj(name, v, f, m, [uv(q) for q in v])
-def painted(n, glow, lit, alpha=True, ext="EXTEND", blur=False):
-    """paint keeps its own light (glow) and also answers the light in the scene (lit)"""
-    m, N, L, S = mat(n); i, e = img(n, ext); t = N("TexImage", image=i, extension=e); em = N("Emission", Strength=glow); L(t.outputs[0], em.inputs[0])
-    d = N("BsdfDiffuse"); mul = N("Mix", data_type="RGBA", blend_type="MULTIPLY"); mul.inputs[0].default_value = 1; L(t.outputs[0], mul.inputs[6]); mul.inputs[7].default_value = (lit, lit, lit, 1); L(mul.outputs[2], d.inputs[0])
-    a = N("AddShader"); L(em.outputs[0], a.inputs[0]); L(d.outputs[0], a.inputs[1]); last = a
-    if alpha:
-        x = N("MixShader"); L(t.outputs[1], x.inputs[0]); L(N("BsdfTransparent").outputs[0], x.inputs[1]); L(a.outputs[0], x.inputs[2]); last = x
-    L(last.outputs[0], S); return m, N, L, S, t, last, em
-
-# floor: paint, plus a wet layer whose shine follows the painted puddles
-m, N, L, S, t, last, _ = painted("floor", .8, .9, alpha=False, ext="MIRROR")
-bw = N("RGBToBW"); L(t.outputs[0], bw.inputs[0]); r = N("MapRange"); [r.inputs[k].__setattr__("default_value", v) for k, v in ((1, .02), (2, .22), (3, .32), (4, .1))]; L(bw.outputs[0], r.inputs[0])
-g = N("BsdfAnisotropic") if hasattr(bpy.types, "ShaderNodeBsdfAnisotropic") else N("BsdfGlossy"); L(r.outputs[0], g.inputs["Roughness"])
-nz = N("TexNoise", Scale=5.0, Detail=3.0); tc = N("TexCoord"); L(tc.outputs["Object"], nz.inputs["Vector"]); bp = N("Bump", Strength=.12, Distance=.05); L(nz.outputs[0], bp.inputs["Height"]); L(bp.outputs[0], g.inputs["Normal"])
-fz = N("LayerWeight", Blend=.32); mx = N("MixShader"); L(fz.outputs["Fresnel"], mx.inputs[0]); L(last.outputs[0], mx.inputs[1]); L(g.outputs[0], mx.inputs[2]); L(mx.outputs[0], S)
-FY = EYE * F / (655 - YH)
-ground = grid("floor", m, lambda u, v: Vector((-9 + 20 * u, 1.2 + (FY - 1.2) * v, 0)), 100, 120, uvp)
-# walls of the set, each on the line where the painting puts its foot
-def wall(n, a, b, glow=.95, h=9):
-    A, B = floor(*a), floor(*b); m = painted(n, glow, .5)[0]; A.z = B.z = 0
-    return grid(n, m, lambda u, v: A.lerp(B, u) + Vector((0, 0, -.02 + h * v)), 60, 30, uvp)
-wall("rail", (380, 655), (1010, 655)); wall("hut", (900, 692), (1760, 692)); wall("fence", (-60, 885), (436, 668)); wall("front", (1484, 792), (1930, 940))
-# city and storm far behind, painted larger so the sky fills a tall frame; mirrored above its edge
-m = painted("city", 1.0, 0, alpha=False, ext="MIRROR")[0]; Fc, D = 860, 60
-grid("city", m, lambda u, v: Vector((-90 + 180 * u, D, -16 + 90 * v)), 2, 2, lambda p: (.5 + p.x / D * Fc / W, 1 - (YH - (p.z - EYE) / D * Fc) / 660))
-
-# ---------- camera: keys are (frame, position, looks at, vertical field of view, focus distance)
+# ---------- camera: a list of cuts; each cut is a list of keys (frame, position, looks at, vertical field of view, focus distance, roll in degrees)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); aim = bpy.data.objects.new("aim", None); col.objects.link(cam); col.objects.link(aim); sc.camera = cam
-c = cam.constraints.new("TRACK_TO"); c.target = aim; c.track_axis, c.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"; cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = .9
-def shoot(keys, shake=.1):
-    for f, p, q, fov, d in keys:
-        key(cam, "location", f, p); key(aim, "location", f, q); cam.data.lens = 12 / math.tan(math.radians(fov / 2)); cam.data.keyframe_insert("lens", frame=f); cam.data.dof.focus_distance = d; cam.data.dof.keyframe_insert("focus_distance", frame=f)
+c = cam.constraints.new("TRACK_TO"); c.target = aim; c.track_axis, c.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"; c.use_target_z = True; cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = .8; cam.data.clip_end = 400; cam.data.clip_start = .05
+def shoot(cuts, shake=.1, hand=.012):
+    ends = {c[-1][0] for c in cuts}
+    for f, p, q, fov, d, roll in (k for c in cuts for k in c):
+        key(cam, "location", f, p); key(aim, "location", f, q); key(aim, "rotation_euler", f, (0, math.radians(roll), 0)); cam.data.lens = 12 / math.tan(math.radians(fov / 2)); cam.data.keyframe_insert("lens", frame=f); cam.data.dof.focus_distance = d; cam.data.dof.keyframe_insert("focus_distance", frame=f)
     for o in (cam, aim, cam.data):
         for fc in o.animation_data.action.fcurves:
-            for k in fc.keyframe_points: k.interpolation = "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
-    for f in range(HIT, HIT + 18): k = shake * (1 - (f - HIT) / 18) ** 2; cam.delta_location = (0, 0, 0) if f == HIT + 17 else (random.uniform(-k, k), random.uniform(-k, k) * .5, random.uniform(-k, k)); cam.keyframe_insert("delta_location", frame=f)
+            for k in fc.keyframe_points: k.interpolation = "CONSTANT" if round(k.co.x) in ends else "BEZIER"; k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
+    for f in range(1, END + 1): k = shake * (1 - (f - HIT) / 18) ** 2 if HIT <= f < HIT + 18 else 0; cam.delta_location = [hand * math.sin(f * a + b) + random.uniform(-k, k) for a, b in ((.21, 0), (.17, 2), (.26, 4))]; cam.keyframe_insert("delta_location", frame=f)
 
 # ---------- energy
 def energy(name, stops, strength, scale, cut=None, flow=.5):
@@ -152,7 +119,7 @@ def fixn(o): b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals
 
 # Zado: front is -Y, feet on the ground
 FACE = {n: bpy.data.images.load(f"{ART}/face_{n}.png") for n in ("grit", "set", "shout", "blink")}
-SK = ("#3b9485", "#76d0b2", "#9fe9cd", "#d6fff2"); skin = cel("skinz", *SK, lit=.09); skinb = cel("skinback", *SK, lit=.09, soft=1); skinf = cel("skinface", *SK, lit=.09, soft=1, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
+SK = ("#35a08f", "#74ddba", "#aaf5d8", "#e2fff6"); skin = cel("skinz", *SK, lit=.09); skinb = cel("skinback", *SK, lit=.09, soft=1); skinf = cel("skinface", *SK, lit=.09, soft=1, face=FACE["grit"]); leaf = cel("leaf", "#2f8a45", "#58b85c", "#8fdc78", "#d5ffc0", hi=.5); vein = cel("vein", "#6fca70", "#a9ec90", "#c4f7ac", "#e0ffd0")
 root = bpy.data.objects.new("zado", None); col.objects.link(root); root.rotation_mode = "XYZ"
 def part(name, v, f, *ms, ink=.013): o = fixn(smooth(obj(name, v, f, ms[0]))); [o.data.materials.append(x) for x in ms[1:]]; o.parent = root; return inked(o, ink) if ink else o
 nu, nv = 72, 48; v = []
@@ -207,6 +174,7 @@ ringm = energy("ringm", ((0, "#4fe3c6"), (.55, "#c8fff0")), .95, (1.5, 1.5, 1.5)
 def torus(name, r, t, m):
     n, k = 64, 6; v = [((r + t * math.cos(b)) * math.cos(a), (r + t * math.cos(b)) * math.sin(a), t * .5 * math.sin(b)) for a in [2 * math.pi * i / n for i in range(n)] for b in [2 * math.pi * j / k for j in range(k)]]
     f = [(i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k)]; o = obj(name, v, f, m); o.rotation_mode = "QUATERNION"; return o
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stage.py")).read())
 fire = energy("fire", ((0, "#ff7a1c"), (.5, "#ffc65a"), (.58, "#fff3c4")), 1.5, (2, 2, 2), .36)
 bpy.ops.rigidbody.world_add(); rw = sc.rigidbody_world; rw.point_cache.frame_end = END; rw.substeps_per_frame = 12
 bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0)); pl = bpy.context.object; pl.hide_render = True; bpy.ops.rigidbody.object_add(type="PASSIVE"); pl.rigid_body.friction = .8; pl.rigid_body.restitution = .35
@@ -240,8 +208,8 @@ mist(0, 7.4, 1.5, "#8fb4c8", .55); mist(1, 8.8, 2.4, "#86a9c0", .6); mist(2, 11.
 
 # ---------- rain
 rm, N, L, S = mat("rain"); x = N("MixShader"); x.inputs[0].default_value = .3; L(N("BsdfTransparent").outputs[0], x.inputs[1]); L(N("Emission", Color=lin("#b9d6ea"), Strength=.9).outputs[0], x.inputs[2]); L(x.outputs[0], S); v, f = [], []
-for i in range(9000):
-    X, Y, Q, l = random.uniform(-6, 6), random.uniform(3.8, 12), random.uniform(0, 100), random.uniform(.25, .6); n = len(v); v += [(X, Y, Q), (X + .005, Y, Q), (X + .005 + l * .12, Y, Q + l), (X + l * .12, Y, Q + l)]; f.append((n, n + 1, n + 2, n + 3))
+for i in range(12000):
+    X, Y, Q, l = random.uniform(-6, 6), random.uniform(2.6, 13), random.uniform(0, 100), random.uniform(.25, .6); n = len(v); v += [(X, Y, Q), (X + .005, Y, Q), (X + .005 + l * .12, Y, Q + l), (X + l * .12, Y, Q + l)]; f.append((n, n + 1, n + 2, n + 3))
 rain = obj("rain", v, f, rm); key(rain, "location", 1, (0, 0, -.5)); key(rain, "location", END, (-10, 0, -86)); rain.visible_shadow = False
 for fc in rain.animation_data.action.fcurves:
     for k in fc.keyframe_points: k.interpolation = "LINEAR"
@@ -260,9 +228,9 @@ wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.
 # ---------- render
 r = sc.render; r.engine = "CYCLES"; cy = sc.cycles; cy.device = "CPU"; cy.samples = spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .04; cy.use_denoising = True; cy.denoiser = "OPENIMAGEDENOISE"; cy.max_bounces = 4; cy.diffuse_bounces = 1; cy.glossy_bounces = 2; cy.transparent_max_bounces = 24; cy.caustics_reflective = cy.caustics_refractive = False
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, pct; r.use_persistent_data = True; sc.view_settings.view_transform = "Standard"; r.image_settings.file_format = "JPEG"; r.image_settings.quality = 96
-sc.use_nodes = True; t = sc.node_tree; rl = next(n for n in t.nodes if n.type == "R_LAYERS"); co = next(n for n in t.nodes if n.type == "COMPOSITE"); gl = t.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.threshold = .95; gl.size = 7; gl.mix = -.55; gl.quality = "MEDIUM"; t.links.new(rl.outputs[0], gl.inputs[0]); cb = t.nodes.new("CompositorNodeColorBalance"); cb.correction_method = "LIFT_GAMMA_GAIN"; cb.lift = (.965, .985, 1.01); cb.gamma = (.98, .985, 1.0); cb.gain = (1.05, 1.03, 1.0); t.links.new(gl.outputs[0], cb.inputs["Image"]); t.links.new(cb.outputs[0], co.inputs[0])
+sc.use_nodes = True; t = sc.node_tree; rl = next(n for n in t.nodes if n.type == "R_LAYERS"); co = next(n for n in t.nodes if n.type == "COMPOSITE"); gl = t.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.threshold = .95; gl.size = 7; gl.mix = -.55; gl.quality = "MEDIUM"; t.links.new(rl.outputs[0], gl.inputs[0]); cb = t.nodes.new("CompositorNodeColorBalance"); cb.correction_method = "LIFT_GAMMA_GAIN"; cb.lift = (.965, .985, 1.01); cb.gamma = (.98, .985, 1.0); cb.gain = (1.05, 1.03, 1.0); t.links.new(gl.outputs[0], cb.inputs["Image"]); hs = t.nodes.new("CompositorNodeHueSat"); hs.inputs["Saturation"].default_value = 1.12; t.links.new(cb.outputs[0], hs.inputs["Image"]); t.links.new(hs.outputs[0], co.inputs[0])
 def render(act):   # act(frame) poses everything that is not keyed
     os.makedirs(out, exist_ok=True); last = 0
     for f in FR:
         for k in range(last + 1, f + 1): sc.frame_set(k)   # Bullet needs every frame in order
-        last = f; act(f); r.filepath = f"{out}/{f:04d}.jpg"; bpy.ops.render.render(write_still=True); print("FRAME_DONE", f, flush=True)
+        last = f; [t(f - (f - 1) % 2) for t in TICK]; act(f); r.filepath = f"{out}/{f:04d}.jpg"; bpy.ops.render.render(write_still=True); print("FRAME_DONE", f, flush=True)
