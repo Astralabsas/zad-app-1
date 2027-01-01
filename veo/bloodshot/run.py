@@ -55,10 +55,11 @@ os.environ.update(BLOOD_BIN=f"/tmp/bloodshot/.toolchain/{tc}/bin/blood", BLOOD_S
                   BLOOD_CACHE_DIR="/tmp/blood-cache", WGPU_HOME="/tmp/wgpu", BLOODSHOT_GPU_INFO="1")
 open("/tmp/bloodshot/src/examples/flagship/zad_ad.blood", "w").write(FILM)
 
-if not sh("build + verify zad_ad (CPU check of every frame)", "./scripts/bloodshot verify zad_ad", 3600):
+# Quick look: build only, then a 2 s slice around the first coin landing (f210..f330 = 3.5 s..5.5 s).
+if not sh("build zad_ad", "./scripts/bloodshot build zad_ad", 3600):
     # Tell apart a broken film from a broken box: the stock example must build on a good box.
-    sh("control: verify copper_relay", "./scripts/bloodshot verify copper_relay", 3600)
+    sh("control: build copper_relay", "./scripts/bloodshot build copper_relay", 3600)
     sys.exit(0)
-sh("stills at the beats", f"mkdir -p {OUT}/stills && ./target/zad_ad --stills {OUT}/stills --at f60,f240,f300,f354,f420,f480,f540,f590 --json", 3600)
-sh("render 1080p60 with sound", f"BLOODSHOT_SPP=16 ./scripts/bloodshot render zad_ad {OUT}/zad_ad.mp4", 4 * 3600)
-sh("result", f"ls -la {OUT} {OUT}/stills; ffprobe -hide_banner {OUT}/zad_ad.mp4 || true", 60)
+sh("stills", f"mkdir -p {OUT}/stills && BLOODSHOT_SPP=8 ./target/zad_ad --stills {OUT}/stills --at f210,f240,f300 --json", 1800)
+sh("render 2 s with sound", f"BLOODSHOT_SPP=8 ./scripts/bloodshot render zad_ad {OUT}/zad_ad_2s.mp4 --from f210 --to f330", 3600)
+sh("result", f"ls -la {OUT} {OUT}/stills; ffprobe -hide_banner {OUT}/zad_ad_2s.mp4 || true", 60)
