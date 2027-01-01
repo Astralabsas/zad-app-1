@@ -14,18 +14,25 @@ import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 
 import '../../support/quiet_household.dart';
 
-DayPlanCard _card({bool locked = false, bool applied = false}) => DayPlanCard(
-  day: '2027-01-01',
-  conflicts: const <String>['موعدين في نفس الساعة'],
-  locked: locked,
-  planKey: 'k',
-  applied: applied,
-  reason: 'أوفر وقت',
-  options: const <DayPlanOption>[
-    DayPlanOption(label: 'أ', recommended: false),
-    DayPlanOption(label: 'ب', recommended: true, detail: '50 جنيه'),
-  ],
-);
+// Locked like the server sends it: conflicts only, no plan.
+DayPlanCard _card({bool locked = false, bool applied = false}) => locked
+    ? const DayPlanCard(
+        day: '2027-01-01',
+        conflicts: <String>['موعدين في نفس الساعة'],
+        locked: true,
+      )
+    : DayPlanCard(
+        day: '2027-01-01',
+        conflicts: const <String>['موعدين في نفس الساعة'],
+        locked: false,
+        planKey: 'k',
+        applied: applied,
+        reason: 'أوفر وقت',
+        options: const <DayPlanOption>[
+          DayPlanOption(label: 'أ', recommended: false),
+          DayPlanOption(label: 'ب', recommended: true, detail: '50 جنيه'),
+        ],
+      );
 
 Future<void> _show(WidgetTester tester, DayPlanCard card) async {
   await tester.pumpWidget(
@@ -73,6 +80,22 @@ void main() {
     expect(find.text('موعدين في نفس الساعة'), findsOneWidget);
     expect(find.byType(AdOrPremiumActions), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('day-plan-agree')), findsNothing);
+  });
+
+  test('apply answer: ok false with no error is a refusal', () {
+    expect(
+      dayPlanApplyResult(<String, dynamic>{
+        'ok': false,
+        'reply': 'مرفوض',
+      }).error,
+      'failed',
+    );
+    expect(
+      dayPlanApplyResult(<String, dynamic>{'ok': false, 'error': 'locked'})
+          .error,
+      'locked',
+    );
+    expect(dayPlanApplyResult(<String, dynamic>{'ok': true}).error, isNull);
   });
 
   testWidgets('applied: no agree', (tester) async {

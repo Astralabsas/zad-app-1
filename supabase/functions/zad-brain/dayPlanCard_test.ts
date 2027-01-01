@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { dayPlanApply, dayPlanCard, isDayPlanAsk } from "./dayPlanCard.ts";
+import { dayPlanApply, dayPlanCard, isDayPlanAsk, lockedDayPlanReply } from "./dayPlanCard.ts";
 
 type Row = Record<string, unknown>;
 const ME = "11111111-1111-4111-8111-111111111111";
@@ -81,3 +81,10 @@ Deno.test("ask detector", () => {
   assertEquals(isDayPlanAsk("رتبلي يوم بكرة"), true);
   assertEquals(isDayPlanAsk("صرفت ٥٠ على قهوة"), false);
 });
+
+Deno.test("locked reply: بكرة reads tomorrow, not today", () => mesh(async () => {
+  const tomorrow = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: "UTC" });
+  const sb = fakeSb({ tier: "free", chat_left: 0 }, tomorrow);
+  assertEquals(await lockedDayPlanReply(sb, ME, "UTC", "رتبلي اليوم"), null);
+  assertEquals((await lockedDayPlanReply(sb, ME, "UTC", "رتبلي يوم بكرة"))?.includes("•"), true);
+}));

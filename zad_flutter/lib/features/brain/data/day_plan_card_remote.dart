@@ -118,6 +118,22 @@ final FutureProvider<DayPlanCard?> dayPlanCardProvider =
       }
     });
 
+/// An apply answer as (reply, error); `ok` not true with no `error` is a
+/// refusal, never a success.
+@visibleForTesting
+({String? reply, String? error}) dayPlanApplyResult(Object? d) {
+  if (d is Map && d['ok'] == true) {
+    return (
+      reply: d['reply'] is String ? d['reply'] as String : null,
+      error: null,
+    );
+  }
+  return (
+    reply: null,
+    error: d is Map ? (d['error']?.toString() ?? 'failed') : 'failed',
+  );
+}
+
 /// Agrees to option [index] (1-based). `error` is the server's word
 /// ('locked', 'plan_changed') or 'failed'; null when it went through.
 Future<({String? reply, String? error})> applyDayPlan(
@@ -136,14 +152,7 @@ Future<({String? reply, String? error})> applyDayPlan(
         'option_index': index,
       },
     );
-    final d = response.data;
-    if (d is Map && d['ok'] == true) {
-      return (
-        reply: d['reply'] is String ? d['reply'] as String : null,
-        error: null,
-      );
-    }
-    return (reply: null, error: d is Map ? d['error']?.toString() : 'failed');
+    return dayPlanApplyResult(response.data);
   } on Object catch (e) {
     debugPrint('day plan apply failed: $e');
     return (reply: null, error: 'failed');

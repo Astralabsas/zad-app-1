@@ -3218,12 +3218,12 @@ async function handleAgentTurnInLane(
       !(entitlement.reason === "quota_exhausted" && entitlement.tier !== "free");
     const ad = adSells ? await adInvitationFor(sb, userId, message, effectiveLang) : null;
     // طلب خطة اليوم والباقة خلصت: التعارضات ببلاش + سطر الإعلان، وneeds_ad_credit بيجيب زرار فتح التطبيق في تليجرام.
-    const dayNote = adSells && effectiveLang === "ar" && isDayPlanAsk(message) ? await lockedDayPlanReply(sb, userId, String(body.tz ?? "Africa/Cairo")).catch(() => null) : null;
+    const dayNote = adSells && effectiveLang === "ar" && (!ad || ad.show) && isDayPlanAsk(message) ? await lockedDayPlanReply(sb, userId, String(body.tz ?? "Africa/Cairo"), message).catch(() => null) : null;
     return new Response(JSON.stringify({
       ok: true,
       reply: await withMatter(`${dayNote ? `${dayNote}\n` : ""}${lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined, effectiveLang)}`),
       executed: [], proposals: [], tool_attempted: false,
-      ...(dayNote && (!ad || ad.show) ? { needs_ad_credit: true } : {}),
+      ...(dayNote ? { needs_ad_credit: true } : {}),
       // حد الإعادات مش «خلص رصيدك»: من غيرها التطبيق مايعرضش إعلان. (6.2: طفل/رعاية = من غير بلوك الإعلان برضو.)
       ...(entitlement.reason === "retry_limit" || (ad && !ad.show) ? {} : { entitlement }),
     }), { headers: CORS_HEADERS });

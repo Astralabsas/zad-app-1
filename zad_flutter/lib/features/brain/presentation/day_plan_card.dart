@@ -10,6 +10,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/day_plan_card_remote.dart';
 import 'package:zad/features/home/data/home_plan_remote.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -42,6 +43,17 @@ class _State extends ConsumerState<DayPlanCardView> {
         ..invalidate(dayPlanCardProvider)
         ..invalidate(homePlanProvider);
     }
+  }
+
+  // The reward lands seconds later (SSV): refresh until the card is open.
+  Future<void> _refreshAfterAd({
+    List<Duration> delays = adRetryDelays,
+  }) async {
+    await retryAfterAd<DayPlanCard?>(
+      delays: delays,
+      run: () => ref.refresh(dayPlanCardProvider.future),
+      refusedResult: (c) => c?.locked ?? false,
+    );
   }
 
   @override
@@ -80,13 +92,13 @@ class _State extends ConsumerState<DayPlanCardView> {
                 padding: const EdgeInsets.only(top: ZadSpacing.sm),
                 child: Text(c, style: ink),
               ),
-            if (card.hasPlan && card.locked) ...<Widget>[
+            if (card.locked) ...<Widget>[
               const SizedBox(height: ZadSpacing.sm),
               Text(l10n.dayPlanLocked, style: ink),
               const SizedBox(height: ZadSpacing.sm),
               AdOrPremiumActions(
                 kind: AdKind.chat,
-                onEarned: () => ref.invalidate(dayPlanCardProvider),
+                onEarned: _refreshAfterAd,
               ),
             ] else if (card.hasPlan) ...<Widget>[
               for (var i = 0; i < card.options.length; i++)

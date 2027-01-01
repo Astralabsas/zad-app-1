@@ -54,8 +54,9 @@ const DAY_PLAN_ASK = /(خطة|خطه|رتب|ترتيب|جدول|نظم).{0,25}(�
 export const isDayPlanAsk = (text: string): boolean => DAY_PLAN_ASK.test(text);
 
 /** The locked chat/Telegram reply for a day-plan ask: the clashes (free) and the one line saying the full plan needs an ad. */
-export async function lockedDayPlanReply(sb: SupabaseClient, userId: string, tz = "UTC"): Promise<string | null> {
-  const { got } = await read(sb, userId, new Date().toLocaleDateString("en-CA", { timeZone: tz }));
+export async function lockedDayPlanReply(sb: SupabaseClient, userId: string, tz = "UTC", text = ""): Promise<string | null> {
+  const day = new Date(Date.now() + (/بكر[هة]/u.test(text) ? 864e5 : 0)).toLocaleDateString("en-CA", { timeZone: tz });
+  const { got } = await read(sb, userId, day);
   if (!got?.collisions.length) return null;
   return `${got.collisions.map((c) => `• ${c}`).join("\n")}\nالخطة الكاملة محتاجة إعلان، باقتك خلصت.`;
 }
