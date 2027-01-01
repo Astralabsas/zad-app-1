@@ -14,7 +14,7 @@ import { opsApproval } from "../_shared/opsApproval.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { pickPayer } from "../_shared/purchasePayer.ts";
 import { calmGate } from "../_shared/calmGate.ts";
-import { parseErrandCallback } from "../_shared/errandTelegram.ts";
+import { ERRAND_WORDS, parseErrandCallback } from "../_shared/errandTelegram.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { normalizeItemName, type PantryRow } from "./lowStock.ts";
 import { isSurprise, RELAY_TEXT_MAX, spoilsSurprise } from "./execFamilyRelay.ts";
@@ -508,19 +508,27 @@ export async function pendingAlarmAsks(sb: SupabaseClient, userId: string, names
 export interface RequestRow {
   id: string; status: string; from_user_id: string; payload: { message?: string; domain?: string; declined_by?: string[] };
   family_id?: string; subject_person_id?: string | null;
+  to_user_id?: string; item_name?: string | null; item_qty?: number | null;
+  house_amount?: number | null; alt_item?: string | null; paid_from?: string | null;
 }
 
 export interface RequestAnswerPort {
   get(id: string, userId: string): Promise<RequestRow | null>;
+  getAny?(id: string): Promise<RequestRow | null>;
   /** الرد من قاعدة البيانات (zad_errand_answer_service): نفس قواعد التطبيق بالظبط، والتحويل لحد تاني جوّاها. */
   answer(id: string, userId: string, accept: boolean): Promise<ErrandAnswer | null>;
+  unavailable?(id: string, userId: string, alt: string | null): Promise<ErrandAnswer | null>;
+  altAnswer?(id: string, userId: string, ok: boolean): Promise<ErrandAnswer | null>;
+  done?(id: string, userId: string, paidFrom: "own" | "house", amount: number, item: string, qty: number): Promise<ErrandAnswer | null>;
+  approve?(id: string, userId: string, ok: boolean): Promise<ErrandAnswer | null>;
+  approvers?(familyId: string, amount: number): Promise<string[]>;
   name(userId: string): Promise<string | null>;
-  notify(userId: string, title: string, body: string, typed?: readonly string[]): Promise<void>;
+  notify(userId: string, title: string, body: string, typed?: readonly string[], errandId?: string): Promise<void>;
   /** لهجة اللي طلب حسب سوقه: "sa" للسعودية، غير كده "eg". */
   dialect?(userId: string): Promise<"eg" | "sa">;
 }
 
-export interface ErrandAnswer { ok: boolean; status?: string; already?: boolean; rerouted_to?: string; reason?: string }
+export interface ErrandAnswer { ok: boolean; status?: string; already?: boolean; rerouted_to?: string; reason?: string; paid_from?: string }
 
 export async function execAnswerMemberRequest(userId: string, input: any, port: RequestAnswerPort): Promise<string> {
   if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
@@ -548,31 +556,216 @@ export async function execAnswerMemberRequest(userId: string, input: any, port: 
   return "declined: قولتله إنك مش هتقدر، ومفيش حد تاني متاح يتبعتله الطلب.";
 }
 
-/** ضغطة زرار errand على تليجرام: null لو الـdata مش بتاعتنا. الـuserId لازم يجي من الشات المربوط، والملكية بتتشيّك في port.get. */
+export async function execErrandUnavailable(
+  userId: string, id: string, alt: string | null, port: RequestAnswerPort,
+): Promise<string> {
+  if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
+  const r = await port.unavailable?.(id, userId, alt);
+  if (!r) return ERRAND_WORDS.reasonText();
+  if (!r.ok) return ERRAND_WORDS.reasonText(r.reason);
+  if (r.already) return ERRAND_WORDS.alreadyClosed;
+
+  const row = (await port.getAny?.(id)) ?? (await port.get(id, userId));
+  const who = (await port.name(userId)) ?? "حد من العيلة";
+  const item = row?.item_name || row?.payload?.message || "الطلب";
+  if (r.status === "alt_proposed" && row) {
+    const d = await port.dialect?.(row.from_user_id) ?? "eg";
+    const body = errandNotice({ status: "alt_proposed", runner: who, item, alt }, d) ?? `${item} مش موجود، ${who} لقى ${alt ?? ""}. ينفع؟`;
+    await port.notify(row.from_user_id, `${who} لقى بديل`, body, [item, who, alt ?? ""], id);
+    return "مستني رده على البديل";
+  }
+  if (row) {
+    const d = await port.dialect?.(row.from_user_id) ?? "eg";
+    const body = errandNotice({ status: "unavailable", runner: who, item }, d) ?? ERRAND_WORDS.unavailableStatus;
+    await port.notify(row.from_user_id, `${item} مش موجود`, body, [item, who]);
+  }
+  return errandNotice({ status: "unavailable", runner: who, item }, "eg") ?? ERRAND_WORDS.unavailableStatus;
+}
+
+export async function execErrandAltAnswer(
+  userId: string, id: string, ok: boolean, port: RequestAnswerPort,
+): Promise<string> {
+  if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
+  const r = await port.altAnswer?.(id, userId, ok);
+  if (!r) return ERRAND_WORDS.reasonText();
+  if (!r.ok) return ERRAND_WORDS.reasonText(r.reason);
+  if (r.already) return ERRAND_WORDS.alreadyClosed;
+
+  const row = await port.getAny?.(id);
+  if (row?.to_user_id) {
+    const who = (await port.name(userId)) ?? "حد من العيلة";
+    const alt = row.alt_item || row.item_name || row.payload?.message || "البديل";
+    if (ok) {
+      await port.notify(row.to_user_id, `${who} وافق`, `${ERRAND_WORDS.altAccepted}: ${alt}`, [who, alt], id);
+    } else {
+      await port.notify(row.to_user_id, "اتلغى", `${who} رفض البديل (${alt})`, [who, alt]);
+    }
+  }
+  return ok ? ERRAND_WORDS.altAccepted : ERRAND_WORDS.unavailableStatus;
+}
+
+export async function execErrandDone(
+  userId: string,
+  input: { id: string; paidFrom: "own" | "house"; amount: number; item: string; qty?: number },
+  port: RequestAnswerPort,
+): Promise<string> {
+  if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
+  const r = await port.done?.(input.id, userId, input.paidFrom, input.amount, input.item, input.qty ?? 1);
+  if (!r) return ERRAND_WORDS.reasonText();
+  if (!r.ok) return ERRAND_WORDS.reasonText(r.reason);
+  if (r.already) return ERRAND_WORDS.alreadyClosed;
+
+  const row = (await port.getAny?.(input.id)) ?? (await port.get(input.id, userId));
+  const who = (await port.name(userId)) ?? "حد من العيلة";
+  if (r.status === "awaiting_approval") {
+    if (row?.family_id) {
+      const holders = (await port.approvers?.(row.family_id, input.amount)) ?? [];
+      for (const approverId of holders) {
+        if (approverId === userId) continue;
+        await port.notify(
+          approverId,
+          "طلب موافقة على فلوس البيت",
+          `${ERRAND_WORDS.approveAsk(who, input.amount)} — ${input.item}`,
+          [who, input.item],
+          input.id,
+        );
+      }
+    }
+    return ERRAND_WORDS.awaitApproval;
+  }
+  if (row?.from_user_id) {
+    const d = await port.dialect?.(row.from_user_id) ?? "eg";
+    const body = errandNotice({ status: "done", runner: who, item: input.item }, d) ?? `${who} جاب ${input.item}`;
+    await port.notify(row.from_user_id, `${who} جابها`, body, [who, input.item]);
+  }
+  return ERRAND_WORDS.done;
+}
+
+export async function execErrandApprove(
+  userId: string, id: string, ok: boolean, port: RequestAnswerPort,
+): Promise<string> {
+  if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
+  // Read before approve(false) clears house_amount.
+  const row = await port.getAny?.(id);
+  const r = await port.approve?.(id, userId, ok);
+  if (!r) return ERRAND_WORDS.reasonText();
+  if (!r.ok) return ERRAND_WORDS.reasonText(r.reason);
+  if (r.already) return ERRAND_WORDS.alreadyClosed;
+
+  if (row) {
+    const runnerName = row.to_user_id ? ((await port.name(row.to_user_id)) ?? "حد من العيلة") : "حد من العيلة";
+    const item = row.item_name || row.payload?.message || "الطلب";
+    if (ok) {
+      if (row.to_user_id && row.to_user_id !== userId) {
+        await port.notify(row.to_user_id, "اتوافق على فلوس البيت", `${ERRAND_WORDS.done} — ${item}`, [item]);
+      }
+      if (row.from_user_id && row.from_user_id !== userId) {
+        const d = await port.dialect?.(row.from_user_id) ?? "eg";
+        const body = errandNotice({ status: "done", runner: runnerName, item }, d) ?? `${runnerName} جاب ${item}`;
+        await port.notify(row.from_user_id, `${runnerName} جابها`, body, [runnerName, item]);
+      }
+    } else if (row.to_user_id) {
+      await port.notify(row.to_user_id, "فلوس البيت اترفضت", `${ERRAND_WORDS.approvalDeclined} — ${item}`, [item], id);
+    }
+  }
+  return ok ? ERRAND_WORDS.done : ERRAND_WORDS.approvalDeclined;
+}
+
+/** ضغطة زرار errand على تليجرام: null لو الـdata مش بتاعتنا. الـuserId لازم يجي من الشات المربوط، والملكية بتتشيّك في port.get أو الـRPC. */
 export async function answerErrandCallback(data: string, userId: string, port: RequestAnswerPort): Promise<string | null> {
   const cb = parseErrandCallback(data);
   if (!cb) return null;
-  const r = await execAnswerMemberRequest(userId, cb, port);
-  return r.replace(/^(accepted|declined): /, "");
+  switch (cb.action) {
+    case "accept":
+    case "decline": {
+      const r = await execAnswerMemberRequest(userId, cb, port);
+      return r.replace(/^(accepted|declined): /, "");
+    }
+    case "unavailable":
+      return await execErrandUnavailable(userId, cb.id, null, port);
+    case "alt_accept":
+    case "alt_refuse":
+      return await execErrandAltAnswer(userId, cb.id, cb.ok, port);
+    case "approve":
+    case "approve_decline":
+      return await execErrandApprove(userId, cb.id, cb.ok, port);
+    case "bought": {
+      if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
+      const row = await port.get(cb.id, userId);
+      if (!row) return ERRAND_WORDS.notFound;
+      if (row.status === "done" || row.status === "awaiting_approval") return ERRAND_WORDS.alreadyClosed;
+      if (row.status === "approval_declined") return ERRAND_WORDS.askAmount;
+      if (row.status !== "accepted" && row.status !== "alt_accepted") return ERRAND_WORDS.reasonText("not_accepted");
+      return ERRAND_WORDS.askPaidFrom;
+    }
+    case "bought_own":
+    case "bought_house": {
+      if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
+      const row = await port.get(cb.id, userId);
+      if (!row) return ERRAND_WORDS.notFound;
+      if (row.status === "done" || row.status === "awaiting_approval") return ERRAND_WORDS.alreadyClosed;
+      if (
+        (row.status !== "accepted" && row.status !== "alt_accepted" && row.status !== "approval_declined") ||
+        (row.status === "approval_declined" && cb.action === "bought_house")
+      ) {
+        return ERRAND_WORDS.reasonText("not_accepted");
+      }
+      return ERRAND_WORDS.askAmount;
+    }
+  }
 }
+
+const ERRAND_ROW_COLUMNS = "id,status,from_user_id,to_user_id,payload,family_id,subject_person_id,item_name,item_qty,house_amount,alt_item,paid_from";
 
 export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort {
   return {
     async get(id, userId) {
-      const { data } = await sb.from("zad_agent_handoffs").select("id,status,from_user_id,payload,family_id,subject_person_id")
+      const { data } = await sb.from("zad_agent_handoffs").select(ERRAND_ROW_COLUMNS)
         .eq("id", id).eq("to_user_id", userId).eq("handoff_kind", "errand").maybeSingle();
+      return (data as RequestRow | null) ?? null;
+    },
+    async getAny(id) {
+      const { data } = await sb.from("zad_agent_handoffs").select(ERRAND_ROW_COLUMNS)
+        .eq("id", id).eq("handoff_kind", "errand").maybeSingle();
       return (data as RequestRow | null) ?? null;
     },
     async answer(id, userId, accept) {
       const { data, error } = await sb.rpc("zad_errand_answer_service", { p_user: userId, p_handoff: id, p_accept: accept });
       return error ? null : (data as ErrandAnswer);
     },
+    async unavailable(id, userId, alt) {
+      const { data, error } = await sb.rpc("zad_errand_unavailable_service", { p_user: userId, p_handoff: id, p_alt: alt });
+      return error ? null : (data as ErrandAnswer);
+    },
+    async altAnswer(id, userId, ok) {
+      const { data, error } = await sb.rpc("zad_errand_alt_answer_service", { p_user: userId, p_handoff: id, p_ok: ok });
+      return error ? null : (data as ErrandAnswer);
+    },
+    async done(id, userId, paidFrom, amount, item, qty) {
+      const { data, error } = await sb.rpc("zad_errand_done_service", {
+        p_user: userId, p_handoff: id, p_paid_from: paidFrom, p_amount: amount, p_item: item, p_qty: qty,
+      });
+      return error ? null : (data as ErrandAnswer);
+    },
+    async approve(id, userId, ok) {
+      const { data, error } = await sb.rpc("zad_errand_approve_service", { p_user: userId, p_handoff: id, p_ok: ok });
+      return error ? null : (data as ErrandAnswer);
+    },
+    async approvers(familyId, amount) {
+      const { data, error } = await sb.from("zad_family_responsibilities").select("user_id,max_amount,ends_at")
+        .eq("family_id", familyId).eq("domain", "house_money").is("subject_user", null).is("revoked_at", null);
+      if (error || !data) return [];
+      const now = Date.now();
+      return (data as Array<{ user_id: string; max_amount: number | string | null; ends_at: string | null }>)
+        .filter((r) => (!r.ends_at || Date.parse(r.ends_at) > now) && (r.max_amount == null || Number(r.max_amount) >= amount))
+        .map((r) => r.user_id);
+    },
     async name(userId) {
       const { data } = await sb.from("family_members").select("alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
       return (data as { alias?: string | null } | null)?.alias ?? null;
     },
-    async notify(userId, title, body, typed) {
-      await tellMember(sb, userId, title, body, typed);
+    async notify(userId, title, body, typed, errandId) {
+      await tellMember(sb, userId, title, body, typed, errandId);
     },
     async dialect(userId) {
       const { data } = await sb.from("zad_users").select("country").eq("id", userId).maybeSingle();

@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import {
-  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execRemindMember, expireStaleErrands, type ErrandExpiryPort, type OpenErrand, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow, openErrandFor, stockedItemIn,
+  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execErrandDone, execRemindMember, expireStaleErrands, type ErrandExpiryPort, type OpenErrand, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow, openErrandFor, stockedItemIn,
 } from "./execMemberHandoff.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -639,4 +639,114 @@ Deno.test("errand text naming a store puts place in the payload", () => withMesh
   const { p, rows } = port();
   await execRemindMember("u-mama", { to: "أحمد", text: "هات لبن من كارفور وإنت راجع" }, p, NOW);
   assertEquals(rows[0].payload.place, "كارفور");
+}));
+
+function lifecyclePort(initial: RequestRow, approversList: string[] = ["u-dad"]) {
+  const row: RequestRow = { ...initial, payload: { ...initial.payload } };
+  const calls: unknown[][] = [];
+  const notifications: Array<{ userId: string; title: string; body: string; errandId?: string }> = [];
+  const p: RequestAnswerPort = {
+    get: async (id, u) => (id === row.id && u === row.to_user_id ? row : null),
+    getAny: async (id) => (id === row.id ? row : null),
+    answer: async () => ({ ok: true, status: "accepted" }),
+    unavailable: async (id, u, alt) => {
+      calls.push(["unavailable", id, u, alt]);
+      if (u !== row.to_user_id) return { ok: false, reason: "not_found" };
+      if (row.status !== "accepted") return { ok: false, reason: "not_accepted" };
+      row.status = alt ? "alt_proposed" : "unavailable";
+      row.alt_item = alt;
+      return { ok: true, status: row.status };
+    },
+    altAnswer: async (id, u, ok) => {
+      calls.push(["altAnswer", id, u, ok]);
+      if (u !== row.from_user_id) return { ok: false, reason: "not_found" };
+      if (row.status !== "alt_proposed") return { ok: true, already: true, status: row.status };
+      row.status = ok ? "alt_accepted" : "unavailable";
+      if (ok) row.item_name = row.alt_item;
+      return { ok: true, status: row.status };
+    },
+    done: async (id, u, paidFrom, amount, item, qty) => {
+      calls.push(["done", id, u, paidFrom, amount, item, qty]);
+      if (u !== row.to_user_id) return { ok: false, reason: "not_found" };
+      if (paidFrom === "house") {
+        row.status = "awaiting_approval";
+        row.house_amount = amount;
+        row.item_name = item;
+        row.item_qty = qty;
+        return { ok: true, status: "awaiting_approval" };
+      }
+      row.status = "done";
+      row.paid_from = "own";
+      row.item_name = item;
+      row.item_qty = qty;
+      return { ok: true, status: "done", paid_from: "own" };
+    },
+    approve: async (id, u, ok) => {
+      calls.push(["approve", id, u, ok]);
+      if (!approversList.includes(u)) return { ok: false, reason: "not_found" };
+      if (row.status !== "awaiting_approval") return { ok: true, already: true, status: row.status };
+      row.status = ok ? "done" : "approval_declined";
+      if (!ok) {
+        row.house_amount = null;
+        row.paid_from = null;
+      }
+      return { ok: true, status: row.status, ...(ok ? { paid_from: "house" } : {}) };
+    },
+    approvers: async () => approversList,
+    name: async (u) => ({ "u-ahmed": "أحمد", "u-mama": "ماما", "u-dad": "بابا" }[u] ?? null),
+    notify: async (userId, title, body, _typed, errandId) => {
+      notifications.push({ userId, title, body, errandId });
+    },
+  };
+  return { p, row, calls, notifications };
+}
+
+Deno.test("errand callbacks: unavailable, alternative accept/refuse, approve/decline", () => withMesh("1", async () => {
+  const gone = lifecyclePort({ id: "e-u", status: "accepted", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", payload: { message: "لبن" } });
+  const rU = await answerErrandCallback("er:e-u:u", "u-ahmed", gone.p);
+  assertStringIncludes(String(rU), "مش موجود");
+  assertEquals(gone.calls[0], ["unavailable", "e-u", "u-ahmed", null]);
+  assertEquals(gone.notifications[0].userId, "u-mama");
+
+  const altOk = lifecyclePort({ id: "e-ly", status: "alt_proposed", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", alt_item: "لبن خالي الدسم", payload: { message: "لبن" } });
+  assertEquals(await answerErrandCallback("er:e-ly:ly", "u-mama", altOk.p), "وافق على البديل، هيجيبه");
+  assertEquals(altOk.notifications[0].userId, "u-ahmed");
+  assertEquals(altOk.notifications[0].errandId, "e-ly");
+
+  const altNo = lifecyclePort({ id: "e-ln", status: "alt_proposed", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", alt_item: "جبنة", payload: { message: "لبن" } });
+  assertEquals(await answerErrandCallback("er:e-ln:ln", "u-mama", altNo.p), "مش موجود");
+  assertEquals(altNo.notifications[0].userId, "u-ahmed");
+  assertEquals(altNo.notifications[0].errandId, undefined);
+
+  const appOk = lifecyclePort({ id: "e-py", status: "awaiting_approval", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", item_name: "لبن", house_amount: 45, payload: { message: "لبن" } });
+  assertEquals(await answerErrandCallback("er:e-py:py", "u-dad", appOk.p), "اتجاب ✓");
+  assertEquals(appOk.notifications.map((n) => n.userId), ["u-ahmed", "u-mama"]);
+
+  const appNo = lifecyclePort({ id: "e-pn", status: "awaiting_approval", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", item_name: "لبن", house_amount: 45, payload: { message: "لبن" } });
+  assertEquals(await answerErrandCallback("er:e-pn:pn", "u-dad", appNo.p), "فلوس البيت اترفضت، ادفع من جيبك");
+  assertEquals(appNo.notifications[0].userId, "u-ahmed");
+  assertEquals(appNo.notifications[0].errandId, "e-pn");
+}));
+
+Deno.test("errand callbacks: bought flow prompts paid-from / amount and blocks house after decline", () => withMesh("1", async () => {
+  const acc = lifecyclePort({ id: "e-b", status: "accepted", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", payload: { message: "لبن" } });
+  assertEquals(await answerErrandCallback("er:e-b:b", "u-ahmed", acc.p), "دفعت منين؟");
+  assertEquals(await answerErrandCallback("er:e-b:bo", "u-ahmed", acc.p), "اكتب المبلغ (مثلاً 45):");
+  assertEquals(await answerErrandCallback("er:e-b:bh", "u-ahmed", acc.p), "اكتب المبلغ (مثلاً 45):");
+
+  const dec = lifecyclePort({ id: "e-d", status: "approval_declined", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", payload: { message: "لبن" } });
+  assertEquals(await answerErrandCallback("er:e-d:b", "u-ahmed", dec.p), "اكتب المبلغ (مثلاً 45):");
+  assertEquals(await answerErrandCallback("er:e-d:bh", "u-ahmed", dec.p), "الطلب مش في مرحلة تسمح بكده دلوقتي");
+  assertEquals(await answerErrandCallback("er:e-d:bo", "u-ahmed", dec.p), "اكتب المبلغ (مثلاً 45):");
+}));
+
+Deno.test("execErrandDone: own closes and notifies asker; house waits and notifies approvers with errandId", () => withMesh("1", async () => {
+  const own = lifecyclePort({ id: "e-o", status: "accepted", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", payload: { message: "لبن" } });
+  assertEquals(await execErrandDone("u-ahmed", { id: "e-o", paidFrom: "own", amount: 30, item: "لبن" }, own.p), "اتجاب ✓");
+  assertEquals(own.calls[0], ["done", "e-o", "u-ahmed", "own", 30, "لبن", 1]);
+  assertEquals(own.notifications[0].userId, "u-mama");
+
+  const house = lifecyclePort({ id: "e-h", status: "accepted", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", payload: { message: "لبن" } }, ["u-dad", "u-ahmed"]);
+  assertEquals(await execErrandDone("u-ahmed", { id: "e-h", paidFrom: "house", amount: 45, item: "لبن", qty: 2 }, house.p), "مستني موافقة على فلوس البيت");
+  assertEquals(house.notifications.map((n) => [n.userId, n.errandId]), [["u-dad", "e-h"]]);
 }));

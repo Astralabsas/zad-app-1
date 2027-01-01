@@ -16,8 +16,16 @@
 // through that table, never by anything the client claims about itself.
 import { loadOpenQuestion, questionBlock } from "../_shared/openQuestion.ts";
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
-import { errandKeyboard } from "../_shared/errandTelegram.ts";
-import { answerErrandCallback, supabaseRequestAnswerPort } from "../zad-brain/execMemberHandoff.ts";
+import {
+  ERRAND_WORDS,
+  errandKeyboard,
+  errandPaidFromKeyboard,
+  type ErrandRole,
+  isErrandCancelReply,
+  parseErrandAmount,
+  parseErrandCallback,
+} from "../_shared/errandTelegram.ts";
+import { answerErrandCallback, execErrandDone, supabaseRequestAnswerPort } from "../zad-brain/execMemberHandoff.ts";
 import { secretMatches } from "../_shared/cronSecret.ts";
 import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
@@ -2019,11 +2027,11 @@ async function handleToolCallbackText(
     .eq("status", "pending")
     .order("created_at", { ascending: false })
     .limit(5);
-  // سؤال «لمين الدوا؟» مش «أيوه/لا»: بيتجاوب بزراره أو بكلام يوصل العقل.
+  // سؤال «لمين الدوا؟» أو مبلغ الطلب مش «أيوه/لا»: بيتجاوب بزراره أو برقم.
   const row = (rows as {
     id: string; user_id: string; tool: string; input: Record<string, unknown>;
     summary: string; status: string; expires_at: string;
-  }[] | null)?.find((r) => !isWhoAsk(r.tool, r.input));
+  }[] | null)?.find((r) => !isWhoAsk(r.tool, r.input) && r.tool !== "errand_done_amount");
   if (!row || row.user_id !== userId) return false;
 
   if (!isAffirm) {
@@ -2055,6 +2063,54 @@ async function handleToolCallbackText(
   return true;
 }
 
+/**
+ * رد بمبلغ بعد الضغط على «جبته» في طلب عيلة. بترجع true لو اتعالجت أو اتلغت.
+ */
+async function handlePendingErrandAmount(
+  ctx: { reply: (t: string) => Promise<unknown> },
+  sb: SupabaseClient,
+  userId: string,
+  text: string,
+): Promise<boolean> {
+  const { data: row } = await sb.from("telegram_pending_tools")
+    .select("id,user_id,input,status,expires_at")
+    .eq("user_id", userId)
+    .eq("tool", "errand_done_amount")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const pending = row as {
+    id: string; user_id: string; input: Record<string, unknown>; status: string; expires_at: string;
+  } | null;
+  if (!pending || pending.user_id !== userId) return false;
+  if (new Date(pending.expires_at).getTime() < Date.now()) {
+    await sb.from("telegram_pending_tools").update({ status: "cancelled" }).eq("id", pending.id);
+    return false;
+  }
+  if (isErrandCancelReply(text)) {
+    await sb.from("telegram_pending_tools").update({ status: "cancelled" }).eq("id", pending.id).eq("status", "pending");
+    await ctx.reply("تمام، ملغيته");
+    return true;
+  }
+  const amount = parseErrandAmount(text);
+  if (amount === null) return false;
+
+  const claim = await claimPendingRow(sb, "telegram_pending_tools", pending.id);
+  if (claim === "already") return true;
+  if (claim === "error") {
+    await ctx.reply("معلش، حصلت مشكلة — جرب تاني.");
+    return true;
+  }
+  const errandId = String(pending.input.errand_id ?? "");
+  const paidFrom = pending.input.paid_from === "house" ? "house" : "own";
+  const item = String(pending.input.item ?? "الطلب").slice(0, 80);
+  const qty = Number(pending.input.qty ?? 1) || 1;
+  const reply = await execErrandDone(userId, { id: errandId, paidFrom, amount, item, qty }, supabaseRequestAnswerPort(sb));
+  await ctx.reply(reply);
+  return true;
+}
+
 bot.on("message:text", async (ctx) => {
   if (ctx.message.text.startsWith("/")) return; // أوامر متسجلة فوق بتتعامل لوحدها
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -2070,6 +2126,8 @@ bot.on("message:text", async (ctx) => {
     return;
   }
   await maybeAskCountry(sb, ctx.chat.id, userId);
+
+  if (await handlePendingErrandAmount(ctx, sb, userId, ctx.message.text)) return;
 
   // تأكيد/رفض بالنص — العميل يقدر يرد "أيوه"/"لا" بدل الضغط على الزر (نفس اللي
   // بيعمله التطبيق). بنقرا أحدث pending write/tool لسه pending بتاعه، ولو رده
@@ -2880,10 +2938,50 @@ bot.on("callback_query:data", async (ctx) => {
     return;
   }
 
-  // طلب من العيلة: الـuserId من الشات المربوط (resolveUserId) مش من الـcallback، والقبول/الرفض في execAnswerMemberRequest.
+  // طلب من العيلة: الـuserId من الشات المربوط (resolveUserId) مش من الـcallback، والقرار في execMemberHandoff.
   const errandReply = await answerErrandCallback(data, userId, supabaseRequestAnswerPort(sb));
   if (errandReply !== null) {
-    await ctx.editMessageText(errandReply, { reply_markup: { inline_keyboard: [] } }).catch(() => ctx.reply(errandReply));
+    const cb = parseErrandCallback(data);
+    let nextRows: InlineKeyboardButton[][] = [];
+    if (cb?.action === "accept" && !errandReply.startsWith("مرفوض")) {
+      const { data: erRow } = await sb.from("zad_agent_handoffs").select("status,to_user_id")
+        .eq("id", cb.id).eq("handoff_kind", "errand").maybeSingle();
+      const r = erRow as { status?: string; to_user_id?: string } | null;
+      if (r?.to_user_id === userId && r.status === "accepted") {
+        nextRows = errandKeyboard(cb.id, { status: r.status, role: "runner" }).inline_keyboard;
+      }
+    } else if (cb?.action === "bought" && errandReply === ERRAND_WORDS.askPaidFrom) {
+      nextRows = errandPaidFromKeyboard(cb.id, true).inline_keyboard;
+    } else if (
+      errandReply === ERRAND_WORDS.askAmount &&
+      (cb?.action === "bought" || cb?.action === "bought_own" || cb?.action === "bought_house")
+    ) {
+      const { data: erRow } = await sb.from("zad_agent_handoffs").select("item_name,item_qty,payload")
+        .eq("id", cb.id).eq("handoff_kind", "errand").maybeSingle();
+      const r = erRow as { item_name?: string | null; item_qty?: number | null; payload?: { message?: string } | null } | null;
+      const item = String(r?.item_name || r?.payload?.message || "الطلب").slice(0, 80);
+      const qty = Number(r?.item_qty ?? 1) || 1;
+      await sb.from("telegram_pending_tools").update({ status: "cancelled" })
+        .eq("user_id", userId).eq("tool", "errand_done_amount").eq("status", "pending");
+      const chatId = ctx.chat?.id ?? ctx.callbackQuery.message?.chat.id ?? 0;
+      await sb.from("telegram_pending_tools").insert({
+        user_id: userId,
+        chat_id: chatId,
+        tool: "errand_done_amount",
+        input: {
+          errand_id: cb.id,
+          paid_from: cb.action === "bought_house" ? "house" : "own",
+          item,
+          qty,
+        },
+        summary: item,
+      });
+      await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+      await ctx.reply(errandReply, { reply_markup: { force_reply: true } });
+      return;
+    }
+    await ctx.editMessageText(errandReply, { reply_markup: nextRows.length ? toGrammyKeyboard(nextRows) : { inline_keyboard: [] } })
+      .catch(() => ctx.reply(errandReply, nextRows.length ? { reply_markup: toGrammyKeyboard(nextRows) } : undefined));
     return;
   }
 
@@ -4556,14 +4654,46 @@ Deno.serve(async (req: Request) => {
       const lifeRows = life_event_id && /^[0-9a-fA-F-]{36}$/.test(life_event_id)
         ? lifeEventKeyboard(life_event_id, life_event_offer === true, life_event_link)
         : [];
+      let errandRows: InlineKeyboardButton[][] = [];
+      if (errand_id && /^[0-9a-fA-F-]{36}$/.test(errand_id)) {
+        const { data: erData, error: erErr } = await sb.from("zad_agent_handoffs")
+          .select("status,to_user_id,from_user_id,family_id,house_amount")
+          .eq("id", errand_id).eq("handoff_kind", "errand").maybeSingle();
+        if (erErr) {
+          errandRows = errandKeyboard(errand_id).inline_keyboard;
+        } else if (erData) {
+          const erRow = erData as {
+            status: string; to_user_id: string; from_user_id: string; family_id: string; house_amount: number | string | null;
+          };
+          let role: ErrandRole | null = null;
+          if (erRow.to_user_id === user_id) {
+            role = "runner";
+          } else if (erRow.status === "awaiting_approval") {
+            const { data: respRows } = await sb.from("zad_family_responsibilities")
+              .select("max_amount,ends_at")
+              .eq("family_id", erRow.family_id).eq("user_id", user_id).eq("domain", "house_money")
+              .is("subject_user", null).is("revoked_at", null);
+            const now = Date.now();
+            const need = Number(erRow.house_amount ?? 0);
+            const canApprove = ((respRows ?? []) as Array<{ max_amount: number | string | null; ends_at: string | null }>)
+              .some((r) => (!r.ends_at || Date.parse(r.ends_at) > now) && (r.max_amount == null || Number(r.max_amount) >= need));
+            role = canApprove ? "approver" : (erRow.from_user_id === user_id ? "asker" : null);
+          } else if (erRow.from_user_id === user_id) {
+            role = "asker";
+          }
+          if (role) {
+            errandRows = errandKeyboard(errand_id, { status: erRow.status, role }).inline_keyboard;
+          }
+        }
+      }
       // A bill reminder answers with «دفعته» / «لسه»; of the refusal buttons only «بلاش النوع ده» stays.
       const billRows = billKeyboard(payloadBills((payload as { bills?: unknown }).bills), dialect);
       const keyboard = billRows.length
         ? [...billRows, ...(validTask ? [[proactiveDismissKeyboard(dismiss_task_id!)[1][1]]] : [])]
         : lifeRows.length
         ? lifeRows
-        : errand_id && /^[0-9a-fA-F-]{36}$/.test(errand_id)
-        ? errandKeyboard(errand_id).inline_keyboard
+        : errandRows.length
+        ? errandRows
         : appointment_moment_id && /^[0-9a-fA-F-]{36}$/.test(appointment_moment_id)
         ? appointmentCheckKeyboard(appointment_moment_id, appointment_child === true)
         : sos_moment_id && /^[0-9a-fA-F-]{36}$/.test(sos_moment_id)
