@@ -38,7 +38,7 @@ const Sum = ({s, r, y, title, sum, total, bg, c}) => {
     <div style={{position: 'absolute', left: 130, top: y, width: 820, background: bg, padding: '18px 0 30px', boxShadow: '0 30px 60px #0008', transform: `scale(${pop(t, s)})`}}>
       <div style={txt(58, 800)}>{title}</div>
       <div style={{...txt(66, 700), direction: 'ltr'}}>{sum}</div>
-      <div style={{...txt(150, 900, c), opacity: t < r ? 0 : 1, transform: `scale(${pop(t, r)})`}}>{total} ريال</div>
+      <div style={{...txt(150, 900, c), transform: `scale(${t < r ? 1 : pop(t, r)})`}}>{t < r ? '؟' : `${total} ريال`}</div>
     </div>
   );
 };
@@ -70,7 +70,7 @@ export const Waste = ({at}) => {
       <Shot file="e7_receipt.jpg" b={g} z0={1.05} z1={1.22} />
       <Shot file="e3_gran.mp4" isVideo a={g} z0={1.03} z1={1.15} />
       <Strip y={800} s={at('ستة')} out={g} size={92} lines={[['6 ريال زيادة...']]} />
-      <Stamp text="عشان كلمة!" y={1010} s={at('كلمة')} out={g} size={104} />
+      <Stamp text="عشان كلمة!" y={1140} s={at('كلمة')} out={g} size={104} />
       <Strip y={940} s={at('العرض')} size={80} lines={[['العرض اللي ما تحسبه']]} />
       <Stamp text="يحسبك!" y={1190} s={at('يحسبك')} size={120} rot={-5} />
       <Act />

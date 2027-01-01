@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/chore_planning.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_life_remote.dart';
@@ -109,6 +110,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          adsAllowedProvider.overrideWithValue(false),
           familyControllerProvider.overrideWith(_Family.new),
           familyLifeRemoteProvider.overrideWithValue(_Server()),
         ],
