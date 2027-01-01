@@ -1,6 +1,7 @@
 // The family day plan as a card on the brain page: the clashes are told free; the options and the «موافق» button only when the package is not used up.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { execFamilyDay } from "./familyDayTool.ts";
+import type { Act } from "./familyDayMine.ts";
 import { freshContext } from "./validators.ts";
 
 export interface DayPlanCard {
@@ -19,9 +20,11 @@ export async function dayLocked(sb: SupabaseClient, userId: string, tz = "UTC"):
 }
 
 type Peek = Parameters<NonNullable<Parameters<typeof execFamilyDay>[6]>>[0];
+// The plan key covers the caller's own steps, so the read must see them too; this act runs nothing (plan never calls it).
+const noAct: Act = () => Promise.resolve("");
 async function read(sb: SupabaseClient, userId: string, day: string): Promise<{ got: Peek | undefined }> {
   const box: Peek[] = [];
-  await execFamilyDay(sb, userId, { action: "plan", day }, undefined, undefined, undefined, (d) => box.push(d));
+  await execFamilyDay(sb, userId, { action: "plan", day }, undefined, undefined, noAct, (d) => box.push(d));
   return { got: box[0] };
 }
 
@@ -37,12 +40,12 @@ export async function dayPlanCard(sb: SupabaseClient, userId: string, dayIn: unk
 }
 
 /** The tap is the approval. A key the card did not return for this user is refused before anything is sent. */
-export async function dayPlanApply(sb: SupabaseClient, userId: string, input: { day?: unknown; plan_key?: unknown; option_index?: unknown }, tz = "UTC"): Promise<{ ok: boolean; error?: string; reply?: string }> {
+export async function dayPlanApply(sb: SupabaseClient, userId: string, input: { day?: unknown; plan_key?: unknown; option_index?: unknown }, tz = "UTC", act: Act = noAct): Promise<{ ok: boolean; error?: string; reply?: string }> {
   const day = typeof input.day === "string" ? input.day : new Date().toLocaleDateString("en-CA", { timeZone: tz });
   if (await dayLocked(sb, userId, tz)) return { ok: false, error: "locked" };
   const { got } = await read(sb, userId, day);
   if (!got || typeof input.plan_key !== "string" || input.plan_key !== got.listKey) return { ok: false, error: "plan_changed" };
-  const reply = await execFamilyDay(sb, userId, { action: "apply", day, plan_key: got.listKey, option: Number(input.option_index ?? 1) }, { ...freshContext(userId), said: "موافق" });
+  const reply = await execFamilyDay(sb, userId, { action: "apply", day, plan_key: got.listKey, option: Number(input.option_index ?? 1) }, { ...freshContext(userId), said: "موافق" }, undefined, act);
   return { ok: !reply.startsWith("مرفوض"), reply };
 }
 

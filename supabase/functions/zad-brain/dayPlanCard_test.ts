@@ -7,18 +7,18 @@ const day = "2026-12-20";
 const appt = (id: string, title: string, starts_at: string): Row =>
   ({ id, title, kind: "personal", starts_at, user_id: ME, status: "upcoming", for_person: null, expected_cost: null });
 
-function fakeSb(status: Row) {
+function fakeSb(status: Row, d = day) {
   const all: Record<string, Row[]> = {
     family_members: [{ user_id: ME, family_id: "fam", is_home: true, role: "admin" }],
     zad_users: [{ id: ME, timezone: "Africa/Cairo", country: "EG" }],
     zad_household_staff: [], zad_trips: [], family_groups: [{ id: "fam", two_ok_above: null }],
-    zad_appointments: [appt("a1", "كافيه", "2026-12-20T15:00:00Z"), appt("a2", "اجتماع", "2026-12-20T15:00:00Z")],
+    zad_appointments: [appt("a1", "كافيه", `${d}T15:00:00Z`), appt("a2", "اجتماع", `${d}T15:00:00Z`)],
   };
   return {
     from: (table: string) => {
       let rows = all[table] ?? [], single = false;
       const b: Record<string, unknown> = {};
-      for (const m of ["select", "order", "limit"]) b[m] = () => b;
+      for (const m of ["select", "order", "limit", "is", "in", "or"]) b[m] = () => b;
       b.eq = (c: string, v: unknown) => (rows = rows.filter((r) => r[c] === v), b);
       b.not = (c: string) => (rows = rows.filter((r) => r[c] != null), b);
       b.gte = (c: string, v: string) => (rows = rows.filter((r) => String(r[c]) >= v), b);
@@ -65,6 +65,16 @@ Deno.test("apply: a plan_key the card did not return is refused", () => mesh(asy
 Deno.test("apply: locked account is refused even with the right key", () => mesh(async () => {
   const key = (await dayPlanCard(fakeSb({ tier: "free", chat_left: 5 }), ME, day)).plan!.plan_key;
   assertEquals((await dayPlanApply(fakeSb({ tier: "free", chat_left: 0 }), ME, { day, plan_key: key })).error, "locked");
+}));
+
+Deno.test("apply: a plan of only the caller's own steps runs them through act and is not refused", () => mesh(async () => {
+  const d = "2099-12-20", sb = fakeSb({ tier: "free", chat_left: 5 }, d);
+  const key = (await dayPlanCard(sb, ME, d)).plan!.plan_key;
+  const did: string[] = [];
+  const r = await dayPlanApply(sb, ME, { day: d, plan_key: key }, "UTC", (tool) => (did.push(tool), Promise.resolve("تم")));
+  assertEquals(r.ok, true);
+  assertEquals(did, ["update_appointment"]);
+  assertEquals((await dayPlanApply(sb, ME, { day: d, plan_key: "nope" }, "UTC", () => Promise.resolve("تم"))).error, "plan_changed");
 }));
 
 Deno.test("ask detector", () => {
