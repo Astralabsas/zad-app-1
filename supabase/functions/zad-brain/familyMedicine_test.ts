@@ -353,3 +353,12 @@ Deno.test("first person in the customer's words is the caller, «ماما بتا
     assertStringIncludes(r, "لمين دوا", said);
   }
 });
+
+// Live 1/1: «ماما نادية بتاخد كونكور الساعة ٨» answered «متبقاش منها غير يوم واحد» from the default 1.
+Deno.test("no quantity said: the result forbids claiming what is left; a said quantity does not", async () => {
+  const add = async (extra: Row) =>
+    // deno-lint-ignore no-explicit-any
+    String(await runTool(fakeSb({}, []).sb as any, SON, "add_pharmacy_item", { name: "كونكور", dose_times: "08:00", times_explicit: true, ...extra }, {}, freshContext(SON), { source: "telegram", runId: null }));
+  assertStringIncludes(await add({}), "الكمية اللي عنده ماتقالتش");
+  assert(!(await add({ quantity: 30 })).includes("ماتقالتش"));
+});

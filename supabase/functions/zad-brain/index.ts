@@ -156,7 +156,7 @@ import { CURRENCY_WORD } from "../_shared/arabicText.ts";
 import { recordUsage } from "../_shared/usageLedger.ts";
 import {
   addDays, answerAsk, type Ask, type AskFacts, type AskSpendRow, BUDGET_ASKS, COMPARED_ASKS, cycleSpend, cycleWindow, foldSpend, leftAfter, LEDGER_ASKS,
-  MONEY_ASKS, moneySnap, parseAsk, periodRange, sameDaysBefore, TALK_ASKS,
+  MONEY_ASKS, moneySnap, parseAsk, periodRange, RECEIPT_DAYS, sameDaysBefore, TALK_ASKS,
 } from "./systemAnswers.ts";
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
@@ -2725,7 +2725,7 @@ function countSystemAnswer(sb: SupabaseClient, userId: string, path: string): vo
 
 /** Every spend since a local date, by the budget's own rule; null when they could not all be read. */
 async function spendsSince(sb: SupabaseClient, userId: string, from: string): Promise<AskSpendRow[] | null> {
-  const { data, error } = await sb.from("zad_transactions").select("amount,category,created_at")
+  const { data, error } = await sb.from("zad_transactions").select("amount,category,created_at,title,merchant_name")
     .eq("user_id", userId).eq("txn_kind", "expense").gte("created_at", addDays(from, -1)).limit(1000);
   return error || !data || data.length >= 1000 ? null : data as AskSpendRow[];
 }
@@ -2784,7 +2784,9 @@ export async function loadAskFacts(
   const { cycle_start: start, timezone: tz, days_left: daysLeft } = snap.cycle;
   const today = snap.now_local.date;
   const period = ask.kind === "spent_period" ? periodRange(ask.period, today, start) : null;
-  const from = period?.from ?? (COMPARED_ASKS.has(ask.kind) ? sameDaysBefore(start, today).from : null);
+  const from = period?.from ?? (COMPARED_ASKS.has(ask.kind)
+    ? sameDaysBefore(start, today).from
+    : ask.kind === "receipt" ? addDays(today, -RECEIPT_DAYS) : null);
   // Both tools only read: they use neither the run context nor the audit scope.
   const tool = (name: string, input: Record<string, unknown>) => executeTool(sb, userId, name, input, snapshot, {} as RunContext, {} as AuditScope);
   const [rows, ledger, restock, recipes] = await Promise.all([
@@ -2796,6 +2798,7 @@ export async function loadAskFacts(
     ask.kind === "recipes" ? tool("suggest_recipes", {}) : null,
   ]);
   if (rows && period) facts.period = { ...foldSpend(rows, tz, period.from, period.to), ...period };
+  else if (rows && ask.kind === "receipt") facts.receipts = rows;
   else if (rows) facts.window = cycleWindow(rows, tz, start, today);
   if (ledger && !ledger.error) facts.ledger = ledger.data;
   return { facts: { ...facts, restock, recipes }, snapshot };
