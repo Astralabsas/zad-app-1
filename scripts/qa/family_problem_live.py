@@ -143,6 +143,8 @@ def setup(s, country="EG", currency="EGP", fridge=True):
         calm(5, s)
         step(f"{who} out of crowd data", rpc(s, who, "zad_set_crowd_sharing", p_on=False))
         step(f"{who} market", door(s, who, "settings.market_set", {"country": country, "currency": currency}))
+        if os.environ.get("ZAD_QA_NIGHT"):  # a night run: the made-up family sleeps 03-04, so Zad may speak first now
+            step(f"{who} sleeps 03-04", rpc(s, who, "zad_set_sleep_window", p_bed="03:00", p_wake="04:00", p_nights=7, p_source="manual"))
     fam = step(f"{first} creates the family", rpc(s, first, "zad_create_family", p_alias=PEOPLE[first][0]))
     s["family"] = fam.get("family_id")
     for who, (alias, kind) in PEOPLE.items():
