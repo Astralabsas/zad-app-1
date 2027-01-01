@@ -241,6 +241,7 @@ import { mayBeShopAsk, readShopAsk } from "./shopAsk.ts";
 import { answerAbility, mayAskAbility } from "./abilityAnswer.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
 import { homePlan } from "./homePlan.ts";
+import { dayPlanApply, dayPlanCard, isDayPlanAsk, lockedDayPlanReply } from "./dayPlanCard.ts";
 import { familyReport } from "./familyReport.ts";
 import { homeMatterTurn, isRepairVisit, matterAnswer, matterAside, matterQuestion, refreshMatters, waiterKnown } from "./homeMatter.ts";
 import { statedCash, statedCashCard } from "./statedCash.ts";
@@ -3213,10 +3214,13 @@ async function handleAgentTurnInLane(
     const adSells = entitlement.reason !== "retry_limit" && entitlement.reason !== "premium_only" &&
       !(entitlement.reason === "quota_exhausted" && entitlement.tier !== "free");
     const ad = adSells ? await adInvitationFor(sb, userId, message, effectiveLang) : null;
+    // طلب خطة اليوم والباقة خلصت: التعارضات ببلاش + سطر الإعلان، وneeds_ad_credit بيجيب زرار فتح التطبيق في تليجرام.
+    const dayNote = adSells && effectiveLang === "ar" && isDayPlanAsk(message) ? await lockedDayPlanReply(sb, userId, String(body.tz ?? "Africa/Cairo")).catch(() => null) : null;
     return new Response(JSON.stringify({
       ok: true,
-      reply: await withMatter(lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined, effectiveLang)),
+      reply: await withMatter(`${dayNote ? `${dayNote}\n` : ""}${lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined, effectiveLang)}`),
       executed: [], proposals: [], tool_attempted: false,
+      ...(dayNote && (!ad || ad.show) ? { needs_ad_credit: true } : {}),
       // حد الإعادات مش «خلص رصيدك»: من غيرها التطبيق مايعرضش إعلان. (6.2: طفل/رعاية = من غير بلوك الإعلان برضو.)
       ...(entitlement.reason === "retry_limit" || (ad && !ad.show) ? {} : { entitlement }),
     }), { headers: CORS_HEADERS });
@@ -6933,6 +6937,15 @@ async function handleRequest(req: Request): Promise<Response> {
       const uid = await resolveRequestUserId(req, body);
       if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       return new Response(JSON.stringify(await homePlan(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid)), { headers: CORS_HEADERS });
+    }
+
+    // كارت خطة اليوم على صفحة العقل (dayPlanCard.ts): التعارضات ببلاش دايماً، والخطة نفسها لو الباقة لسه فيها محاولات. الهوية من JWT بس.
+    if (body.action === "day_plan_card" || body.action === "day_plan_apply") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      const sbc = createClient(SUPABASE_URL, SERVICE_ROLE_KEY), tz = String(body.tz ?? "Africa/Cairo");
+      const out = body.action === "day_plan_card" ? await dayPlanCard(sbc, uid, body.day, tz) : await dayPlanApply(sbc, uid, body, tz);
+      return new Response(JSON.stringify(out), { headers: CORS_HEADERS });
     }
 
     // بند ٣٤: منتجات SHEIN لكل عميل على حسب احتياجه (sheinPicks.ts). الهوية من JWT بس؛ من غير موديل ولا خصم.
