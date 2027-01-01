@@ -3931,7 +3931,7 @@ async function handleAgentTurnInLane(
       // «لمين الدوا؟» على تليجرام بأزرار: الإضافة بتستنى الاختيار (البوت: pharmacyPhoto.ts whoKeyboard).
       // في التطبيق الأداة نفسها بترفض بالسؤال والموديل يسأله بالكلام (execInventoryPharmacy).
       if (call.name === "add_pharmacy_item" && declaredSource === "telegram") {
-        const ask = await whoQuestion(sb, userId, call.input);
+        const ask = await whoQuestion(sb, userId, call.input, said.message);
         const v = ask ? await validateTool(call.name, call.input, snap, ctx) : null;
         if (ask && v?.ok) {
           ctx.counts[call.name] = (ctx.counts[call.name] ?? 0) + 1;

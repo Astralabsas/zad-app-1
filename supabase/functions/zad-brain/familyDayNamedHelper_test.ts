@@ -38,3 +38,9 @@ Deno.test("«موافقة» after a reply naming two people is left to the model
   assert(await yes("ماما هتوديها، أبعتلها؟"));
   assert(h.sentTo().includes(MOM));
 });
+
+Deno.test("a recorded appointment saved under a kin word is the one said, and keeps its cost", async () => {
+  const h = family({ appts: [{ id: "a1", title: "كشف الدكتور", kind: "personal", starts_at: "2026-12-30T17:00:00+02:00", user_id: "11111111-1111-4111-8111-111111111111", status: "upcoming", for_person: "مراتي", expected_cost: 600 }] });
+  const r = await h.plan({ appointments: [{ title: "كشف الدكتور", at: "17:00", for_person: "مراتي" }] }, "مراتي عندها كشف الدكتور الساعة ٥");
+  assert(!r.includes("تكلفة «كشف الدكتور»") && !r.includes("مش متسجّل عندي"), r);
+});
