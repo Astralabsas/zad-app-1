@@ -26,19 +26,19 @@ export const Who = ({at}) => {
       <Shot file="e7_offer.jpg" b={b} z0={1.35} z1={1.5} />
       <Shot file="e7_cart.jpg" a={b} z0={1.02} z1={1.14} />
       <Big y={210} s={at('عرض')} out={b} size={220} color={C.lime}>«عرض»</Big>
-      <Strip y={230} s={at('ست')} size={100} lines={[['6 حبات!']]} />
+      <Strip y={780} s={at('ست')} size={100} lines={[['6 حبات!']]} />
       <Act />
     </Dark>
   );
 };
 
-const Sum = ({s, y, title, sum, total, bg, c}) => {
+const Sum = ({s, r, y, title, sum, total, bg, c}) => {
   const t = useT();
   return t < s ? null : (
     <div style={{position: 'absolute', left: 130, top: y, width: 820, background: bg, padding: '18px 0 30px', boxShadow: '0 30px 60px #0008', transform: `scale(${pop(t, s)})`}}>
       <div style={txt(58, 800)}>{title}</div>
       <div style={{...txt(66, 700), direction: 'ltr'}}>{sum}</div>
-      <div style={txt(150, 900, c)}>{total} ريال</div>
+      <div style={{...txt(150, 900, c), opacity: t < r ? 0 : 1, transform: `scale(${pop(t, r)})`}}>{total} ريال</div>
     </div>
   );
 };
@@ -56,8 +56,8 @@ export const Twist = ({at}) => {
     <EmeraldBg>
       <Dust seed={9} />
       <Strip y={200} s={f} size={84} lines={[['نفس الـ 6 حبات']]} />
-      <Sum s={at('بثمانية')} y={390} title="من غير عرض" sum="6 × 8" total={48} bg={C.mintSoft} c={C.em} />
-      <Sum s={at('بأربعة')} y={850} title="بالعرض" sum="3 × 18" total={54} bg={C.redSoft} c={C.red} />
+      <Sum s={f} r={at('بثمانية')} y={390} title="من غير عرض" sum="6 × 8" total={48} bg={C.mintSoft} c={C.em} />
+      <Sum s={at('وبالعرض')} r={at('بأربعة')} y={850} title="بالعرض" sum="3 × 18" total={54} bg={C.redSoft} c={C.red} />
       <Src>مثال من القصة، والأسعار للتوضيح</Src>
     </EmeraldBg>
   );
@@ -69,8 +69,8 @@ export const Waste = ({at}) => {
     <Dark>
       <Shot file="e7_receipt.jpg" b={g} z0={1.05} z1={1.22} />
       <Shot file="e3_gran.mp4" isVideo a={g} z0={1.03} z1={1.15} />
-      <Strip y={210} s={at('ستة')} out={g} size={92} lines={[['6 ريال زيادة...']]} />
-      <Stamp text="عشان كلمة!" y={480} s={at('كلمة')} out={g} size={104} />
+      <Strip y={800} s={at('ستة')} out={g} size={92} lines={[['6 ريال زيادة...']]} />
+      <Stamp text="عشان كلمة!" y={1010} s={at('كلمة')} out={g} size={104} />
       <Strip y={940} s={at('العرض')} size={80} lines={[['العرض اللي ما تحسبه']]} />
       <Stamp text="يحسبك!" y={1190} s={at('يحسبك')} size={120} rot={-5} />
       <Act />
@@ -106,6 +106,6 @@ export const Cta = ({at}) => (
 export const Outro = ({at}) => (
   <Next>
     <Big y={520} s={at('كل')} size={130}>كل شي في البيت...</Big>
-    <Stamp text="في راس أم فهد!" y={960} s={at('راس')} size={110} />
+    <Stamp text="في راس أم فهد!" y={980} s={at('راس')} size={92} />
   </Next>
 );

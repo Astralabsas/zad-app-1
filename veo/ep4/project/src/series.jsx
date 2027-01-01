@@ -35,7 +35,7 @@ export const Cta = ({children}) => {
         <div style={txt(230, 900, C.cream)}>زاد</div>
       </div>
       {children}
-      <Tag text="زاد على Google Play" y={1240} s={0.4} size={56} />
+      <Tag text="زاد على Google Play" y={1310} s={0.4} size={56} />
     </Dark>
   );
 };
