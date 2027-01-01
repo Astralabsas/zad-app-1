@@ -36,7 +36,7 @@ export async function homePlan(sb: SupabaseClient, userId: string): Promise<{ ok
     const say = (lines: string[]) => lines.slice(0, MAX).map(word);
     const more = [plan.now, plan.left, plan.set, plan.done].reduce((n, l) => n + Math.max(0, l.length - MAX), 0);
     const money = moneyLine(plan, false);
-    const states = plan.states && Object.fromEntries(Object.entries(plan.states).map(([l, v]) => [word(l), v.alt ? { ...v, alt: word(v.alt) } : v]));
+    const states = plan.states && Object.fromEntries(Object.entries(plan.states).map(([l, v]) => [l, v.alt ? { ...v, alt: word(v.alt) } : v]));
     return {
       ok: true,
       plan: {

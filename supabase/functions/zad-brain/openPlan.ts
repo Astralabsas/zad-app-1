@@ -66,7 +66,7 @@ export interface OpenPlan { now: string[]; done: string[]; set: string[]; left: 
   home?: Array<{ name: string; amount: number; sure: boolean }>;
   /** One offer: somebody already going out could bring what nobody has. */
   trip?: string;
-  /** How an errand line stands, by the line itself; [alt] = what to do about a «cant» (no reason, ever). */
+  /** How an errand line stands, by "bucket:position" (done:0, left:2), so identical lines stay apart; [alt] = what to do about a «cant» (no reason, ever). */
   states?: Record<string, { state: TaskState; alt?: string }>;
 }
 interface Appt { title: string; starts_at: string; status: string; for_person: string | null; place_label?: string | null }
@@ -199,8 +199,9 @@ export async function loadPlan(
     } else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: أيوه من ${name(e.to_user_id)}، ومستنيين التأكيد`);
     else if (st === "cant" || e.status === "unavailable") { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
     else out.left.push(mine ? `${what}: مستني ردك على ${name(e.from_user_id)}` : `${what}: مستنيين رد ${name(e.to_user_id)}`);
-    const line = out.done.length > at.done ? out.done.at(-1) : out.set.length > at.set ? out.set.at(-1) : out.left.length > at.left ? out.left.at(-1) : undefined;
-    if (line) (out.states ??= {})[line] = { state: st, ...(st === "cant" ? { alt: CANT_ALT } : {}) };
+    // Keyed by bucket and position, so two identical lines keep their own state.
+    const b = out.done.length > at.done ? "done" : out.set.length > at.set ? "set" : out.left.length > at.left ? "left" : undefined;
+    if (b) (out.states ??= {})[`${b}:${at[b]}`] = { state: st, ...(st === "cant" ? { alt: CANT_ALT } : {}) };
   }
   for (const c of (chores.data ?? []) as Array<{ title: string; is_completed: boolean; response_status: string | null }>) {
     if (c.is_completed) out.done.push(q(c.title));

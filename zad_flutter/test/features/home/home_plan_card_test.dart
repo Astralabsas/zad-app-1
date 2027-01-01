@@ -106,11 +106,11 @@ void main() {
     'each line shows the state the server sent, and none without it',
     (tester) async {
       const states = <String, dynamic>{
-        'a': <String, dynamic>{'state': 'done'},
-        'b': <String, dynamic>{'state': 'waiting'},
-        'c': <String, dynamic>{'state': 'not_yet'},
-        'd': <String, dynamic>{'state': 'partial'},
-        'e': <String, dynamic>{'state': 'cant', 'alt': 'نشيله من الخطة'},
+        'left:0': <String, dynamic>{'state': 'done'},
+        'left:1': <String, dynamic>{'state': 'waiting'},
+        'left:2': <String, dynamic>{'state': 'not_yet'},
+        'left:3': <String, dynamic>{'state': 'partial'},
+        'left:4': <String, dynamic>{'state': 'cant', 'alt': 'نشيله من الخطة'},
       };
       Map<String, dynamic> answer(Object? withStates) => <String, dynamic>{
         'ok': true,
@@ -137,7 +137,7 @@ void main() {
       expect(find.text('a'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
-    await _pump(tester, overrides: _with(HomePlan.tryParse(answer(null))));
+      await _pump(tester, overrides: _with(HomePlan.tryParse(answer(null))));
       expect(find.text('a'), findsOneWidget);
       expect(find.text('ماقدرش'), findsNothing);
       expect(find.text('مستنيين الرد'), findsNothing);
