@@ -176,6 +176,34 @@ const CYCLE = `# خطة
 | 🟢 | السيرفر رجع | الجوبات نجحت |
 `
 
+test('an old copy holding /zad-plan does not stop the pane: it opens under the second name', async ($, on) => {
+  const asked: string[] = []
+  on('command.register', (_, e) => {
+    asked.push(e.name)
+    return e.name === 'zad-plan' ? { deny: 'the plugin zad-or-plan registered it already' } : { value: { command: e.name } as never }
+  })
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.every', () => ({ deny: 'no timers in this test' }))
+  on('clock.now', () => ({ value: NOW }))
+  on('agent.list', () => ({ value: [] as never }))
+  on('process.run', (_, e) => ({
+    value: {
+      exitCode: 0,
+      stdout: e.argv.includes('log') ? `abc123 ${NOW / 1000 - 60}\n` : e.argv.includes('show') ? CYCLE : '[]',
+      stderr: '',
+      isStdoutTruncated: false,
+      isStderrTruncated: false,
+    },
+  }))
+
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  expect(asked).toEqual(['zad-plan', 'zad-plan-live'])
+  const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
+  expect(await ui.find({ type: 'Text', text: /^الجاي: «آه» اتفاق \(#9\)$/ })).toBeTruthy()
+  await ui.unmount()
+})
+
 test('a row keeps its level of proof, and each part finds its shelf', () => {
   const { parts } = parsePlan(CYCLE)
   expect(parts.map(shelfOf)).toEqual(['step', 'step', 'team', 'side', 'done'])

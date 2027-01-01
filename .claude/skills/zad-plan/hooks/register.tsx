@@ -112,12 +112,17 @@ async function refresh($: EngineInterface): Promise<void> {
   }
 }
 
+// An old checkout's copy of this pane (zad-or-plan) may hold the first name: the pane opens anyway, under the second.
+const COMMANDS = ['zad-plan', 'zad-plan-live']
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'zad-plan',
-      description: 'افتح لوحة خطة زاد جنب الشات',
-    })
+    for (const name of COMMANDS) {
+      const taken = await $.command
+        .register({ name, description: 'افتح لوحة خطة زاد جنب الشات' })
+        .then(() => false, () => true)
+      if (!taken) break
+    }
     await refresh($)
     void refreshStates($)
     $.clock.every(15_000, () => void refresh($))
@@ -127,12 +132,14 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'zad-plan' }, async $ => {
-    await Promise.all([refresh($), refreshStates($)])
-    await $.ui.open({ id: PANE, title: TITLE })
+  for (const command of COMMANDS) {
+    on('command.run', { command }, async $ => {
+      await Promise.all([refresh($), refreshStates($)])
+      await $.ui.open({ id: PANE, title: TITLE })
 
-    return { text: 'اللوحة اتفتحت.' }
-  })
+      return { text: 'اللوحة اتفتحت.' }
+    })
+  }
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Markdown, Progress } = $.ui.resolve(e)
