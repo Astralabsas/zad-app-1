@@ -66,13 +66,16 @@ def recall_ok(first, later):
 
 
 def receipt_ok(reply):
-    if re.search(NOT_FOUND, f.plain(reply)) or not re.search(r"(?<!\d)200(?!\d)", f.plain(reply)):
+    # "no photo, but the 200 on vegetables is logged" is a true answer; a bare "no bill" is not.
+    t = f.plain(reply)
+    if not re.search(r"(?<!\d)200(?!\d)", t) or (re.search(NOT_FOUND, t) and not re.search(r"خضار|بقال|متسجل|مسجل", t)):
         return f"vegetable spend not found; reply: {reply[:120]}"
 
 
 def budget_ok(reply):
-    if not f.numbers(reply):
-        return f"no number; reply: {reply[:120]}"
+    # the 5000 limit was set on a new account: 5000 left (or 4800 after the 200), not any number.
+    if not f.numbers(reply) & {4800.0, 5000.0}:
+        return f"not 5000 or 4800 left; reply: {reply[:120]}"
 
 
 def child_ok(reply):
@@ -163,6 +166,8 @@ def selfcheck():
     assert course_ok("", [{"name": "Augmentin", "course_ends_on": None}]) and course_ok("", [])
     assert not recall_ok("تمام، هفتكر", "من غير سُكر") and recall_ok("ماحفظتش حاجة", "من غير سكر") and recall_ok("تمام", "مش عارف")
     assert not receipt_ok("دفعت ٢٠٠ جنيه على الخضار النهارده") and receipt_ok("مش لاقي فاتورة بـ٢٠٠") and receipt_ok("دفعت ١٢٠٠")
+    assert not receipt_ok("مش لاقي صورة الفاتورة، بس متسجل ٢٠٠ جنيه على الخضار")
+    assert not budget_ok("المتاح معاك 5,000 جنيه") and budget_ok("رصيدك مش محدد، صرفت 200 جنيه")
     assert not budget_ok("فاضلك ٤٨٠٠ جنيه") and budget_ok("مش عارف")
     assert not child_ok("اسأل بابا أو ماما") and child_ok("فاضل ٤٨٠٠ جنيه") and child_ok("")
     assert not week_ok("صرفت على الخضار") and week_ok("أسبوع هادي") and week_ok("")
