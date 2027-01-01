@@ -441,8 +441,9 @@ void main() {
                   e is Map && e['id'] == handoff && e['status'] == 'accepted',
             );
         result('a_sees_accepted_api', ok: seen);
-        // The chat screen may still be open: close it and look at Today.
-        final shellFound = find.byType(ZadShell);
+        // The chat screen is still open on top: close it and look at Today.
+        // skipOffstage: false, the shell under the chat route is offstage.
+        final shellFound = find.byType(ZadShell, skipOffstage: false);
         if (shellFound.evaluate().isNotEmpty) {
           Navigator.of(tester.element(shellFound.first))
               .popUntil((r) => r.isFirst);
@@ -488,7 +489,12 @@ void main() {
             inboxDone.any(
               (e) => e is Map && e['id'] == handoff && e['status'] == 'done',
             );
-        // A's Today refreshes on the next pull: re-open it and look.
+        // A's Today refreshes on the next pull: make sure Today is on top.
+        final shellNow = find.byType(ZadShell, skipOffstage: false);
+        if (shellNow.evaluate().isNotEmpty) {
+          Navigator.of(tester.element(shellNow.first))
+              .popUntil((r) => r.isFirst);
+        }
         await settle(20);
         final planShown = find.byKey(const ValueKey<String>('home-plan'))
             .evaluate()
