@@ -207,7 +207,7 @@ function withoutRefusers(day: string, built: DayBuilt, home: Home, refused: Read
 }
 
 /** A child's event another adult takes, because the plan is better that way than with the caller's own hours moved. */
-interface Given { task: FamilyOrTask; who: { userId: string; alias: string }; /** The plan if they say no. */ instead: string }
+interface Given { named?: true; task: FamilyOrTask; who: { userId: string; alias: string }; /** The plan if they say no. */ instead: string }
 
 type DayBuilt = {
   family: string; home: Home | null; problem: FamilyOrProblem; assignments: TaskAssignment[]; collisions: Parameters<typeof familyDayText>[0];
@@ -467,10 +467,14 @@ async function buildDay(
   const costs = new Map([...input.appts, ...words].map((a) => [`appt:${a.id}`, a.expected_cost]));
   const fromWords: DayBuilt["said"] = { added: [], costs: [], met: [], others: [] };
   const open = problem.tasks.filter((t) => t.id.startsWith("appt:")), medical = (t: FamilyOrTask) => t.priorityTier === "fixed_critical" || isMedical(t.title);
+  // Who the customer said takes an appointment, by task.
+  const helpers = new Map<string, string>();
   for (const s of buildFamilyDay({ ...input, timeZone: "UTC", appts: words, trips: [], drivers: [] }).tasks) {
     // The same person within an hour is the recorded one, once. A doctor is never taken for something else.
     const i = open.findIndex((t) => plain(t.subjectName) === plain(s.subjectName) && Math.abs(t.startMin - s.startMin) <= 60 && medical(t) === medical(s));
     const [t] = i < 0 ? [] : open.splice(i, 1);
+    const helper = said.appointments[Number(s.id.slice("appt:said".length))]?.takenBy;
+    if (helper) helpers.set((t ?? s).id, helper);
     if (!t) { fromWords.added.push(s); continue; }
     fromWords.met.push(t);
     if (costs.get(t.id) == null && costs.get(s.id) != null) {
@@ -519,10 +523,27 @@ async function buildDay(
     said: said.needs.map((n) => ({ ...n, forPerson: named(n.forPerson) })),
   }).catch((): DayNeeds => ({ needs: [], more: 0, missing: ["أدوية البيت ومخزنه"], ride: null, matters: [] }));
   needs.missing.push(...problem.tasks.filter((t) => t.priorityTier === "fixed_critical" && costs.get(t.id) == null).map((t) => `تكلفة «${t.title}»`));
+  // The helper the customer named takes it when they are a free adult; otherwise the plan says why not.
+  const byName: Array<Omit<Given, "instead">> = [], helped = new Set<string>();
+  for (const [id, name] of helpers) {
+    const t = problem.tasks.find((x) => x.id === id), m = saidMember(name, userId, home);
+    if (!t) continue;
+    if (!m) { unknown.push(name); continue; }
+    if (m.userId === t.participantUserIds?.[0]) continue;
+    const member = home?.members.find((x) => x.userId === m.userId), alias = m.userId === userId ? "إنت" : m.alias ?? name;
+    const taken = refused.has(m.userId) || (member && isMinorMeshMember(member)) ||
+      busySlots([m.userId], problem.tasks.filter((x) => x !== t), times)[m.userId].some((b) => b.startMin < t.endMin && t.startMin < b.endMin);
+    if (taken) { fromWords.others.push(`${alias} ما ينفعش ياخد «${t.title}» الساعة ${clock(t.startMin)}`); continue; }
+    t.ownerUserId = m.userId;
+    helped.add(t.id);
+    if (m.userId !== userId && !isSurprise(t.title)) byName.push({ named: true, task: t, who: { userId: m.userId, alias } });
+    fromWords.others.push(`«${t.title}» مع ${alias} زي ما قلت`);
+  }
   // The house driver's rules stay as they are; without one, who has the car decides who takes a child or an elder.
   const holder = said.carWith === null ? null : saidMember(said.carWith, userId, home);
   const ridesAt = (tasks: readonly FamilyOrTask[]) =>
-    said.carWith !== null && home && !problem.resources.length ? planRides({ tasks, home, times, refused, holder: holder?.userId ?? null }) : [];
+    said.carWith !== null && home && !problem.resources.length ? planRides({ tasks, home, times, refused, holder: holder?.userId ?? null })
+      .filter((r) => !helped.has(r.task.id)) : [];
   const ridesFor = (baseTasks: readonly FamilyOrTask[], planAssignments: readonly TaskAssignment[]) =>
     ridesAt(baseTasks.flatMap((t) => {
       const a = planAssignments.find((x) => x.taskId === t.id);
@@ -628,7 +649,7 @@ async function buildDay(
   ];
   return {
     ...rest, problem: { ...best.problem, tasks: best.tasks }, rides: best.rides,
-    given: taken.map((g) => ({ ...g, instead })), assignments: best.assignments, collisions,
+    given: [...byName.map((g) => ({ ...g, instead: "" })), ...taken.map((g) => ({ ...g, instead }))], assignments: best.assignments, collisions,
     solverAlternatives: best.alternatives,
     asIsFallback: taken.length > 0 ? { tasks: asIs.tasks, assignments: asIs.assignments, rides: asIs.rides, alternatives: asIs.alternatives } : null,
   };

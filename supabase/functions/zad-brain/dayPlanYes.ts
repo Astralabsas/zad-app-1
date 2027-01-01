@@ -1,6 +1,6 @@
 // «موافقة، ابعتلهم» after a day plan: the plan turn keeps {day, plan_key, said} on its chat run, and the yes applies it before the model.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { type DayHandoffPort, execFamilyDay } from "./familyDayTool.ts";
+import { type DayHandoffPort, execFamilyDay, supabaseDayPort } from "./familyDayTool.ts";
 import type { Act } from "./familyDayMine.ts";
 import { isExplicitApproval } from "./memberGoalWiring.ts";
 import { customerLine } from "./receipts.ts";
@@ -8,6 +8,7 @@ import type { SharedTurn } from "./sharedConversation.ts";
 import type { RunContext } from "./validators.ts";
 
 const FRESH_MS = 30 * 60_000;
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** A yes that changes something or asks something is not a yes to the plan as shown. */
 const CHANGES = /[?؟]|(?:^|[\s،,.])(?:بس|لكن|إلا|الا)(?=$|[\s،,.])/;
 
@@ -27,6 +28,10 @@ export async function dayPlanYes(
   if (error) return null;
   const plan = (data?.[0] as { prompt_sizes?: { day_plan?: StoredDayPlan } } | undefined)?.prompt_sizes?.day_plan;
   if (!plan?.plan_key || plan.after !== askedBeforeReply(history)) return null;
+  // A reply that left it between two people («كريم أو سامي») was not one plan: the model asks which.
+  const names = (await (port ?? supabaseDayPort(sb)).household(userId).catch(() => null))?.members.flatMap((m) => m.alias ? [m.alias] : []) ?? [];
+  const shown = String(history.findLast((t) => t?.role === "assistant")?.text ?? "");
+  if (names.some((a) => names.some((b) => a !== b && new RegExp(`${esc(a)}\\s+(?:أو|او|ولا)\\s+${esc(b)}`).test(shown)))) return null;
   const reply = await execFamilyDay(sb, userId, { action: "apply", day: plan.day, plan_key: plan.plan_key, said: plan.said }, ctx, port, act);
   return reply.startsWith("مرفوض") ? null : customerLine(reply);
 }

@@ -1005,6 +1005,7 @@ export const CHAT_TOOLS: ToolDef[] = [
                   at: { type: "string", description: "HH:MM بنظام ٢٤ ساعة" },
                   for_person: { type: "string", description: "فاضي = العميل نفسه" },
                   cost: { type: "number" },
+                  taken_by: { type: "string", description: "مين العميل قال إنه يودّيه أو يروح («كريم يوديها»): اسم الفرد أو me. ماقالش = فاضي" },
                 },
                 required: ["title", "at"],
               },
