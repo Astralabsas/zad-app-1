@@ -3,7 +3,7 @@ name: Promo episode render
 on:
   push:
     branches: [promo/shorts]
-    paths: ['veo/ep4/project/src/ep7/**', 'veo/ep4/project/src/series.jsx', 'veo/ep4/project/public/v_ep7/**', 'veo/ep4/project/public/ph/e7_*']
+    paths: ['veo/ep4/project/src/ep7/**', 'veo/ep4/project/src/series.jsx', 'veo/ep4/project/public/v_ep7/**', 'veo/ep4/project/public/ph/e7_*', '.github/workflows/promo-episode-render.yml']
 permissions:
   contents: read
 concurrency: { group: promo-episode-render, cancel-in-progress: true }
@@ -44,4 +44,4 @@ jobs:
             -r 30 -c:v libx264 -preset fast -b:v 4500k -maxrate 8000k -bufsize 12000k -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart hekayat-bayt-${{ env.EP }}.mp4
           ffmpeg -nostats -hide_banner -i hekayat-bayt-${{ env.EP }}.mp4 -af ebur128=peak=true:framelog=quiet -f null - 2>&1 | grep -E "Duration|I:|Peak:"
       - uses: actions/upload-artifact@v4
-        with: { name: film, path: hekayat-bayt-${{ env.EP }}.mp4, retention-days: 30 }
+        with: { name: film, path: "hekayat-bayt-${{ env.EP }}.mp4", retention-days: 30 }
