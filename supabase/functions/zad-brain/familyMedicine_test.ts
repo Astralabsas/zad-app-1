@@ -334,3 +334,22 @@ Deno.test("update with only for_person assigns the medicine to that person", asy
   assertStringIncludes(r, "اتسجل");
   assertEquals(t.zad_pharmacy_items.at(-1)!.for_person, "ماما");
 });
+
+Deno.test("first person in the customer's words is the caller, «ماما بتاخد» is mom, a bare name still asks", async () => {
+  const heard = async (said: string) => {
+    const { sb, inserts } = fakeSb(family(), [[SON, MOM]]);
+    const ctx = { ...freshContext(SON), said };
+    // deno-lint-ignore no-explicit-any
+    const r = String(await runTool(sb as any, SON, "add_pharmacy_item", { name: "اوجمنتين" }, {}, ctx, { source: "telegram", runId: null }));
+    return { r, owner: pharmacyRows(inserts)[0]?.user_id };
+  };
+  for (const said of ["انا باخد دوا اسمه اوجمنتين", "أنا باخد اوجمنتين", "باخد اوجمنتين", "ضيف الدوا بتاعي اوجمنتين"]) {
+    assertEquals((await heard(said)).owner, SON, said);
+  }
+  assertEquals((await heard("ماما بتاخد دوا اوجمنتين")).owner, MOM);
+  for (const said of ["دوا اوجمنتين", "انا عاوز اسجل دوا اوجمنتين", "باخد بالي من دوا ابني", "انا باخد كونكور وماما بتاخد اوجمنتين"]) {
+    const { r, owner } = await heard(said);
+    assertEquals(owner, undefined, said);
+    assertStringIncludes(r, "لمين دوا", said);
+  }
+});

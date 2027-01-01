@@ -471,7 +471,7 @@ async function buildDay(
   const helpers = new Map<string, string>();
   for (const s of buildFamilyDay({ ...input, timeZone: "UTC", appts: words, trips: [], drivers: [] }).tasks) {
     // The same person within an hour is the recorded one, once. A doctor is never taken for something else.
-    const i = open.findIndex((t) => plain(t.subjectName) === plain(s.subjectName) && Math.abs(t.startMin - s.startMin) <= 60 && medical(t) === medical(s));
+    const i = open.findIndex((t) => plain(named(t.subjectName) ?? "") === plain(s.subjectName) && Math.abs(t.startMin - s.startMin) <= 60 && medical(t) === medical(s));
     const [t] = i < 0 ? [] : open.splice(i, 1);
     const helper = said.appointments[Number(s.id.slice("appt:said".length))]?.takenBy;
     if (helper) helpers.set((t ?? s).id, helper);

@@ -208,7 +208,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       // medicine. Fill in whatever the new call knows and leave the rest alone.
       // نفس الدوا لشخصين (ليا ولماما) دوايين مش تكرار — المفتاح الاسم + لمين.
       // «لماما» وماما فرد في العيلة وموافقة على المتابعة ⇒ صيدليتها هي (familyMedicine.ts، قرار المالك ١٣/١١).
-      const ask = await whoQuestion(sb, userId, input);
+      const ask = await whoQuestion(sb, userId, input, ctx.said);
       if (ask) return `مرفوض: ${ask} ماتخمنش: اسأل العميل، ونادي الأداة تاني بـfor_person (لو ليه هو ابعت "أنا").`;
       const holder = await medicineHolder(sb, userId, input);
       if ("refused" in holder) return `مرفوض: ${holder.refused}`;

@@ -10,7 +10,9 @@
 // اللي بتفتح الرؤية) — اللي بيتأكد كمان إن الاتنين لسه في نفس العيلة.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { normalizeForPerson } from "./shared.ts";
+import { kinCanonical, normalizeForPerson } from "./shared.ts";
+import { normalizeAr } from "../_shared/amazonNeeds.ts";
+import { KIN_WORDS } from "../_shared/kinship.ts";
 import { type FamilyCandidate, familyMedicineCandidates, medicineWhoOptions, pickKinMember } from "../_shared/familyMembers.ts";
 import { wordFor } from "../_shared/notifyWording.ts";
 
@@ -76,6 +78,29 @@ export async function medicineHolder(
 }
 
 /**
+ * صاحب الدوا من كلام العميل لما الموديل ساب for_person فاضي: «انا باخد…» / «دوايا» ⇒ «أنا»، «ماما بتاخد…» ⇒ «ماما».
+ * null = مش واضح (صلتين، أو صلة/اسم فرد جنب «باخد») ⇒ نسأل.
+ */
+export function saidMedicineOwner(said: string, others: readonly string[]): string | null {
+  const words = (t: string) => normalizeAr(t).replace(/ـ/g, "").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const w = words(said);
+  const kin = (x: string) => {
+    for (const c of [x, x.replace(/^و/, ""), x.replace(/^و?لل/, "ال"), x.replace(/^و?ل/, "")]) {
+      if (kinCanonical(c) || KIN_WORDS.has(c)) return c;
+    }
+    return null;
+  };
+  const self = w.some((x) => /^و?(?:[بهح]اخد(?:ه|ها)?|دوايا|دوائي|علاجي|ادويتي)$/.test(x)) ||
+    /(?:دوا|دواء|علاج) (?:ده |دا )?(?:بتاعي|ليا)(?: |$)/.test(w.join(" "));
+  const mentioned = w.map(kin).filter((k) => k !== null);
+  const names = new Set(others.flatMap(words));
+  if (self) return mentioned.length === 0 && !w.some((x) => names.has(x) || names.has(x.replace(/^و?ل?/, ""))) ? "أنا" : null;
+  if (mentioned.length !== 1) return null;
+  const at = w.findIndex((x) => kin(x) !== null);
+  return /^(?:ب|ه|ح)?[تي]اخد/.test(w[at + 1] ?? "") ? kinCanonical(mentioned[0]) : null;
+}
+
+/**
  * الدوا الجديد من غير «لمين» والبيت فيه غير العميل ⇒ سؤال، مش تخمين. العميل نفسه بيتقال صراحة («أنا»)،
  * فمجرد إن الخانة فاضية مش معناه «ليا». null = مفيش داعي نسأل.
  */
@@ -83,6 +108,7 @@ export async function whoQuestion(
   sb: SupabaseClient,
   senderId: string,
   input: { name?: unknown; for_person?: unknown; for_member_id?: unknown },
+  heard = "",
 ): Promise<string | null> {
   const said = (v: unknown) => typeof v === "string" && v.trim().length > 0;
   if (said(input.for_person) || said(input.for_member_id)) return null;
@@ -94,6 +120,12 @@ export async function whoQuestion(
     return null;
   }
   if (options.length === 0) return null;
+  const owner = saidMedicineOwner(heard, options);
+  if (owner) {
+    // في نفس الـinput عشان medicineHolder بعدها يقرا صاحب الدوا.
+    input.for_person = owner;
+    return null;
+  }
   const med = String(input.name ?? "").trim().slice(0, 60);
   return `لمين دوا «${med}»؟ ليك إنت، ولا ${options.slice(0, 8).join("، ولا ")}، ولا حد تاني؟`;
 }
