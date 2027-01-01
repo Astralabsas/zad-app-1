@@ -10,8 +10,8 @@ import 'package:zad/features/brain/data/day_plan_card_remote.dart';
 import 'package:zad/features/brain/presentation/day_plan_card.dart';
 import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
-import 'package:zad/shared/brain/domain/occasion.dart'; import 'package:zad/shared/kids/
-application/kids_mode_controller.dart';
+import 'package:zad/shared/brain/domain/occasion.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 
 import '../../support/quiet_household.dart';
@@ -111,10 +111,8 @@ void main() {
 
   test('apply answer: ok false with no error is a refusal', () {
     expect(
-      dayPlanApplyResult(<String, dynamic>{
-        'ok': false,
-        'reply': 'مرفوض',
-      }).error,
+      dayPlanApplyResult(<String, dynamic>{'ok': false, 'reply': 'مرفوض'})
+          .error,
       'failed',
     );
     expect(
