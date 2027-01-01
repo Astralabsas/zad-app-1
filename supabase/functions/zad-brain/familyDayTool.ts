@@ -142,6 +142,36 @@ export function supabaseDayPort(sb: SupabaseClient): DayHandoffPort {
   };
 }
 
+/** Unknown stays null: a cost only counts when the option said it knew it. */
+const knownCost = (o: RankedOption) => (o.costText === "مش معروفة" ? null : o.cost);
+
+/** The agreed plan as one decision row: what was shown, what was chosen, and why. The errands are what the user asked
+ *  for, so a failed write is logged and never stops the apply. */
+export async function logPlanDecision(
+  sb: SupabaseClient, userId: string, day: string, planKey: string,
+  options: readonly RankedOption[], partsByOption: readonly (readonly MemberPart[])[], optNum: number,
+): Promise<void> {
+  try {
+    const chosen = options[optNum - 1];
+    const cost = knownCost(chosen);
+    const { error } = await sb.from("zad_decision_log").insert({
+      user_id: userId, label: `خطة يوم ${day}`, kind: "day_plan", ...(cost !== null && { one_time_cost: cost }),
+      outcome: {
+        plan_key: planKey,
+        options: options.map((o, i) => ({
+          label: o.summary, cost: knownCost(o), cost_text: o.costText, time_span: o.timeSpan, risk: o.risk,
+          per_member: partsByOption[i].map((p) => ({ alias: p.alias, lines: p.lines })),
+        })),
+        chosen: optNum,
+        reason: `رقم ${chosen.rank} من ${options.length}${chosen.recommended ? " (الأرشح)" : " (العميل اختارها)"}: التكلفة ${chosen.costText} · المخاطرة ${chosen.risk}`,
+      },
+    });
+    if (error) console.warn("[family-day] plan decision not saved:", error.message);
+  } catch (e) {
+    console.warn("[family-day] plan decision not saved:", e instanceof Error ? e.message : e);
+  }
+}
+
 const partMessage = (day: string, p: MemberPart) => `خطة يوم ${day}:\n- ${p.lines.join("\n- ")}`.slice(0, RELAY_TEXT_MAX);
 
 /** The newest part this person got for the day is this same text and still stands: don't ask again. */
@@ -787,6 +817,9 @@ export async function execFamilyDay(
     }
   }
   if (sent.length && ctx) ctx.mutationCount++;
+  if (sent.length) {
+    await logPlanDecision(sb, userId, day, listKey, visibleOptions, bundles.map((b) => b.parts), optNum);
+  }
   const out = [...ownDone, `اتسجّل للتوصيل (لسه ماوصلش، بيوصل لوحده على وكيل كل فرد خلال دقايق): ${sent.join("، ") || "ولا حد"}.`];
   if (already.length) out.push(`كان متسجّل قبل كده بنفس الكلام ومااتبعتش تاني: ${already.join("، ")}.`);
   if (failed.length) out.push(`فشل التسجيل لـ: ${failed.join("، ")}. ماتقولش إنه اتبعت لهم.`);
