@@ -61,3 +61,12 @@ Deno.test("confidence: a deal from a stated like carries متأكد with its sou
   assertEquals(dealSureLine({ item: "زيت", store: "x" }, rows, NOW), null);
   assertEquals(dealSureLine({ item: "قهوة", store: "x" }, [{ note: "مش بيحب: قهوة", evidence_count: 5, last_seen: day(1) }], NOW), null);
 });
+
+Deno.test("learned: a finished day plan shows as one line from its row, and a plan with no result shows nothing", () => {
+  const row = { kind: "day_plan", result: "done_part", result_value: "75", decided_at: day(3), result_at: day(1) };
+  const lines = learnedLines([], [row], NOW);
+  assertEquals(lines.length, 1);
+  assertStringIncludes(lines[0], "اتعمل جزء منها");
+  assertStringIncludes(lines[0], "75");
+  assertEquals(learnedLines([], [{ ...row, result: null, result_value: null }], NOW), []);
+});
