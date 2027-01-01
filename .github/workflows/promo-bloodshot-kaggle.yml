@@ -1,0 +1,65 @@
+name: Promo bloodshot kaggle
+
+# Builds the Zad ad (veo/bloodshot/zad_ad.blood) with Bloodshot on the owner's free Kaggle GPU and brings back the MP4, stills and log. Touches neither the app nor production.
+on:
+  push:
+    branches: [promo/bloodshot-ad]
+    paths: ['veo/bloodshot/**', '.github/workflows/promo-bloodshot-kaggle.yml']
+  workflow_dispatch:
+
+concurrency: { group: promo-bloodshot-kaggle, cancel-in-progress: true }
+
+permissions:
+  contents: read
+
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env: { KAGGLE_API_TOKEN: "${{ secrets.KAGGLE_API_TOKEN }}" }
+    steps:
+      - name: Key is there
+        run: test -n "$KAGGLE_API_TOKEN" || { echo "::error::KAGGLE_API_TOKEN is empty or missing"; exit 1; }
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: veo/bloodshot }
+      - name: Send
+        run: |
+          pip install -q kaggle
+          python - <<'P'
+          import json, os
+          from kaggle.api.kaggle_api_extended import KaggleApi
+          a = KaggleApi(); a.authenticate()
+          user = a.config_values.get("username")
+          assert user, "Kaggle accepted no username for this key"
+          print("::add-mask::" + user)
+          name = "zad-bloodshot-ad"
+          os.makedirs("k")
+          src = open("veo/bloodshot/run.py").read().replace("@@FILM@@", open("veo/bloodshot/zad_ad.blood").read())
+          open("k/run.py", "w").write(src)
+          json.dump({"id": f"{user}/{name}", "title": name.replace("-", " "), "code_file": "run.py", "language": "python", "kernel_type": "script",
+                     "is_private": True, "enable_gpu": True, "enable_internet": True, "machine_shape": "NvidiaTeslaT4"}, open("k/kernel-metadata.json", "w"))
+          open(os.environ["GITHUB_ENV"], "a").write(f"K={user}/{name}\n")
+          P
+          for i in $(seq 40); do  # Kaggle limits how many GPU sessions run at once: try again until there is room
+            kaggle kernels push -p k --accelerator NvidiaTeslaT4 2>&1 | tee push.txt || true
+            grep -q 'successfully pushed' push.txt && exit 0
+            grep -qi 'session' push.txt || exit 1
+            sleep 300
+          done; exit 1
+      - name: Wait
+        run: |
+          sleep 60
+          for i in $(seq 280); do
+            S=$(kaggle kernels status "$K" 2>&1 | tail -1); echo "$(date +%T) $S"
+            case "${S^^}" in *COMPLETE*) exit 0;; *KERNELWORKERSTATUS.ERROR*|*CANCEL*) exit 1;; *RUNNING*|*QUEUED*) M=0;; *) M=$((M+1)); [ $M -lt 5 ] || exit 1;; esac
+            sleep 60
+          done; exit 1
+      - name: Bring back
+        if: always()
+        run: |
+          test -n "$K" && kaggle kernels output "$K" -p out || true
+          grep -E '^===== .*EXIT=' out/run.log || true
+          tail -c 6000 out/run.log || true; ls -laR out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: zad-bloodshot-ad, path: out/, retention-days: 14 }
