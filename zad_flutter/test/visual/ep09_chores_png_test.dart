@@ -18,7 +18,6 @@ import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 
 import '../support/fonts.dart';
-import '../support/quiet_household.dart';
 
 class _Family extends FamilyController {
   @override
@@ -110,7 +109,6 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...quietHouseholdOverrides,
           familyControllerProvider.overrideWith(_Family.new),
           familyLifeRemoteProvider.overrideWithValue(_Server()),
         ],
