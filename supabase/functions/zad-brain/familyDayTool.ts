@@ -636,6 +636,8 @@ async function buildDay(
 
 export async function execFamilyDay(
   sb: SupabaseClient, userId: string, input: Record<string, unknown>, ctx?: RunContext, port: DayHandoffPort = supabaseDayPort(sb), act?: Act,
+  /** The card's read of the same computation: the day's clashes, its ranked options, the key apply must echo, and who was already asked. */
+  peek?: (d: { collisions: string[]; options: readonly RankedOption[]; listKey: string; asked: number }) => void,
 ): Promise<string> {
   if (!familyMeshEnabled()) return "مرفوض: ترتيب يوم العيلة مش متاح دلوقتي.";
   const action = String(input?.action ?? "plan");
@@ -748,6 +750,7 @@ export async function execFamilyDay(
   for (const c of `${day}|${taskSig}|${optsSig}`) kh = Math.imul(kh ^ c.charCodeAt(0), 16777619) >>> 0;
   const listKey = kh.toString(36);
 
+  peek?.({ collisions: collisions.map((c) => c.detailAr), options: visibleOptions, listKey, asked: asked?.length ?? 0 });
   if (action === "plan") {
     const primary = bundles[0] ?? { over: [], rule: ruleFor(overFor(assignments)), mine: [], parts: [], minors: [], tell: [], rawKey: "" };
     const { parts, mine, tell, rule } = primary;

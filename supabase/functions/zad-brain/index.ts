@@ -242,6 +242,7 @@ import { mayBeShopAsk, readShopAsk } from "./shopAsk.ts";
 import { answerAbility, mayAskAbility } from "./abilityAnswer.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
 import { homePlan } from "./homePlan.ts";
+import { dayPlanApply, dayPlanCard, isDayPlanAsk, lockedDayPlanReply } from "./dayPlanCard.ts";
 import { familyReport } from "./familyReport.ts";
 import { homeMatterTurn, isRepairVisit, matterAnswer, matterAside, matterQuestion, refreshMatters, waiterKnown } from "./homeMatter.ts";
 import { statedCash, statedCashCard } from "./statedCash.ts";
@@ -395,6 +396,7 @@ import { execDelegateRoutine, runRoutineDelegations } from "./routineDelegationT
 import { routineDelegationEnabled } from "../_shared/routineDelegation.ts";
 import { familyMeshEnabled } from "../_shared/familyAgentMesh.ts";
 import { execFamilyDay } from "./familyDayTool.ts";
+import type { Act } from "./familyDayMine.ts";
 import { execMessageCoparent, supabaseCoParentPort } from "./execCoParent.ts";
 import { deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, execRemindMember, expireStaleErrands, supabaseAlarmAnswerPort, supabaseRequestAnswerPort, supabaseDeliveryPort, supabaseErrandExpiryPort, supabaseHandoffPort } from "./execMemberHandoff.ts";
 import { applyMemoryFix, fillAskId, openAskTools, waitsOnMe, yesToSomethingElse } from "./memoryFixWire.ts";
@@ -1935,6 +1937,13 @@ async function tickBoughtLine(
   return line.item_name;
 }
 
+// The caller's own steps of an approved day plan. The hour comes from the plan the customer approved, so an hour inside «آه، والساعة ٥ …» must not replace it.
+const familyDayAct = (sb: SupabaseClient, userId: string, snap: any, ctx: RunContext, scope: AuditScope): Act => async (tool, step) => {
+  const own: RunContext = { ...ctx, said: undefined }, reply = await runTool(sb, userId, tool, step, snap, own, scope);
+  ctx.mutationCount = own.mutationCount;
+  return reply;
+};
+
 export async function executeTool(sb: SupabaseClient, userId: string, name: string, input: any, snap: any, ctx: RunContext, scope: AuditScope): Promise<string> {
   if (name === "manasik_step") return manasikStep(input);
   if (name === "family_council") return await execFamilyCouncil(sb, userId, input, ctx, scope);
@@ -1942,12 +1951,7 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "compare_travel") return execCompareTravel(input);
   if (name === "delegate_routine") return await execDelegateRoutine(sb, userId, input);
   if (name === "plan_family_day") {
-    return await execFamilyDay(sb, userId, input, ctx, undefined, async (tool, step) => {
-      // The hour comes from the plan the customer approved, so an hour inside «آه، والساعة ٥ …» must not replace it.
-      const own: RunContext = { ...ctx, said: undefined }, reply = await runTool(sb, userId, tool, step, snap, own, scope);
-      ctx.mutationCount = own.mutationCount;
-      return reply;
-    });
+    return await execFamilyDay(sb, userId, input, ctx, undefined, familyDayAct(sb, userId, snap, ctx, scope));
   }
   if (name === "remind_member") {
     // «هات لبن ب 120 جنيه» والموديل كتب text «يجيب لبن» من غير المبلغ ⇒ ملحوظة الموافقة كانت بتضيع (فحص الإنتاج ٢١/١٢).
@@ -3214,10 +3218,13 @@ async function handleAgentTurnInLane(
     const adSells = entitlement.reason !== "retry_limit" && entitlement.reason !== "premium_only" &&
       !(entitlement.reason === "quota_exhausted" && entitlement.tier !== "free");
     const ad = adSells ? await adInvitationFor(sb, userId, message, effectiveLang) : null;
+    // طلب خطة اليوم والباقة خلصت: التعارضات ببلاش + سطر الإعلان، وneeds_ad_credit بيجيب زرار فتح التطبيق في تليجرام.
+    const dayNote = adSells && effectiveLang === "ar" && (!ad || ad.show) && isDayPlanAsk(message) ? await lockedDayPlanReply(sb, userId, String(body.tz ?? "Africa/Cairo"), message).catch(() => null) : null;
     return new Response(JSON.stringify({
       ok: true,
-      reply: await withMatter(lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined, effectiveLang)),
+      reply: await withMatter(`${dayNote ? `${dayNote}\n` : ""}${lockedReply(entitlement, String(body.tz ?? "UTC"), ad ?? undefined, effectiveLang)}`),
       executed: [], proposals: [], tool_attempted: false,
+      ...(dayNote ? { needs_ad_credit: true } : {}),
       // حد الإعادات مش «خلص رصيدك»: من غيرها التطبيق مايعرضش إعلان. (6.2: طفل/رعاية = من غير بلوك الإعلان برضو.)
       ...(entitlement.reason === "retry_limit" || (ad && !ad.show) ? {} : { entitlement }),
     }), { headers: CORS_HEADERS });
@@ -6946,6 +6953,16 @@ async function handleRequest(req: Request): Promise<Response> {
       const uid = await resolveRequestUserId(req, body);
       if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       return new Response(JSON.stringify(await homePlan(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid)), { headers: CORS_HEADERS });
+    }
+
+    // كارت خطة اليوم على صفحة العقل (dayPlanCard.ts): التعارضات ببلاش دايماً، والخطة نفسها لو الباقة لسه فيها محاولات. الهوية من JWT بس.
+    if (body.action === "day_plan_card" || body.action === "day_plan_apply") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      const sbc = createClient(SUPABASE_URL, SERVICE_ROLE_KEY), tz = String(body.tz ?? "Africa/Cairo");
+      const out = body.action === "day_plan_card" ? await dayPlanCard(sbc, uid, body.day, tz)
+        : await dayPlanApply(sbc, uid, body, tz, familyDayAct(sbc, uid, await buildSnapshot(sbc, uid), freshContext(uid), { source: "confirm", runId: null, eventKey: await confirmEventKey(null, { tool: "plan_family_day", input: body }) }));
+      return new Response(JSON.stringify(out), { headers: CORS_HEADERS });
     }
 
     // بند ٣٤: منتجات SHEIN لكل عميل على حسب احتياجه (sheinPicks.ts). الهوية من JWT بس؛ من غير موديل ولا خصم.
