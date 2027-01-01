@@ -62,6 +62,7 @@ import { awareEnabled, runAware } from "./awareWiring.ts";
 import { runFamilyAware } from "./familyAwareWiring.ts";
 import { runDayChange } from "./dayChange.ts";
 import { runAskHappened } from "./askHappened.ts";
+import { dreamTelegramEnabled, runDreamTelegram } from "./dreamTelegram.ts";
 import { LOG_GLUCOSE_TOOL, execLogGlucoseReading } from "./glucoseTool.ts";
 import { runWeeklyPredictor, weeklyPredictEnabled } from "./weeklyPredictor.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
@@ -6114,6 +6115,17 @@ async function handleRequest(req: Request): Promise<Response> {
           }, new Date(), run);
           if (told) console.log(`[ask_happened] told=${told}`);
         } catch (e) { console.error("[ask_happened] failed:", (e as Error).message); }
+      }
+      // Zado's morning dream on Telegram for who has not opened the app today (خلف ZAD_DREAM_TELEGRAM)؛ فشله ماينفعش يوقف الباقي.
+      if (dreamTelegramEnabled()) {
+        const sbDr = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        try {
+          const told = await runDreamTelegram(sbDr, {
+            tell: (userId, title, text) => pushToTelegram(userId, title, text),
+            word: async (userId, text) => inDialect(text, await customerDialect(sbDr, userId)),
+          }, new Date(), run);
+          if (told) console.log(`[dream_telegram] told=${told}`);
+        } catch (e) { console.error("[dream_telegram] failed:", (e as Error).message); }
       }
       // 7.6: روتين التسوق المتكرر (خلف ZAD_ROUTINE_DELEGATION) على نفس كرون الساعة؛ فشله ماينفعش يوقف الباقي.
       if (routineDelegationEnabled()) {
