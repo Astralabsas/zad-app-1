@@ -9,6 +9,8 @@ create or replace function public.zad_plan_result_write() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_total int; v_final int; v_done int; v_id uuid;
 begin
+  -- Two parts finishing at once: the second waits here, then counts after the first commits.
+  perform pg_advisory_xact_lock(hashtextextended(new.from_user_id::text || ':' || coalesce(new.payload ->> 'plan_key', ''), 0));
   select count(*), count(*) filter (where done_at is not null or status in ('declined', 'expired', 'unavailable')),
          count(*) filter (where done_at is not null)
     into v_total, v_final, v_done
