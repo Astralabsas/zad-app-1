@@ -1988,6 +1988,24 @@ abstract class ZadL10n {
   /// **'معرفتش أرجّعه، ومفيش حاجة اتغيرت'**
   String get chatUndoFailed;
 
+  /// No description provided for @chatCardAlreadyHandled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده اتعمل خلاص'**
+  String get chatCardAlreadyHandled;
+
+  /// No description provided for @chatCardExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده عدى عليه وقت طويل، ابعته تاني لو لسه عايزه'**
+  String get chatCardExpired;
+
+  /// No description provided for @chatCardMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده مش موجود، ابعته تاني لو لسه عايزه'**
+  String get chatCardMissing;
+
   /// No description provided for @chatStopVoice.
   ///
   /// In ar, this message translates to:

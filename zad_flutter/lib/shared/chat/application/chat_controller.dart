@@ -506,7 +506,11 @@ class ChatController extends Notifier<ChatView> {
     try {
       final receipt = await ref
           .read(agentRemoteProvider)
-          .confirm(tool: proposal.tool, input: proposal.input);
+          .confirm(
+            tool: proposal.tool,
+            input: proposal.input,
+            pendingId: proposal.pendingId,
+          );
       if (!ref.mounted) return receipt.ok;
 
       final message = state.messages.firstWhere((m) => m.id == messageId);
@@ -515,6 +519,8 @@ class ChatController extends Notifier<ChatView> {
         // Gone whether it was accepted or refused. A proposal that is still on
         // screen after it has been answered invites a second answer.
         // Only the answered one: two people in one reply are two cards.
+        // A card the server already settled (card_already_handled,
+        // card_expired, card_missing) goes too: asking again cannot succeed.
         proposals: message.proposals
             .where(
               (p) =>

@@ -1110,6 +1110,15 @@ class ZadL10nTr extends ZadL10n {
   String get chatUndoFailed => 'Geri alınamadı, hiçbir şey değişmedi';
 
   @override
+  String get chatCardAlreadyHandled => 'Bu istek zaten yapıldı';
+
+  @override
+  String get chatCardExpired => 'Bu isteğin süresi geçti, hâlâ istiyorsan tekrar gönder';
+
+  @override
+  String get chatCardMissing => 'Bu istek bulunamadı, hâlâ istiyorsan tekrar gönder';
+
+  @override
   String get chatStopVoice => 'Sesi durdur';
 
   @override

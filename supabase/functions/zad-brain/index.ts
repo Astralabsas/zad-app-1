@@ -245,6 +245,7 @@ import { familyReport } from "./familyReport.ts";
 import { homeMatterTurn, isRepairVisit, matterAnswer, matterAside, matterQuestion, refreshMatters, waiterKnown } from "./homeMatter.ts";
 import { statedCash, statedCashCard } from "./statedCash.ts";
 import { endsOnProposals, proposalsReply } from "./proposalStop.ts";
+import { confirmWithCard, parkAppCards } from "./pendingCard.ts";
 import {
   BUNDLE_TOOL,
   BUNDLEABLE_TOOLS,
@@ -4619,6 +4620,17 @@ async function handleAgentTurnInLane(
  * فيه رحلة كاملة عبر الكلاينت، فهو مدخل غير موثوق زيه زي أي مدخل تاني.
  */
 async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any): Promise<Response> {
+  // A card saved on the server (pendingCard.ts) is claimed once, from the app or Telegram; no id = as before.
+  let status = 200;
+  const out = await confirmWithCard(sb, userId, body, async () => {
+    const done = await confirmNow(sb, userId, body);
+    status = done.status;
+    return done.body;
+  });
+  return new Response(JSON.stringify(out), { status, headers: CORS_HEADERS });
+}
+
+async function confirmNow(sb: SupabaseClient, userId: string, body: any): Promise<{ status: number; body: { ok: boolean } & Record<string, unknown> }> {
   const tool = String(body.tool ?? "");
   const input = body.input ?? {};
   if (tool === BUNDLE_TOOL && oneCardEnabled((k) => Deno.env.get(k))) {
@@ -4629,13 +4641,10 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
       return await runTool(sb, userId, t, i, snapB, freshContext(userId), scopeB);
     });
     await recordAppConfirm(sb, userId, body.source, out.summary);
-    return new Response(JSON.stringify({ ok: out.ok, summary: out.summary, results: out.results }), { headers: CORS_HEADERS });
+    return { status: 200, body: { ok: out.ok, summary: out.summary, results: out.results } };
   }
   if (!CONFIRM_REQUIRED_TOOLS.includes(tool)) {
-    return new Response(
-      JSON.stringify({ ok: false, error: "not_a_confirmable_tool" }),
-      { status: 400, headers: CORS_HEADERS },
-    );
+    return { status: 400, body: { ok: false, error: "not_a_confirmable_tool" } };
   }
 
   const snap = await buildSnapshot(sb, userId);
@@ -4653,11 +4662,7 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
   const rejected = result.startsWith("مرفوض:");
   await recordAppConfirm(sb, userId, body.source, result);
 
-  return new Response(JSON.stringify({
-    ok: !rejected,
-    summary: result,
-    mutations: ctx.mutations,
-  }), { headers: CORS_HEADERS });
+  return { status: 200, body: { ok: !rejected, summary: result, mutations: ctx.mutations } };
 }
 
 
@@ -7013,6 +7018,10 @@ async function handleRequest(req: Request): Promise<Response> {
           if (payload?.ok === true) {
             afterResponse("shared turn", recordSharedTurn(sbChat, authedUserId, String(body.message ?? ""), spokenRecord(payload)));
           }
+          // Telegram saves its own cards; the app's are saved here so either screen can confirm them.
+          if (Array.isArray(payload?.proposals) && payload.proposals.length > 0) {
+            return new Response(JSON.stringify(await parkAppCards(sbChat, authedUserId, payload)), { status: res.status, headers: res.headers });
+          }
         }
         return res;
       }
@@ -7308,6 +7317,8 @@ async function handleAgentTurnStream(sb: SupabaseClient, userId: string, body: a
       if (payload?.ok === true && body.source !== "telegram") {
         afterResponse("shared turn", recordSharedTurn(sb, userId, String(body.message ?? ""), spokenRecord(payload)));
       }
+      // The app's cards are saved on the server too (pendingCard.ts), so Telegram can confirm them.
+      if (body.source !== "telegram") payload = await parkAppCards(sb, userId, payload);
       const finalReply = typeof payload?.reply === "string" ? payload.reply : "";
       const rest = streamTail(streamed, finalReply);
       const CHUNK = 24; // ~كلمة ونص عربي

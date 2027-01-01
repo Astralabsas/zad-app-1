@@ -120,10 +120,11 @@ abstract interface class AgentRemote {
   ///
   /// The tool runs on the server, through the same validation any other tool
   /// goes through. The client never writes the row itself — it only answers
-  /// the question.
+  /// the question. [pendingId] is the card's server id, when it has one.
   Future<AgentExecuted> confirm({
     required String tool,
     required Map<String, dynamic> input,
+    String? pendingId,
   });
 
   /// Takes back a write the server already made (`zad_agent_undo`).
@@ -284,6 +285,7 @@ class SupabaseAgentRemote implements AgentRemote {
   Future<AgentExecuted> confirm({
     required String tool,
     required Map<String, dynamic> input,
+    String? pendingId,
   }) async {
     final response = await invokeEdge(
       _client,
@@ -296,6 +298,8 @@ class SupabaseAgentRemote implements AgentRemote {
         // the customer was shown.
         'input': input,
         'source': 'confirm',
+        // Absent for cards from older servers: the request is then as before.
+        'pending_id': ?pendingId,
       },
     );
 
@@ -304,10 +308,15 @@ class SupabaseAgentRemote implements AgentRemote {
       throw StateError('agent_confirm answered ${data.runtimeType}');
     }
 
+    final ok = data['ok'] as bool? ?? false;
+    final error = ok ? null : data['error'] as String?;
+    final summary = (data['summary'] as String?)?.trim() ?? '';
     return AgentExecuted(
       tool: tool,
-      summary: (data['summary'] as String?) ?? '',
-      ok: data['ok'] as bool? ?? false,
+      // Never empty: an empty summary does not survive the cache.
+      summary: summary.isEmpty ? (error ?? '') : summary,
+      ok: ok,
+      error: error,
     );
   }
 

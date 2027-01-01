@@ -788,6 +788,9 @@
     "description": "Label of that button after the write was taken back"
   },
   "chatUndoFailed": "معرفتش أرجّعه، ومفيش حاجة اتغيرت",
+  "chatCardAlreadyHandled": "الطلب ده اتعمل خلاص",
+  "chatCardExpired": "الطلب ده عدى عليه وقت طويل، ابعته تاني لو لسه عايزه",
+  "chatCardMissing": "الطلب ده مش موجود، ابعته تاني لو لسه عايزه",
   "@chatUndoFailed": {
     "description": "Message when taking a write back was refused or failed"
   },
