@@ -97,3 +97,10 @@ Deno.test("everyday agreements and casual mentions are not recall questions", ()
   }
   assert(asksWhatWasSaid("إحنا اتفقنا على إيه في موضوع السفر؟"));
 });
+
+Deno.test("everyday sentences are not an answer to «حصل؟»", async () => {
+  const { answerOf } = await import("./askHappened.ts");
+  for (const s of ["ما قدرتش اتصل بيه امبارح بس هكلمه النهارده", "ماعرفتش اقفل الباب", "عملت جزء من الشغل وكملت بالليل", "اشتريت لبن وعيش وجبنة وبيض بس الجو حر", "لسه في الشغل", "ما لقيتش المفتاح", "جبت نصها وبكرة اجيب الباقي"]) {
+    assertEquals(answerOf(s), null, s);
+  }
+});

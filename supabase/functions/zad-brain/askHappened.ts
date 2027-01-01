@@ -15,6 +15,7 @@ import { allowedNow, type FamPush } from "./familyAwareWiring.ts";
 import { plain, PRIVATE } from "./familyQuestion.ts";
 import { partsOf, standing } from "./familyWork.ts";
 import { quietFor } from "./openPlan.ts";
+import { type Answer, lastAnswers, taskState } from "./taskState.ts";
 
 const MIN = 60_000, HOUR = 60 * MIN;
 /** Asked within the first; an answer still counts within the second. */
@@ -38,7 +39,7 @@ export interface Overdue { part: AskedPart; task: AgreedTask; appts: Appt[] }
 export function overdue(parts: readonly AskedPart[], appointments: readonly Appt[], nowMs: number, within = ASK_FOR): Overdue[] {
   return parts.flatMap((part): Overdue[] => {
     // Only a day-plan part has «agreed but not done» (status done, done_at null).
-    if (!(part.status === "accepted" || part.status === "done") || part.done_at || !part.payload?.plan_key) return [];
+    if (!(part.status === "accepted" || part.status === "done") || taskState(part) !== "open" || !part.payload?.plan_key) return [];
     const live = (part.payload.tasks ?? []).flatMap((agreed) => {
       const appt = appointments.find((a) => a.id === agreed.id);
       if (appt?.status !== "upcoming" || isSurprise(agreed.title) || isSurprise(appt.title)) return [];
@@ -46,7 +47,7 @@ export function overdue(parts: readonly AskedPart[], appointments: readonly Appt
       return [{ task, appt, end: Date.parse(task.end) }];
     }).sort((a, b) => a.end - b.end);
     const last = live.at(-1);
-    if (!last || !(nowMs - last.end >= 45 * MIN && nowMs - last.end <= within)) return [];
+    if (!last || taskState(part, undefined, last.end, nowMs) !== "waiting" || !(nowMs - last.end >= 45 * MIN && nowMs - last.end <= within)) return [];
     return [{ part, task: last.task, appts: live.map((l) => l.appt) }];
   });
 }
@@ -85,6 +86,8 @@ export const happenedPartText = (part: string): string => fill(HAPPENED_PART_WOR
 
 export const HAPPENED_WORDS = "{what} كان الساعة {old}. حصل؟";
 export const STILL_OPEN_WORDS = "تمام، لسه مفتوح.";
+export const CANT_WORDS = "تمام، مفيش مشكلة.";
+export const PARTIAL_WORDS = "تمام، سجلت إنك عملت جزء منها.";
 export const TELL_ASKER_WORDS = " تحب أبلّغ {asker}: «{bare} لسه ماتمش»؟";
 export const CLOSED_WORDS = "تمام، حسبتها خلصت.";
 export const CLOSED_TOLD_WORDS = "تمام، بلّغت {asker}.";
@@ -118,6 +121,8 @@ async function load(sb: SupabaseClient, nowMs: number, to?: string): Promise<{ p
   // shortcut: 500 open parts of the last two days in one read; page it when the homes outgrow that.
   const parts = rows<AskedPart>(await q.limit(500)).filter((p) => p.payload?.tasks?.length);
   if (!parts.length) return { parts, appts: [] };
+  const said = await lastAnswers(sb, parts.map((p) => p.id));
+  for (const p of parts) p.said = said.get(p.id);
   const ids = [...new Set(parts.flatMap((p) => p.payload!.tasks!.map((t) => t.id)))];
   return { parts, appts: rows<Appt>(await sb.from("zad_appointments").select(COLS).in("id", ids)) };
 }
@@ -172,8 +177,8 @@ export async function runAskHappened(sb: SupabaseClient, deps: AskHappenedDeps, 
 export interface HappenedPort {
   /** This person's agreed parts and the asker's name on each. */
   mine(nowMs: number): Promise<{ parts: AskedPart[]; appts: Appt[]; asks?: AskRow[]; timeZone: string; names: Record<string, string> }>;
-  /** done_at, through the same function the confirm button uses. */
-  confirm(handoffId: string): Promise<boolean>;
+  /** Writes the answer through zad_day_plan_answer_service (done sets done_at, like the confirm button). */
+  answer(handoffId: string, answer: Answer): Promise<boolean>;
 }
 
 export function supabaseHappenedPort(sb: SupabaseClient, userId: string): HappenedPort {
@@ -184,8 +189,8 @@ export function supabaseHappenedPort(sb: SupabaseClient, userId: string): Happen
       const scope = await loadFamilyScope(sb, userId);
       return { ...found, timeZone: await zoneOf(sb, userId), names: Object.fromEntries(scope.members.map((m) => [m.id, m.alias])) };
     },
-    async confirm(handoffId) {
-      const { data, error } = await sb.rpc("zad_day_plan_confirm_service", { p_user: userId, p_handoff: handoffId, p_done: true });
+    async answer(handoffId, answer) {
+      const { data, error } = await sb.rpc("zad_day_plan_answer_service", { p_user: userId, p_handoff: handoffId, p_answer: answer });
       return !error && (data as { ok?: boolean } | null)?.ok === true;
     },
   };
@@ -195,7 +200,21 @@ export function supabaseHappenedPort(sb: SupabaseClient, userId: string): Happen
 const DID = /^(?:(?:اه|ايوه|ايوا|اي|نعم|اكيد|yes)(?: (?:حصل|صار|تم|خلصته?|خلصتها|خلصنا))?|حصل|صار|تم|خلصته|خلصتها|خلصت|خلاص خلصته?)(?: (?:يا زاد|الحمد لله|الحمدلله))?$/;
 const NOT_YET = /^(?:(?:لا|لاء|لأ|no)(?: (?:لسه|لسا|ليسا|بعدني))?|لسه|لسا|لسه لا|ما ?حصلش|ما حصل|ما صار|ما ?خلصتش|ما خلصت|لسه ما ?خلصتش)(?: (?:يا زاد|والله))?$/;
 
-export const mayAnswerHappened = (said: string): boolean => DID.test(plain(said)) || NOT_YET.test(plain(said));
+const SUFFIX = "(?: (?:يا زاد|والله|للاسف))?$";
+// Could not: the part was not done and will not be, with no reason said. «ما قدرتش»/«مقدرتش», «ما لحقت», «ما عرفت», «ما قدرنا».
+const CANT = new RegExp(`^(?:لا )?(?:ما ?|م)(?:قدرت|قدرنا|لحقت|لحقنا|عرفت|عرفنا|لقيت|لقينا)ش?${SUFFIX}`);
+// Part of it: «عملت جزء», «جبت نصها», «اشتريت كذا بس». A bare «بس» with a short thing; anything longer is left to the chat.
+const PARTIAL = new RegExp(`^(?:(?:عملت|خلصت|جبت|اشتريت|شريت|سويت|خلصنا|جبنا|اشترينا) (?:جز|جزء|شويه|شوية|بعض|نص|نصف|شي|حاجه)(?: منها| منه)?|(?:عملت|خلصت|جبت|اشتريت|شريت|سويت) (?:نصها|نصه|نصفها|نصفه|بعضها|بعضه|جز منها|جز منه)|(?:عملت|خلصت|جبت|اشتريت|شريت|سويت) \\S+(?: \\S+)? بس)${SUFFIX}`);
+
+/** What the person answered to «حصل؟». null = not an answer to it, the turn goes on. */
+export function answerOf(said: string): Answer | null {
+  const t = plain(said);
+  if (DID.test(t)) return "done";
+  if (CANT.test(t)) return "cant";
+  if (PARTIAL.test(t)) return "partial";
+  return NOT_YET.test(t) ? "not_yet" : null;
+}
+export const mayAnswerHappened = (said: string): boolean => answerOf(said) !== null;
 
 /** The answer to «حصل؟», only when that line is Zad's last one. null = not about it, the turn goes on. */
 export async function happenedAnswer(
@@ -208,6 +227,7 @@ export async function happenedAnswer(
   const { parts, appts, asks = [], timeZone, names } = await port.mine(nowMs);
   const ends = (line: string) => last.endsWith(line) || last.endsWith(inDialect(line, "SA"));
   const o = overdue(parts, appts, nowMs, ANSWER_FOR).find((o) => ends(happenedText(o, timeZone)));
+  const said_ = answerOf(said)!;
   const stillOpen = (asker: string, bare: string) => {
     const other = names[asker] ?? "";
     return { reply: STILL_OPEN_WORDS + (other ? fill(TELL_ASKER_WORDS, { asker: other, bare }) : ""), closed: false, names: [other] };
@@ -216,12 +236,15 @@ export async function happenedAnswer(
     const chat = chatDue(asks, Object.values(names), nowMs, 48 * HOUR).find((c) => ends(happenedPartText(c.part)));
     if (!chat) return null;
     // «آه»: familyReport closes it, as if they had said it was done.
-    return DID.test(plain(said)) ? { reply: "", closed: true, names: [], chat } : stillOpen(chat.row.from_user_id, chat.part);
+    // Nothing is stored for a chat part: only a «آه» closes it, and the other answers are met kindly.
+    if (said_ === "done") return { reply: "", closed: true, names: [], chat };
+    return said_ === "not_yet" ? stillOpen(chat.row.from_user_id, chat.part) : { reply: said_ === "cant" ? CANT_WORDS : PARTIAL_WORDS, closed: false, names: [] };
   }
   const asker = o.part.from_user_id, other = asker === o.part.to_user_id ? "" : names[asker] ?? "";
   const words = { ...named(o), asker: other };
-  if (!DID.test(plain(said))) return stillOpen(other ? asker : "", words.bare);
-  if (!await port.confirm(o.part.id)) return null;
+  if (!await port.answer(o.part.id, said_)) return null;
+  if (said_ === "not_yet") return stillOpen(other ? asker : "", words.bare);
+  if (said_ !== "done") return { reply: said_ === "cant" ? CANT_WORDS : PARTIAL_WORDS, closed: false, names: [] };
   if (other) {
     const who = await me();
     await notify(asker, fill(NEWS_TITLE, { who }), fill(NEWS_BODY, words), [who, words.what]);

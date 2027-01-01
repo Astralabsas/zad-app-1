@@ -19,7 +19,7 @@ function fakeSb(tables: Record<string, Row[]>, log: string[] = [], broken: strin
       log.push(table);
       let rows = tables[table] ?? [], single = false;
       const b: Record<string, unknown> = {};
-      for (const m of ["select", "order", "limit", "or", "is"]) b[m] = () => b;
+      for (const m of ["select", "order", "limit", "or", "is", "like"]) b[m] = () => b;
       b.eq = (c: string, v: unknown) => (rows = rows.filter((r) => !(c in r) || r[c] === v), b);
       b.in = (c: string, v: unknown[]) => (rows = rows.filter((r) => !(c in r) || v.includes(r[c])), b);
       b.not = (c: string) => (rows = rows.filter((r) => r[c] != null), b);
@@ -91,10 +91,11 @@ Deno.test("only a change that touches the one who agreed speaks", () => {
   assertEquals(kinds([part({ payload: { tasks: [{ ...task, was: LATER }] } })], [appt(LATER)]), []);
 });
 
-async function run(appts: Appt[], o: { log?: string[]; broken?: string[]; parts?: DayPart[]; tables?: Record<string, Row[]>; rpc?: () => unknown } = {}) {
+async function run(appts: Appt[], o: { log?: string[]; broken?: string[]; parts?: DayPart[]; tables?: Record<string, Row[]>; rpc?: () => unknown; errandLog?: Row[] } = {}) {
   const tables: Record<string, Row[]> = o.tables ?? {
     zad_agent_handoffs: (o.parts ?? [part()]).map((p) => ({ ...p })) as unknown as Row[],
     zad_appointments: appts as unknown as Row[],
+    zad_errand_log: o.errandLog ?? [],
     family_members: [[ME, "سالم", "admin"], [NOURA, "نورة", "member"], [SAMI, "سامي", "member"]].map(([user_id, alias, role]) => ({ user_id, alias, role, family_id: "fam", is_home: true })),
     zad_users: [{ id: ME, timezone: "Asia/Riyadh", country: "SA" }, { id: NOURA, share_rest_times: true }, { id: SAMI, share_rest_times: true }],
   };
@@ -360,4 +361,19 @@ Deno.test("chat yes followed by day-plan errand (or midnight TZ shortfall) does 
   assertEquals(m1.pushed.length, 1);
   m1.tables.zad_agent_handoffs.unshift({ ...pMid } as unknown as Row);
   assertEquals((await run([midFee], { tables: m1.tables, rpc: budget(-150) })).pushed, []);
+});
+
+Deno.test("«ماقدرتش» on a plan part: the asker hears once, one suggestion for that part, ordered fairly, with no reason", async () => {
+  const declined = { ...part({ status: "declined" }), handoff_kind: "errand" } as DayPart;
+  const errandLog = [{ handoff_id: "p1", from_status: "done", to_status: "declined" }];
+  const first = await run([appt(task.start)], { parts: [declined], errandLog });
+  assertEquals(first.pushed.map((p) => p[0]), [ME]);
+  assertStringIncludes(first.pushed[0][1], "سامي");
+  assertEquals(/السبب|ماقدر.*عشان|ذنب|تقصير/.test(first.pushed[0][1]), false);
+  // The same change is told once.
+  assertEquals((await run([appt(task.start)], { parts: [declined], errandLog, tables: first.tables })).pushed, []);
+  // Nobody else free: the suggestion is to take it off, and there is still exactly one line. A refusal before agreeing says nothing.
+  assertEquals((await run([appt(task.start)], { parts: [declined], errandLog: [{ handoff_id: "p1", from_status: "pending", to_status: "declined" }] })).pushed, []);
+  // Parts already done are not spoken of.
+  assertEquals(kinds([part({ status: "done", done_at: "2026-12-20T05:00:00Z" })], [appt(LATER)]), []);
 });
