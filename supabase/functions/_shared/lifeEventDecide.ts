@@ -87,3 +87,16 @@ export async function decideLifeEvent(
     .eq("id", id).eq("user_id", userId).eq("status", "proposed");
   return { ok: true, status: "confirmed", appointment_id: apptId };
 }
+
+/** The app's door. Only an app that sends `ask_conflict` gets the clash question (as a 200 `say`); an older app books as before. */
+export async function decideLifeEventForApp(
+  sb: SupabaseClient,
+  userId: string,
+  id: string,
+  body: { yes?: unknown; ask_conflict?: unknown; confirm_conflict?: unknown },
+): Promise<{ http: number; out: { ok: boolean; status: string; appointment_id?: string; say?: string[] } }> {
+  const skipCheck = body.confirm_conflict === true || body.ask_conflict !== true;
+  const out = await decideLifeEvent(sb, userId, id, body.yes === true, { source: "confirm" }, skipCheck);
+  if (out.status === "conflict") return { http: 200, out: { ok: false, status: "conflict", say: (out.conflicts ?? []).map((c) => c.say) } };
+  return { http: out.ok ? 200 : out.status === "not_found" ? 404 : 500, out };
+}

@@ -196,7 +196,7 @@ import { dayName } from "../_shared/arabicText.ts";
 import { ANSWER_FROM_RESULTS_NOTE, appendBeforeFeeAsk, customerLine, historyForAnswer, isToolFailure, isWrite, lastChanceAllowed, MODEL_ONLY, needsAnswerAfterTools, recordCall, silentWriteFallback, substantiveReply, visibleReceipts } from "./receipts.ts";
 import { parseAmountEgp } from "../_shared/arabicAmount.ts";
 import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, type GateVerdict, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
-import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
+import { decideLifeEventForApp } from "../_shared/lifeEventDecide.ts";
 import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
@@ -6668,9 +6668,8 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!/^[0-9a-f-]{36}$/i.test(id)) {
         return new Response(JSON.stringify({ ok: false, error: "invalid life_event_id" }), { status: 400, headers: CORS_HEADERS });
       }
-      const out = await decideLifeEvent(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), lifeUserId, id, body.yes === true, { source: "confirm" }, body.confirm_conflict === true);
-      // 409 (not 200) so the app keeps the card instead of marking it answered.
-      return new Response(JSON.stringify(out), { status: out.ok ? 200 : out.status === "not_found" ? 404 : out.status === "conflict" ? 409 : 500, headers: CORS_HEADERS });
+      const { http, out } = await decideLifeEventForApp(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), lifeUserId, id, body);
+      return new Response(JSON.stringify(out), { status: http, headers: CORS_HEADERS });
     }
 
     // نبض قراءة البنك من الخلفية (ZAD_BANK_WATCH، bankPulse.ts): اسم الحالة بس، والحساب من مفتاح الجهاز.

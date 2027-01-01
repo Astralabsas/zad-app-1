@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { decideLifeEvent } from "./lifeEventDecide.ts";
+import { decideLifeEventForApp, decideLifeEvent } from "./lifeEventDecide.ts";
 
 type Op = { table: string; op: string; data?: unknown; eq: Array<[string, unknown]> };
 type RpcCall = { name: string; intent: Record<string, unknown> };
@@ -98,5 +98,27 @@ Deno.test("life event: a clash returns the guard's question and writes nothing",
 Deno.test("life event: «احجز برضه» over a clash writes once through the door", async () => {
   const { sb, rpcs } = fake(base, "u1", undefined, clash);
   assertEquals(await decideLifeEvent(sb, "u1", "e1", true, { source: "confirm" }, true), { ok: true, status: "confirmed", appointment_id: "appt-1" });
+  assertEquals(rpcs.length, 1);
+});
+
+Deno.test("life event app door: no flag books as before, even over a clash", async () => {
+  const { sb, rpcs } = fake(base, "u1", undefined, clash);
+  const r = await decideLifeEventForApp(sb, "u1", "e1", { yes: true });
+  assertEquals([r.http, r.out.status], [200, "confirmed"]);
+  assertEquals(rpcs.length, 1);
+});
+
+Deno.test("life event app door: ask_conflict over a clash is a 200 conflict with say and no write", async () => {
+  const { sb, rpcs } = fake(base, "u1", undefined, clash);
+  const r = await decideLifeEventForApp(sb, "u1", "e1", { yes: true, ask_conflict: true });
+  assertEquals([r.http, r.out.ok, r.out.status], [200, false, "conflict"]);
+  assertEquals(r.out.say![0].includes("دكتور الأسنان"), true);
+  assertEquals(rpcs.length, 0);
+});
+
+Deno.test("life event app door: confirm_conflict books once", async () => {
+  const { sb, rpcs } = fake(base, "u1", undefined, clash);
+  const r = await decideLifeEventForApp(sb, "u1", "e1", { yes: true, ask_conflict: true, confirm_conflict: true });
+  assertEquals([r.http, r.out.status], [200, "confirmed"]);
   assertEquals(rpcs.length, 1);
 });
