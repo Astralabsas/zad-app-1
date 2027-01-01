@@ -14,6 +14,7 @@ import type { Home } from "./familyDayNeeds.ts";
 import { type AskRow, titleWords } from "./execAgentAsk.ts";
 import { about, agree } from "./familyQuestion.ts";
 import { medical, standing } from "./familyWork.ts";
+import { taskState } from "./taskState.ts";
 
 export interface AgreedTask { id: string; title: string; start: string; end: string; was?: string }
 export interface Appt { id: string; title: string; kind: string | null; starts_at: string; status: string; user_id: string; for_person: string | null; expected_cost?: number | null }
@@ -28,7 +29,7 @@ export interface Change { part: DayPart; task: AgreedTask; appt: Appt | null; ki
 const HOUR = 3_600_000, SAME = 10 * 60_000;
 
 /** Agreed, and nobody has said it was really done. */
-const open = (p: DayPart) => (p.status === "accepted" || p.status === "done") && !p.done_at;
+const open = (p: DayPart) => (p.status === "accepted" || p.status === "done") && taskState(p) === "open";
 
 /** Has [who] something of their own over that hour? Only the fact: what it is never leaves. */
 export const busyAt = (who: string, alias: string, sender: string, at: number, appts: readonly Appt[], not: readonly string[]) =>

@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { inDialect } from "../_shared/gulfWording.ts";
-import { type AskedPart, chatDue, happenedAnswer, happenedPartText, happenedText, mayAnswerHappened, overdue, runAskHappened } from "./askHappened.ts";
+import { type AskedPart, answerOf, chatDue, happenedAnswer, happenedPartText, happenedText, mayAnswerHappened, overdue, runAskHappened } from "./askHappened.ts";
 import type { Appt } from "./dayChange.ts";
 import type { AskRow } from "./execAgentAsk.ts";
 import { familyReport } from "./familyReport.ts";
@@ -49,20 +49,39 @@ Deno.test("a private appointment is only «الميعاد»", () => {
 });
 
 async function answer(said: string, last: string) {
-  const closed: string[] = [], heard: string[] = [];
+  const closed: string[] = [], heard: string[] = [], answers: string[] = [];
   const out = await happenedAnswer(
     said,
     {
       mine: () => Promise.resolve({ parts: [part(-60)], appts: [appt()], timeZone: TZ, names: { a: "سارة", b: "نورة" } }),
-      confirm: (id) => (closed.push(id), Promise.resolve(true)),
+      answer: (id, a) => (a === "done" && closed.push(id), answers.push(`${id}:${a}`), Promise.resolve(true)),
     },
     () => Promise.resolve({ text: last }),
     (to, _title, body) => (heard.push(`${to}: ${body}`), Promise.resolve()),
     () => Promise.resolve("نورة"),
     NOW,
   );
-  return { out, closed, heard };
+  return { out, closed, heard, answers };
 }
+Deno.test("the four answers are written, each with its own short reply, and silence writes nothing", async () => {
+  const table: Array<[string, string | null, string | null]> = [
+    ["آه", "done", null], ["لسه", "not_yet", "not_yet"], ["ماقدرتش", "cant", "cant"], ["عملت جزء منها", "partial", "partial"],
+  ];
+  for (const [said, , want] of table.filter((r) => r[2])) {
+    const { out, answers, closed, heard } = await answer(said, LINE);
+    assertEquals(answers, [`h1:${want}`], said);
+    assertEquals([closed, heard, out?.closed], [[], [], false], said);
+    assert(!/ليه|السبب/.test(out!.reply), said);
+  }
+  const done = await answer("آه", LINE);
+  assertEquals(done.answers, ["h1:done"]);
+  const silent = await answer("تمام شكرا", LINE);
+  assertEquals([silent.out, silent.answers], [null, []]);
+  for (const s of ["مقدرتش", "ما لحقت", "ملحقتش", "ما عرفتش", "جبت نصها", "اشتريت اللبن بس", "اشتريت العيش والجبنة بس"]) {
+    assert(answerOf(s) !== null, s);
+  }
+});
+
 const LINE = happenedText(overdue([part(-60)], [appt()], NOW)[0], TZ);
 
 Deno.test("«آه» closes the part and the asker hears, in either dialect", async () => {
@@ -102,7 +121,7 @@ Deno.test("everyday sentences are not an answer", () => {
 Deno.test("familyReport answers it before anything else", async () => {
   const port = {
     lastSaid: () => Promise.resolve({ text: LINE }),
-    happened: { mine: () => Promise.resolve({ parts: [part(-60)], appts: [appt()], timeZone: TZ, names: { a: "سارة" } }), confirm: () => Promise.resolve(true) },
+    happened: { mine: () => Promise.resolve({ parts: [part(-60)], appts: [appt()], timeZone: TZ, names: { a: "سارة" } }), answer: () => Promise.resolve(true) },
     who: { sender: () => Promise.resolve({ alias: "نورة" }) },
     asks: { notify: () => Promise.resolve() },
   } as unknown as FamilyTurnPort;
@@ -198,7 +217,7 @@ async function chatReply(said: string, last: string) {
   const settled: AskRow["payload"][] = [], heard: string[] = [];
   const port = {
     lastSaid: () => Promise.resolve({ text: last }),
-    happened: { mine: () => Promise.resolve({ parts: [], appts: [], asks: [ask()], timeZone: TZ, names: { a: "سارة", b: "نورة" } }), confirm: () => Promise.resolve(false) },
+    happened: { mine: () => Promise.resolve({ parts: [], appts: [], asks: [ask()], timeZone: TZ, names: { a: "سارة", b: "نورة" } }), answer: () => Promise.resolve(false) },
     who: {
       sender: () => Promise.resolve({ alias: "نورة", familyId: "fam" }),
       partners: () => Promise.resolve([]),

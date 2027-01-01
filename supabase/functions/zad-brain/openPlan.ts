@@ -1,6 +1,7 @@
 // «إيه الخطة لبكرة؟»، «إيه اللي خلص وإيه اللي فاضل؟»: one answer from the records that are already true, with no model. Nothing is
 // stored here, so the plan can never be older than what happened: the water, who answered, what was bought, what is left to buy,
 // and the money after confirmed spending. Each reader gets their own records and what the home shares; a yes is not a thing done.
+import { taskState } from "./taskState.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { dayName, moneyIn } from "../_shared/arabicText.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
@@ -185,9 +186,9 @@ export async function loadPlan(
     const mine = e.to_user_id === userId, what = q((e.payload?.message ?? "").split("\n").slice(-1)[0].replace(/^- /, ""));
     if (what === "«»") continue;
     // A part of a day plan is «done» from the moment it is agreed to, so it is only agreed.
-    if (e.status === "done" && e.done_at) out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
+    if (taskState(e) === "done") out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
     else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: أيوه من ${name(e.to_user_id)}، ومستنيين التأكيد`);
-    else if (/declined|unavailable/.test(e.status)) { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
+    else if (taskState(e) === "cant" || e.status === "unavailable") { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
     else out.left.push(mine ? `${what}: مستني ردك على ${name(e.from_user_id)}` : `${what}: مستنيين رد ${name(e.to_user_id)}`);
   }
   for (const c of (chores.data ?? []) as Array<{ title: string; is_completed: boolean; response_status: string | null }>) {
