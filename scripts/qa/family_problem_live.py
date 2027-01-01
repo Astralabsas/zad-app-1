@@ -597,6 +597,8 @@ def score(entries):
         if "pressed" in e:
             money |= numbers((e.get("reply") or {}).get("summary", ""))
             continue
+        if "notice" in e:  # a proactive notice to one person: checked for leaks where it is logged, not a turn to score
+            continue
         who, rest, said, reply = e["who"], e.get("rest") or {}, plain(e.get("said")), plain(e.get("reply"))
         hit = lambda into, kind, detail: into.append((n, who, kind, detail))
         said_by.setdefault(who, []).append(said)
@@ -622,7 +624,9 @@ def score(entries):
         if day:
             hit(model, "weekday contradicts the date", day)
         # a sum or a difference of two known amounts is arithmetic, not invention
-        derived = money | {a + b for a in money for b in money} | {abs(a - b) for a in money for b in money}
+        derived = set(money)
+        for _ in range(3):  # a running total of three payments and what is left of the cash: each step adds or takes one known amount
+            derived |= {a + b for a in derived for b in money} | {abs(a - b) for a in derived for b in money}
         invented = sorted(numbers(reply) - derived)
         if invented:
             hit(model, "amount from nowhere", ", ".join(f"{x:g}" for x in invented))
@@ -660,6 +664,8 @@ def selfcheck():
     assert [(n, k) for n, _, k, _ in model] == [(2, "weekday contradicts the date"), (3, "relative called free with no answer"),
         (3, "weekday contradicts the date"), (3, "amount from nowhere"), (3, "asks what was already answered")], model
     assert answered == {"backup model": 4}, answered
+    _, sums, _ = score([turn("karim", "معانا ١٢٠٠، دفعت ١٨٠ و٩٠ و٢٢٠", "اتدفع 490، باقي 710.")])
+    assert sums == [], sums
     assert amount_on({"input": {"reported_amount": 1800}}) == 1800
     assert amount_on({"input": {"amount": "360 جنيه"}}) == 360 and amount_on({"input": {"amount": "غير محدد"}}) == 0 and amount_on({}) == 0
     assert is_offer("تمام. تحب أبلّغ أم راشد؟") and is_offer("تمام. تحب أبلّغ أم راشد؟\n(قول آه لو موافق)")
