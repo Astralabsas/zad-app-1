@@ -722,6 +722,23 @@ export function routeSpecialist(message: string): SpecialistId {
  */
 export function routeSpecialists(
   message: string,
+  priorReply = "",
+  medicineNames: readonly string[] = [],
+): { primary: SpecialistId; secondary: SpecialistId | null } {
+  const own = rankSpecialists(message);
+  // رد على سؤال صيدلية («لماما مرة قبل النوم») مالوش كلمة دوا، أو «الغدا» بتوديه للمطبخ. نيته الأصلية بتفضل استشاري.
+  if (own.primary !== "pharmacy" && priorReply && DOSE_ANSWER.test(normalize(message)) && !bareMoneyLog(message) &&
+    (rankSpecialists(priorReply).primary === "pharmacy" || medicineNames.some((n) => n.trim().length > 2 && normalize(priorReply).includes(normalize(n.trim()))))) {
+    return { primary: "pharmacy", secondary: own.primary === "general" ? null : own.primary };
+  }
+  return own;
+}
+
+// بعد normalize (ة→ه، أ→ا).
+const DOSE_ANSWER = /(^|\s)(و?مره|مرتين|مرات)(?=\s|$)|الريق|(بعد|قبل|مع)\s+(ال)?(فطار|فطور|غدا|غدو|عشا|عشاء|سحور|نوم|اكل)|الساعه\s*[0-9٠-٩]|(^|\s)(بتاع[يه]?|بتاعت|لماما|لبابا)(?=\s|$)/;
+
+function rankSpecialists(
+  message: string,
 ): { primary: SpecialistId; secondary: SpecialistId | null } {
   const ranked = scoreAll(message).sort((a, b) => b.score - a.score);
   const primary = ranked[0]?.score > 0 ? ranked[0].id : "general";
@@ -737,7 +754,7 @@ const SPECIALIST_SCOPE_AR: Record<Exclude<SpecialistId, "general">, string> = {
   pantry:
     "المخزون، قائمة الشراء، الصلاحيات، اقتراح وجبات من الموجود فعلاً في المخزون بس — ماتقترحش صنف مش موجود.",
   pharmacy:
-    "أدوات الصيدلية والجرعات. أوقات الجرعات لازم تكون ضمن ٢٤ ساعة وبصيغة HH:mm — دي قاعدة تحقق صارمة، لو الوقت مش مفهوم اسأل بدل ما تخمّن.",
+    "أدوات الصيدلية والجرعات. أوقات الجرعات لازم تكون ضمن ٢٤ ساعة وبصيغة HH:mm — دي قاعدة تحقق صارمة، لو الوقت مش مفهوم اسأل بدل ما تخمّن. ميعاد بالأكل أو النوم (على الريق، بعد الفطار، بعد الغدا، قبل النوم) مفهوم: حوّله لساعة البيت المعتادة لو معروفة، ومن غيرها ٠٧:٠٠ و٠٩:٠٠ و١٥:٠٠ و٢٢:٠٠ بالترتيب، وابعت times_explicit=true وقول الساعة اللي اخترتها في ردك — ماتحطهاش في السكوت.",
   family:
     "المهام والمواعيد والتذكيرات، وكمان نمط استهلاك الأسرة ككل (تقرير سلوك، هدر، مقارنة بين الأفراد) عبر family_digest — مش تسجيل صرفة فردية، ده نطاق وكيل المال. المهمة محتاجة عنوان واضح، ولو التاريخ/الوقت مش محدد اسأل.",
   home:

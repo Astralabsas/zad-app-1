@@ -62,6 +62,7 @@ import { awareEnabled, runAware } from "./awareWiring.ts";
 import { runFamilyAware } from "./familyAwareWiring.ts";
 import { runDayChange } from "./dayChange.ts";
 import { runAskHappened } from "./askHappened.ts";
+import { dreamTelegramEnabled, runDreamTelegram } from "./dreamTelegram.ts";
 import { LOG_GLUCOSE_TOOL, execLogGlucoseReading } from "./glucoseTool.ts";
 import { runWeeklyPredictor, weeklyPredictEnabled } from "./weeklyPredictor.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
@@ -3285,11 +3286,6 @@ async function handleAgentTurnInLane(
   const ctx: RunContext = freshContext(userId);
   // التوجيه للوكيل المتخصص: deterministic، قبل أي نداء موديل. general = برومبت زي ما هو.
   // بند 31.6 — أساسي + استشاري تانٍ (لو الرسالة بتمس نطاقين مع بعض)، مش اختيار واحد يقصّ نص السؤال.
-  // كلام العميل هو اللي بيوجّه (تليجرام بيلزق السؤال المعلّق قبله: «ضيف ملح للمخزون» كان بيروح لوكيل
-  // الفلوس بسبب كلام السؤال). رد قصير زي «حوالي ٣٠٠» مالوش وكيل، فيرجع لسياق السؤال.
-  const ownRoute = routeSpecialists(said.message);
-  const { primary: specialist, secondary: specialistConsult } =
-    ownRoute.primary === "general" && said.message !== message ? routeSpecialists(message) : ownRoute;
   // استرجاع ذاكرة مرتبط بالرسالة الحالية: بدل ترتيب الثقة الثابت، الملاحظات اللي
   // فيها كلمات من رسالة العميل بتتقدم — «فاتك إني مش باكل تونة؟» بيرجّع ملاحظة
   // التونة حتى لو ثقتها أقل من ملاحظات تانية.
@@ -3392,6 +3388,12 @@ async function handleAgentTurnInLane(
     ...pickHistory(await sharedHistoryEarly, clientHistory).slice(isPaidSubscriber ? 0 : -historyTurns),
     { role: "user", text: message },
   ]);
+  // كلام العميل هو اللي بيوجّه (تليجرام بيلزق السؤال المعلّق قبله: «ضيف ملح للمخزون» كان بيروح لوكيل
+  // الفلوس بسبب كلام السؤال). رد قصير زي «حوالي ٣٠٠» مالوش وكيل، فيرجع لسياق السؤال.
+  const medNames = ((snap?.medicines ?? []) as Array<{ name?: string }>).map((m) => String(m.name ?? ""));
+  const ownRoute = routeSpecialists(said.message, priorAssistantText(history), medNames);
+  const { primary: specialist, secondary: specialistConsult } =
+    ownRoute.primary === "general" && said.message !== message ? routeSpecialists(message) : ownRoute;
   // «لأ» على عرض زاد في الرد اللي فات بتتحفظ (بند ٢١). بتتستنى عشان رد اللفة دي مايعرضش تاني.
   const refused = declinedNow(message, priorAssistantText(history));
   if (refused.length) await rememberDeclined(sb, userId, refused);
@@ -6151,6 +6153,17 @@ async function handleRequest(req: Request): Promise<Response> {
           }, new Date(), run);
           if (told) console.log(`[ask_happened] told=${told}`);
         } catch (e) { console.error("[ask_happened] failed:", (e as Error).message); }
+      }
+      // Zado's morning dream on Telegram for who has not opened the app today (خلف ZAD_DREAM_TELEGRAM)؛ فشله ماينفعش يوقف الباقي.
+      if (dreamTelegramEnabled()) {
+        const sbDr = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        try {
+          const told = await runDreamTelegram(sbDr, {
+            tell: (userId, title, text) => pushToTelegram(userId, title, text),
+            word: async (userId, text) => inDialect(text, await customerDialect(sbDr, userId)),
+          }, new Date(), run);
+          if (told) console.log(`[dream_telegram] told=${told}`);
+        } catch (e) { console.error("[dream_telegram] failed:", (e as Error).message); }
       }
       // 7.6: روتين التسوق المتكرر (خلف ZAD_ROUTINE_DELEGATION) على نفس كرون الساعة؛ فشله ماينفعش يوقف الباقي.
       if (routineDelegationEnabled()) {
