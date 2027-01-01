@@ -79,7 +79,7 @@ export const Features = ({at}) => {
   return (
     <EmeraldBg>
       <Dust seed={5} />
-      <div style={{position: 'absolute', left: 540 - W / 2, top: 520 + (1 - p) * 300, width: W, height: 800, opacity: p, borderRadius: 44, overflow: 'hidden', boxShadow: '0 0 0 8px #7ae3b6, 0 50px 100px #000c', transform: `rotate(${lerp(t, 0, 6, -1.2, 0.5)}deg) scale(${lerp(t, 0.4, 6, 0.97, 1.03)})`, background: '#fff'}}>
+      <div style={{position: 'absolute', left: 540 - W / 2, top: 500 + (1 - p) * 300, width: W, height: 826, opacity: p, borderRadius: 44, overflow: 'hidden', boxShadow: '0 0 0 8px #7ae3b6, 0 50px 100px #000c', transform: `rotate(${lerp(t, 0, 6, -1.2, 0.5)}deg) scale(${lerp(t, 0.4, 6, 0.97, 1.03)})`, background: '#fff'}}>
         <Img src={staticFile('app/chores.png')} style={{width: W, position: 'absolute', left: 0, top: (-CROP * W) / 1080}} />
       </div>
       <Strip y={230} s={at('تكتبون')} out={w} size={76} lines={[['اكتبوا مهام البيت'], ['وزاد يقترح التوزيع']]} />
