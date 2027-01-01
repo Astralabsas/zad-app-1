@@ -1257,6 +1257,14 @@
     "user_id",
     "warranty_expiry_date"
   ],
+  "zad_medicine_history": [
+    "name",
+    "row_data",
+    "row_id",
+    "stop_reason",
+    "stopped_at",
+    "user_id"
+  ],
   "zad_memory": [
     "changed_at",
     "confidence",
@@ -1416,6 +1424,7 @@
   "zad_pharmacy_items": [
     "active_ingredient",
     "category",
+    "course_ends_on",
     "created_at",
     "daily_dose_count",
     "dosage",

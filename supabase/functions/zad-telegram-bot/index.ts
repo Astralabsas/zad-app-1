@@ -80,6 +80,7 @@ import {
   batchDoneMessage, batchMedicineKeyboard, batchMedicineMessage, captionPerson, parseBatchCallback, parseWhoCallback,
   routedMemberName, splitPhotoMedicines, whoKeyboard, whoTarget,
 } from "./pharmacyPhoto.ts";
+import { COURSE_TOOL, courseButton, type CourseDeps, courseText, parseCourseCallback, startCourse } from "./medicineCourse.ts";
 import { ambiguousPerson, familyMedicineCandidates, medicineWhoOptions } from "../_shared/familyMembers.ts";
 import { medicinesOfPerson, normalizeForPerson } from "../zad-brain/shared.ts";
 import { amazonPicks, amazonPicksReply } from "./amazonPicks.ts";
@@ -2036,7 +2037,7 @@ async function handleToolCallbackText(
   const row = (rows as {
     id: string; user_id: string; tool: string; input: Record<string, unknown>;
     summary: string; status: string; expires_at: string;
-  }[] | null)?.find((r) => !isWhoAsk(r.tool, r.input) && r.tool !== "errand_done_amount" && r.tool !== "errand_unavailable_alt");
+  }[] | null)?.find((r) => !isWhoAsk(r.tool, r.input) && r.tool !== "errand_done_amount" && r.tool !== "errand_unavailable_alt" && r.tool !== COURSE_TOOL);
   if (!row || row.user_id !== userId) return false;
 
   if (!isAffirm) {
@@ -2066,6 +2067,18 @@ async function handleToolCallbackText(
   }
   await ctx.reply(`تنفذ: ${row.summary}`);
   return true;
+}
+
+function courseDeps(ctx: Context, sb: SupabaseClient, userId: string): CourseDeps {
+  return {
+    sb,
+    userId,
+    chatId: ctx.chat?.id ?? 0,
+    exec: (tool, input) => agentExecute(userId, tool, input),
+    ask: async (text, keyboard) =>
+      (await ctx.reply(text, { reply_markup: keyboard ? toGrammyKeyboard(keyboard) : { force_reply: true } })).message_id,
+    say: (text) => ctx.reply(text),
+  };
 }
 
 /**
@@ -2155,6 +2168,7 @@ bot.on("message:text", async (ctx) => {
   await maybeAskCountry(sb, ctx.chat.id, userId);
 
   if (await handlePendingErrandAmount(ctx, sb, userId, ctx.message.text)) return;
+  if (await courseText(courseDeps(ctx, sb, userId), ctx.message.text, ctx.message.reply_to_message?.message_id)) return;
 
   // تأكيد/رفض بالنص — العميل يقدر يرد "أيوه"/"لا" بدل الضغط على الزر (نفس اللي
   // بيعمله التطبيق). بنقرا أحدث pending write/tool لسه pending بتاعه، ولو رده
@@ -3636,7 +3650,15 @@ bot.on("callback_query:data", async (ctx) => {
       }
     }
     if (failed.length === 0) await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
-    await ctx.reply(batchDoneMessage({ added, failed, memberName, forLabel }));
+    await ctx.reply(batchDoneMessage({ added, failed, memberName, forLabel, asking: true }));
+    await startCourse(courseDeps(ctx, sb, userId), added, target);
+    return;
+  }
+
+  const coursePress = parseCourseCallback(data);
+  if (coursePress) {
+    await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+    await courseButton(courseDeps(ctx, sb, userId), coursePress);
     return;
   }
 
@@ -3686,7 +3708,14 @@ bot.on("callback_query:data", async (ctx) => {
       memberName: routedMemberName(res.summary),
       forLabel: whoPress.choice.kind === "named" ? String(target.for_person) : null,
       timed: typeof row.input.dose_times === "string" && !!res.summary?.includes("المواعيد:"),
+      asking: true,
     }));
+    await startCourse(
+      courseDeps(ctx, sb, userId),
+      [String(row.input.name ?? "الدوا")],
+      target,
+      res.summary?.includes("المواعيد:") && typeof row.input.dose_times === "string" ? row.input.dose_times : undefined,
+    );
     return;
   }
 

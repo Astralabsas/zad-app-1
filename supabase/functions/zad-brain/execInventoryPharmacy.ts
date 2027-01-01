@@ -4,7 +4,7 @@ import type { AuditScope } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
 import type { ToolDeps } from "./execDeps.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
-import { itemKey, normalizeDoseTimes, matchMedicineByName, medicineLabel, medicinesOfPerson, normalizeForPerson, pharmacyIsRecurring } from "./shared.ts";
+import { itemKey, normalizeDoseTimes, matchMedicineByName, medicineLabel, medicinesOfPerson, normalizeForPerson, pharmacyIsRecurring, localNowContext } from "./shared.ts";
 import { familyMedicineCandidates } from "../_shared/familyMembers.ts";
 import { pickPantryMatch, staleEmptyOtherUnitRows, type PantryRow } from "./pantryMatch.ts";
 import { consumeReply, matchConsumeRow, openedNote, openedOnlyReply, openOnly, quantityAfter, usedInRowUnits, type ConsumeRow } from "./consumeItem.ts";
@@ -431,6 +431,15 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         patch.daily_dose_count = normalized.split(",").length;
       } else if (input.daily_dose_count !== undefined) {
         patch.daily_dose_count = input.daily_dose_count;
+      }
+      if (input.is_recurring === true) patch.course_ends_on = null;
+      const courseDays = Number(input.course_days);
+      if (Number.isInteger(courseDays) && courseDays >= 1 && courseDays <= 3650) {
+        // آخر يوم في الكورس بتوقيت صاحب الدوا: النهارده هو اليوم الأول.
+        const { data: owner } = await sb.from("zad_users").select("timezone").eq("id", before.user_id ?? userId).maybeSingle();
+        const today = localNowContext((owner as { timezone?: string | null } | null)?.timezone || "Africa/Cairo").date;
+        patch.course_ends_on = new Date(Date.parse(today) + (courseDays - 1) * 86_400_000).toISOString().slice(0, 10);
+        patch.is_recurring = false;
       }
       // من الباب (م٢.٥). العدد من المواعيد بيتحسب هناك، فمابيتبعتش معاها.
       if (patch.dose_times !== undefined) delete patch.daily_dose_count;
