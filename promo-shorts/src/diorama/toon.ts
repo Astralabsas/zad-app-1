@@ -1053,7 +1053,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.poly(arc, null, ow);
     if (o.hat === "hair") {
       const s = side ? -1 : facing || 1;
-      p.stroke([[cx + s * 10 * u, cut - 30 * u], [cx + s * 2 * u, cut - 12 * u]], 1.2 * u);
+      p.stroke([[cx + s * 6 * u, Math.max(crown + 5 * u, cut - 30 * u)], [cx + s * 2 * u, cut - 8 * u]], 1.2 * u);
       if (o.hairdo === "braid" && !side) braid(p, col, cx - 0.92 * H.a, hc + 0.35 * H.b, 1.9 * H.b, u, light, thickAngle(light), ow);
     }
     if (o.hat === "cap") {
@@ -1360,11 +1360,10 @@ const heldProp = (p: Pen, prop: string, hx: number, hy: number, u: number) => {
     p.poly([[hx - 20 * u, hy - 46 * u], [hx + 20 * u, hy - 46 * u], [hx + 20 * u, hy + 8 * u], [hx - 20 * u, hy + 8 * u]], "#3a3d47", 2.2 * u);
     p.poly([[hx - 14 * u, hy - 40 * u], [hx + 14 * u, hy - 40 * u], [hx + 14 * u, hy - 28 * u], [hx - 14 * u, hy - 28 * u]], "#bfe0a8", 1.4 * u);
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) p.dot(hx - 10 * u + j * 10 * u, hy - 19 * u + i * 8 * u, 2.6 * u, j === 2 && i === 2 ? "#e2453c" : "#e8e4da");
-  } else if (prop === "phone") { // an office handset at the ear, its coiled cord hanging
-    p.band([[hx - 6 * u, hy - 28 * u], [hx + 4 * u, hy + 6 * u]], "#e8e2d0", 9 * u, 1.6 * u, "round");
-    p.ell(hx - 7 * u, hy - 30 * u, 8 * u, 6 * u, "#e8e2d0", 1.6 * u); p.ell(hx + 5 * u, hy + 8 * u, 8 * u, 6 * u, "#e8e2d0", 1.6 * u);
-    const cs: P2[] = []; for (let k = 0; k < 18; k++) cs.push([hx + 5 * u + Math.sin(k * 1.6) * 4 * u, hy + 12 * u + k * 3.2 * u]);
-    p.stroke(cs, 1.6 * u, "#2a2a33");
+  } else if (prop === "phone") { // a mobile held to the ear
+    p.band([[hx - 6 * u, hy - 24 * u], [hx + 2 * u, hy + 4 * u]], "#1f2430", 17 * u, 2 * u, "round");
+    p.ell(hx - 5 * u, hy - 20 * u, 3 * u, 3 * u, "#7fd8ff", 0);
+    p.dot(hx, hy + 2 * u, 5.5 * u);
   } else if (prop === "receipt") { // a crumpled shop receipt held up
     p.poly([[hx - 16 * u, hy - 54 * u], [hx + 14 * u, hy - 56 * u], [hx + 17 * u, hy - 4 * u], [hx + 8 * u, hy - 1 * u], [hx - 2 * u, hy - 5 * u], [hx - 14 * u, hy - 2 * u]], "#fbfaf4", 2 * u);
     for (let i = 0; i < 6; i++) p.stroke([[hx - 9 * u, hy - 46 * u + i * 7 * u], [hx + 9 * u - (i % 3) * 4 * u, hy - 46 * u + i * 7 * u]], 1.6 * u, "#6a6a72");
@@ -1633,7 +1632,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const E: P2 = [S[0] + dx / 2 + n[0] * h, S[1] + dy / 2 + n[1] * h];
     return { pts: [S, E, tq], front: Math.abs(tq[0] - tcx) < 0.9 * T.a && tq[1] > chin };
   };
-  if (opts.handR && mode !== "fall") { const a = solve(1, opts.handR); if (arms.length > 1) arms[1] = a; else arms.push(a); }
+  if (opts.handR && mode !== "fall") { const a = solve(1, opts.handR); if (held) a.front = true; if (arms.length > 1) arms[1] = a; else arms.push(a); }
   if (opts.handL && mode !== "fall") arms[0] = solve(-1, opts.handL);
   const drawArm = (a: Arm) => {
     p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);

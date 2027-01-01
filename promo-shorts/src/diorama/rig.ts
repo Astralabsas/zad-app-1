@@ -13,7 +13,7 @@ const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 4
 const ease5 = (x: number) => { const u = clamp(x, 0, 1); return u * u * u * (u * (6 * u - 15) + 10); };
 
 // ---------------- the acting script (shared by the old and the new version) ----------------
-export type HandPose = "rest" | "palm" | "up" | "point" | "shrug" | "chin" | "hip";
+export type HandPose = "rest" | "palm" | "up" | "point" | "shrug" | "chin" | "hip" | "ear";
 export type Beat = {
   f: number; lean?: number; hipX?: number; sink?: number; head?: number; look?: number; shoulder?: number;
   R?: HandPose; L?: HandPose; expr?: Expr;
@@ -63,6 +63,7 @@ const handPoint = (R: ReturnType<typeof frontRig>, pose: HandPose, side: number)
     case "up": return [S[0] + side * 40 * u, S[1] - 52 * u];
     case "point": return [S[0] + side * 108 * u, S[1] - 14 * u];
     case "shrug": return [S[0] + side * 66 * u, S[1] + 24 * u];
+    case "ear": return [300 + side * 64 * u, R.chin - 34 * u];
     case "chin": return [300 + side * 6 * u, R.chin + 4 * u];
     case "hip": return [300 + side * 1.0 * R.Ta, R.hipY - 0.12 * R.HH];
     default: return R.rest(side);

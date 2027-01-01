@@ -11,9 +11,12 @@ import {DioramaScene} from './diorama/Scene';
 import {FPS as D_FPS, SECONDS as D_SECONDS} from './diorama/scene';
 import {LONG_WARP} from './3d/long';
 import {SHORT_FPS, SHORTS, type ShortId} from './3d/shorts';
+import {FPS as H_FPS, HamaScene, SECONDS as H_SECONDS} from './eg/Scene';
 
 export const Root = () => (
   <>
+    <Composition id="eg-hama" component={HamaScene} defaultProps={{preview: false}} durationInFrames={Math.ceil(H_SECONDS * H_FPS)} fps={H_FPS} width={1080} height={1920} />
+    <Composition id="eg-hama-preview" component={HamaScene} defaultProps={{preview: true}} durationInFrames={Math.ceil(H_SECONDS * 15)} fps={15} width={1080} height={1920} />
     <Composition id="diorama-day" component={DioramaScene} durationInFrames={Math.ceil(D_SECONDS * D_FPS)} fps={D_FPS} width={1080} height={1920} />
     {(['cast', 'room'] as const).map((view) => (
       <Composition key={view} id={`style-${view}`} component={StyleFrame} defaultProps={{view}} durationInFrames={1} fps={30} width={view === 'cast' ? 1920 : 1080} height={view === 'cast' ? 1200 : 1920} />

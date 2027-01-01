@@ -1,0 +1,38 @@
+name: Promo VoiceTut takes
+
+# كل جملة من «الحماة جاية» في job لوحدها (الموديل بطيء على المعالج). من غير أي secrets.
+on:
+  push:
+    branches: ['promo/**']
+    paths:
+      - 'promo-shorts/voicetut.trigger'
+
+permissions:
+  contents: read
+
+jobs:
+  take:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        line: [h01, h02, h03, h04, h05, h06, h07, h08, h09, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23, h24, h25]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            promo-shorts/scripts
+            promo-shorts/src/eg
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q git+https://github.com/k2-fsa/OmniVoice.git
+          pip install -q git+https://github.com/MohammedAly22/VoiceTuT-TTS.git
+      - run: python3 promo-shorts/scripts/voicetut_line.py ${{ matrix.line }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.line }}
+          path: take/
