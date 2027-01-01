@@ -8,6 +8,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/data/home_plan_remote.dart';
+import 'package:zad/features/home/presentation/plan_line.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -25,8 +26,7 @@ class _HomePlanCardState extends ConsumerState<HomePlanCard> {
   bool _doneOpen = false;
 
   // The server writes these in Arabic, whatever the app's language.
-  Widget _line(String text) =>
-      Text(text, textDirection: TextDirection.rtl, style: ZadType.bodyMedium);
+  Widget _line(String text, [PlanLineState? state]) => PlanLine(text, state);
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class _HomePlanCardState extends ConsumerState<HomePlanCard> {
       if (lines.isNotEmpty) ...<Widget>[
         const SizedBox(height: ZadSpacing.sm),
         Text(title, style: ZadType.labelLarge),
-        ...lines.map(_line),
+        ...lines.map((t) => _line(t, plan.states[t])),
       ],
     ];
 
@@ -62,7 +62,7 @@ class _HomePlanCardState extends ConsumerState<HomePlanCard> {
                   label: Text(l.homePlanDone(plan.doneCount)),
                 ),
               ),
-              if (_doneOpen) ...plan.done.map(_line),
+              if (_doneOpen) ...plan.done.map((t) => _line(t, plan.states[t])),
             ],
             if (plan.more > 0) Text(l.homePlanMore(plan.more)),
             if (plan.money case final money?) ...<Widget>[

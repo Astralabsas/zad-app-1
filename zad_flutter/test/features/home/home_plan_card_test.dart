@@ -102,6 +102,48 @@ void main() {
     expect(container.read(shellNavigationProvider), ShellTab.chat);
   });
 
+  testWidgets(
+    'each line shows the state the server sent, and none without it',
+    (tester) async {
+      const states = <String, dynamic>{
+        'a': <String, dynamic>{'state': 'done'},
+        'b': <String, dynamic>{'state': 'waiting'},
+        'c': <String, dynamic>{'state': 'not_yet'},
+        'd': <String, dynamic>{'state': 'partial'},
+        'e': <String, dynamic>{'state': 'cant', 'alt': 'نشيله من الخطة'},
+      };
+      Map<String, dynamic> answer(Object? withStates) => <String, dynamic>{
+        'ok': true,
+        'plan': <String, dynamic>{
+          'attention': <String>[],
+          'left': <String>['a', 'b', 'c', 'd', 'e'],
+          'set': <String>[],
+          'done': <String>[],
+          'done_count': 0,
+          'states': ?withStates,
+        },
+      };
+      await _pump(tester, overrides: _with(HomePlan.tryParse(answer(states))));
+      for (final t in <String>[
+        'اتعمل',
+        'مستنيين الرد',
+        'لسه',
+        'اتعمل جزء',
+        'ماقدرش',
+        'نشيله من الخطة',
+      ]) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      expect(find.text('a'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+    await _pump(tester, overrides: _with(HomePlan.tryParse(answer(null))));
+      expect(find.text('a'), findsOneWidget);
+      expect(find.text('ماقدرش'), findsNothing);
+      expect(find.text('مستنيين الرد'), findsNothing);
+    },
+  );
+
   testWidgets('no plan and a failed read draw nothing', (tester) async {
     await _pump(tester, overrides: _with(null));
     expect(find.byType(Text), findsNothing);
