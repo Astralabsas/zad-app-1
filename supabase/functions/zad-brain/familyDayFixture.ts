@@ -64,6 +64,8 @@ export interface House {
   pastErrands?: Row[];
   /** Past family chores (for 7-day fairness load). */
   pastChores?: Row[];
+  /** Chat runs, newest first. */
+  runs?: Row[];
 }
 
 export function family(h: House) {
@@ -108,6 +110,7 @@ export function family(h: House) {
     ],
     zad_agent_handoffs: [...(h.asks ?? []), ...(h.pastErrands ?? [])],
     zad_memory: h.memories ?? [],
+    zad_brain_runs: h.runs ?? [],
   };
   const rpcs: Record<string, unknown> = {
     zad_budget_state: { available: hand === null ? null : hand - reserved, days_left: 6, currency: "EGP", committed: reserved, committed_items: fees },
@@ -165,6 +168,9 @@ export function family(h: House) {
     return text;
   };
   return {
+    sb,
+    port,
+    act,
     /** [said] is what the model moved from [words] into the tool's fields. */
     plan: (said?: Row, words?: string) => call({ day, action: "plan", ...(said && { said }) }, words),
     yes: (shown: string, said?: Row, option?: number) =>

@@ -244,6 +244,8 @@ import { answerAbility, mayAskAbility } from "./abilityAnswer.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
 import { homePlan } from "./homePlan.ts";
 import { dayPlanApply, dayPlanCard, isDayPlanAsk, lockedDayPlanReply } from "./dayPlanCard.ts";
+import { dayPlanYes } from "./dayPlanYes.ts";
+import { isExplicitApproval } from "./memberGoalWiring.ts";
 import { familyReport } from "./familyReport.ts";
 import { homeMatterTurn, isRepairVisit, matterAnswer, matterAside, matterQuestion, refreshMatters, waiterKnown } from "./homeMatter.ts";
 import { statedCash, statedCashCard } from "./statedCash.ts";
@@ -1955,7 +1957,11 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   if (name === "compare_travel") return execCompareTravel(input);
   if (name === "delegate_routine") return await execDelegateRoutine(sb, userId, input);
   if (name === "plan_family_day") {
-    return await execFamilyDay(sb, userId, input, ctx, undefined, familyDayAct(sb, userId, snap, ctx, scope));
+    // Only a single-option plan is applied by a bare yes; any later apply in the turn drops it.
+    ctx.dayPlan = null;
+    return await execFamilyDay(sb, userId, input, ctx, undefined, familyDayAct(sb, userId, snap, ctx, scope), (d) => {
+      if (String(input?.action ?? "plan") === "plan" && d.options.length === 1) ctx.dayPlan = { day: String(input.day).trim(), plan_key: d.listKey, said: input.said };
+    });
   }
   if (name === "remind_member") {
     // «هات لبن ب 120 جنيه» والموديل كتب text «يجيب لبن» من غير المبلغ ⇒ ملحوظة الموافقة كانت بتضيع (فحص الإنتاج ٢١/١٢).
@@ -2998,6 +3004,28 @@ async function handleAgentTurnInLane(
       tool_attempted: family.executed.length > 0, rejections: [], observations: [], fast_path: `family:${family.kind}`,
     }), { headers: CORS_HEADERS });
   }
+  // «موافقة، ابعتلهم» على خطة اليوم اللي اتعرضت في الرد اللي قبلها: بتتنفّذ من غير موديل (dayPlanYes.ts).
+  if (familyOn && !waits && isExplicitApproval(said.message)) {
+    const yesCtx: RunContext = { ...freshContext(userId), said: said.message };
+    const recent = (await loadSharedHistory(sb, userId)) ?? (Array.isArray(body.history) ? body.history as SharedTurn[] : []);
+    const applied = await dayPlanYes(sb, userId, recent, yesCtx, async (tool, step) =>
+      familyDayAct(sb, userId, await buildSnapshot(sb, userId), yesCtx, { source: declaredSource, runId: null })(tool, step))
+      .catch((e) => (console.error("day plan yes failed:", (e as Error)?.message), null));
+    if (applied) {
+      try {
+        await sb.rpc("zad_agent_usage_record", { p_user: userId, p_input_tokens: 0, p_output_tokens: 0 });
+      } catch (e) {
+        console.error("zad_agent_usage_record (day plan yes) failed:", (e as Error)?.message ?? "failed");
+      }
+      countSystemAnswer(sb, userId, "day_plan_yes");
+      const done = yesCtx.mutationCount ? [{ tool: "plan_family_day", ok: true, summary: applied }] : [];
+      return new Response(JSON.stringify({
+        ok: true, reply: await withReport(inDialect(applied, await customerDialect(sb, userId, said.message))),
+        executed: visibleReceipts([...report?.executed ?? [], ...done]), proposals: spentCard ? [spentCard] : [], tool_attempted: done.length > 0,
+        rejections: [], observations: [], fast_path: "day_plan_yes",
+      }), { headers: CORS_HEADERS });
+    }
+  }
   // تعديل وقت أو مكان طلعة عائلية مشتركة (outingChange.ts): بيحترم صلاحية التعديل أو يعرضه على صاحب الميعاد.
   const outing = !familyOn || waits ? null : await handleOutingChange(
     userId, said.message, supabaseOutingChangePort(sb, userId), localNowContext(await accountTimeZone(sb, userId)),
@@ -3684,6 +3712,7 @@ async function handleAgentTurnInLane(
       // اللي ليها تراجع بس، فـlog_transaction نفسه كان «صفر نداء في ٣٠ يوم» هناك — قص الأدوات لازم يتبني على ده.
       prompt_sizes: {
         ...turnSizes, calls, tools_called: { ...ctx.counts }, prompt_version: CHAT_PROMPT_VERSION,
+        ...(ctx.dayPlan && { day_plan: { ...ctx.dayPlan, after: said.message.trim() } }),
         timings,
       },
     }).eq("id", runId);

@@ -21,6 +21,8 @@ export type Validation = { ok: true } | { ok: false; reason: string };
 
 export interface RunContext {
   userId: string;
+  /** The single-option day plan this turn showed, kept on the chat run for the next «موافقة» (dayPlanYes.ts). */
+  dayPlan?: { day: string; plan_key: string; said?: unknown } | null;
   /**
    * كلام العميل نفسه في المحادثة دي (الرسالة + رسايله اللي قبلها). موجود في لفة الشات بس؛ الأدوات اللي
    * لازم تاخد قيمة من كلامه بالحرف (رقم فني) بتترفض من غيره.
