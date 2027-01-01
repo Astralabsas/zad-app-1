@@ -18724,5 +18724,10 @@
   "anSince": "محسوب على مصروفك من يوم {date}",
   "anCellTimes": " في {times}.",
   "@anSince": {"placeholders": {"date": {"type": "String"}}},
-  "@anCellTimes": {"placeholders": {"times": {"type": "String"}}}
+  "@anCellTimes": {"placeholders": {"times": {"type": "String"}}},
+  "dayPlanTitle": "خطة اليوم",
+  "dayPlanLocked": "باقتك خلصت: شاهد إعلان ونكمل الخطة",
+  "dayPlanAgree": "موافق",
+  "dayPlanRecommended": "الأفضل",
+  "dayPlanDone": "تمام، اتسجلت الخطة"
 }

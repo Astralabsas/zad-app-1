@@ -9482,5 +9482,10 @@
   "brainGroupKnows": "How well Zad knows you",
   "brainGroupWork": "Zad's work",
   "anSince": "Worked out from your spending since {date}",
-  "anCellTimes": " over {times}."
+  "anCellTimes": " over {times}.",
+  "dayPlanTitle": "Today's plan",
+  "dayPlanLocked": "Your package is used up: watch an ad and we'll finish the plan",
+  "dayPlanAgree": "Agree",
+  "dayPlanRecommended": "Recommended",
+  "dayPlanDone": "Done, the plan is saved"
 }

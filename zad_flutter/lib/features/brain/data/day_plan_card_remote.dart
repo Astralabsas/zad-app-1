@@ -1,0 +1,151 @@
+/// The family day plan card's data, read from zad-brain's `day_plan_card`
+/// and answered with `day_plan_apply`. The server words everything.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/edge_client.dart';
+import 'package:zad/core/data/providers.dart';
+
+/// One option of the plan.
+class DayPlanOption {
+  /// Creates it.
+  const new({required this.label, required this.recommended, this.detail = ''});
+
+  /// What it is.
+  final String label;
+
+  /// Cost and time, as the server joined them.
+  final String detail;
+
+  /// The one the server suggests.
+  final bool recommended;
+}
+
+/// The card as the server sent it.
+class DayPlanCard {
+  /// Creates it.
+  const new({
+    required this.day,
+    required this.conflicts,
+    required this.locked,
+    this.planKey,
+    this.options = const <DayPlanOption>[],
+    this.reason = '',
+    this.applied = false,
+  });
+
+  /// The day asked about.
+  final String day;
+
+  /// Always shown, free.
+  final List<String> conflicts;
+
+  /// The package is used up: conflicts only.
+  final bool locked;
+
+  /// Echoed back on apply; null without a plan.
+  final String? planKey;
+
+  /// The options, in the server's order.
+  final List<DayPlanOption> options;
+
+  /// Why this plan.
+  final String reason;
+
+  /// Already agreed.
+  final bool applied;
+
+  /// Whether there is a plan to show.
+  bool get hasPlan => planKey != null;
+
+  /// The card in an answer, or null for `ok:false` or an empty card.
+  static DayPlanCard? tryParse(Object? data) {
+    if (data is! Map || data['ok'] != true) return null;
+    final conflicts = <String>[
+      if (data['conflicts'] case final List<dynamic> c)
+        ...c.whereType<String>(),
+    ];
+    final plan = data['plan'];
+    String? key;
+    var options = <DayPlanOption>[];
+    var reason = '';
+    var applied = false;
+    if (plan is Map && plan['plan_key'] is String) {
+      key = plan['plan_key'] as String;
+      reason = plan['reason'] is String ? plan['reason'] as String : '';
+      applied = plan['applied'] == true;
+      options = <DayPlanOption>[
+        if (plan['options'] case final List<dynamic> raw)
+          for (final o in raw.whereType<Map<dynamic, dynamic>>())
+            if (o['label'] is String)
+              DayPlanOption(
+                label: o['label'] as String,
+                detail: <Object?>[
+                  o['cost_text'],
+                  o['time_span'],
+                ].whereType<String>().where((s) => s.isNotEmpty).join(' · '),
+                recommended: o['recommended'] == true,
+              ),
+      ];
+    }
+    if (conflicts.isEmpty && key == null) return null;
+    return DayPlanCard(
+      day: data['day'] is String ? data['day'] as String : '',
+      conflicts: conflicts,
+      locked: data['locked'] == true,
+      planKey: key,
+      options: options,
+      reason: reason,
+      applied: applied,
+    );
+  }
+}
+
+/// The card; null when there is none or on any failure.
+final FutureProvider<DayPlanCard?> dayPlanCardProvider =
+    FutureProvider.autoDispose<DayPlanCard?>((ref) async {
+      try {
+        final response = await invokeEdge(
+          ref.watch(supabaseClientProvider),
+          'zad-brain',
+          body: <String, dynamic>{'action': 'day_plan_card'},
+        );
+        return DayPlanCard.tryParse(response.data);
+      } on Object catch (e) {
+        debugPrint('day plan card skipped: $e');
+        return null;
+      }
+    });
+
+/// Agrees to option [index] (1-based). `error` is the server's word
+/// ('locked', 'plan_changed') or 'failed'; null when it went through.
+Future<({String? reply, String? error})> applyDayPlan(
+  WidgetRef ref,
+  DayPlanCard card,
+  int index,
+) async {
+  try {
+    final response = await invokeEdge(
+      ref.read(supabaseClientProvider),
+      'zad-brain',
+      body: <String, dynamic>{
+        'action': 'day_plan_apply',
+        'day': card.day,
+        'plan_key': card.planKey,
+        'option_index': index,
+      },
+    );
+    final d = response.data;
+    if (d is Map && d['ok'] == true) {
+      return (
+        reply: d['reply'] is String ? d['reply'] as String : null,
+        error: null,
+      );
+    }
+    return (reply: null, error: d is Map ? d['error']?.toString() : 'failed');
+  } on Object catch (e) {
+    debugPrint('day plan apply failed: $e');
+    return (reply: null, error: 'failed');
+  }
+}
