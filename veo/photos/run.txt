@@ -1,9 +1,3 @@
-e6_shelf
-e6_bags
-e6_jars
-r_kitchen
-r_majlis
-r_car
-s_dinner
-s_taxi
-s_aisle
+e7_offer
+e7_cart
+e7_receipt

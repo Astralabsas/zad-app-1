@@ -457,6 +457,39 @@
    ],
    "seed": 41,
    "raw": 1
+  },
+  {
+   "id": "e7_offer",
+   "plain": 1,
+   "p": "The same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, stands in a supermarket aisle and points with delight at a shelf under a big blank plain red paper sign, rows of identical plain boxes without labels, bright shop light.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "e7_cart",
+   "plain": 1,
+   "p": "The same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, pushes a shopping cart holding six identical plain white boxes without labels and smiles proudly, supermarket aisle blurred behind, bright shop light.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "e7_receipt",
+   "plain": 1,
+   "p": "Evening in a warm Saudi home kitchen: the same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, holds a long blank paper receipt and stares at it shocked, eyes wide, six identical plain white boxes on the table in front of him.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 11
   }
  ],
  "real": "Unedited documentary photo taken by a family member with a modern phone camera: natural daylight, true colours, no colour filter, no film look, real skin texture with pores, real fabric creases, ordinary slightly messy home, small imperfect framing, everything sharp enough to see details, no text, no logos."
