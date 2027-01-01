@@ -1,6 +1,6 @@
 // The frame every «حكاية بيت» episode shares from 7 on: timeline, captions, border, music, and the scenes that repeat.
 import React from 'react';
-import {AbsoluteFill, Img, Sequence, Html5Audio as Audio, staticFile, useCurrentFrame, interpolate, registerRoot, Composition} from 'remotion';
+import {AbsoluteFill, Img, Sequence, Html5Audio as Audio, staticFile, useCurrentFrame, interpolate, Composition} from 'remotion';
 import {cl, useT, pop, txt, Sweep, Flash, C, Rosette, Tag, Big, Logo, EmeraldBg, Dust, Strip, MediaShot} from './ep4/kit4';
 
 const FPS = 30;
@@ -163,5 +163,5 @@ export const makeEpisode = ({id, VO, SCENES, SFX, tail}) => {
     </AbsoluteFill>
   );
 
-  registerRoot(() => <Composition id={id} component={Film} durationInFrames={TOTAL} fps={FPS} width={1080} height={1920} />);
+  return () => <Composition id={id} component={Film} durationInFrames={TOTAL} fps={FPS} width={1080} height={1920} />;
 };

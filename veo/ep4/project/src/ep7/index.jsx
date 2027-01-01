@@ -1,8 +1,9 @@
+import {registerRoot} from 'remotion';
 import * as N from './film';
 import VO from './vo.json';
 import {makeEpisode} from '../series';
 
-makeEpisode({
+registerRoot(makeEpisode({
   id: 'ep7',
   VO,
   tail: {hook: 0.35, twist: 0.8, waste: 0.6, reveal: 0.6, features: 0.5, cta: 0.6, outro: 0.8},
@@ -29,4 +30,4 @@ makeEpisode({
     ['boom', 'outro', 'كل', 0, 0.6],
     ['stamp', 'outro', 'راس', 0, 0.85],
   ],
-});
+}));
