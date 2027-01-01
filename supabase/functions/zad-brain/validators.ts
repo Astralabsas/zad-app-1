@@ -1279,7 +1279,7 @@ export const validateUpdatePharmacyItem: Validator = (input, _snap, ctx) => {
   if (input.units_per_dose !== undefined && (typeof input.units_per_dose !== "number" || !(input.units_per_dose > 0) || input.units_per_dose > 100)) {
     return { ok: false, reason: "الوحدات في الجرعة لازم تكون فوق صفر ولحد ١٠٠" };
   }
-  if (input.dosage === undefined && input.remaining_quantity === undefined && input.units_per_dose === undefined && input.dose_times === undefined && input.daily_dose_count === undefined && typeof input.is_recurring !== "boolean") return { ok: false, reason: "حدد الكمية أو الجرعة أو المواعيد أو هل هو مزمن، المطلوب تعديله" };
+  if (input.dosage === undefined && input.remaining_quantity === undefined && input.units_per_dose === undefined && input.dose_times === undefined && input.daily_dose_count === undefined && typeof input.is_recurring !== "boolean" && !String(input.for_person ?? "").trim()) return { ok: false, reason: "حدد لمين الدوا أو الكمية أو الجرعة أو المواعيد أو هل هو مزمن، المطلوب تعديله" };
   return { ok: true };
 };
 

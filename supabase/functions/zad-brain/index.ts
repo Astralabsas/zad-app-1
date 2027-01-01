@@ -3284,11 +3284,6 @@ async function handleAgentTurnInLane(
   const ctx: RunContext = freshContext(userId);
   // التوجيه للوكيل المتخصص: deterministic، قبل أي نداء موديل. general = برومبت زي ما هو.
   // بند 31.6 — أساسي + استشاري تانٍ (لو الرسالة بتمس نطاقين مع بعض)، مش اختيار واحد يقصّ نص السؤال.
-  // كلام العميل هو اللي بيوجّه (تليجرام بيلزق السؤال المعلّق قبله: «ضيف ملح للمخزون» كان بيروح لوكيل
-  // الفلوس بسبب كلام السؤال). رد قصير زي «حوالي ٣٠٠» مالوش وكيل، فيرجع لسياق السؤال.
-  const ownRoute = routeSpecialists(said.message);
-  const { primary: specialist, secondary: specialistConsult } =
-    ownRoute.primary === "general" && said.message !== message ? routeSpecialists(message) : ownRoute;
   // استرجاع ذاكرة مرتبط بالرسالة الحالية: بدل ترتيب الثقة الثابت، الملاحظات اللي
   // فيها كلمات من رسالة العميل بتتقدم — «فاتك إني مش باكل تونة؟» بيرجّع ملاحظة
   // التونة حتى لو ثقتها أقل من ملاحظات تانية.
@@ -3391,6 +3386,12 @@ async function handleAgentTurnInLane(
     ...pickHistory(await sharedHistoryEarly, clientHistory).slice(isPaidSubscriber ? 0 : -historyTurns),
     { role: "user", text: message },
   ]);
+  // كلام العميل هو اللي بيوجّه (تليجرام بيلزق السؤال المعلّق قبله: «ضيف ملح للمخزون» كان بيروح لوكيل
+  // الفلوس بسبب كلام السؤال). رد قصير زي «حوالي ٣٠٠» مالوش وكيل، فيرجع لسياق السؤال.
+  const medNames = ((snap?.medicines ?? []) as Array<{ name?: string }>).map((m) => String(m.name ?? ""));
+  const ownRoute = routeSpecialists(said.message, priorAssistantText(history), medNames);
+  const { primary: specialist, secondary: specialistConsult } =
+    ownRoute.primary === "general" && said.message !== message ? routeSpecialists(message) : ownRoute;
   // «لأ» على عرض زاد في الرد اللي فات بتتحفظ (بند ٢١). بتتستنى عشان رد اللفة دي مايعرضش تاني.
   const refused = declinedNow(message, priorAssistantText(history));
   if (refused.length) await rememberDeclined(sb, userId, refused);

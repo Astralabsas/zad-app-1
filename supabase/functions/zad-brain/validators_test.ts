@@ -20,6 +20,7 @@ import {
   looksLikeAnsweredQuestion,
   validateLogPharmacyDose,
   validateDeletePharmacyItem,
+  validateUpdatePharmacyItem,
   validateScheduleTask,
   validateAddInventoryItem,
   validateAddPharmacyItem,
@@ -1418,4 +1419,11 @@ Deno.test("log_transaction: money they have is never written as money they spent
       ["بنزين ٣٠٠ ومعايا ٥٠٠", 300, "بنزين"], ["الميزانية المخصصة للسفر ٥٠٠٠ ودفعت منها ٥٠٠ تذاكر", 500, "تذاكر"],
     ] as const
   ) assertEquals((await log(said, amount, title)).ok, true, said);
+});
+
+Deno.test("update_pharmacy_item: for_person alone is a change", () => {
+  const ctx = { counts: {} } as unknown as Parameters<typeof validateUpdatePharmacyItem>[2];
+  const snap = {} as Parameters<typeof validateUpdatePharmacyItem>[1];
+  assertEquals((validateUpdatePharmacyItem({ name: "TESTMED", for_person: "ماما" }, snap, ctx) as { ok: boolean }).ok, true);
+  assertEquals((validateUpdatePharmacyItem({ name: "TESTMED" }, snap, ctx) as { ok: boolean }).ok, false);
 });
