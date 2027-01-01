@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { ago, mergedLine, pullLine, runLine, stateKey } from './plan'
+import { ago, mergedLine, parsePlan, pullLine, runLine, shelfOf, stateKey } from './plan'
 
 const PANE = {
   plugin: 'zad-plan',
@@ -131,10 +131,101 @@ test('the pane draws each step once, and a merge finishes its own row', async ($
   // Only the step being worked on is open: the others are a bar until pressed.
   expect(await says(/يوم كامل سريع/)).toBeFalsy()
   expect(await says(/صورة فاتورة/)).toBeFalsy()
+  // The next row stays named on top whichever step is open.
+  expect(await says(/^الجاي: العروض \(#8\)$/)).toBeTruthy()
   await ui.press({ key: 'open-٣. التجربة' })
   expect(await says(/صورة فاتورة/)).toBeTruthy()
-  expect(await says(/العروض/)).toBeFalsy()
+  expect(await says(/^🟡 العروض/)).toBeFalsy()
   await ui.press({ key: 'open-قواعد' })
+  expect((await ui.find({ key: 'open-قواعد' }))?.text).toBe('▾ قواعد')
   expect(await ui.find({ type: 'Markdown', text: /مكان واحد/ })).toBeTruthy()
+  await ui.unmount()
+})
+
+const CYCLE = `# خطة
+
+## ٠. اللي أي نشر واقف عليه
+
+| الحالة | الشغل | يتقفل لما | الدليل |
+|---|---|---|---|
+| ⛔ | الفحوص بعد نقل المستودع | فحص يشتغل لوحده | CI |
+
+## ١. خط الأساس
+
+| الحالة | الشغل | يتقفل لما | الدليل |
+|---|---|---|---|
+| 🟡 | «آه» اتفاق (#9) | يتدمج | CI |
+| ⬜ | امتحان المرونة | يتكتب وقع فين<br>خطوة خطوة | إنتاج |
+
+## الفريق
+
+| الحالة | مين | شغال على إيه |
+|---|---|---|
+| 🟡 | Sonnet | الخطوة ٢ |
+
+## شغال على جنب
+
+| الحالة | الشغل | يتقفل لما |
+|---|---|---|
+| 🟡 | صوت المنبّه | يرن على موبايل |
+
+## اللي خلص
+
+| الحالة | الشغل | اللي اتقاس |
+|---|---|---|
+| 🟢 | السيرفر رجع | الجوبات نجحت |
+`
+
+test('a row keeps its level of proof, and each part finds its shelf', () => {
+  const { parts } = parsePlan(CYCLE)
+  expect(parts.map(shelfOf)).toEqual(['step', 'step', 'team', 'side', 'done'])
+  expect(parts[1]?.rows[1]).toEqual({ mark: '⬜', title: 'امتحان المرونة', doneWhen: 'يتكتب وقع فين\nخطوة خطوة', proof: 'إنتاج' })
+  expect(parts[4]?.rows[0]?.proof).toBe('')
+})
+
+test('the pane says what waits outside, what is next, who works on what, and what is left and done', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'zad-plan' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.every', () => ({ deny: 'no timers in this test' }))
+  on('clock.now', () => ({ value: NOW }))
+  on('agent.list', () => ({ value: [] as never }))
+  on('process.run', (_, e) => ({
+    value: {
+      exitCode: 0,
+      stdout: e.argv.includes('pr')
+        ? JSON.stringify([{ number: 9, state: 'OPEN', mergedAt: '', statusCheckRollup: [] }])
+        : e.argv.includes('run')
+          ? '[]'
+          : e.argv.includes('log')
+            ? (e.argv.includes('--remotes') ? `abc123 ${NOW / 1000 - 60}\n` : '')
+            : e.argv.includes('show')
+              ? (e.argv.at(-1)?.startsWith('abc123:') ? CYCLE : '')
+              : `${NOW / 1000 - 60}\n`,
+      stderr: '',
+      isStdoutTruncated: false,
+      isStderrTruncated: false,
+    },
+  }))
+
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
+  const says = (text: RegExp) => ui.find({ type: 'Text', text })
+  expect(await says(/^واقف على حد بره الشغل: ١$/)).toBeTruthy()
+  expect(await says(/^⛔ الفحوص بعد نقل المستودع$/)).toBeTruthy()
+  // Only the numbered steps count toward the plan; the side work and the done part do not.
+  expect(await says(/^خلص 0 من 3$/)).toBeTruthy()
+  expect(await says(/^الجاي: «آه» اتفاق \(#9\)$/)).toBeTruthy()
+  expect(await says(/^١\. خط الأساس · الدليل: CI/)).toBeTruthy()
+  expect(await says(/^🟡 Sonnet: الخطوة ٢$/)).toBeTruthy()
+  expect((await ui.find({ key: 'open-#فاضل' }))?.text).toBe('◂ فاضل ٣')
+  expect((await ui.find({ key: 'open-#خلص' }))?.text).toBe('◂ خلص ١')
+  expect((await ui.find({ key: 'open-شغال على جنب' }))?.text).toBe('◂ شغال على جنب: ١ فاضلين')
+  expect(await says(/السيرفر رجع/)).toBeFalsy()
+  await ui.press({ key: 'open-#خلص' })
+  expect(await says(/^🟢 السيرفر رجع$/)).toBeTruthy()
+  await ui.press({ key: 'open-#فاضل' })
+  expect(await says(/^يتكتب وقع فين\nخطوة خطوة\nالدليل: إنتاج$/)).toBeTruthy()
+  expect(await says(/السيرفر رجع/)).toBeFalsy()
   await ui.unmount()
 })
