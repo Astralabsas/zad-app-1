@@ -1,7 +1,7 @@
 // «إيه الخطة لبكرة؟»، «إيه اللي خلص وإيه اللي فاضل؟»: one answer from the records that are already true, with no model. Nothing is
 // stored here, so the plan can never be older than what happened: the water, who answered, what was bought, what is left to buy,
 // and the money after confirmed spending. Each reader gets their own records and what the home shares; a yes is not a thing done.
-import { type Answer, lastAnswers, taskState } from "./taskState.ts";
+import { type Answer, lastAnswers, type TaskState, taskState } from "./taskState.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { dayName, moneyIn } from "../_shared/arabicText.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
@@ -66,10 +66,14 @@ export interface OpenPlan { now: string[]; done: string[]; set: string[]; left: 
   home?: Array<{ name: string; amount: number; sure: boolean }>;
   /** One offer: somebody already going out could bring what nobody has. */
   trip?: string;
+  /** How an errand line stands, by the line itself; [alt] = what to do about a «cant» (no reason, ever). */
+  states?: Record<string, { state: TaskState; alt?: string }>;
 }
 interface Appt { title: string; starts_at: string; status: string; for_person: string | null; place_label?: string | null }
 interface Errand { id: string; from_user_id: string; to_user_id: string; status: string; done_at: string | null; said?: Answer | null; payload: { message?: string; plan_key?: string } | null }
 
+/** A «cant» is never explained; the offer is the one dayChange makes when nobody else is free (CANT_NOBODY_WORDS). */
+const CANT_ALT = "نشوف حد تاني ياخده، أو نشيله من الخطة";
 const q = (s: string) => `«${s.trim().replace(/[\s.؟?]+$/, "").slice(0, 90)}»`;
 const list = (names: string[], max: number) => names.length > max ? `${names.slice(0, max).join("، ")} و${names.length - max} تانيين` : names.join("، ");
 
@@ -188,12 +192,15 @@ export async function loadPlan(
     const mine = e.to_user_id === userId, what = q((e.payload?.message ?? "").split("\n").slice(-1)[0].replace(/^- /, ""));
     if (what === "«»") continue;
     // A part of a day plan is «done» from the moment it is agreed to, so it is only agreed.
-    if (taskState(e) === "done") out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
+    const st = taskState(e), at = { done: out.done.length, set: out.set.length, left: out.left.length };
+    if (st === "done") out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
     else if (taskState(e) === "not_yet" || taskState(e) === "partial") {
       out.left.push(`${what}: ${taskState(e) === "partial" ? "اتعمل جزء منها، والباقي لسه" : "لسه"}${mine ? " عليك" : ` على ${name(e.to_user_id)}`}`);
     } else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: أيوه من ${name(e.to_user_id)}، ومستنيين التأكيد`);
-    else if (taskState(e) === "cant" || e.status === "unavailable") { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
+    else if (st === "cant" || e.status === "unavailable") { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
     else out.left.push(mine ? `${what}: مستني ردك على ${name(e.from_user_id)}` : `${what}: مستنيين رد ${name(e.to_user_id)}`);
+    const line = out.done.length > at.done ? out.done.at(-1) : out.set.length > at.set ? out.set.at(-1) : out.left.length > at.left ? out.left.at(-1) : undefined;
+    if (line) (out.states ??= {})[line] = { state: st, ...(st === "cant" ? { alt: CANT_ALT } : {}) };
   }
   for (const c of (chores.data ?? []) as Array<{ title: string; is_completed: boolean; response_status: string | null }>) {
     if (c.is_completed) out.done.push(q(c.title));

@@ -50,3 +50,16 @@ Deno.test("a user id in the body does not choose whose plan is read", async () =
   const req = new Request("http://x", { headers: { Authorization: "Bearer mine" } });
   assertEquals(await resolveAuthedUserId(req, { user_id: "other" }, "service", () => Promise.resolve("me")), "me");
 });
+
+Deno.test("each errand line carries how it stands, and a cant carries what to do, never why", async () => {
+  const errand = (id: string, status: string, msg: string, done_at: string | null = null) => ({ id, from_user_id: "u", to_user_id: "v", status, done_at, payload: { plan_key: "p", message: `- ${msg}` } });
+  const { plan } = await homePlan(db({
+    ...family("admin"), zad_agent_handoffs: [errand("e1", "declined", "وصل الأولاد"), errand("e2", "done", "اشتري الخبز"), errand("e3", "done", "هات الدوا", "2026-12-27T09:00:00Z"), errand("e4", "done", "نضف الغرفة")],
+    zad_errand_log: [{ handoff_id: "e2", to_status: "said:not_yet" }, { handoff_id: "e4", to_status: "said:partial" }], family_chores: [], zad_cash_balance: [],
+  }), "u");
+  assert(plan?.states);
+  const by = (word: string) => Object.entries(plan.states!).find(([l]) => l.includes(word))![1];
+  assertEquals(by("وصل الأولاد"), { state: "cant", alt: "نشوف حد تاني ياخده، أو نشيله من الخطة" });
+  assertEquals([by("الخبز"), by("هات الدوا"), by("نضف")].map((v) => v.state), ["not_yet", "done", "partial"]);
+  assert(Object.values(plan.states).filter((v) => v.state !== "cant").every((v) => !("alt" in v)));
+});
