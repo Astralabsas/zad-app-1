@@ -43,7 +43,7 @@ jobs:
         with: { pattern: frames-*, merge-multiple: true, path: f }
       - name: Stitch 30 fps with a clink at the landing
         run: |
-          sudo apt-get install -y -qq ffmpeg >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           ls f | sort -V | awk '{print "file '\''f/"$0"'\''"; print "duration 0.0333333"}' > list.txt
           # shortcut: a synthetic clink at 0.5 s (the 4.0 s landing) stands in for the film's own mix, fine for a preview.
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt \
