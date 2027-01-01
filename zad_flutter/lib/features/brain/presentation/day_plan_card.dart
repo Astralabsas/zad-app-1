@@ -8,9 +8,9 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/day_plan_card_remote.dart';
-import 'package:zad/features/home/data/home_plan_remote.dart';
-import 'package:zad/features/home/presentation/occasion_card.dart';
-import 'package:zad/features/home/presentation/season_header.dart';
+import 'package:zad/shared/brain/application/occasion_today.dart';
+import 'package:zad/shared/home_plan/home_plan_remote.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
@@ -74,8 +74,8 @@ class _State extends ConsumerState<DayPlanCardView> {
           children: <Widget>[
             // Same season look as the home scene, night variant for this page.
             if (occasion != null)
-              const Positioned.fill(
-                child: WorldSeasonLayer(dark: true, pines: false),
+              Positioned.fill(
+                child: ZadSlots.worldSeasonLayer(dark: true, pines: false),
               ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
