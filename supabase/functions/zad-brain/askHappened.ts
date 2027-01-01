@@ -15,7 +15,7 @@ import { allowedNow, type FamPush } from "./familyAwareWiring.ts";
 import { plain, PRIVATE } from "./familyQuestion.ts";
 import { partsOf, standing } from "./familyWork.ts";
 import { quietFor } from "./openPlan.ts";
-import { type Answer, taskState } from "./taskState.ts";
+import { type Answer, lastAnswers, taskState } from "./taskState.ts";
 
 const MIN = 60_000, HOUR = 60 * MIN;
 /** Asked within the first; an answer still counts within the second. */
@@ -47,7 +47,7 @@ export function overdue(parts: readonly AskedPart[], appointments: readonly Appt
       return [{ task, appt, end: Date.parse(task.end) }];
     }).sort((a, b) => a.end - b.end);
     const last = live.at(-1);
-    if (!last || taskState(part, null, last.end, nowMs) !== "waiting" || !(nowMs - last.end >= 45 * MIN && nowMs - last.end <= within)) return [];
+    if (!last || taskState(part, undefined, last.end, nowMs) !== "waiting" || !(nowMs - last.end >= 45 * MIN && nowMs - last.end <= within)) return [];
     return [{ part, task: last.task, appts: live.map((l) => l.appt) }];
   });
 }
@@ -121,6 +121,8 @@ async function load(sb: SupabaseClient, nowMs: number, to?: string): Promise<{ p
   // shortcut: 500 open parts of the last two days in one read; page it when the homes outgrow that.
   const parts = rows<AskedPart>(await q.limit(500)).filter((p) => p.payload?.tasks?.length);
   if (!parts.length) return { parts, appts: [] };
+  const said = await lastAnswers(sb, parts.map((p) => p.id));
+  for (const p of parts) p.said = said.get(p.id);
   const ids = [...new Set(parts.flatMap((p) => p.payload!.tasks!.map((t) => t.id)))];
   return { parts, appts: rows<Appt>(await sb.from("zad_appointments").select(COLS).in("id", ids)) };
 }

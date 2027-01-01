@@ -2,7 +2,8 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import type { AskRow } from "./execAgentAsk.ts";
 import { askedAbout, changedAnswer, mayAsk, readNeed, verdictOf, whoGoes } from "./familyQuestion.ts";
 import { cutWindow } from "./homeMatter.ts";
-import { buySteps, type OpenPlan, planQuestion, planText } from "./openPlan.ts";
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { buySteps, loadPlan, type OpenPlan, planQuestion, planText } from "./openPlan.ts";
 
 const row = (question: string, answer?: string): AskRow => ({
   id: "r", status: answer ? "done" : "delivered", from_user_id: "k", to_user_id: "m", family_id: "f", created_at: "2026-12-27T10:00:00Z",
@@ -73,4 +74,30 @@ Deno.test("B.4: planText hides «مفيش حاجة فاضلة» while set has it
 
   const onlyDone = planText({ day: null, money: false }, { ...base, done: ["العيش"] }, "2026-12-27")!;
   assert(onlyDone.includes("مفيش حاجة فاضلة متسجلة عندي."), onlyDone);
+});
+
+Deno.test("what they said to «حصل؟» comes back as it was said, and silence stays waiting, never «not done»", async () => {
+  const errand = (id: string, msg: string) => ({ id, from_user_id: "k", to_user_id: "m", status: "done", done_at: null, payload: { plan_key: "p", message: `- ${msg}` } });
+  const data: Record<string, unknown[]> = {
+    zad_agent_handoffs: [errand("e1", "اشتري الخبز"), errand("e2", "وصل الأولاد"), errand("e3", "هات الدوا")],
+    zad_errand_log: [{ handoff_id: "e1", to_status: "said:not_yet" }, { handoff_id: "e2", to_status: "said:partial وصلت واحد" }],
+    family_members: [["k", "كريم"], ["m", "مريم"]].map(([id, alias]) => ({ id, user_id: id, family_id: "f", alias, is_home: true, role: "member" })),
+  };
+  const sb = {
+    rpc: () => Promise.resolve({ data: 0, error: null }),
+    from: (t: string) => {
+      const chain: Record<string, unknown> = new Proxy({}, {
+        get: (_, k) => k === "then" ? (ok: (v: unknown) => void) => ok({ data: data[t] ?? [], error: null })
+          : k === "maybeSingle" ? () => Promise.resolve({ data: t === "zad_users" ? { currency: "SAR" } : { id: "m", user_id: "m", family_id: "f", alias: "مريم" }, error: null }) : () => chain,
+      });
+      return chain;
+    },
+  } as unknown as SupabaseClient;
+  const p = await loadPlan(sb, "m", { tz: "Africa/Cairo", day: null, asks: [], nowMs: Date.parse("2026-12-27T10:00:00Z") });
+  assert(p);
+  assertEquals(p.left.filter((l) => l.includes("الخبز") && l.includes("لسه")).length, 1);
+  assertEquals(p.left.filter((l) => l.includes("وصل") && l.includes("اتعمل جزء")).length, 1);
+  assertEquals(p.set.length, 1);
+  assert(p.set[0].includes("هات الدوا") && p.set[0].includes("عليك"));
+  assert(![...p.left, ...p.set, ...p.done].some((l) => /ماعملش|ماتعملش|ما اتعمل|اتأخر/.test(l)));
 });

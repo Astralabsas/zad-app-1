@@ -1,7 +1,7 @@
 // «إيه الخطة لبكرة؟»، «إيه اللي خلص وإيه اللي فاضل؟»: one answer from the records that are already true, with no model. Nothing is
 // stored here, so the plan can never be older than what happened: the water, who answered, what was bought, what is left to buy,
 // and the money after confirmed spending. Each reader gets their own records and what the home shares; a yes is not a thing done.
-import { taskState } from "./taskState.ts";
+import { type Answer, lastAnswers, taskState } from "./taskState.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { dayName, moneyIn } from "../_shared/arabicText.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
@@ -68,7 +68,7 @@ export interface OpenPlan { now: string[]; done: string[]; set: string[]; left: 
   trip?: string;
 }
 interface Appt { title: string; starts_at: string; status: string; for_person: string | null; place_label?: string | null }
-interface Errand { from_user_id: string; to_user_id: string; status: string; done_at: string | null; payload: { message?: string; plan_key?: string } | null }
+interface Errand { id: string; from_user_id: string; to_user_id: string; status: string; done_at: string | null; said?: Answer | null; payload: { message?: string; plan_key?: string } | null }
 
 const q = (s: string) => `«${s.trim().replace(/[\s.؟?]+$/, "").slice(0, 90)}»`;
 const list = (names: string[], max: number) => names.length > max ? `${names.slice(0, max).join("، ")} و${names.length - max} تانيين` : names.join("، ");
@@ -99,7 +99,7 @@ export async function loadPlan(
       ? sb.from("family_chores").select("title,is_completed,completed_at,response_status").eq("family_id", scope.familyId).eq("assigned_to", userId)
         .or(`is_completed.eq.false,completed_at.gte.${today}`).order("created_at", { ascending: false }).limit(20)
       : { data: [], error: null },
-    sb.from("zad_agent_handoffs").select("from_user_id,to_user_id,status,done_at,payload").eq("handoff_kind", "errand")
+    sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,status,done_at,payload").eq("handoff_kind", "errand")
       .or(`from_user_id.eq.${userId},to_user_id.eq.${userId}`).in("status", ["pending", "delivered", "accepted", "declined", "unavailable", "done"])
       .gte("created_at", iso(nowMs - 2 * DAY)).order("created_at", { ascending: false }).limit(20),
     openNotes(sb, userId, tz, nowMs),
@@ -182,12 +182,16 @@ export async function loadPlan(
     const r = onMe.find((r) => r.id === l.row);
     if (l.state !== "no" && r) out.left.push(`${q(l.part)}: ${r.payload.answer || r.payload.notes?.length ? "عليك، طلب" : "مستني ردك على"} ${r.payload.from_alias ?? name(r.from_user_id)}`);
   }
+  const said = await lastAnswers(sb, ((errands.data ?? []) as Errand[]).map((e) => e.id));
   for (const e of (errands.data ?? []) as Errand[]) {
+    e.said = said.get(e.id);
     const mine = e.to_user_id === userId, what = q((e.payload?.message ?? "").split("\n").slice(-1)[0].replace(/^- /, ""));
     if (what === "«»") continue;
     // A part of a day plan is «done» from the moment it is agreed to, so it is only agreed.
     if (taskState(e) === "done") out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
-    else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: أيوه من ${name(e.to_user_id)}، ومستنيين التأكيد`);
+    else if (taskState(e) === "not_yet" || taskState(e) === "partial") {
+      out.left.push(`${what}: ${taskState(e) === "partial" ? "اتعمل جزء منها، والباقي لسه" : "لسه"}${mine ? " عليك" : ` على ${name(e.to_user_id)}`}`);
+    } else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: أيوه من ${name(e.to_user_id)}، ومستنيين التأكيد`);
     else if (taskState(e) === "cant" || e.status === "unavailable") { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
     else out.left.push(mine ? `${what}: مستني ردك على ${name(e.from_user_id)}` : `${what}: مستنيين رد ${name(e.to_user_id)}`);
   }

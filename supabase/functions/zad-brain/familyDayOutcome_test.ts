@@ -97,3 +97,11 @@ Deno.test("last time never moves a medicine's hour, and may move another errand'
   const med = out("medicine", NOES.map((r) => ({ ...r, payload: { message: "دوا" } })));
   assertEquals([med.who?.alias, med.startMin], ["سامي", 660]);
 });
+
+Deno.test("a «ماقدرتش» on a plan part (declined after the yes) counts as a no, twice holds them back; waiting never counts as done", () => {
+  const cant = (at: number): OutcomeRow => ({ handoff_kind: "errand", to_user_id: SAMI, status: "declined", done_at: null, created_at: new Date(Date.UTC(2026, 11, at)).toISOString(), payload: { message: "هات الخبز" } });
+  const waiting: OutcomeRow = { handoff_kind: "errand", to_user_id: SAMI, status: "done", done_at: null, created_at: "2026-12-23T00:00:00Z", payload: { message: "هات الخبز" } };
+  assert(outcomesOf([cant(20), cant(21)]).heldBack(SAMI, "errand"));
+  assert(!outcomesOf([cant(20)]).heldBack(SAMI, "errand"));
+  assert(!outcomesOf([cant(20), waiting]).heldBack(SAMI, "errand"));
+});

@@ -24,6 +24,9 @@ Deno.test("overdue: only 45 min to 12 h after the end, agreed, not done, appoint
   assertEquals(n(part(-13 * 60)), 0); // too old
   assertEquals(n(part(-60, { done_at: iso(-10) })), 0);
   assertEquals(n(part(-60, { status: "declined" })), 0);
+  // Said «لسه» or «عملت جزء»: not asked again, and never treated as not done.
+  assertEquals(n(part(-60, { said: "not_yet" })), 0);
+  assertEquals(n(part(-60, { said: "partial" })), 0);
   assertEquals(n(part(-60), [appt("done")]), 0);
   assertEquals(n(part(-60), [appt("cancelled")]), 0);
   assertEquals(n(part(-60), []), 0); // deleted
@@ -135,7 +138,7 @@ function fakeSb(tables: Record<string, Row[]>) {
     from: (table: string) => {
       let rows = tables[table] ?? [], single = false;
       const b: Record<string, unknown> = {};
-      for (const m of ["select", "order", "limit", "or", "is", "gte", "lt", "lte", "not"]) b[m] = () => b;
+      for (const m of ["select", "order", "limit", "or", "is", "gte", "lt", "lte", "not", "like"]) b[m] = () => b;
       b.eq = (c: string, v: unknown) => (rows = rows.filter((r) => !(c in r) || r[c] === v), b);
       b.in = (c: string, v: unknown[]) => (rows = rows.filter((r) => !(c in r) || v.includes(r[c])), b);
       b.maybeSingle = () => (single = true, b);
