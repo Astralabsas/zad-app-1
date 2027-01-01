@@ -29,6 +29,11 @@ Read this first if you were handed one slice of the plan. It replaces re-explori
   «The Dart compiler exited unexpectedly» and then hung. That line is a tool crash, not a test result: run it again.
 - Deno: `curl -fsSL https://deno.land/install.sh | DENO_INSTALL=$HOME/.deno sh`, then `~/.deno/bin/deno`.
 - Never locally: `flutter build`, the Android SDK, an emulator, Docker. Never run SQL by hand on production.
+- agy (Antigravity CLI) runs headless only with allow rules, never with `--dangerously-skip-permissions`:
+  `agy --mode plan --settings <file> -p "<task>"`. The file holds
+  `{"permissions":{"allow":["command(grep)","command(ls)","command(find)","command(head)","command(tail)","command(cat)","command(wc)","command(sort)","command(git grep)","command(git log)"]}}`.
+  A rule names the command only: `command(grep)` works, `command(grep *)` does not. A command that is not on the list is
+  denied, and the run ends with no output. Tell it to run each command on its own, with no pipes.
 - Stop only processes you started.
 
 ## Traps already paid for
