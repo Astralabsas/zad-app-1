@@ -949,6 +949,7 @@ class ChatProposal extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
+                key: const ValueKey<String>('proposal-summary'),
                 proposal.summary.isEmpty ? proposal.tool : proposal.summary,
                 style: ZadType.bodySmall.copyWith(color: ZadColors.slate),
               ),
@@ -964,6 +965,7 @@ class ChatProposal extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(
                     child: FilledButton(
+                      key: const ValueKey<String>('proposal-confirm'),
                       onPressed: busy
                           ? null
                           : () {
