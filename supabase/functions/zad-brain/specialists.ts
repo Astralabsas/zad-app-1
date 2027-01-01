@@ -9,6 +9,7 @@
 // - الأدوات نفسها بتتحقق في validators.ts زي ما هي — التوجيه ما بيغيرش صلاحيات.
 
 import { onDemandPrompt } from "./promptVariant.ts";
+import { readOutingChange } from "./outingChange.ts";
 import { saidTime } from "./saidTime.ts";
 import { RESTORE_INTENT } from "./restoreDeleted.ts";
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -938,7 +939,7 @@ const DEFLECTS = /(مش بعرف|مبعرفش|مقدرش|ماقدرش|مش هق�
 // «مو من تخصصي بالمخزون والمطبخ.. تحب أحولك؟» و«الصيدلية مش تبعي؛ أنا وكيل المخزون» (التقييم الليلي
 // ٢٠٢٦-١٠-٢٦): الوكيل المتخصص بيحكي للعميل عن تقسيم داخلي وبيوعد بتحويل مالوش وجود.
 const AGENT_TALK = /(مش|مو|مب|ماهو|مهوش)\s*(من)?\s*(تخصصي|تبعي|شغلي)|احولك|حولك (علي|على|ل)|وكيل (ال)?(مخزون|مطبخ|صيدليه|مال|فلوس|مصاريف|عيله|بيت)|الجزء الخاص ب/;
-const CLAIMS_DONE = /(فتحت|فتحتلك|فتحت لك|سجلت|رفعت|بعت|بعتت|مسحت|شلت|حذفت|الغيت|لغيت|اجلت|نقلت|عدلت|ضفت|سجلتلك).{0,20}(تيكت|تيكيت|تذكره|شكوي|بلاغ|الدوا|الادويه|الميعاد|ميعاد|الموعد|موعد|التذكير|المصروف|الصرف|الصنف)/;
+const CLAIMS_DONE = /(فتحت|فتحتلك|فتحت لك|سجلت|رفعت|بعت|بعتت|مسحت|شلت|حذفت|الغيت|لغيت|اجلت|نقلت|عدلت|ضفت|سجلتلك).{0,20}(تيكت|تيكيت|تذكره|شكوي|بلاغ|الدوا|الادويه|الميعاد|ميعاد|الموعد|موعد|التذكير|المصروف|الصرف|الصنف|الطلعه|طلعه|الكشته|كشته|الرحله|رحله|الخروجه|خروجه)/;
 // الخليجي (التقييم الليلي ٢٠٢٦-١٠-٢٦، حساب سعودي): «سجلت لك ٣٠ عصير»، «ضفت الحليب والخبز»، «دخلتها لك»،
 // «ذكرتك بكرة»، «الحين أسجلها لك»، «أضيفهم الحين»، «ثواني وأضبطها لك» — كلها من غير ولا أداة. وبوت تليجرام ١٢/١١
 // (ZAD_PLAN ١٠.٧): «لا دا إيداع… من ضمن المصاريف» ⇐ «هعمل تخصيص… ثواني أظبطها لك» ومفيش أداة — «ثواني» من غير «و»، والمستقبل بمفعوله. الحارس ده
@@ -1052,6 +1053,10 @@ export function asksForId(reply: string): boolean {
 }
 export const NAME_AND_AMOUNT_REPLY = "قولّي اسمها والمبلغ، وأنا ألاقيها.";
 
+const OUTING_CHANGE_CLAIM =
+  /(^|\s)و?(?:[هحب]?[ان]?(?:اجل|اخر|غير|نقل|عدل|بدل)(?:ها|ه|هم)?|(?:اجلت|اخرت|غيرت|نقلت|عدلت|بدلت|اجلنا|اخرنا|غيرنا|نقلنا|عدلنا|بدلنا)(?:ها|ه|هم)?|(?:اتاجل|تاجل|اتغير|تغير|اتنقل|انتقل|اتعدل|تعدل|اتاخر|تاخر)ت?)(?=$|[\s،.!])/;
+const OUTING_CHANGE_HEDGE = /(^|\s)(?:لو|ممكن|اقدر|ما عندي|مفيش|ما في|ماكو)(?=\s|$)/;
+
 /**
  * الرد بيدّعي كتابة (اتعملت أو اتجهزت) — من غير التوجيه لشاشة. لو اللفة خلصت ومفيش ولا كتابة ولا اقتراح،
  * الادعاء ده كذب (حارس آخر اللفة في index.ts). السؤال مستثنى: «صرفت كام؟» ممكن إجابته «اللي سجلته…».
@@ -1064,9 +1069,17 @@ export function unbackedWriteClaim(message: string, reply: string): boolean {
   if (question && !asked) return false;
   const norm = affirmed(reply);
   if (CLAIMS_DONE.test(norm) || CLAIMS_NOW.test(norm) || CLAIMS_PENDING.test(norm) || promisesNow(reply) || claimsRename(reply)) return true;
+  const said = statements(reply);
+  if (
+    readOutingChange(message) !== null &&
+    OUTING_CHANGE_CLAIM.test(said) &&
+    !ADMITS_FAILURE.test(normalize(reply)) &&
+    !WAITS_FOR_CUSTOMER.test(normalize(reply)) &&
+    !OUTING_CHANGE_HEDGE.test(said)
+  ) return true;
   // «تم» والمبني للمجهول بيتحسبوا ادعاء بس لو العميل طلب كتابة أو بعت مبلغ — «وريني المصاريف» ⇒ «اتسجل ٣» تقرير.
   // «مفيش حاجة اتسجلت» نفي (affirmed مابيمسكش «مفيش»).
-  return (asked || /[0-9٠-٩]/.test(m)) && CLAIMS_PASSIVE.test(norm.replace(/(^|\s)(مفيش|ما فيش|ولا)\s+((حاجه|شي)\s+)?\S+/g, " "));
+  return (asked || /[0-9٠-٩]/.test(m)) && CLAIMS_PASSIVE.test(norm.replace(/(^|\s)(مفيش|ما فيش|ولا)\s+[^.!،,\n]*/g, " "));
 }
 
 /**
@@ -1124,8 +1137,19 @@ export function billDueWithoutAmount(message: string): boolean {
   return !/[\d٠-٩]/.test(withoutDay);
 }
 
-export function writeNotDoneReply(message: string): string {
-  return billDueWithoutAmount(message) ? BILL_NO_AMOUNT_REPLY : WRITE_NOT_DONE_REPLY;
+export function writeNotDoneReply(message: string, lang: "ar" | "en" | "tr" = "ar"): string {
+  const noAmount = billDueWithoutAmount(message);
+  if (lang === "en") {
+    return noAmount
+      ? "I haven't **recorded** this bill yet. Tell me the amount to add it to obligations, or ask me to remind you about its due date."
+      : "I haven't **done** that yet, and nothing changed. What would you like me to do: add it to the shopping list, set a reminder, or log it in the pharmacy?";
+  }
+  if (lang === "tr") {
+    return noAmount
+      ? "Bu faturayı henüz **kaydetmedim**. Yükümlülüklere eklemem için tutarı söyleyin veya sadece tarihi hatırlatmamı isteyin."
+      : "Bunu henüz **yapmadım** ve hiçbir şey değişmedi. Ne yapmamı istersiniz: alışveriş listesine ekleyeyim mi, hatırlatma kurayım mı, yoksa eczaneye mi kaydedeyim?";
+  }
+  return noAmount ? BILL_NO_AMOUNT_REPLY : WRITE_NOT_DONE_REPLY;
 }
 
 /** رد من غير أداة بيوجّه العميل لشاشة، أو بيدّعي تنفيذ (أو تجهيز) ماحصلش ⇒ يتعاد بكل الأدوات. */

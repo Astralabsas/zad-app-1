@@ -314,7 +314,7 @@ Deno.test("five short Telegram messages produce grounded shopping plans from nul
   assertEquals(readShopAsk("منين؟", recent, staleNow), null);
 
   // Confirm zero nearby_pois calls were made for the 12-day-old location (only at most estimate_price if any unpriced item).
-  assert(searchCalls <= 15);
+  assert(searchCalls <= 30); // six unpriced things at most, five asks
   assertEquals(replies.length, 5);
 });
 
@@ -429,4 +429,41 @@ Deno.test("item 1: minor accounts are refused on shop_plan fast path, shopping_r
   const block = src.slice(readAt, src.indexOf("const fast =", readAt));
   assertStringIncludes(block, "if (shopAsk && !await isMinorAccount(sb, userId))");
   assert(block.indexOf("isMinorAccount(sb, userId)") < block.indexOf("shopReport("));
+});
+
+Deno.test("a price found after the reply is saved for the next ask, and the reply says it is still looking", async () => {
+  const base = makeFakeSupabase();
+  const saved: Record<string, unknown>[] = [];
+  const sb = {
+    ...base,
+    from: (t: string) => t === "zad_web_prices"
+      ? Object.assign(base.from(t), { upsert: (row: Record<string, unknown>) => (saved.push(row), Promise.resolve({ error: null })) })
+      : base.from(t),
+  } as unknown as SupabaseClient;
+  const jobs: Promise<unknown>[] = [];
+  const g = globalThis as { EdgeRuntime?: unknown };
+  g.EdgeRuntime = { waitUntil: (p: Promise<unknown>) => jobs.push(p) };
+  try {
+    const slow = (action: string) =>
+      new Promise((done) =>
+        setTimeout(() =>
+          done(action === "estimate_price"
+            ? { status: "ok", low_price: 30, high_price: 34, currency: "EGP", sources: [{ title: "سعر", url: "https://example.com/a" }] }
+            : null), 60)
+      );
+    const shop = await loadShopPlan(sb, USER_ID, slow, NOW, { waitMs: 5 });
+    assertEquals(shop.searching, true);
+    assertStringIncludes(shopPlanText(shop, false), "اسألني تاني بعد دقيقة");
+    assertEquals(saved.length, 0);
+    await Promise.all(jobs);
+    assert(saved.length > 0 && saved.every((r) => r.country === "EG" && r.price_high === 34));
+
+    const quick = await loadShopPlan(sb, USER_ID, slow, NOW, { waitMs: 2_000 });
+    const text = shopPlanText(quick, false);
+    assertEquals(quick.searching, false);
+    assertStringIncludes(text, "سعر تقريبي من النت (example.com)، من أي محل قريب:");
+    assert(!text.includes("من موقع"), "a site is not a shop to go to");
+  } finally {
+    delete g.EdgeRuntime;
+  }
 });

@@ -12,6 +12,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
 import { commitIntent } from "./commitIntent.ts";
+import { userLanguage, type UserLanguage } from "./userLanguage.ts";
 import { extractChatFacts, type InferredFact, inferFactsFromEvents, type LedgerEvent } from "../_shared/or/factInference.ts";
 import {
   FACT_ANSWER_WINDOW_HOURS, factQuestionText, type FactQuestionCandidate, parseFactAnswer, pickDailyFactQuestion,
@@ -135,7 +136,7 @@ export async function runNightlyFactInference(
  * قراية بس لو مفيش سؤال مفتوح، فالتكلفة صفر لحد ما الفلاج يتفتح.
  */
 export async function handleFactAnswer(
-  sb: SupabaseClient, userId: string, message: string, opts: { nowMs?: number; get?: (k: string) => string | undefined } = {},
+  sb: SupabaseClient, userId: string, message: string, opts: { nowMs?: number; get?: (k: string) => string | undefined; lang?: UserLanguage } = {},
 ): Promise<string | null> {
   if (!factInferenceEnabled(opts.get)) return null;
   const answer = parseFactAnswer(message);
@@ -149,15 +150,18 @@ export async function handleFactAnswer(
       .order("asked_at", { ascending: false }).limit(1);
     const f = (data?.[0] as FactRow | undefined);
     if (!f) return null;
+    const lang = opts.lang ?? await userLanguage(sb, userId).catch(() => "ar" as UserLanguage);
     const scope: AuditScope = { source: "app_chat", eventKey: `fact-answer:${f.id}:${f.asked_at}` };
     if (answer === "yes") {
       const r = await commitIntent(sb, userId, scope, "fact_confirm", { key: f.key }, "profile.fact_set", {
         member_id: f.member_id, key: f.key, value: f.value, source: "said", evidence: "أكّدها العميل بـ«آه» على سؤال التأكيد",
       });
-      return r.ok ? "تمام، سجّلتها عندي" : null;
+      if (!r.ok) return null;
+      return lang === "en" ? "Got it, saved." : lang === "tr" ? "Tamam, kaydettim." : "تمام، سجّلتها عندي";
     }
     const r = await commitIntent(sb, userId, scope, "fact_deny", { key: f.key }, "profile.fact_deny", { member_id: f.member_id, key: f.key });
-    return r.ok ? "ماشي، مش هسألك عن ده تاني." : null;
+    if (!r.ok) return null;
+    return lang === "en" ? "Okay, I won't ask about that again." : lang === "tr" ? "Tamam, bunu tekrar sormayacağım." : "ماشي، مش هسألك عن ده تاني.";
   } catch (e) {
     console.warn("[fact_answer] failed:", (e as Error)?.message);
     return null;

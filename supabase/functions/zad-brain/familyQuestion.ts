@@ -121,7 +121,7 @@ function startOf(t: readonly Token[]): number {
   return start;
 }
 
-export interface FamilyAsk { to: Person[]; group: string | null; text: string }
+export interface FamilyAsk { to: Person[]; group: string | null; text: string; reminder?: boolean; about?: string }
 
 /**
  * «اسأل/شوف/كلم <names> …» and «قول/ابعت ل<names> … ؟», or null: the model takes it. [anywhere] = also in the middle of the
@@ -348,7 +348,7 @@ export const PRIVATE = new RegExp(
 );
 const AGREED_COMING = "بيي|بيجي|جاي|هيجي|هييجي";
 const REFUSES = has(
-  `لا|no(?! (?:problem|worries|issue))|cannot|can t|cant|won t|wont|hayir|hayır|olmaz|[وف]?(?:مقدرش|ماقدرش|مااقدرش|ماقدر|مابقدر|مبقدرش?|ماروم|مابروم|(?:ماراح|مارح|مبقتش|مابقتش|معدتش|ماعدتش) (?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|(?:${NOT}) (?:(?:راح|رح|عاد|صرت|بقيت|اظن|اتوقع|اعتقد) )?(?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|لست جاي|مشغول|مشغوله|م(?:ا |ا)?[هح]?ينفعش?|مستحيل|صعب|صعبه|للاسف|[ابم]عتذر|معتذره)`,
+  `لا|no(?! (?:problem|worries|issue))|nope|cant|can t|cannot|won ?t(?! (?:forget|be late|be long|miss|let))|hayır|hayir|olmaz|maalesef|yapamam|gidemem|gelemem|gelemiyorum|alamam|edemem|yetişemem|yetisemem|katılamam|katilamam|[وف]?(?:مقدرش|ماقدرش|مااقدرش|ماقدر|مابقدر|مبقدرش?|ماروم|مابروم|(?:ماراح|مارح|مبقتش|مابقتش|معدتش|ماعدتش) (?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|(?:${NOT}) (?:(?:راح|رح|عاد|صرت|بقيت|اظن|اتوقع|اعتقد) )?(?:${CAN}|${AGREED_COMING}|[هحب]?ا?عرف|[هح]\\S+)|لست جاي|مشغول|مشغوله|م(?:ا |ا)?[هح]?ينفعش?|مستحيل|صعب|صعبه|للاسف|[ابم]عتذر|معتذره)`,
 );
 const AGREES = has(`${YES}|${CAN}|${AGREED_COMING}|[هح]\\S{3,}`);
 const HOUR = "[0-9٠-٩]{1,2}(?::[0-9٠-٩]{2})?(?!\\s*(?:[اأ]يام|يوم|شهور|شهر|سن|[اأ]ساب|ساعات|مر|عيال|جن|ريال|[0-9٠-٩]))";
@@ -366,7 +366,7 @@ const TIMES = new RegExp(
 
 /** A no in its words and a yes in its meaning: «لا مفيش مانع», «مو مشغول», «لا خلاص هعدي عليه» («لا خلاص» alone stays a no). */
 const NO_PROBLEM =
-  /(?:(?<= |^)لا )?(?:(?:مش|موب?|مب|مهوب|ماني|مانيب) (?:مشكله|مشغوله?|صعبه?|مستحيل|بعيده?)|(?:مفيش|ما ?فيه?|ماكو|م(?:ا |ا)?عندي?(?:ش|يش)?) (?:مشكله|مانع)|(?:لا |م|ما ?)تشيل\S* هم|م[ا]?تقلق\S*|ولا يهم[كج]|عادي|[ابم]عتذر (?:علي|عن) التاخير)|(?<= |^)لا(?= خلاص(?: \S+)? [هح]\S{3,})/g;
+  /(?:(?<= |^)لا )?(?:(?:مش|موب?|مب|مهوب|ماني|مانيب) (?:مشكله|مشغوله?|صعبه?|مستحيل|بعيده?)|(?:مفيش|ما ?فيه?|ماكو|م(?:ا |ا)?عندي?(?:ش|يش)?) (?:مشكله|مانع)|(?:لا |م|ما ?)تشيل\S* هم|م[ا]?تقلق\S*|ولا يهم[كج]|عادي|[ابم]عتذر (?:علي|عن) التاخير)|(?<= |^)لا(?= خلاص(?: \S+)? [هح]\S{3,})|(?<= |^)no (?:problem|worries|need|rush|traffic)(?= |$)/g;
 /** «لا تخبر راشد» is a privacy ask, not a refusal — stripped only after PRIVATE already read the raw words. */
 const DO_NOT_TELL = /(?:^| )لا ت(?:قول|خبر|علم|حك|بلغ|طر|فتن|ذكر|نس)\S*/g;
 /** «هكون في الشغل لحد ٥»: where they will be instead. */
@@ -430,8 +430,33 @@ export function shareable(
     const two = parts.filter((c) => !BECAUSE.test(c[0].word) && c.every(safe) && !PRIVATE.test(plain(rawOf(c))));
     const said = two.map((c) => verdictOf(rawOf(c)) ?? (AGREES.test(plain(rawOf(c))) ? "yes" : null));
     if (!unsure && said.includes("yes") && said.includes("no")) return { text: two.map(rawOf).join(" ").slice(0, 500), kept: true };
-    const near = hours(parts.filter(says));
-    return { text: verdict && [verdict, ...(near.length ? near : hours(parts))].join("، "), kept: true };
+    const safeParts = parts
+      .filter((c) => !BECAUSE.test(c[0].word))
+      .map((c) => {
+        const cp = plain(rawOf(c));
+        const m = PRIVATE.exec(cp);
+        if (!m) return c;
+        const keepCount = cp.slice(0, m.index).trim().split(/\s+/).filter(Boolean).length;
+        return c.slice(0, keepCount);
+      })
+      .filter((c) => c.length > 0);
+    const near = hours(safeParts.filter(says));
+    const times = [...new Set(near.length ? near : hours(safeParts))];
+    if (verdict === "لا" && times.length >= 2) {
+      const safeText = safeParts.length ? plain(safeParts.map(rawOf).join(" ")) : plain(words);
+      const refuse = /^(?:.* )?(?:مش|مقدرش|ماقدرش)(?: |$)/.test(safeText) ? "مش هقدر" : "ما أقدر";
+      const isDay = (x: string) => /^(?:الليلة|الليله|اليوم|النهاردة|النهارده|بكرة|بكره|باجر|باچر|يوم\s+\S+)$/.test(x.trim());
+      if (times.length === 2) {
+        return {
+          text: isDay(times[0]) && isDay(times[1])
+            ? `${refuse} ${times[0]} ولا ${times[1]}`
+            : `${refuse} ${times[0]} ${times[1]}`,
+          kept: true,
+        };
+      }
+      return { text: refuse, kept: true };
+    }
+    return { text: verdict && [verdict, ...times].join("، "), kept: true };
   }
   const q = plain(question);
   if (told || !verdict || (OF_THINGS.test(q) && !OF_THEM.test(q))) return all;

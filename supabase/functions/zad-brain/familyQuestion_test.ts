@@ -837,3 +837,30 @@ Deno.test("Gulf handover: «ما اقدر اودي امي للدكتور، فه�
   assertEquals(h.rows[0].payload.free, true);
   assertEquals(h.rows[0].payload.question, "تقدر تودي امي للدكتور؟");
 });
+
+Deno.test("B.6: private refusals keep safe times naturally and never leak reason words or reason times", () => {
+  const noura = "يا زاد معليش انا ما اقدر اجلس مع جدتي الليلة ولا اطلع معكم بكرة عندي مقابلة وظيفة ومابي احد من اهلي يدري عنها ابد لين يردون علي";
+  const r1 = shareable(noura);
+  assertEquals(r1, { text: "ما أقدر الليلة ولا بكرة", kept: true });
+  for (const w of ["مقابلة", "وظيفة", "يردون", "اهلي", "يدري"]) assert(!r1.text!.includes(w), r1.text!);
+
+  // Egyptian equivalent
+  const eg = "معليش مش هقدر النهارده ولا بكرة عندي مقابلة شغل ومش عايز حد يعرف";
+  assertEquals(shareable(eg), { text: "مش هقدر النهارده ولا بكرة", kept: true });
+
+  // Day + clock time
+  assertEquals(shareable("ما اقدر بكرة الساعة ٥ عندي مقابلة وما ابي حد يدري"), { text: "ما أقدر بكرة الساعة ٥", kept: true });
+
+  // More than 2 times drops times
+  assertEquals(shareable("ما اقدر الليلة ولا بكرة ولا يوم الخميس عندي مقابلة وما ابي حد يدري"), { text: "ما أقدر", kept: true });
+
+  // Reason clause time never leaks
+  const withReasonTime = shareable("ما اقدر الليلة ولا بكرة عندي مقابلة يوم الخميس ومابي احد يدري");
+  assertEquals(withReasonTime, { text: "ما أقدر الليلة ولا بكرة", kept: true });
+  assert(!withReasonTime.text!.includes("الخميس"));
+
+  // Single-time and zero-time remain intact
+  assertEquals(shareable("مش هقدر قبل ٤ ونص عندي سر ومحدش يعرف"), { text: "لا، قبل ٤ ونص", kept: true });
+  assertEquals(shareable("مش هقدر اليوم ومحدش يعرف"), { text: "لا، اليوم", kept: true });
+  assertEquals(shareable("مش هقدر ومحدش يعرف"), { text: "لا", kept: true });
+});

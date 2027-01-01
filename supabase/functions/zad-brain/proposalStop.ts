@@ -49,14 +49,28 @@ export function endsOnProposals(r: ProposalRound): boolean {
 }
 
 /** الرد من الاقتراحات بدل نداء الموديل. */
-export function proposalsReply(summaries: readonly string[], tools: readonly string[] = []): string {
+export function proposalsReply(summaries: readonly string[], tools: readonly string[] = [], lang: "ar" | "en" | "tr" = "ar"): string {
   // «رجع في» اتقال على التليجرام ٢١/١١ والكارت قال «وأنا أسجّله» وهو بيمسح.
-  if (summaries.length === 1) return forcedLogReply(summaries[0], proposalVerb(tools[0]));
+  if (summaries.length === 1) return forcedLogReply(summaries[0], proposalVerb(tools[0], lang), lang);
+  if (lang === "en") return `${summaries.join(", ")} — confirm on the cards to save them.`;
+  if (lang === "tr") return `${summaries.join(", ")} — kaydetmem için kartlardan onaylayın.`;
   return `${summaries.join("، و")} — أكّد من الكروت وأنا أسجّلهم.`;
 }
 
 /** الفعل اللي بعد «أكّد من الكارت وأنا …» حسب الأداة. */
-export function proposalVerb(tool: string | undefined): string {
+export function proposalVerb(tool: string | undefined, lang: "ar" | "en" | "tr" = "ar"): string {
+  if (lang === "en") {
+    if (tool === "delete_transaction") return "delete it";
+    if (tool === "update_transaction") return "update it";
+    if (tool === "add_household_person") return "add them";
+    return "save it";
+  }
+  if (lang === "tr") {
+    if (tool === "delete_transaction") return "silmem";
+    if (tool === "update_transaction") return "güncellemem";
+    if (tool === "add_household_person") return "eklemem";
+    return "kaydetmem";
+  }
   if (tool === "delete_transaction") return "أمسحها";
   if (tool === "update_transaction") return "أعدّلها";
   if (tool === "add_household_person") return "أضيفه";

@@ -307,6 +307,124 @@ Deno.test("unanswered two-part row: first half named, second half taken with «�
   assert(toWalid[1].includes("العيش") && !toWalid[1].includes("البطارية"), toWalid[1]);
 });
 
+Deno.test("B.3: planned-only row settles with answer=next, notification aggregates all hit rows, and standalone timed-next goes to set", async () => {
+  const h = home(["أم فيصل", "فيصل", "سعد"], "أم فيصل", [
+    ["فيصل", "تقدر ترتب العزبة وتعبي دبة الغاز؟"],
+    ["فيصل", "تقدر تجيب شاي وقهوة معك؟"],
+  ]);
+  const r = await h.say(
+    "فيصل",
+    "ابشري يا يمة توي رتبت العزبة وعبيت دبة الغاز ودفعت ٩٠ ريال بس الشاي والقهوة باخذها بكرة الصبح قبل الطلعة",
+  );
+  assertEquals(r?.spent?.amount, 90);
+  assertEquals(h.rows[1].status, "done");
+  assertStringIncludes(h.rows[1].payload.answer ?? "", "الشاي والقهوة");
+  const body = h.news[0].body;
+  assertStringIncludes(body, "90 ريال");
+  assertStringIncludes(body, "الشاي والقهوة");
+  assert(!body.includes("مستنيين رد فيصل"), body);
+  // Summary puts it under مترتب, not لسه فاضل and not مفيش حاجة فاضلة.
+  const plan = (await h.plan("أم فيصل", 1000))!;
+  assertStringIncludes(plan, "مترتب:");
+  assertStringIncludes(plan, "الشاي والقهوة");
+  assert(!plan.includes("مستنيين رد فيصل"), plan);
+  assert(!plan.includes("مفيش حاجة فاضلة"), plan);
+
+  // Standalone answer (no notes) with timed next also goes to set without «ولسه محدش أكّد».
+  const h2 = home(["أم فيصل", "فيصل"], "أم فيصل", [
+    ["فيصل", "تقدر تجيب شاي وقهوة معك؟", "الشاي والقهوة باخذها بكرة الصبح قبل الطلعة"],
+  ]);
+  const p2 = (await h2.plan("أم فيصل", 1000))!;
+  assertStringIncludes(p2, "مترتب:");
+  assert(!p2.includes("ولسه محدش أكّد"), p2);
+
+  // Negative: vague non-timed answer stays in لسه فاضل with «ولسه محدش أكّد».
+  const h3 = home(["هالة", "كريم"], "هالة", [
+    ["كريم", "تقدر تجيب العيش؟", "بشوف بعدين"],
+  ]);
+  const p3 = (await h3.plan("هالة", 500))!;
+  assertStringIncludes(p3, "لسه فاضل:");
+});
+
+Deno.test("B.4: single remaining part covered by next hides duplicate generic line; unmentioned second part stays", async () => {
+  const h = home(["أم فيصل", "سعد"], "أم فيصل", [
+    ["سعد", "عليك التموين"],
+  ]);
+  h.rows[0].payload.notes = [{
+    by: "سعد",
+    name: "سعد",
+    at: new Date(NOW).toISOString(),
+    next: "اللحم والخضار لسا باخذها بكرة الصبح قبل لا نمشي",
+  }];
+  const plan = (await h.plan("أم فيصل", 1000))!;
+  assertStringIncludes(plan, "اللحم والخضار");
+  assert(!plan.includes("«التموين»: لسه على سعد"), plan);
+  assert(!plan.includes("خلص:\n- سعد: «التموين»"), plan);
+  assert(!plan.includes("مفيش حاجة فاضلة"), plan);
+
+  // Two remaining open parts where next only mentions neither: both stay in لسه فاضل.
+  const h2 = home(["أم فيصل", "سعد"], "أم فيصل", [
+    ["سعد", "عليك التموين ودبة الغاز"],
+  ]);
+  h2.rows[0].payload.notes = [{
+    by: "سعد",
+    name: "سعد",
+    at: new Date(NOW).toISOString(),
+    next: "اللحم والخضار لسا باخذها بكرة الصبح",
+  }];
+  const plan2 = (await h2.plan("أم فيصل", 1000))!;
+  assertStringIncludes(plan2, "لسه فاضل:");
+  assertStringIncludes(plan2, "التموين");
+  assertStringIncludes(plan2, "دبة الغاز");
+});
+
+Deno.test("B.5: reminder skipped when already covered by open next/answer; sent when not covered", async () => {
+  const sent: Array<{ to: string; text: string }> = [];
+  const h = home(["أم فيصل", "سعد", "فيصل"], "أم فيصل", [
+    ["سعد", "عليك التموين"],
+  ]);
+  h.rows[0].payload.notes = [{
+    by: "سعد",
+    name: "سعد",
+    at: new Date(NOW).toISOString(),
+    next: "اللحم والخضار لسا باخذها بكرة الصبح قبل لا نمشي",
+  }];
+  const portWithRelay = {
+    ...h.port("أم فيصل"),
+    relay: (to: string, text: string) => {
+      sent.push({ to, text });
+      return Promise.resolve("sent:open");
+    },
+  };
+  const r1 = await familyQuestionTurn("أم فيصل", {
+    said: "فيصل تكفى جب شاي وقهوة، وسعد لا تنسى اللحم والخضار",
+    last: "",
+    quoted: null,
+    open: [],
+  }, portWithRelay, NOW);
+  assertEquals(sent.length, 1);
+  assertEquals(sent[0].to, "فيصل");
+  assertStringIncludes(r1!.reply, "«اللحم والخضار»: لسه على سعد.");
+
+  // Egyptian reminder NOT covered sends normally.
+  const sent2: Array<{ to: string; text: string }> = [];
+  const h2 = home(["هالة", "كريم"], "هالة", [["كريم", "تقدر تجيب اللبن؟", "مش هقدر"]]);
+  const r2 = await familyQuestionTurn("هالة", {
+    said: "كريم ماتنساش العيش والجبنة",
+    last: "",
+    quoted: null,
+    open: [],
+  }, {
+    ...h2.port("هالة"),
+    relay: (to: string, text: string) => {
+      sent2.push({ to, text });
+      return Promise.resolve("sent:open");
+    },
+  }, NOW);
+  assertEquals(sent2, [{ to: "كريم", text: "تقدر تجيب العيش والجبنة؟" }]);
+  assert(r2 && !r2.reply.includes("لسه على"), r2?.reply);
+});
+
 Deno.test("whole-row takeover preserves linked appointment day and tasks", async () => {
   const h = home(["منى", "وليد", "سما"], "منى", [["وليد", "تقدر تودي ماما للدكتور؟", "أيوه"]]);
   const tasks = [{ id: "a1", title: "دكتور ماما", start: "2026-12-27T13:00:00.000Z", end: "2026-12-27T14:00:00.000Z" }];
