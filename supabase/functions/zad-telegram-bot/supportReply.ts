@@ -4,7 +4,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { resolveChatId } from "./boundChats.ts";
 import { clampForTelegram } from "./context.ts";
 import type { InlineKeyboardButton } from "./telegram.ts";
-import { aboutTicket, formatLookup, ticketButtons, ticketCard, type TicketRow } from "./supportDesk.ts";
+import { aboutTicket, formatLookup, SUPPORT_TEXT, ticketButtons, ticketCard, type TicketRow } from "./supportDesk.ts";
 
 type Send = (chatId: number, text: string, keyboard?: InlineKeyboardButton[][]) => Promise<void>;
 type Push = (userId: string, title: string, body: string) => void;
@@ -54,13 +54,24 @@ export async function sendTicketToAdmin(sb: SupabaseClient, ticketId: string, ad
 /** The same card as /support (its lookup is logged there too), with the account's email. A Reply to it answers the ticket. */
 async function sendCustomerCard(sb: SupabaseClient, ticket: TicketRow & { user_id?: string }, adminChat: number, send: Send): Promise<void> {
   if (!ticket.user_id) return;
+  await send(adminChat, clampForTelegram(aboutTicket(ticket.id, await customerCard(sb, ticket.user_id, adminChat))), ticketButtons(ticket.id, ticket.live === true));
+}
+
+async function customerCard(sb: SupabaseClient, userId: string, adminChat: number): Promise<string> {
   const [card, account] = await Promise.all([
-    sb.rpc("zad_support_lookup", { p_admin_chat: adminChat, p_query: ticket.user_id }),
-    sb.auth.admin.getUserById(ticket.user_id),
+    sb.rpc("zad_support_lookup", { p_admin_chat: adminChat, p_query: userId }),
+    sb.auth.admin.getUserById(userId),
   ]);
   if (card.error) throw new Error(card.error.message);
-  const text = `بيانات العميل\nالإيميل: ${account.data?.user?.email ?? "مش معروف"}\n${formatLookup(card.data as Record<string, unknown> | null)}`;
-  await send(adminChat, clampForTelegram(aboutTicket(ticket.id, text)), ticketButtons(ticket.id, ticket.live === true));
+  return `بيانات العميل\nالإيميل: ${account.data?.user?.email ?? "مش معروف"}\n${formatLookup(card.data as Record<string, unknown> | null)}`;
+}
+
+/** «مين العميل» on a ticket message: who sent that ticket, as a message a Reply to still answers the ticket. */
+export async function whoIsTicket(sb: SupabaseClient, ticketId: string, adminChat: number): Promise<string> {
+  const { data, error } = await sb.from("zad_support_tickets").select("user_id").eq("id", ticketId).maybeSingle();
+  if (error) throw new Error(error.message);
+  const userId = (data as { user_id?: string | null } | null)?.user_id;
+  return aboutTicket(ticketId, userId ? await customerCard(sb, userId, adminChat) : SUPPORT_TEXT.noCustomer);
 }
 
 interface MessageRow {
