@@ -893,7 +893,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
       sb.from("family_members").select("user_id,alias").eq("family_id", householdFamily),
     ]) : Promise.resolve(null)),
     decisions: prefetch(sb.from("zad_decision_log")
-      .select("label,decided_at,reviews,outcome").eq("user_id", userId)
+      .select("label,decided_at,reviews,outcome").eq("user_id", userId).or("kind.is.null,kind.neq.day_plan")
       .gte("decided_at", new Date(Date.now() - 120 * 86_400_000).toISOString())
       .order("decided_at", { ascending: false }).limit(5)),
     circumstance: prefetch(loadCircumstance(sb, userId)),

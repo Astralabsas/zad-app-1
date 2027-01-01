@@ -460,7 +460,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const avg = monthlyAverages((txns ?? []) as Array<{ amount: number | null; is_expense: boolean | null; txn_kind: string | null; created_at: string }>, Date.now(), shiftSince(snap?.life_shift));
       if (avg.historyDays === 0) return "مرفوض: مفيش حركات أقيس عليها — المراجعة بعدين هتبقى من غير أساس.";
       const { data: open, error: openErr } = await sb.from("zad_decision_log")
-        .select("id,label,decided_at").eq("user_id", userId).lt("reviews", 2)
+        .select("id,label,decided_at").eq("user_id", userId).or("kind.is.null,kind.neq.day_plan").lt("reviews", 2)
         .order("decided_at", { ascending: false }).limit(50);
       if (openErr) return `مقدرتش أسجّل القرار دلوقتي: ${openErr.message}`;
       const kind = DECISION_KINDS.includes(input?.kind) ? input.kind : "other";
