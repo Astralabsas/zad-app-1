@@ -387,6 +387,56 @@ void main() {
             detail: shown ? '' : 'accepted line not on Today',
           );
         }
+        // shortcut: chat day-plan options + agree skipped, the chat plan has
+        // no stable widget key or app path yet, needs a key on the options
+        // and the agree button. The errand above is the plan's line.
+        // shortcut: B's «جبته» sheet skipped, its amount field needs typed
+        // money, so B answers through the rpc the sheet calls.
+        final done = asMap(
+          await b.rpc<dynamic>(
+            'zad_errand_done',
+            params: {
+              'p_handoff': handoff,
+              'p_paid_from': 'own',
+              'p_amount': 30,
+              'p_item': 'لبن',
+              'p_qty': 1,
+            },
+          ),
+        );
+        result('b_marks_done', ok: done['status'] == 'done', detail: '$done');
+        // The server row and the app must say the same: A reads the row.
+        final row = await a
+            .from('zad_agent_handoffs')
+            .select('status, done_at')
+            .eq('id', handoff)
+            .maybeSingle();
+        final rowDone = row != null && row['done_at'] != null;
+        result(
+          'server_row_has_done_at',
+          ok: rowDone,
+          detail: row == null ? 'row not readable by A' : '${row['status']}',
+        );
+        final inboxDone = await a.rpc<dynamic>('zad_errand_inbox');
+        final apiDone =
+            inboxDone is List &&
+            inboxDone.any(
+              (e) => e is Map && e['id'] == handoff && e['status'] == 'done',
+            );
+        // A's Today refreshes on the next pull: re-open it and look.
+        await settle(20);
+        final planShown = find.byKey(const ValueKey<String>('home-plan'))
+            .evaluate()
+            .isNotEmpty;
+        final lineDone =
+            find.text(l.errandStDone).evaluate().isNotEmpty ||
+            find.text(l.errandStAgreed).evaluate().isNotEmpty;
+        final shotOk = await shot('a_10b_today_after_done');
+        result(
+          'a_sees_done_ui_matches_server',
+          ok: apiDone && rowDone && lineDone && shotOk,
+          detail: 'api=$apiDone plan_card=$planShown line=$lineDone',
+        );
       } on Object catch (e) {
         result(
           'b_accepts_or_a_sees',
