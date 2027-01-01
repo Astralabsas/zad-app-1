@@ -42,7 +42,7 @@ const MONI = [{ userId: "u2", name: "موني" }];
 
 Deno.test("the production messages: «لماما موني» saves the relation and offers the tool", async () => {
   const w = fake();
-  const r = await familyKinTurn(w.sb, "me", turn("الدوا ال ايزي كارد لماما موني"));
+  const r = await familyKinTurn(w.sb, "me", turn("الدوا ال بنادول لماما موني"));
   assertEquals(w.saved.map((s) => [s.member_id, s.relation]), [["u2", "mother"]]);
   assertEquals(r.tools, ["set_family_relation"]);
 });
