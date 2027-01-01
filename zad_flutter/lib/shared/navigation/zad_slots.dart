@@ -23,10 +23,11 @@ abstract final class ZadSlots {
   /// The occasion's quiet atmosphere over a world's scene (home feature), or
   /// nothing on a plain day; `dark` is a night scene. Not `late`: a world
   /// draws without it. Bound in `app/wiring/screens_wiring.dart`.
-  static Widget Function({required bool dark}) worldSeasonLayer =
+  static Widget Function({required bool dark, bool pines}) worldSeasonLayer =
       _noSeasonLayer;
 
-  static Widget _noSeasonLayer({required bool dark}) => const SizedBox.shrink();
+  static Widget _noSeasonLayer({required bool dark, bool pines = true}) =>
+      const SizedBox.shrink();
 
   /// The sister-sections strip under a world's title (home feature): the
   /// other sections of the same room, one tap away. Bound in

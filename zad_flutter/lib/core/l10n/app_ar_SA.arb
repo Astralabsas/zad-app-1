@@ -3243,5 +3243,10 @@
   "brainGroupHome": "بيتك وعائلتك",
   "brainGroupKnows": "قد إيش يعرفك زاد",
   "brainCardFamilyBody": "مواعيد البيت ومهامه ودواء العائلة",
-  "stockSignalsCardBody": "المخزن والدواء والأسعار والفواتير"
+  "stockSignalsCardBody": "المخزن والدواء والأسعار والفواتير",
+  "dayPlanTitle": "خطة اليوم",
+  "dayPlanLocked": "باقتك خلصت: شاهد إعلان ونكمل الخطة",
+  "dayPlanAgree": "موافق",
+  "dayPlanRecommended": "الأفضل",
+  "dayPlanDone": "تمام، تسجلت الخطة"
 }

@@ -23,23 +23,14 @@ import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/application/quiet_mode.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
+import 'package:zad/shared/brain/application/occasion_today.dart';
 import 'package:zad/shared/brain/domain/occasion.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 
-/// Today's occasion on the account's calendar, or null.
-final occasionTodayProvider = Provider<Occasion?>((ref) {
-  final zone = tz.getLocation(ref.watch(accountTimeZoneProvider));
-  final local = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
-  final country = ref.watch(settingsRepositoryProvider).cached()?.country;
-  return occasionOn(
-    DateTime(local.year, local.month, local.day),
-    country: country,
-    l10n: ref.watch(zadL10nProvider),
-  );
-});
+export 'package:zad/shared/brain/application/occasion_today.dart';
 
 /// A birthday or anniversary زاد remembers, today or in three days, or null
 /// (`personalOccasionOn`). From the cached memory, so it shows offline.
