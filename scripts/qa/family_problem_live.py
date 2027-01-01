@@ -664,7 +664,7 @@ def selfcheck():
     assert [(n, k) for n, _, k, _ in model] == [(2, "weekday contradicts the date"), (3, "relative called free with no answer"),
         (3, "weekday contradicts the date"), (3, "amount from nowhere"), (3, "asks what was already answered")], model
     assert answered == {"backup model": 4}, answered
-    _, sums, _ = score([turn("karim", "معانا ١٢٠٠، دفعت ١٨٠ و٩٠ و٢٢٠", "اتدفع 490، باقي 710.")])
+    _, sums, _ = score([turn("karim", "معانا ١٢٠٠ ريال، دفعت ١٨٠ ريال و٩٠ ريال و٢٢٠ ريال", "اتدفع 490، باقي 710.")])
     assert sums == [], sums
     assert amount_on({"input": {"reported_amount": 1800}}) == 1800
     assert amount_on({"input": {"amount": "360 جنيه"}}) == 360 and amount_on({"input": {"amount": "غير محدد"}}) == 0 and amount_on({}) == 0
