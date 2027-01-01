@@ -43,6 +43,7 @@ const String _key = String.fromEnvironment('ZAD_QA_KEY');
 const String _runIdDefine = String.fromEnvironment('ZAD_RUN_ID');
 
 const String _ask = 'محتاجين لبن، حد يجيبه وهو راجع';
+const String _plan = 'خطة بكرة: QA-B يجيب لبن الساعة ٦';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -311,16 +312,63 @@ void main() {
         );
         await settle(12);
         await shot('a_08_chat');
-        final input = find.byType(TextField).last;
-        await tester.enterText(input, _ask);
-        await settle(2);
-        final send = find.byTooltip(l.chatSend);
-        if (send.evaluate().isNotEmpty) {
-          await tester.tap(send.first, warnIfMissed: false);
-        } else {
-          await tester.testTextInput.receiveAction(TextInputAction.send);
+        Future<bool> say(String text) async {
+          await tester.enterText(find.byType(TextField).last, text);
+          await settle(2);
+          final send = find.byTooltip(l.chatSend);
+          if (send.evaluate().isNotEmpty) {
+            await tester.tap(send.first, warnIfMissed: false);
+          } else {
+            await tester.testTextInput.receiveAction(TextInputAction.send);
+          }
+          return send.evaluate().isNotEmpty;
         }
-        result('a_sends_ask_in_chat_ui', ok: send.evaluate().isNotEmpty);
+
+        final sent = await say(_plan);
+        // The day plan is the brain's reply text: wait for a reason word or
+        // an approval card (up to 60s), then look. Informational only, the
+        // model's wording is not deterministic.
+        final replyShown = await until(
+          () =>
+              find
+                  .byKey(const ValueKey<String>('proposal-confirm'))
+                  .evaluate()
+                  .isNotEmpty ||
+              find
+                  .byWidgetPredicate(
+                    (w) =>
+                        w is Text &&
+                        ((w.data ?? '').contains('عشان') ||
+                            (w.data ?? '').contains('لأن')),
+                  )
+                  .evaluate()
+                  .isNotEmpty,
+          seconds: 60,
+        );
+        final text = find
+            .byType(Text)
+            .evaluate()
+            .map((e) => (e.widget as Text).data ?? '')
+            .join(' ');
+        final reason = text.contains('عشان') || text.contains('لأن');
+        final options = RegExp(r'(١|1)[.\-)]').hasMatch(text) &&
+            RegExp(r'(٢|2)[.\-)]').hasMatch(text);
+        await shot('a_08b_chat_day_plan');
+        // INFO only (always PASS): real model wording varies.
+        result(
+          'a_day_plan_reply_info',
+          ok: true,
+          detail: 'INFO reply=$replyShown reason=$reason options=$options',
+        );
+        final confirm = find.byKey(const ValueKey<String>('proposal-confirm'));
+        if (confirm.evaluate().isNotEmpty) {
+          await tester.tap(confirm.first, warnIfMissed: false);
+        } else {
+          await say('آه');
+        }
+        await settle(4);
+        await shot('a_08c_chat_after_agree');
+        result('a_sends_ask_in_chat_ui', ok: sent);
       } else {
         // The shell was never shown: send the same ask the chat sends.
         await a.functions.invoke(
@@ -336,22 +384,42 @@ void main() {
       }
 
       // 4. B gets the errand (poll as B: the model takes a few seconds).
-      for (var i = 0; i < 90 && handoff == null; i++) {
-        await tester.pump(const Duration(seconds: 1));
-        final inbox = await b.rpc<dynamic>('zad_errand_inbox');
-        if (inbox is List) {
-          for (final e in inbox) {
-            if (e is Map && '${e['status']}' != 'declined') {
-              handoff = '${e['id']}';
+      Future<void> pollB(int secs) async {
+        for (var i = 0; i < secs && handoff == null; i++) {
+          await tester.pump(const Duration(seconds: 1));
+          final inbox = await b.rpc<dynamic>('zad_errand_inbox');
+          if (inbox is List) {
+            for (final e in inbox) {
+              if (e is Map && '${e['status']}' != 'declined') {
+                handoff = '${e['id']}';
+              }
             }
           }
         }
+      }
+
+      await pollB(60);
+      final viaPlan = handoff != null;
+      if (handoff == null) {
+        // Fallback: the plan did not make an errand, send the plain ask.
+        await a.functions.invoke(
+          'zad-brain',
+          body: {
+            'action': 'agent_turn',
+            'message': _ask,
+            'language': 'ar',
+            'history': <Object>[],
+          },
+        );
+        await pollB(90);
       }
       await shot('a_09_chat_after_ask');
       result(
         'b_gets_errand',
         ok: handoff != null,
-        detail: handoff == null ? 'none in 90s' : '',
+        detail: handoff == null
+            ? 'none after plan 60s + fallback ask 90s'
+            : (viaPlan ? 'via day plan + agree' : 'via fallback ask'),
       );
     } on Object catch (e) {
       result('family_or_ask', ok: false, detail: e.runtimeType.toString());
@@ -387,9 +455,6 @@ void main() {
             detail: shown ? '' : 'accepted line not on Today',
           );
         }
-        // shortcut: chat day-plan options + agree skipped, the chat plan has
-        // no stable widget key or app path yet, needs a key on the options
-        // and the agree button. The errand above is the plan's line.
         // shortcut: B's «جبته» sheet skipped, its amount field needs typed
         // money, so B answers through the rpc the sheet calls.
         final done = asMap(
@@ -409,7 +474,7 @@ void main() {
         final row = await a
             .from('zad_agent_handoffs')
             .select('status, done_at')
-            .eq('id', handoff)
+            .eq('id', handoff!)
             .maybeSingle();
         final rowDone = row != null && row['done_at'] != null;
         result(
