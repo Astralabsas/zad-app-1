@@ -135,6 +135,15 @@ export function mentionsLifeFact(message: string): boolean {
   return LIFE_RELATION.test(norm) || LIFE_SELF.test(norm);
 }
 
+// «انا باخد أوجمنتين ٣ مرات في اليوم لمدة ٥ أيام»: كورس دوا من غير «ضيف» ولا كلمة «دوا». لازم تكرار في اليوم ومدة مع بعض.
+const TAKES = /(^|\s)و?(?:[بهح][يت]?)?اخ[دذ](?=\s|$)/;
+const TIMES_A_DAY = /(مرات|مرتين|مره)(\s+واحده)?\s+(في اليوم|باليوم|يوميا|كل يوم)|كل\s+([0-9٠-٩]+\s*)?(ساعه|ساعات)(?=\s|$)/;
+const COURSE_LENGTH = /(^|\s)(لمده\s+\S|ل\s*[0-9٠-٩]+\s*(يوم|ايام))/;
+export function saysMedicineCourse(message: string): boolean {
+  const norm = normalize(message);
+  return !/[؟?]/.test(norm) && TAKES.test(norm) && TIMES_A_DAY.test(norm) && COURSE_LENGTH.test(norm);
+}
+
 /** تطبيع خفيف: تشكيل، همزات، ألف مقصورة، تاء مربوطة. */
 function normalize(text: string): string {
   return text
@@ -592,7 +601,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (routineDelegationEnabled() && ROUTINE_DELEGATION_INTENT.test(norm)) tools.push("delegate_routine");
   if (affiliateBasketEnabled() && AFFILIATE_BASKET_INTENT.test(norm)) tools.push("build_affiliate_basket");
   if (CATEGORY_CAP_INTENT.test(norm)) tools.push("set_category_budget");
-  if (MEDICINE_ADD_INTENT.test(norm)) tools.push("add_pharmacy_item");
+  if (MEDICINE_ADD_INTENT.test(norm) || saysMedicineCourse(message)) tools.push("add_pharmacy_item");
   else if (SHOPPING_ADD_INTENT.test(norm)) tools.push("add_shopping_item");
   if (MEDICINE_PRICE_INTENT.test(norm)) tools.push("medicine_price");
   if (GLUCOSE_LOG_INTENT.test(norm)) tools.push("log_glucose_reading");
@@ -692,12 +701,13 @@ function scoreAll(message: string): Array<{ id: SpecialistId; score: number }> {
   // «قهوة وكرواسون ب 135»، «كتب المدرسة 1250»: صنف ومبلغ = تسجيل مصروف، مهما الصنف شبه المخزن أو العيلة
   // (التقييم ٢/١١: راحوا للمخزن والبيت والعيلة، وواحدة اتسجلت التزام). البونص أكبر من أي كلمتين.
   const moneyBonus = bareMoneyLog(message) ? 3 : 0;
+  const courseBonus = saysMedicineCourse(message) ? 3 : 0;
   return ORDER.map((id) => ({
     id,
     score: SPECIALISTS[id].keywords.reduce(
       (acc, kw) => acc + (norm.includes(normalize(kw)) ? 1 : 0),
       0,
-    ) + (id === "family" ? appointmentBonus : 0) + (id === "finance" ? moneyBonus : 0),
+    ) + (id === "family" ? appointmentBonus : 0) + (id === "finance" ? moneyBonus : 0) + (id === "pharmacy" ? courseBonus : 0),
   }));
 }
 
