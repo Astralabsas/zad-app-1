@@ -86,27 +86,41 @@ class InsightsController extends Notifier<InsightsView> {
   /// acted, and the answer reaches zad-brain as an event (`trigger: event`) —
   /// the same pipeline as the daily run, which may raise a fresh card. Insights
   /// are read again afterwards so it can show.
-  Future<void> answer(ZadInsight question, String text) async {
-    if (text.trim().isEmpty) return;
+  ///
+  /// Returns the server's clash lines when a life event's «أيوة» would overlap
+  /// another appointment: nothing was booked and the card stays. Asking again
+  /// with [confirmConflict] books it anyway.
+  Future<List<String>> answer(
+    ZadInsight question,
+    String text, {
+    bool confirmConflict = false,
+  }) async {
+    if (text.trim().isEmpty) return const <String>[];
     if (lifeEventIdOf(question) case final id?) {
-      await invokeEdge(
+      final res = await invokeEdge(
         ref.read(supabaseClientProvider),
         'zad-brain',
         body: <String, dynamic>{
           'action': 'life_event_decide',
           'life_event_id': id,
           'yes': text.trim() == kYesAnswer,
+          'ask_conflict': true,
+          if (confirmConflict) 'confirm_conflict': true,
         },
       );
+      final data = res.data;
+      if (data is Map && data['status'] == 'conflict') {
+        return [for (final l in (data['say'] as List? ?? const [])) '$l'];
+      }
       await ref.read(insightsRepositoryProvider).markActed(question);
       _afterDecision();
-      return;
+      return const <String>[];
     }
     await ref.read(insightsRepositoryProvider).markActed(question);
     _afterDecision();
     final client = ref.read(supabaseClientProvider);
     final userId = client.auth.currentUser?.id;
-    if (userId == null) return;
+    if (userId == null) return const <String>[];
     // For the brain only; the customer never sees it.
     // l10n: data-begin
     final message = StringBuffer(
@@ -129,6 +143,7 @@ class InsightsController extends Notifier<InsightsView> {
       // Kotlin logs and moves on; the answer is already recorded as acted.
     }
     if (ref.mounted) unawaited(refresh(force: true));
+    return const <String>[];
   }
 
   /// Records that [shown] were on screen — Home's cards, the notification

@@ -2860,6 +2860,7 @@
   "closeDayDone": "تقفّل يومك{points}{dinner}",
   "questionYes": "إيوه",
   "questionNo": "لا",
+  "questionBookAnyway": "سجّله رغم ذلك",
   "insightsNotRelevant": "ما يهمني",
   "insightsAlreadyKnew": "عرفت",
   "smartRenewBody": "سيتجدد اشتراكك في {name} بمبلغ {amount} {days, plural, =0{اليوم} =1{خلال يوم} =2{خلال يومين} other{خلال {days} أيام}}.",

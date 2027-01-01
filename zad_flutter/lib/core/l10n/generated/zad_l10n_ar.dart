@@ -20005,6 +20005,9 @@ class ZadL10nAr extends ZadL10n {
   String get questionNo => 'لأ';
 
   @override
+  String get questionBookAnyway => 'سجّله برضه';
+
+  @override
   String get questionOpenCamera => 'افتح الكاميرا';
 
   @override
@@ -31230,6 +31233,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get questionNo => 'لا';
+
+  @override
+  String get questionBookAnyway => 'سجّله رغم ذلك';
 
   @override
   String get insightsNotRelevant => 'ما يهمني';

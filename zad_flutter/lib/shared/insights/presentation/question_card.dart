@@ -222,7 +222,31 @@ Future<void> answerInsight(
   final messenger = ScaffoldMessenger.of(context);
   final failed = context.l10n.learningFailed;
   try {
-    await insights.answer(question, text);
+    final clash = await insights.answer(question, text);
+    if (clash.isEmpty || !context.mounted) return;
+    final l10n = context.l10n;
+    final bookAnyway = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(clash.join('\n')),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.questionNo),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.questionBookAnyway),
+          ),
+        ],
+      ),
+    );
+    if (bookAnyway == null) return; // dismissed outside: the card stays
+    await insights.answer(
+      question,
+      bookAnyway ? text : 'لأ', // l10n: data
+      confirmConflict: bookAnyway,
+    );
   } on Object {
     messenger.showSnackBar(SnackBar(content: Text(failed)));
   }
