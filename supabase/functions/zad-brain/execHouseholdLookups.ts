@@ -1,4 +1,5 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { medicineHistory } from "./medicineHistory.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { forgetSaid } from "./saidBefore.ts";
 import { moneyFrom, buyTalkEnabled, sendsFromRows } from "./quietBuyTools.ts";
@@ -759,6 +760,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
     }
 
     case "check_medicine_reorder": {
+      if (input?.include_history === true) return await medicineHistory(sb, userId, input);
       // م٣.٤: رصيد الدوا ونقطة إعادة الطلب بأيام التوريد وميعاد الجرعة الجاية (pharmacyReorderTool.ts). قراءة بس.
       const parsed = parseReorderInput(input);
       if ("error" in parsed) return parsed.error;
