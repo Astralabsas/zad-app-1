@@ -77,7 +77,7 @@
 | الحالة | الشغل | يتقفل لما | الدليل |
 |---|---|---|---|
 | 🟢 | «آه» في الشات اتفاق، والميعاد اللي يتنقل بعدها يتقال (#1644) | اتدمج مع `main` يوم ١/١، والتستات المحلية نجحت: `deno check` والـ٤ ملفات (dayChange وexecAgentAsk وfamilyQuestion وfamilyReport). مستني فحص CI (الخطوة ٠)، وبعده الدمج والنشر | CI الفرع طلع نفس شجرة `main` بالظبط، فـ#1644 اتقفل. |
-| 🔴 | امتحان التغيير يعدّي | بعد نشر #1644، وبعد ٨ الصبح بتوقيت القاهرة. اقرا النتيجة نفسها، لأن `family_problem_live.py change` بيرجع `EXIT=0` حتى لو سقط | إنتاج — تشغيل ١/١ مساءً: فشل، «كريم ماوصلهوش طلب المشوار». بنحقق هل الامتحان قديم ولا عطل في السيرفر. Cause found 2027-01-01: handover offer (#1634) took the «موافقة» and sent agent_ask instead of errand. Fix PR #1669. Re-run after deploy. |
+| 🔴 | امتحان التغيير يعدّي | بعد نشر #1644، وبعد ٨ الصبح بتوقيت القاهرة. اقرا النتيجة نفسها، لأن `family_problem_live.py change` بيرجع `EXIT=0` حتى لو سقط | إنتاج — تشغيل ١/١ مساءً: فشل، «كريم ماوصلهوش طلب المشوار». بنحقق هل الامتحان قديم ولا عطل في السيرفر. Cause found 2027-01-01: handover offer (#1634) took the «موافقة» and sent agent_ask instead of errand. Fix PR #1669. Re-run after deploy. 1/1 19:32 UTC after #1669-#1671: errand reached كريم; moved-to-6 notice came by itself, سامي asked on «آه», money 700/300 ok, cancel ok; score wiring 0, model 0. Run cut by a machine restart before EXIT; re-run in progress. |
 | 🔴 | امتحان المرونة (p6): نقيس الدورة بعد الخطة | يتشغل بعد امتحان التغيير، ويتكتب وقع فين بالظبط. ده خط الأساس للخطوة ٢، ومش شرط يعدّي | إنتاج — تشغيل ١/١: عدّى ١٠ دقايق من غير نتيجة مرتين؛ محتاج يتشغل من غير حد وقت. Not hung: exam takes ~12-15 min (pauses 40s per turn); 10-min timeout too short. Re-run in background 2027-01-01. 2027-01-01 re-run: EXIT=0, score wiring 0 hits, model 0 hits (after score fix 2751958a9/58d9b4254 on #1656). |
 | 🔴 | امتحان الذاكرة | ٩ من ١٠ صح عن كلام قديم في حساب المالك، ومن غير إجابة مخترعة (`scripts/qa/memory_exam_live.py`). مستقل عن الدورة، فممكن يتعمل في أي وقت بعد ٨ الصبح | إنتاج — لسه ماتشغلش |
 
@@ -298,6 +298,8 @@
 | 🟡 | حكاية الشهر ماتضيعش لما الحد اليومي يتملى (#1668) | حكايتين ديسمبر اتخطّوا ١/١ بسبب الحد اليومي؛ التصليح بيأجلها لحد يوم ٣ من الشهر، ومعاه تصليح للحكايتين دول |
 | 🟡 | A day-plan ask no longer gets a handover offer that steals its yes (#1669) | Merged 966d83ff5, Edge deploy 53178639864 success; brain tests 3466 passed. Live proof: change exam re-run. |
 | 🟡 | A yes to a single-option day plan applies it in the server before the model (#1670) | Merged 4e9ed4739, Edge deploy 53180366334 success; brain tests 3469 passed. Live proof: change exam re-run. |
+| 🟡 | #1671: the helper the parent names («كريم يوديها») takes the appointment in the day plan | Merged 67133d227, Edge deploy success; brain tests 3472 passed. Live: change exam 1/1 19:32 UTC — كريم received «خطة يوم 2027-01-02: دكتور ماما … 4:00 م». |
+| 🟡 | #1672: «انا باخد» is the customer's own medicine; a recorded clinic keeps its cost in the day plan | Merged 6390c3cb3, Edge deploy 53190125648 success; brain tests 3474 passed. Live re-check pending. |
 
 ## اللي خلص
 
