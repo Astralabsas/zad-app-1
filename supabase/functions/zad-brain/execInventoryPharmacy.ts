@@ -284,9 +284,12 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         ? " اسأله بهدوء لو الدوا ده يومي بانتظام ولا عند اللزوم بس قبل ما تفترض تكراره."
         : "";
       // السؤال مرة واحدة، ساعة التسجيل. الكريم بيتسجل صفر من الداتابيز، فمابيتسألش عليه.
-      const sizeHint = (made.payload.after as { units_per_dose?: number | null } | undefined)?.units_per_dose == null
+      // shortcut: the column is NOT NULL DEFAULT 1, so only this reply knows the count was never said; a nullable
+      // column (migration) when later surfaces must know it too.
+      const sizeHint = ((made.payload.after as { units_per_dose?: number | null } | undefined)?.units_per_dose == null
         ? " اسأله مرة واحدة بياخد كام في المرة (قرص؟ قرصين؟)، ولما يرد نادِ update_pharmacy_item بـunits_per_dose. لحد ما يرد ماتقولش بيكفي كام يوم."
-        : "";
+        : "") +
+        (input.quantity == null ? " الكمية اللي عنده ماتقالتش: ماتقولش فاضل كام ولا بيكفي كام يوم ولا إنه قرب يخلص." : "");
       if (holder.memberName) {
         const notice = memberNoticeNames(input.member_notice, medName);
         if (notice) {
