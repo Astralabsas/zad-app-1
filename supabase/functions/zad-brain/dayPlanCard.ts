@@ -15,7 +15,7 @@ export interface DayPlanCard {
 const zone = (tz: string): string => { try { new Intl.DateTimeFormat("en", { timeZone: tz }); return tz; } catch { return "Africa/Cairo"; } };
 
 export async function dayLocked(sb: SupabaseClient, userId: string, tz = "UTC"): Promise<boolean> {
-  const { data, error } = await sb.rpc("zad_entitlement_status", { p_user: userId, p_tz: tz });
+  const { data, error } = await sb.rpc("zad_entitlement_status", { p_user: userId, p_tz: zone(tz) });
   const s = data as { tier?: string; chat_left?: number } | null;
   // shortcut: a failed read counts as open (like the gate, which fails open); upgrade if the card starts costing a model call.
   if (error || !s || typeof s.chat_left !== "number") return false;
