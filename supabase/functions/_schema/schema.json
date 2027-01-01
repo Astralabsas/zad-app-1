@@ -471,6 +471,7 @@
     "user_id"
   ],
   "telegram_pending_tools": [
+    "channel",
     "chat_id",
     "created_at",
     "expires_at",
