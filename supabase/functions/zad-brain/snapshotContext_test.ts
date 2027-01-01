@@ -171,7 +171,7 @@ Deno.test("Telegram and App turns receive identical family/household/relations/m
 Deno.test("pharmacy_added: أدوية اتضافت من قريب ومعاها دفعة الصيدلية في نفس اليوم، لكل الوكلاء", async () => {
   const at = new Date(Date.now() - 86_400_000).toISOString();
   const tables = makeFamilyTables();
-  tables.zad_pharmacy_items.push({ id: "med-new", user_id: ME, name: "Coloverin D30 Tabs", created_at: at });
+  tables.zad_pharmacy_items.push({ id: "med-new", user_id: ME, name: "Panadol Extra 24 Tabs", created_at: at });
   tables.zad_transactions = [
     { id: "t1", user_id: ME, amount: 225, is_expense: true, txn_kind: "expense", category: "الرعاية الصحية", merchant_name: "Nile pharma", created_at: at },
     { id: "t2", user_id: ME, amount: 90, is_expense: true, txn_kind: "expense", category: "مطاعم", merchant_name: "Cafe", created_at: at },
@@ -182,7 +182,7 @@ Deno.test("pharmacy_added: أدوية اتضافت من قريب ومعاها د
     // deno-lint-ignore no-explicit-any
     const added = (promptSnapshot(snap, { specialist }) as any).pharmacy_added;
     assertEquals(added.days.length, 1, specialist);
-    assertEquals(added.days[0].names, ["Coloverin D30 Tabs"]);
+    assertEquals(added.days[0].names, ["Panadol Extra 24 Tabs"]);
     assertEquals(added.days[0].paid_that_day, [{ amount: 225, merchant: "Nile pharma" }]);
   }
 });
