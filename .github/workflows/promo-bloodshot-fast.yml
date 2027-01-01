@@ -27,7 +27,7 @@ jobs:
         working-directory: /tmp/bloodshot
         run: |
           # Every other frame of f210..f328 (30 fps), dealt round-robin across the 6 shards.
-          AT=$(for j in $(seq 0 59); do [ $((j % 6)) -eq ${{ matrix.shard }} ] && printf 'f%d,' $((210 + 2*j)); done); AT=${AT%,}
+          AT=$(for j in $(seq 0 59); do if [ $((j % 6)) -eq ${{ matrix.shard }} ]; then printf 'f%d,' $((210 + 2*j)); fi; done); AT=${AT%,}
           echo "$AT"
           mkdir -p /tmp/out
           BLOODSHOT_SPP=8 ./target/zad_ad --size 1280x720 --scale 1 --stills /tmp/out --at "$AT" --json
