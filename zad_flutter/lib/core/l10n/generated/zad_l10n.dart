@@ -34580,6 +34580,12 @@ abstract class ZadL10n {
   /// **'لأ'**
   String get questionNo;
 
+  /// No description provided for @questionBookAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّله برضه'**
+  String get questionBookAnyway;
+
   /// No description provided for @questionOpenCamera.
   ///
   /// In ar, this message translates to:

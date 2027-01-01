@@ -27,8 +27,11 @@ class _Insights extends InsightsController {
       calls.add('dismiss:${insight.id}:${reason?.wire}');
 
   @override
-  Future<void> answer(ZadInsight question, String text) async =>
-      calls.add('answer:${question.id}:$text');
+  Future<List<String>> answer(ZadInsight question, String text,
+      {bool confirmConflict = false}) async {
+    calls.add('answer:${question.id}:$text');
+    return const <String>[];
+  }
 
   @override
   Future<void> markSeen(List<ZadInsight> shown) async =>

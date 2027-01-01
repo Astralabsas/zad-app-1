@@ -6771,6 +6771,7 @@
   },
   "questionYes": "Evet",
   "questionNo": "Hayır",
+  "questionBookAnyway": "Yine de kaydet",
   "questionOpenCamera": "Kamerayı aç",
   "questionSend": "Gönder",
   "insightsTitle": "Zad’ın akıllı bakışı",

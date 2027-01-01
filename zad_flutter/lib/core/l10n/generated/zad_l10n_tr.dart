@@ -20094,6 +20094,9 @@ class ZadL10nTr extends ZadL10n {
   String get questionNo => 'Hayır';
 
   @override
+  String get questionBookAnyway => 'Yine de kaydet';
+
+  @override
   String get questionOpenCamera => 'Kamerayı aç';
 
   @override

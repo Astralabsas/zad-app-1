@@ -47,7 +47,7 @@ void main() {
   late List<Map<String, dynamic>> sent;
   late _Repo repo;
 
-  ProviderContainer container(int status) {
+  ProviderContainer container(int status, {String? body}) {
     sent = <Map<String, dynamic>>[];
     repo = _Repo();
     final client = SupabaseClient(
@@ -57,7 +57,7 @@ void main() {
       httpClient: MockClient((request) async {
         sent.add(jsonDecode(request.body) as Map<String, dynamic>);
         return http.Response(
-          '{"ok":${status == 200}}',
+          body ?? '{"ok":${status == 200}}',
           status,
           headers: {HttpHeaders.contentTypeHeader: 'application/json'},
           request: request,
@@ -84,6 +84,7 @@ void main() {
       'action': 'life_event_decide',
       'life_event_id': '123e4567-e89b-12d3-a456-426614174000',
       'yes': true,
+      'ask_conflict': true,
     });
     expect(sent.where((b) => b['trigger'] == 'event'), isEmpty);
     expect(repo.acted, <String>['q']);
@@ -98,4 +99,24 @@ void main() {
     expect(sent.single['yes'], false);
     expect(repo.acted, isEmpty);
   });
+
+  test(
+    'a clash is returned as its lines and books nothing; book anyway confirms',
+    () async {
+      final c = container(
+        200,
+        body: '{"ok":false,"status":"conflict","say":["عندك دكتور الساعة ٥"]}',
+      );
+      final ctl = c.read(insightsControllerProvider.notifier);
+      expect(await ctl.answer(_card, kYesAnswer), <String>[
+        'عندك دكتور الساعة ٥',
+      ]);
+      expect(repo.acted, isEmpty);
+      expect(sent.single['ask_conflict'], true);
+      expect(sent.single.containsKey('confirm_conflict'), false);
+
+      await ctl.answer(_card, kYesAnswer, confirmConflict: true);
+      expect(sent.last['confirm_conflict'], true);
+    },
+  );
 }

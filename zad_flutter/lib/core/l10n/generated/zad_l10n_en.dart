@@ -20121,6 +20121,9 @@ class ZadL10nEn extends ZadL10n {
   String get questionNo => 'No';
 
   @override
+  String get questionBookAnyway => 'Book it anyway';
+
+  @override
   String get questionOpenCamera => 'Open the camera';
 
   @override

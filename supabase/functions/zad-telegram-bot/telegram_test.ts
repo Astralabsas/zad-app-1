@@ -1025,3 +1025,11 @@ Deno.test("a shared location is kept to about 110 metres", async () => {
   const { coarsePoint } = await import("./telegram.ts");
   assertEquals(coarsePoint({ latitude: 30.123456, longitude: 31.987654 }), { last_lat: 30.123, last_lon: 31.988 });
 });
+
+Deno.test("life event clash question: «سجّله برضه» is a yes that skips the guard, «لأ» still declines", async () => {
+  const { lifeEventClashAsk } = await import("./telegram.ts");
+  const id = "11111111-1111-1111-1111-111111111111";
+  const ask = lifeEventClashAsk(id, [{ say: "في نفس الوقت تقريباً فيه «كذا»" }]);
+  assertEquals(ask.keyboard[0].map((b) => b.callback_data), [`le:${id}:c`, `le:${id}:n`]);
+  assertEquals(parseLifeEventCallback(`le:${id}:c`), { id, yes: true, force: true });
+});

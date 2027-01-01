@@ -16,7 +16,7 @@ const THROUGH_THE_DOOR = [
 // ولا حساب عميل. «الحلم» بالليل بقى بيضيف للقايمة من الباب (مصدره cron).
 const ALLOWED: Record<string, Record<string, number>> = { "index.ts": { zad_appointments: 2 } };
 // _shared/doseDoor.ts (زرار «فكّرني بعدين» وأداته) مش جوه zad-brain/ بس بيكتب zad_dose_snoozes — فبنقراه هو كمان.
-const ALSO_SCANNED = ["../_shared/doseDoor.ts"];
+const ALSO_SCANNED = ["../_shared/doseDoor.ts", "../_shared/lifeEventDecide.ts"];
 
 Deno.test("the brain writes the pantry, the list, the pharmacy and the transactions only through zad_commit_intent", async () => {
   const found: Record<string, Record<string, number>> = {};

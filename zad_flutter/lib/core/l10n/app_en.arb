@@ -8753,6 +8753,7 @@
   },
   "questionYes": "Yes",
   "questionNo": "No",
+  "questionBookAnyway": "Book it anyway",
   "questionOpenCamera": "Open the camera",
   "questionSend": "Send",
   "insightsTitle": "Zad’s smart view",
