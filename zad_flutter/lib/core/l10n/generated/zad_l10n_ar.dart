@@ -22268,10 +22268,10 @@ class ZadL10nArSa extends ZadL10nAr {
   String get chatCardAlreadyHandled => 'هذا الطلب انتهى خلاص';
 
   @override
-  String get chatCardExpired => 'هذا الطلب صار له وقت طويل، أرسله مرة ثانية إذا لسه تبيه';
+  String get chatCardExpired => 'هذا الطلب صار له وقت طويل، أرسله مرة ثانية إذا ما زلت تبيه';
 
   @override
-  String get chatCardMissing => 'ما لقيت هذا الطلب، أرسله مرة ثانية إذا لسه تبيه';
+  String get chatCardMissing => 'ما لقيت هذا الطلب، أرسله مرة ثانية إذا ما زلت تبيه';
 
   @override
   String get chatReportTitle => 'وش المشكلة في هذا الرد؟';
