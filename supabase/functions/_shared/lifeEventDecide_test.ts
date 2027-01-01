@@ -10,6 +10,7 @@ function fake(
   row: Record<string, unknown> | null,
   owner: string,
   door: () => Record<string, unknown> = () => ({ ok: true, duplicate: false, row_id: "appt-1", payload: {} }),
+  clashRows: unknown[] = [],
 ) {
   const ops: Op[] = [];
   const rpcs: RpcCall[] = [];
@@ -26,11 +27,14 @@ function fake(
           const mine = q.eq.some(([k, v]) => k === "user_id" && v === owner);
           return Promise.resolve({ data: mine ? row : null, error: null });
         },
-        then: (r: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(r),
+        or: () => chain,
+        limit: () => chain,
+        then: (r: (v: unknown) => unknown) => Promise.resolve({ data: table === "zad_appointments" ? clashRows : undefined, error: null }).then(r),
       };
       return chain;
     },
     rpc(name: string, args: { p_intent: Record<string, unknown> }) {
+      if (name === "zad_market_timezone") return Promise.resolve({ data: "UTC", error: null });
       rpcs.push({ name, intent: args.p_intent });
       return Promise.resolve({ data: door(), error: null });
     },
@@ -78,4 +82,21 @@ Deno.test("life event: a door refusal returns appointment_failed and leaves the 
   assertEquals(await decideLifeEvent(sb, "u1", "e1", true), { ok: false, status: "appointment_failed" });
   assertEquals(rpcs.length, 1);
   assertEquals(ops.filter((o) => o.op === "update").length, 0);
+});
+
+const clash = [{ id: "a9", title: "دكتور الأسنان", starts_at: base.event_at, recurrence: "once", for_person: null, place_label: null, status: "upcoming" }];
+
+Deno.test("life event: a clash returns the guard's question and writes nothing", async () => {
+  const { sb, ops, rpcs } = fake(base, "u1", undefined, clash);
+  const r = await decideLifeEvent(sb, "u1", "e1", true);
+  assertEquals([r.ok, r.status, r.conflicts?.[0].kind], [false, "conflict", "clash"]);
+  assertEquals(r.conflicts![0].say.includes("دكتور الأسنان"), true);
+  assertEquals(rpcs.length, 0);
+  assertEquals(ops.filter((o) => o.op === "update" || o.op === "insert").length, 0);
+});
+
+Deno.test("life event: «احجز برضه» over a clash writes once through the door", async () => {
+  const { sb, rpcs } = fake(base, "u1", undefined, clash);
+  assertEquals(await decideLifeEvent(sb, "u1", "e1", true, { source: "confirm" }, true), { ok: true, status: "confirmed", appointment_id: "appt-1" });
+  assertEquals(rpcs.length, 1);
 });

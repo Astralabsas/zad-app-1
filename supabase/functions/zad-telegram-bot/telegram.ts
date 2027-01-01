@@ -1242,11 +1242,20 @@ export function lifeEventKeyboard(id: string, offered: boolean, link: unknown): 
   ];
 }
 
-export function parseLifeEventCallback(data: string): { id: string; yes: boolean } | null {
+/** `:c` = «احجز برضه» after the clash question: a yes that skips the guard. */
+export function parseLifeEventCallback(data: string): { id: string; yes: boolean; force?: true } | null {
   const parts = data.split(":");
-  if (parts.length !== 3 || parts[0] !== "le" || (parts[2] !== "y" && parts[2] !== "n")) return null;
+  if (parts.length !== 3 || parts[0] !== "le" || !["y", "n", "c"].includes(parts[2])) return null;
   if (!/^[0-9a-fA-F-]{36}$/.test(parts[1])) return null;
-  return { id: parts[1], yes: parts[2] === "y" };
+  return parts[2] === "c" ? { id: parts[1], yes: true, force: true } : { id: parts[1], yes: parts[2] === "y" };
+}
+
+/** The clash question with its two answers: book anyway (`le:id:c`) or leave it (`le:id:n`). */
+export function lifeEventClashAsk(id: string, conflicts: ReadonlyArray<{ say: string }>): { text: string; keyboard: Array<Array<{ text: string; callback_data: string }>> } {
+  return {
+    text: `${conflicts.map((c) => c.say).join("؛ ")}. أسجّله برضه ولا لأ؟`,
+    keyboard: [[{ text: "سجّله برضه", callback_data: `le:${id}:c` }, { text: "لأ", callback_data: `le:${id}:n` }]],
+  };
 }
 
 /** The reply after the decision; `null` = it could not be written — said plainly. */

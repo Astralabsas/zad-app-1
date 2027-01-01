@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "../zad-brain/audit.ts";
 import { commitIntent } from "../zad-brain/commitIntent.ts";
+import { bookingCheck } from "../zad-brain/bookingCheck.ts";
 
 export type LifeKind = "appointment" | "government" | "result_ready" | "shipment";
 
@@ -21,13 +22,23 @@ export function remindMinutesFor(kind: LifeKind): number {
 }
 
 /** «أيوة/لأ» على كارت حدث حياة: أيوة ⇐ ميعاد بتذكير في zad_appointments (والمتابعة بعده من تحية الصبح). */
+export interface LifeDecision {
+  ok: boolean;
+  status: string;
+  appointment_id?: string;
+  /** status "conflict": the guard's own `say` lines, the same ones the appointments page asks with. */
+  conflicts?: Array<{ kind: string; say: string }>;
+}
+
+/** `confirmConflict` = «احجز برضه»: the same write, the guard already answered. */
 export async function decideLifeEvent(
   sb: SupabaseClient,
   userId: string,
   id: string,
   yes: boolean,
   scope: AuditScope = { source: "confirm" },
-): Promise<{ ok: boolean; status: string; appointment_id?: string }> {
+  confirmConflict = false,
+): Promise<LifeDecision> {
   const { data: ev } = await sb.from("zad_life_events")
     .select("id,kind,title,event_at,place,action_hint,link,status,appointment_id")
     .eq("id", id).eq("user_id", userId).maybeSingle();
@@ -43,6 +54,12 @@ export async function decideLifeEvent(
     return { ok: true, status: "dismissed" };
   }
   const notes = [row.action_hint, row.link].filter(Boolean).join(" — ").slice(0, 500) || null;
+  if (!confirmConflict) {
+    const conflicts = await bookingCheck(sb, userId, {
+      title: row.title, starts_at: row.event_at, kind: appointmentKindFor(row), recurrence: "once",
+    }).catch(() => null); // a failed read never blocks the booking, like the brain's guard
+    if (conflicts?.length) return { ok: false, status: "conflict", conflicts: conflicts.map(({ kind, say }) => ({ kind, say })) };
+  }
   const w = await commitIntent(
     sb,
     userId,

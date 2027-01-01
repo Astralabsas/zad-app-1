@@ -115,7 +115,7 @@ import {
   isAdminUpdate, isHumanUpdate, isPrivateUpdate, type UpdateEnvelope,
   appointmentCheckKeyboard, parseAppointmentCheckCallback, sosAckKeyboard, parseSosAckCallback, sosAckReply, doseKeyboard, parseDoseCallback, DOSE_MOMENTS, type DoseAction,
   closeDayKeyboard, closeDayReply, parseCloseDayCallback, salaryKeyboard, parseSalaryCallback, salaryReply, nightMessage,
-  dealKeyboard, dealPhotoUrl, dealSourceRow, parseDealCallback, dealReply, lifeEventKeyboard, lifeEventReply, parseLifeEventCallback,
+  dealKeyboard, dealPhotoUrl, dealSourceRow, parseDealCallback, dealReply, lifeEventKeyboard, lifeEventClashAsk, lifeEventReply, parseLifeEventCallback,
   type DigestCard, type DigestCode, digestButtons, digestCaption, digestCodesMessage, digestHeader, digestPhoto,
   welcomeSpeech, isFlyerPhoto, parseFlyerCaption, pickFlyerStore, flyerDealPayload, flyerReply, FLYER_HOW_TO, FLYER_SAVE_FAILED, type FlyerStoreRow,
   learningKeyboard, parseLearningCallback, learningReply,
@@ -3112,10 +3112,15 @@ bot.on("callback_query:data", async (ctx) => {
   const lifeEvent = parseLifeEventCallback(data);
   if (lifeEvent) {
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
-    const result = await decideLifeEvent(sb, userId, lifeEvent.id, lifeEvent.yes).catch((e) => {
+    const result = await decideLifeEvent(sb, userId, lifeEvent.id, lifeEvent.yes, { source: "confirm" }, lifeEvent.force === true).catch((e) => {
       console.error("[life_event] decide failed:", (e as Error)?.message);
       return null;
     });
+    if (result?.status === "conflict" && result.conflicts?.length) {
+      const ask = lifeEventClashAsk(lifeEvent.id, result.conflicts);
+      await ctx.reply(ask.text, { reply_markup: { inline_keyboard: ask.keyboard } });
+      return;
+    }
     await ctx.reply(lifeEventReply(result));
     return;
   }

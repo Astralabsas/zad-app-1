@@ -278,6 +278,8 @@ import {
   ADVICE_BLOCKED_TOOLS, ADVICE_TOOL_RESULT, adviceQuestion, SCAM_REPLY, scamMessage, TRANSFER_NOT_DONE_REPLY, TRANSFER_TOOL_RESULT, transferClaim, transferRequest, warnsScam,
 } from "./moneySafety.ts";
 import { type BookingConflict, bookingConflicts, bookingQuestion, CLASH_WINDOW_MINUTES, type ScheduledLike } from "./scheduleGuard.ts";
+import { bookingCheck, clashCandidates } from "./bookingCheck.ts";
+export { bookingCheck };
 import { eventDayBudget, eventDayBudgetRule } from "./eventDayBudget.ts";
 import { describeSafeSpend } from "./safeSpendTool.ts";
 import { describeConflicts, parseConflictInput } from "./constraintConflicts.ts";
@@ -2036,56 +2038,6 @@ export async function runTool(sb: SupabaseClient, userId: string, name: string, 
 // المستخدم، فمالهاش لازمة في تشغيلة كرون.
 // ═══════════════════════════════════════════════════════════
 
-/**
- * ٨ج.٥ من صفحة المواعيد (`booking_check`): نفس `bookingConflicts` اللي add_appointment بيشغّلها، على نفس المصادر —
- * المواعيد، `work_schedule`، النوم، وأدوية الصيدلية — من غير snapshot كامل. الصفحة بتعرض `say` وتسأل قبل الحفظ.
- * فشل أي قراية = الجزء ده بيتشال (الحارس مابيوقفش الحفظ).
- */
-export async function bookingCheck(sb: SupabaseClient, userId: string, body: Record<string, unknown>): Promise<BookingConflict[] | null> {
-  const title = String(body.title ?? "").trim();
-  const startsAt = String(body.starts_at ?? "");
-  if (title.length < 2 || !Number.isFinite(Date.parse(startsAt))) return null;
-  const [{ data: u }, { data: prof }, { data: meds }, existing] = await Promise.all([
-    sb.from("zad_users").select("country,sleep_bed,sleep_wake").eq("id", userId).maybeSingle(),
-    sb.from("zad_customer_profile").select("work_schedule").eq("user_id", userId).maybeSingle(),
-    sb.from("zad_pharmacy_items").select("name,for_person,dose_times").eq("user_id", userId),
-    clashCandidates(sb, userId, startsAt),
-  ]);
-  const user = u as { country?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
-  const { data: tz } = await sb.rpc("zad_market_timezone", { p_country: user?.country ?? null });
-  return bookingConflicts({
-    title, startsAt,
-    kind: typeof body.kind === "string" ? body.kind : null,
-    recurrence: APPOINTMENT_RECURRENCES.includes(String(body.recurrence)) ? String(body.recurrence) : "once",
-    forPerson: normalizeForPerson(body.for_person),
-    timeZone: typeof tz === "string" && tz ? tz : "UTC",
-    existing,
-    excludeId: typeof body.appointment_id === "string" ? body.appointment_id : null,
-    workSchedule: (prof as { work_schedule?: string | null } | null)?.work_schedule ?? null,
-    sleep: user?.sleep_bed && user?.sleep_wake
-      ? { bed: String(user.sleep_bed).slice(0, 5), wake: String(user.sleep_wake).slice(0, 5) }
-      : null,
-    medicines: ((meds ?? []) as Array<{ name: string; for_person: string | null; dose_times: string | null }>)
-      .map((m) => ({ name: m.name, for: m.for_person, times: m.dose_times })),
-  });
-}
-
-/** المرة الواحدة اللي في نفس الساعة والمتكرر كله — اللي scheduleClashes بتقارن بيه. فشل القراية = [] (الحارس مابيوقفش الحفظ). */
-async function clashCandidates(sb: SupabaseClient, userId: string, startsAt: string): Promise<ScheduledLike[]> {
-  const at = Date.parse(startsAt);
-  if (!Number.isFinite(at)) return [];
-  const lo = new Date(at - CLASH_WINDOW_MINUTES * 60_000).toISOString();
-  const hi = new Date(at + CLASH_WINDOW_MINUTES * 60_000).toISOString();
-  const { data, error } = await sb.from("zad_appointments").select("id,title,starts_at,recurrence,for_person,place_label,status")
-    .eq("user_id", userId).eq("status", "upcoming")
-    .or(`recurrence.in.(daily,weekly,monthly),and(starts_at.gte."${lo}",starts_at.lte."${hi}")`)
-    .limit(200);
-  if (error) {
-    console.error("[schedule guard] read failed:", error.message);
-    return [];
-  }
-  return (data ?? []) as ScheduledLike[];
-}
 
 /**
  * ٨ج.٥: اللي اتقال قبل كده عن الميعاد ده (الدكتور، المكان، الشخص) من كيانات zad_memory (الشريحة ١) — «الدكتور قال هات
@@ -6716,8 +6668,9 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!/^[0-9a-f-]{36}$/i.test(id)) {
         return new Response(JSON.stringify({ ok: false, error: "invalid life_event_id" }), { status: 400, headers: CORS_HEADERS });
       }
-      const out = await decideLifeEvent(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), lifeUserId, id, body.yes === true);
-      return new Response(JSON.stringify(out), { status: out.ok ? 200 : out.status === "not_found" ? 404 : 500, headers: CORS_HEADERS });
+      const out = await decideLifeEvent(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), lifeUserId, id, body.yes === true, { source: "confirm" }, body.confirm_conflict === true);
+      // 409 (not 200) so the app keeps the card instead of marking it answered.
+      return new Response(JSON.stringify(out), { status: out.ok ? 200 : out.status === "not_found" ? 404 : out.status === "conflict" ? 409 : 500, headers: CORS_HEADERS });
     }
 
     // نبض قراءة البنك من الخلفية (ZAD_BANK_WATCH، bankPulse.ts): اسم الحالة بس، والحساب من مفتاح الجهاز.
