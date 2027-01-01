@@ -9,7 +9,7 @@ const NOW = Date.parse("2026-12-29T07:00:00Z");
 Date.now = () => NOW;
 const ago = (days: number) => new Date(NOW - days * 86_400_000).toISOString();
 
-interface House { meds?: Row[]; stock?: string[]; paid?: Array<[string, number, number?, string?]>; web?: Row[]; medWeb?: Row[] }
+interface House { runout?: Row[]; meds?: Row[]; stock?: string[]; paid?: Array<[string, number, number?, string?]>; web?: Row[]; medWeb?: Row[] }
 const web = (name_key: string, price_high: number, more: Row = {}): Row => ({
   country: "EG", currency: "EGP", name_key: name_key.split("|").map(medicineKey).join("|"), store: null, price_high, found_at: ago(3), sources: [{ title: "s", url: "https://www.shop.example/p" }],
   ...more,
@@ -40,7 +40,7 @@ function fake(h: House, reads: string[]) {
       return b;
     },
     rpc: (fn: string) =>
-      Promise.resolve({ data: fn === "zad_pantry_runout_for" ? (h.stock ?? []).map((item_name) => ({ item_id: item_name, item_name, days_left: 1, confidence: "known" })) : null, error: null }),
+      Promise.resolve({ data: fn === "zad_pantry_runout_for" ? h.runout ?? (h.stock ?? []).map((item_name) => ({ item_id: item_name, item_name, days_left: 1, confidence: "known" })) : null, error: null }),
     // deno-lint-ignore no-explicit-any
   } as any;
 }
@@ -136,4 +136,18 @@ Deno.test("the total and what is left after it, never written as spent", async (
   assertStringIncludes(text, "والخطة 130 (");
   assertStringIncludes(text, "ويفضل 370");
   assert(!/صرف|اتصرف|دفعت [0-9]/.test(text), text);
+});
+
+Deno.test("a said buy that is still in stock past the day is kept and the plan says so; runs out before or only a habit says nothing", async () => {
+  const said = [{ kind: "grocery" as const, name: "رز", price: null, forPerson: null }];
+  const row = (days_left: number, confidence: string): Row[] => [{ item_id: "r", item_name: "رز", days_left, confidence }];
+  const lines = async (runout: Row[]) => {
+    const found = await load({ runout }, said);
+    return { found, text: dayLines({ day: "2026-12-30", me: ME, money: { available: 1000, daysLeft: 6, committed: 0, currency: "EGP" }, found, errand: null, tasks: [], assignments: [], rides: [], car: "معاك" }).plan.join("\n") };
+  };
+  const stays = await lines(row(5, "known"));
+  assertEquals(stays.found.needs.map((n) => n.name), ["رز"]);
+  assertStringIncludes(stays.text, "«رز» لسه موجود في البيت لحد 3 يناير تقريباً");
+  assertEquals((await lines(row(1, "known"))).text.includes("لسه موجود"), false);
+  assertEquals((await lines(row(5, "prior"))).text.includes("لسه موجود"), false);
 });
