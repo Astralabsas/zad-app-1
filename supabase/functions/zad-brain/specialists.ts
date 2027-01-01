@@ -605,6 +605,10 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
 export const forcedHints = (message: string, hinted: readonly string[]): string[] =>
   hinted.filter((t) => t !== "plan_family_day" || asksFamilyDay(normalize(message)));
 
+/** The message asks for the day to be arranged: the plan sends each their part, so no handover offer rides on it. */
+export const asksDayPlan = (message: string): boolean =>
+  forcedHints(message, intentToolHints(message)).includes("plan_family_day");
+
 // «جاهز، سُجلت! 👌» على «فكرني كمان ٥ د وبعدين كل ساعة» — ولا أداة اتنادت، ولا رفض (zad_brain_runs
 // ٢٠٢٦-٠٩-١٥ ٠٤:٢٢). مراجعة الادعاءات في العقل بتشتغل بس لو فيه تنفيذ؛ اللفة اللي مفيهاش أي أداة كانت بتعدّي.
 // «بكرة الساعة ٨ الصباح أذكرك تروح المدرسة 👌» من غير أداة (التشغيل الحي ٢٠٢٦-١٠-٢٦ ١٢:٢٠). «تحب أفكرك الساعة كام؟» سؤال، مش وعد.

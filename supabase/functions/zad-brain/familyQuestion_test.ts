@@ -5,6 +5,8 @@ import type { FamilyPartner } from "../_shared/familyRelay.ts";
 import { type AgentAskPort, type AskRow, execAnswerMemberAgent, freeAskTracker } from "./execAgentAsk.ts";
 import { execFamilyRelay, type RelayPort } from "./execFamilyRelay.ts";
 import { type FamilyTurnPort, askAfterClaim, familyQuestionTurn, newsOffer, newsOfferContext } from "./familyQuestionTurn.ts";
+import { asksDayPlan } from "./specialists.ts";
+import { FAMILY_MESH_FLAG } from "../_shared/familyAgentMesh.ts";
 import { answerNews, changedAnswer, matchAnswer, mayAgreeToOffer, mayAgreeToTell, mayChangeAnswer, plain, PRIVATE, readYesToOffer, readYesToTell, shareable, verdictOf } from "./familyQuestion.ts";
 import { inDialect } from "../_shared/gulfWording.ts";
 import { wordNotice } from "../_shared/notifyWording.ts";
@@ -863,4 +865,15 @@ Deno.test("B.6: private refusals keep safe times naturally and never leak reason
   assertEquals(shareable("مش هقدر قبل ٤ ونص عندي سر ومحدش يعرف"), { text: "لا، قبل ٤ ونص", kept: true });
   assertEquals(shareable("مش هقدر اليوم ومحدش يعرف"), { text: "لا، اليوم", kept: true });
   assertEquals(shareable("مش هقدر ومحدش يعرف"), { text: "لا", kept: true });
+});
+
+Deno.test("a day-plan ask carries no handover offer; the handover alone still does (#1634)", () => {
+  const had = Deno.env.get(FAMILY_MESH_FLAG);
+  Deno.env.set(FAMILY_MESH_FLAG, "1");
+  try {
+    assertEquals(asksDayPlan("رتبلي يوم بكرة، أنا في الشغل لحد ٦ ومش هقدر أودي ماما للدكتور، كريم يوديها"), true);
+    assertEquals(asksDayPlan("مش هقدر أودي ماما للدكتور، كريم يوديها"), false);
+  } finally {
+    had === undefined ? Deno.env.delete(FAMILY_MESH_FLAG) : Deno.env.set(FAMILY_MESH_FLAG, had);
+  }
 });
