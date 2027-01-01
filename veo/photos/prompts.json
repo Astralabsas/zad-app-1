@@ -490,7 +490,10 @@
     "abu_fahd"
    ],
    "seed": 11
-  }
+  },
+    {"id": "e9_carry", "plain": 1, "p": "Morning in a warm Saudi home hallway: the same woman as in the reference picture, same face, purple headscarf and orange dress, carries a full laundry basket, a plain milk bottle and a small school backpack all at the same time, hands full, tired face looking at the camera.", "w": 512, "h": 912, "ref": ["um_fahd"], "seed": 11},
+    {"id": "e9_sofa", "plain": 1, "p": "Evening in a warm Saudi living room: the man of the first reference picture, same face, beard, white thobe and red checked headscarf with black cord, sits back on the sofa with a television remote in his hand and smiles relaxed; the woman of the second reference picture, same face, purple headscarf and orange dress, stands beside him holding a full laundry basket and looks at him with one raised eyebrow.", "w": 512, "h": 912, "ref": ["abu_fahd", "um_fahd"], "seed": 11},
+    {"id": "e9_night", "plain": 1, "p": "Late at night in a dark home kitchen lit by one small lamp: the same woman as in the reference picture, same face, purple headscarf and orange dress, sits awake at the wooden table with her hand on her forehead, eyes wide open, many small blank yellow paper notes spread on the table in front of her.", "w": 512, "h": 912, "ref": ["um_fahd"], "seed": 11}
  ],
  "real": "Unedited documentary photo taken by a family member with a modern phone camera: natural daylight, true colours, no colour filter, no film look, real skin texture with pores, real fabric creases, ordinary slightly messy home, small imperfect framing, everything sharp enough to see details, no text, no logos."
 }
