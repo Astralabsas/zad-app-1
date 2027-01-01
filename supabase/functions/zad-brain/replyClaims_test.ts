@@ -62,3 +62,13 @@ Deno.test("سؤال «إزاي» مش طلب كتابة: شرح الرصيد م�
     assertEquals(unbackedWriteClaim(said, reply), false, said);
   }
 });
+
+Deno.test("«I moved them to the shopping list» with no tool is caught", () => {
+  const said = "رتبلي خطة المشتريات";
+  for (const r of ["نقلتهم لقائمة التسوق.", "تمام، نقلت اللبن والعيش للقايمة التسوق", "ونزلتها لك في قائمة المشتريات", "ضفناهم على قايمة التسوق"]) {
+    assert(unbackedWriteClaim(said, r), r);
+  }
+  for (const r of ["تحب أنقلهم لقائمة التسوق؟", "ما نقلتهم لقائمة التسوق.", "قائمة التسوق فيها لبن وعيش."]) {
+    assertEquals(unbackedWriteClaim(said, r), false, r);
+  }
+});
