@@ -1470,6 +1470,8 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
     now,
   });
 
+  const pharmacyAdded = recentPharmacyAdds(pharmRes.data ?? [], transactions, budgetState.timezone ?? "UTC");
+
   const snapshot = {
     // العملة والبلد دلوقتي من zad_users (بييجي من اختيار السوق في الكلاينت عبر
     // syncMarketProfile). "غير معروف" بدل افتراض ر.س — الموديل ممنوع يخترع عملة.
@@ -1734,6 +1736,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
         days_left: medicineDaysLeft(m),
       })),
     ],
+    ...(pharmacyAdded ? { pharmacy_added: pharmacyAdded } : {}),
     // كارت العميل — مين بتكلمه. missing_important = اللي يستاهل يتسأل عنه بلطف لو الكلام جاب سيرته.
     customer: customerCardOut,
     // E28 تكامل (awareBrain.ts): البداية الباردة — أسئلة مسموحة ٠–٢ من الأساسي بس، وتعلّم صامت لأول إشعارين.
@@ -4729,6 +4732,40 @@ export function promptSnapshot(snap: any, scope?: SnapshotScope): Record<string,
   delete out.pinned_facts;
   if (scope) scopeSnapshotByIntent(out, scope);
   return out;
+}
+
+/**
+ * «هي في الفاتورة؟»: الأدوية اللي اتضافت آخر أسبوع بيومها المحلي، ودفعات الصيدلية/الصحة في نفس اليوم.
+ * مفتاح برّه SNAPSHOT_KEY_SCOPE عن قصد: السؤال بيتوجّه للمال أو الصيدلية. null = مفيش إضافة.
+ */
+function recentPharmacyAdds(
+  meds: ReadonlyArray<{ name?: unknown; created_at?: unknown }>,
+  txns: ReadonlyArray<{ amount?: unknown; title?: unknown; merchant_name?: unknown; category?: unknown; is_expense?: unknown; created_at?: unknown }>,
+  timeZone: string,
+) {
+  const since = Date.now() - 7 * 86_400_000;
+  const day = (at: unknown) => localNowContext(timeZone, new Date(String(at))).date;
+  const days = new Map<string, string[]>();
+  for (const m of meds) {
+    if (!(Date.parse(String(m.created_at)) >= since)) continue;
+    const d = day(m.created_at);
+    days.set(d, [...(days.get(d) ?? []), String(m.name)]);
+  }
+  if (days.size === 0) return null;
+  const health = txns.filter((t) =>
+    t.is_expense && Date.parse(String(t.created_at)) >= since &&
+    /صح[ةي]|صيدل|دوا|health|pharma/i.test(`${t.category ?? ""} ${t.merchant_name ?? ""} ${t.title ?? ""}`)
+  );
+  return {
+    note: "لو سأل «اشتريت كذا؟» أو «كان في الفاتورة؟»: دوّر هنا. الاسم بالعربي غالباً نطق الاسم الإنجليزي المسجّل، طابق بالتقريب. " +
+      "لو لقيته: قول أيوه، اتضاف يوم added_on، واذكر دفعة نفس اليوم (المبلغ والمحل) من paid_that_day. ماتقولش مفيش فاتورة ولا تعرض تضيفه للمشتريات.",
+    days: [...days].sort(([a], [b]) => b.localeCompare(a)).map(([added_on, names]) => ({
+      added_on,
+      names,
+      paid_that_day: health.filter((t) => day(t.created_at) === added_on)
+        .map((t) => ({ amount: Number(t.amount), merchant: String(t.merchant_name ?? t.title ?? "") })),
+    })),
+  };
 }
 
 /**

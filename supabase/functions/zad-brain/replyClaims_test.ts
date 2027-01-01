@@ -55,3 +55,10 @@ Deno.test("outing change claim with no tool is caught, questions and hedges are 
     ]
   ) assertEquals(unbackedWriteClaim(exam, r), false, r);
 });
+
+Deno.test("سؤال «إزاي» مش طلب كتابة: شرح الرصيد مايتبدلش", () => {
+  const reply = "الرصيد 2,879.5 لأن المصاريف اللي اتسجلت الشهر ده اتخصمت من 7000.";
+  for (const said of ["إزاي مش 7000 الاف", "ازاى كده", "وازّاي مش 7000"]) {
+    assertEquals(unbackedWriteClaim(said, reply), false, said);
+  }
+});
