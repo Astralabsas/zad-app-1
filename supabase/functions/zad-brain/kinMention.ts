@@ -75,7 +75,7 @@ export async function familyKinTurn(
   if (found?.kind === "save" && turn.mayWrite) {
     const result = await execSetFamilyRelation(sb, userId, { member: found.member.name, relation: found.relation });
     if (result.startsWith("saved:")) {
-      return { tools, block: `\n=== صلة اتسجلت من الرسالة دي ===\n${result} — ماتنادِش set_family_relation ليها تاني.\n` };
+      return { tools, block: `\n=== صلة اتسجلت من الرسالة دي ===\n${result} — ماتنادِش set_family_relation ليها تاني، وقول للعميل في نص جملة إنك حفظتها (مثلاً «وحفظت إن موني مامتك»).\n` };
     }
   }
   if (found?.kind === "confirm") {
