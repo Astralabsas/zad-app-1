@@ -60,6 +60,8 @@ export interface DayNeeds {
   ride: number | null;
   /** Open home matters visible to this adult (e.g. broken fridge). */
   matters: string[];
+  /** Said to buy, but the home's own count says it is still there past the day: one line each, the item stays in the plan. */
+  inHome?: string[];
 }
 
 /** [recorded] is set only when the customer's own amount is used instead of it. */
@@ -200,6 +202,13 @@ export async function loadDayNeeds(sb: SupabaseClient, i: {
   });
   const recent = paid.filter((r) => Date.parse(r.created_at ?? "") >= Date.now() - PAID_DAYS * DAY_MS);
   const on = (at: string) => new Date(at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", timeZone: i.timeZone });
+  for (const s of i.said) {
+    if (s.kind !== "grocery") continue;
+    const rows = ((stock.data ?? []) as RunoutRow[]).filter((r) => sameNeed(r.item_name, s.name)).flatMap((r) => runoutOf(r) ?? []);
+    if (!rows.length || rows.some((o) => o.confidence === "prior")) continue;
+    const at = new Date(Date.parse(`${today}T00:00:00Z`) + Math.floor(Math.min(...rows.map((o) => o.daysLeft))) * DAY_MS).toISOString();
+    if (at.slice(0, 10) > day) found.inHome = [...found.inHome ?? [], `${q(s.name)} لسه موجود في البيت لحد ${on(at)} تقريباً`];
+  }
   found.needs = found.needs.map((n) => {
     const said = spoken(n)?.price ?? null;
     if (said !== null) return { ...n, price: said, priceSaid: true };
@@ -420,6 +429,7 @@ export function dayLines(i: {
         (early ? "، ورصيد الدوا بيخلص قبلها فالأحسن يتجاب بدري عن كده" : "") + (found.more ? `، وفي البيت ${num(found.more)} حاجات تانية قربت تخلص` : ""),
     );
   }
+  plan.push(...found.inHome ?? []);
   for (const n of found.needs) if (n.inCharge) plan.push(`${q(n.name)}: مهمته مفتوحة أصلاً عند ${n.inCharge}، فمش هتتبعت تاني`);
   for (const note of found.matters) {
     const t = thingIn(note);
