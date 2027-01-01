@@ -1064,7 +1064,7 @@ const OUTING_CHANGE_HEDGE = /(^|\s)(?:لو|ممكن|اقدر|ما عندي|مف�
 export function unbackedWriteClaim(message: string, reply: string): boolean {
   const m = normalize(message);
   const asked = ASKS_WRITE.test(m);
-  const question = /[؟?]|(^|\s)(كام|كم|بكام|بكم|ايه|إيه|وش|ليش|ليه)(\s|$)/.test(m);
+  const question = /[؟?]|(^|\s)(كام|كم|بكام|بكم|ايه|إيه|وش|ليش|ليه|و?ازاي)(\s|$)/.test(m);
   // «ممكن تضيف لبن؟» طلب مش سؤال (E31): السؤال بيعفي بس لو مفيش فعل كتابة مطلوب.
   if (question && !asked) return false;
   const norm = affirmed(reply);
