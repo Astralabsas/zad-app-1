@@ -30,9 +30,9 @@ export const Hook = ({at}) => (
 export const Who = ({at}) => (
   <Dark>
     <Shot file="e9_sofa.jpg" z0={1.02} z1={1.16} />
-    <Strip y={930} s={0} out={at('يطلّع')} size={96} bg={C.cream} lines={[['والعاشرة؟']]} />
-    <Strip y={930} s={at('يطلّع')} out={at('بس')} size={92} lines={[['يطلّع الزبالة!']]} />
-    <Stamp text="لازم تذكّره!" y={1030} s={at('تذكّره')} size={108} rot={-5} />
+    <Strip y={1070} s={0} out={at('يطلّع')} size={96} bg={C.cream} lines={[['والعاشرة؟']]} />
+    <Strip y={1070} s={at('يطلّع')} out={at('بس')} size={92} lines={[['يطلّع الزبالة!']]} />
+    <Stamp text="لازم تذكّره!" y={1180} s={at('تذكّره')} size={108} rot={-5} />
     <Act />
   </Dark>
 );
@@ -43,7 +43,7 @@ export const Twist = ({at}) => {
     <Dark>
       <Shot file="e9_sofa.jpg" b={q} z0={1.3} z1={1.42} />
       <Shot file="e9_night.jpg" a={q} z0={1.04} z1={1.2} />
-      <Strip y={930} s={at('قولي')} out={q} size={84} bg={C.cream} lines={[['«قولي لي وش تبين'], ['وأنا أساعدك»']]} />
+      <Strip y={1060} s={at('قولي')} out={q} size={84} bg={C.cream} lines={[['«قولي لي وش تبين'], ['وأنا أساعدك»']]} />
       <Strip y={930} s={at('حتى')} size={92} lines={[['حتى أقول لك...']]} />
       <Stamp text="هذي مهمة!" y={1190} s={at('هذي')} size={124} rot={-5} />
       <Act />
