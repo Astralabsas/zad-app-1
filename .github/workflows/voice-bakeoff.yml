@@ -1,0 +1,93 @@
+name: voice-bakeoff
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/voice-bakeoff]  # temporary: dispatch needs the file on main; remove before merge
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - name: Reference clips (warm female Gemini voice, 6-10 s)
+        env:
+          GEMINI_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+        run: python scripts/voice_bakeoff/make_refs.py refs
+      - uses: actions/upload-artifact@v4
+        with: { name: voice-refs, path: refs/ }
+  render:
+    needs: refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [gemini-current, groq-saudi, egtts, nilettts, saudi-xtts, silma, 3arab-voicedesign, namaa-saudi, habibi-sau, chatterbox-mtl, omnivoice]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - uses: actions/download-artifact@v4
+        with: { name: voice-refs, path: refs }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ matrix.model }}-v1
+      - name: Install
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install -q numpy huggingface_hub transformers torch torchaudio --extra-index-url https://download.pytorch.org/whl/cpu
+          case "${{ matrix.model }}" in
+            nilettts|egtts|saudi-xtts) pip install -q coqui-tts "torch<2.9" "torchaudio<2.9" "transformers<4.50" ;;
+            habibi-sau) pip install -q habibi-tts && pip install -q --force-reinstall --no-deps "torch==2.8.0" "torchaudio==2.8.0" "torchvision==0.23.0" --index-url https://download.pytorch.org/whl/cpu ;;
+            namaa-saudi) pip install -q habibi-tts soundfile && pip install -q --force-reinstall --no-deps "torch==2.8.0" "torchaudio==2.8.0" "torchvision==0.23.0" --index-url https://download.pytorch.org/whl/cpu ;;
+            chatterbox-mtl) pip install -q chatterbox-tts ;;
+            omnivoice) pip install -q git+https://github.com/k2-fsa/OmniVoice.git ;;
+            silma) pip install -q silma-tts && pip install -q --force-reinstall --no-deps "torch==2.8.0" "torchaudio==2.8.0" "torchvision==0.23.0" --index-url https://download.pytorch.org/whl/cpu ;;
+            3arab-voicedesign)
+              git clone -q https://github.com/sherif1313/3arab-TTS.git
+              pip install -q git+https://github.com/facebookresearch/dacvae
+              pip install -q -e ./3arab-TTS --extra-index-url https://download.pytorch.org/whl/cpu ;;
+          esac
+      - name: Render
+        continue-on-error: true
+        env:
+          GEMINI_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          GROQ_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+          GEMINI_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          REF_DIR: refs
+        run: python scripts/voice_bakeoff/run_model.py "${{ matrix.model }}" out
+      - name: Ensure report exists
+        if: always()
+        run: |
+          mkdir -p out/${{ matrix.model }}
+          [ -f out/${{ matrix.model }}/timing.json ] || echo '{"model":"${{ matrix.model }}","error":"runner crashed before writing report (see job log)","items":[]}' > out/${{ matrix.model }}/timing.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-bakeoff-${{ matrix.model }}
+          path: out/
+  summary:
+    needs: [refs, render]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: voice-bakeoff-*, path: all, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: voice-refs, path: all/refs }
+      - name: Summarize
+        run: |
+          python3 - <<'PY' | tee $GITHUB_STEP_SUMMARY > all/summary.md
+          import json,glob
+          print("| model | ok/total | mean RTF | error |\n|---|---|---|---|")
+          for f in sorted(glob.glob("all/*/timing.json")):
+              r=json.load(open(f)); it=r["items"]; ok=[i for i in it if "error" not in i]
+              rtf=[i["rtf"] for i in ok if i.get("rtf")]
+              print(f'| {r["model"]} | {len(ok)}/{len(it)} | {sum(rtf)/len(rtf):.2f} |' if rtf else f'| {r["model"]} | {len(ok)}/{len(it)} | - |', (r.get("error") or next((i["error"] for i in it if "error" in i),"") or "").replace("|","/")[:120], "|")
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: voice-bakeoff, path: all/ }
