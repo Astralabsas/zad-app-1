@@ -4,7 +4,7 @@ name: Promo shorts voice
 on:
   push:
     branches: [promo/shorts]
-    paths: ['veo/ep9/lines.json']  # s1 to s4, ep6 and ep7 are done
+    paths: ['veo/s5/lines.json', 'veo/s6/lines.json']  # s1 to s4, ep6, ep7 and ep9 are done
 
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
   voice:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy: { max-parallel: 1, fail-fast: false, matrix: { v: [ep9] } }
+    strategy: { max-parallel: 1, fail-fast: false, matrix: { v: [s5, s6] } }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
