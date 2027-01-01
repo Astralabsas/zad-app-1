@@ -1162,6 +1162,15 @@ class ZadL10nEn extends ZadL10n {
   String get chatUndoFailed => 'Couldn\'t undo it, nothing changed';
 
   @override
+  String get chatCardAlreadyHandled => 'This request was already done';
+
+  @override
+  String get chatCardExpired => 'This request is too old, send it again if you still want it';
+
+  @override
+  String get chatCardMissing => 'Couldn\'t find this request, send it again if you still want it';
+
+  @override
   String get chatStopVoice => 'Stop the voice';
 
   @override

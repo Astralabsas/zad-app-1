@@ -2028,6 +2028,8 @@ async function handleToolCallbackText(
     .select("id,user_id,tool,input,summary,status,expires_at")
     .eq("user_id", userId)
     .eq("status", "pending")
+    // «أيوه» مكتوبة بتأكد كارت اتعرض في تليجرام بس: كارت التطبيق ماشافهوش هنا.
+    .eq("channel", "telegram")
     .order("created_at", { ascending: false })
     .limit(5);
   // سؤال «لمين الدوا؟» أو مبلغ الطلب مش «أيوه/لا»: بيتجاوب بزراره أو برقم.

@@ -23,6 +23,7 @@ class AgentExecuted {
     this.ok = true,
     this.undoId,
     this.undone = false,
+    this.error,
   });
 
   /// Reads one entry of `executed`.
@@ -36,6 +37,7 @@ class AgentExecuted {
       ok: raw['ok'] as bool? ?? true,
       undoId: raw['undo_id'] as String?,
       undone: raw['undone'] as bool? ?? false,
+      error: raw['error'] as String?,
     );
   }
 
@@ -55,6 +57,10 @@ class AgentExecuted {
   /// Whether the customer has already taken it back.
   final bool undone;
 
+  /// The server's machine-readable refusal (e.g. `card_already_handled`),
+  /// shown in the customer's language instead of [summary] when known.
+  final String? error;
+
   /// The same receipt, taken back.
   AgentExecuted asUndone() => AgentExecuted(
     tool: tool,
@@ -62,6 +68,7 @@ class AgentExecuted {
     ok: ok,
     undoId: undoId,
     undone: true,
+    error: error,
   );
 
   /// Whether this tool changed money the rest of the app is showing.
@@ -97,6 +104,7 @@ class AgentExecuted {
     'ok': ok,
     'undo_id': ?undoId,
     if (undone) 'undone': true,
+    'error': ?error,
   };
 }
 
@@ -107,6 +115,7 @@ class AgentProposal {
     required this.tool,
     required this.summary,
     this.input = const <String, dynamic>{},
+    this.pendingId,
   });
 
   /// Reads one entry of `proposals`.
@@ -121,8 +130,17 @@ class AgentProposal {
         final Map<Object?, Object?> m => Map<String, dynamic>.from(m),
         _ => const <String, dynamic>{},
       },
+      pendingId: switch (raw['pending_id']) {
+        final String id when id.trim().isNotEmpty => id.trim(),
+        _ => null,
+      },
     );
   }
+
+  /// The server's id for this card (`pending_id`), sent back on confirm so a
+  /// card is carried out once. Older servers, and cards cached before they
+  /// sent one, have none.
+  final String? pendingId;
 
   /// The tool to run on confirmation.
   final String tool;
@@ -142,6 +160,7 @@ class AgentProposal {
     'tool': tool,
     'summary': summary,
     'input': input,
+    'pending_id': ?pendingId,
   };
 }
 

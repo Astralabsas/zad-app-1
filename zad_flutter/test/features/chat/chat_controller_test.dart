@@ -64,6 +64,7 @@ class _FakeAgent implements AgentRemote {
   );
   Exception? confirmFailsWith;
   int confirms = 0;
+  final sentPendingIds = <String?>[];
 
   @override
   Stream<AgentEvent> turn({
@@ -88,8 +89,10 @@ class _FakeAgent implements AgentRemote {
   Future<AgentExecuted> confirm({
     required String tool,
     required Map<String, dynamic> input,
+    String? pendingId,
   }) async {
     confirms++;
+    sentPendingIds.add(pendingId);
     if (confirmFailsWith case final e?) throw e;
     return confirmation;
   }
@@ -1010,6 +1013,80 @@ void main() {
       final after = container.read(chatControllerProvider).messages.last;
       expect(after.proposals, isEmpty);
       expect(after.executed.single.ok, isFalse);
+    });
+
+    test('the card keeps its pending_id through the cache', () {
+      final card = AgentProposal.fromJson(<String, dynamic>{
+        'tool': 'log_transaction',
+        'summary': 'مصروف ١٠',
+        'input': <String, dynamic>{'amount': 10},
+        'pending_id': 'p-1',
+      })!;
+      expect(card.pendingId, 'p-1');
+      final message = ChatMessage.fromJson(
+        ChatMessage(
+          id: 'm',
+          isUser: false,
+          text: 'أسجلها؟',
+          createdAt: DateTime.utc(2026),
+          proposals: <AgentProposal>[card],
+        ).toJson(),
+      );
+      expect(message.proposals.single.pendingId, 'p-1');
+
+      // A card cached before the server sent one still loads, and sends none.
+      final old = AgentProposal.fromJson(<String, dynamic>{
+        'tool': 'log_transaction',
+        'summary': 'مصروف ١٠',
+      })!;
+      expect(old.pendingId, isNull);
+      expect(old.toJson().containsKey('pending_id'), isFalse);
+    });
+
+    test('confirm sends the pending_id; an already handled card is answered',
+        () async {
+      agent.confirmation = const AgentExecuted(
+        tool: 'log_transaction',
+        summary: 'اتعمل قبل كده',
+        ok: false,
+        error: 'card_already_handled',
+      );
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+
+      final pending = controller.send('اشتريت عيش بـ١٠');
+      await until(() => agent.live?.isClosed == false);
+      agent.live!.add(
+        done(
+          proposals: const <AgentProposal>[
+            AgentProposal(
+              tool: 'log_transaction',
+              summary: 'مصروف ١٠ عيش',
+              pendingId: 'p-42',
+            ),
+          ],
+        ),
+      );
+      await agent.live!.close();
+      await pending;
+
+      final message = container.read(chatControllerProvider).messages.last;
+      expect(message.proposals.single.pendingId, 'p-42');
+      expect(
+        await controller.confirm(message.id, message.proposals.single),
+        isFalse,
+      );
+
+      expect(agent.sentPendingIds, <String?>['p-42']);
+      final after = container.read(chatControllerProvider).messages.last;
+      expect(after.proposals, isEmpty, reason: 'not offered again');
+      expect(after.executed.single.error, 'card_already_handled');
+      // Survives the cache, so the message is still localized after restart.
+      expect(
+        AgentExecuted.fromJson(after.executed.single.toJson())!.error,
+        'card_already_handled',
+      );
     });
   });
 

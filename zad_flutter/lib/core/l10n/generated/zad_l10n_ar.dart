@@ -1131,6 +1131,15 @@ class ZadL10nAr extends ZadL10n {
   String get chatUndoFailed => 'معرفتش أرجّعه، ومفيش حاجة اتغيرت';
 
   @override
+  String get chatCardAlreadyHandled => 'الطلب ده اتعمل خلاص';
+
+  @override
+  String get chatCardExpired => 'الطلب ده عدى عليه وقت طويل، ابعته تاني لو لسه عايزه';
+
+  @override
+  String get chatCardMissing => 'الطلب ده مش موجود، ابعته تاني لو لسه عايزه';
+
+  @override
   String get chatStopVoice => 'وقّف الصوت';
 
   @override
@@ -22887,6 +22896,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chatUndoFailed => 'ما قدرت أرجّعه، وما تغيّر شي';
+
+  @override
+  String get chatCardAlreadyHandled => 'هذا الطلب انتهى خلاص';
+
+  @override
+  String get chatCardExpired => 'هذا الطلب صار له وقت طويل، أرسله مرة ثانية إذا ما زلت تبيه';
+
+  @override
+  String get chatCardMissing => 'ما لقيت هذا الطلب، أرسله مرة ثانية إذا ما زلت تبيه';
 
   @override
   String get chatReportTitle => 'وش المشكلة في هذا الرد؟';
