@@ -16,14 +16,14 @@ interface Words {
 
 /** بيتغيّر مع كل إصدار. النص هنا كامل بالتلات لغات، عشان مايبقاش محتاج سطر في ملف تاني. */
 export const RELEASE: { version: string; ar: Words; en: Words; tr: Words } = {
-  version: "1.4.4",
+  version: "1.4.5",
   ar: {
     title: "زاد نزل له تحديث جديد",
     news: [
-      "«تحليل زاد»: صفحة واحدة تفهم منها شهرك: الفلوس والبيت والصحة والعيلة.",
-      "اسأل زاد «أشتري إيه ومنين؟»: الأساسي الأول، ومنين، وآخر سعر دفعته.",
-      "أدوات السكر بقت أول حاجة في صفحة الصحة.",
-      "منبّه زاد بإيدك: تشغّله أو توقفه وتختار نغمته.",
+      "خطة يوم البيت بتتحفظ، وكل مهمة ليها حالة، ولو حد اعتذر زاد يعيد توزيع مهمته.",
+      "زاد على تليجرام بيسألك عن مواعيد الدوا ومدة الكورس، وردّك على الجرعة بيتسجل في الصيدلية.",
+      "اللي العيلة شالته من قايمة المشتريات مابيرجعش على طول، ومابيتكتبش مرتين.",
+      "تذكير الفاتورة فيه «دفعته» و«لسه»، وضغطة واحدة تسجل الدفع مرة واحدة.",
     ],
     howTo: "افتح جوجل بلاي ودوس «تحديث». مفيش زرار تحديث؟ امسح زاد ونزّله من هناك، وحسابك محفوظ.",
     closing: "بنطوّر زاد كل يوم عشان تجربتك تبقى أحسن.",
@@ -32,10 +32,10 @@ export const RELEASE: { version: string; ar: Words; en: Words; tr: Words } = {
   en: {
     title: "A new version of Zad is here",
     news: [
-      "«Zad Analysis»: one page that explains your month: money, home, health and family.",
-      "Ask Zad «what should I buy, and where?»: essentials first, the shop, and the last price you paid.",
-      "Your glucose tools now come first on the health page.",
-      "Zad's alarm is yours to control: on or off, with the tone you like.",
+      "Your home's day plan is saved, every task has a status, and if someone can't, Zad hands their part to someone else.",
+      "On Telegram, Zad asks for medicine times and course length, and your dose replies are saved in the pharmacy.",
+      "What the family removes from the shopping list stays off for a while, and nothing is listed twice.",
+      "Bill reminders have «Paid» and «Not yet»: one tap records the payment once.",
     ],
     howTo: "Open Google Play and tap «Update». No update button? Remove Zad and install it from there. Your account is safe.",
     closing: "We improve Zad every day to make it better for you.",
@@ -44,10 +44,10 @@ export const RELEASE: { version: string; ar: Words; en: Words; tr: Words } = {
   tr: {
     title: "Zad'ın yeni sürümü geldi",
     news: [
-      "«Zad Analizi»: ayını tek sayfada anlatır: para, ev, sağlık ve aile.",
-      "Zad'a «ne almalıyım, nereden?» diye sor: önce temel ihtiyaçlar, dükkân ve son ödediğin fiyat.",
-      "Şeker araçların artık sağlık sayfasının başında.",
-      "Zad alarmı senin elinde: aç, kapat ve sesini seç.",
+      "Evin günlük planı kaydediliyor, her işin bir durumu var; biri yapamazsa Zad onun payını yeniden dağıtıyor.",
+      "Zad Telegram'da ilaç saatlerini ve kür süresini soruyor, doz yanıtların eczaneye kaydediliyor.",
+      "Ailenin alışveriş listesinden çıkardığı bir süre geri gelmiyor ve hiçbir şey iki kez yazılmıyor.",
+      "Fatura hatırlatmasında «Ödedim» ve «Henüz değil» var: tek dokunuş ödemeyi bir kez kaydeder.",
     ],
     howTo: "Google Play'i aç ve «Güncelle»ye dokun. Düğme yok mu? Zad'ı kaldırıp oradan yükle. Hesabın güvende.",
     closing: "Sana daha iyi bir deneyim için Zad'ı her gün geliştiriyoruz.",
