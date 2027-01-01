@@ -1619,7 +1619,11 @@ export async function processVoiceMoments(
       // قبل الصياغة: لحظة مش هتتقال مالهاش لازمة تصرف نداء موديل.
       const held = await holdMoment(sb, row, now(), deps.timeZoneOf ?? ((r) => momentTimeZone(sb, r)));
       if (held) {
-        await sb.from("zad_voice_moments").update({ status: "skipped", error: held }).eq("id", row.id);
+        // The monthly story is once a month: free its key so the next 18:00 enqueue (days 0-3 of the period) asks again.
+        const retry = held === "daily_cap" && row.moment === MONTHLY_STORY_MOMENT
+          ? { dedupe_key: `${row.dedupe_key}:capped:${row.id}` }
+          : {};
+        await sb.from("zad_voice_moments").update({ status: "skipped", error: held, ...retry }).eq("id", row.id);
         result.skipped++;
         continue;
       }

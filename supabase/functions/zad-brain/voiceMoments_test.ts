@@ -1075,3 +1075,25 @@ Deno.test("an outing is timed by when the phone came back, and one that does not
   assertEquals(read("2026-12-28T18:00:00Z", "2026-12-28T10:00:00Z")!.counts, false);
   assertEquals(read("yesterday"), null);
 });
+
+Deno.test("monthly story dropped by the daily cap frees its key so the next evening enqueues it again", async () => {
+  const { sb, updates } = fakeSb({
+    zad_voice_moments: [{ id: "s1", user_id: "u1", moment: "monthly_story", status: "pending", attempts: 0,
+      created_at: "2027-01-01T15:00:00Z", dedupe_key: "monthly_story:2026-12", facts: { month: "2026-12" } }],
+    zad_users: [{ id: "u1", country: "EG" }],
+  });
+  // The shared attention gate answers «no room today», which the sender records as daily_cap.
+  sb.rpc = (name: string) => Promise.resolve({ data: name === "zad_attention_take" ? false : null, error: null });
+  const before = Deno.env.get("ZAD_ATTENTION_CAP");
+  Deno.env.set("ZAD_ATTENTION_CAP", "true");
+  try {
+    await processVoiceMoments(sb, {
+      now: () => Date.parse("2027-01-01T16:05:00Z"), timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+      compose: () => Promise.resolve("{}"),
+      pushDevice: () => Promise.resolve("sent"), pushTelegram: () => Promise.resolve("delivered"),
+    });
+  } finally {
+    before === undefined ? Deno.env.delete("ZAD_ATTENTION_CAP") : Deno.env.set("ZAD_ATTENTION_CAP", before);
+  }
+  assertEquals(updates.at(-1)?.values, { status: "skipped", error: "daily_cap", dedupe_key: "monthly_story:2026-12:capped:s1" });
+});
