@@ -8,8 +8,10 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/day_plan_card_remote.dart';
 import 'package:zad/features/brain/presentation/day_plan_card.dart';
+import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
-import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/brain/domain/occasion.dart'; import 'package:zad/shared/kids/
+application/kids_mode_controller.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 
 import '../../support/quiet_household.dart';
@@ -34,7 +36,11 @@ DayPlanCard _card({bool locked = false, bool applied = false}) => locked
         ],
       );
 
-Future<void> _show(WidgetTester tester, DayPlanCard card) async {
+Future<void> _show(
+  WidgetTester tester,
+  DayPlanCard card, {
+  Occasion? occasion,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -42,6 +48,7 @@ Future<void> _show(WidgetTester tester, DayPlanCard card) async {
         adsAllowedProvider.overrideWithValue(false),
         kidsModeActiveProvider.overrideWithValue(false),
         dayPlanCardProvider.overrideWith((ref) async => card),
+        occasionTodayProvider.overrideWithValue(occasion),
       ],
       child: MaterialApp(
         theme: ZadTheme.light(),
@@ -59,6 +66,26 @@ Future<void> _show(WidgetTester tester, DayPlanCard card) async {
 }
 
 void main() {
+  testWidgets('occasion line shows only on an occasion day', (tester) async {
+    const line = ValueKey<String>('day-plan-occasion');
+    await _show(tester, _card());
+    expect(find.byKey(line), findsNothing);
+    await _show(
+      tester,
+      _card(),
+      occasion: const Occasion(
+        kind: OccasionKind.newYear,
+        id: 'ny',
+        title: 'سنة جديدة سعيدة',
+        question: '',
+        actionLabel: '',
+        prompt: '',
+      ),
+    );
+    expect(find.byKey(line), findsOneWidget);
+    expect(find.text('سنة جديدة سعيدة'), findsOneWidget);
+  });
+
   testWidgets('unlocked: options, reason and agree', (tester) async {
     await _show(tester, _card());
     expect(

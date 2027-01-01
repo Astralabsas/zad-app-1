@@ -9,6 +9,8 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/day_plan_card_remote.dart';
 import 'package:zad/features/home/data/home_plan_remote.dart';
+import 'package:zad/features/home/presentation/occasion_card.dart';
+import 'package:zad/features/home/presentation/season_header.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
@@ -46,9 +48,7 @@ class _State extends ConsumerState<DayPlanCardView> {
   }
 
   // The reward lands seconds later (SSV): refresh until the card is open.
-  Future<void> _refreshAfterAd({
-    List<Duration> delays = adRetryDelays,
-  }) async {
+  Future<void> _refreshAfterAd({List<Duration> delays = adRetryDelays}) async {
     await retryAfterAd<DayPlanCard?>(
       delays: delays,
       run: () => ref.refresh(dayPlanCardProvider.future),
@@ -65,100 +65,119 @@ class _State extends ConsumerState<DayPlanCardView> {
     final ink = ZadType.bodyMedium.copyWith(color: tone.ink);
     final recommended = card.options.indexWhere((o) => o.recommended);
     final chosen = _picked ?? (recommended < 0 ? 0 : recommended);
+    final occasion = ref.watch(occasionTodayProvider);
     return Padding(
       padding: const EdgeInsets.only(top: ZadSpacing.lg),
       child: ZadWorldCard(
         key: const ValueKey<String>('day-plan-card'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
           children: <Widget>[
-            Row(
+            // Same season look as the home scene, night variant for this page.
+            if (occasion != null)
+              const Positioned.fill(
+                child: WorldSeasonLayer(dark: true, pines: false),
+              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                const CompanionOrb(size: 44, animated: false),
-                const SizedBox(width: ZadSpacing.sm),
-                Expanded(
-                  child: Text(
-                    l10n.dayPlanTitle,
-                    style: ZadType.titleMedium.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: tone.ink,
+                if (occasion != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
+                    child: Text(
+                      occasion.title,
+                      key: const ValueKey<String>('day-plan-occasion'),
+                      style: ink.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                ),
-              ],
-            ),
-            for (final c in card.conflicts)
-              Padding(
-                padding: const EdgeInsets.only(top: ZadSpacing.sm),
-                child: Text(c, style: ink),
-              ),
-            if (card.locked) ...<Widget>[
-              const SizedBox(height: ZadSpacing.sm),
-              Text(l10n.dayPlanLocked, style: ink),
-              const SizedBox(height: ZadSpacing.sm),
-              AdOrPremiumActions(
-                kind: AdKind.chat,
-                onEarned: _refreshAfterAd,
-              ),
-            ] else if (card.hasPlan) ...<Widget>[
-              for (var i = 0; i < card.options.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(top: ZadSpacing.sm),
-                  child: InkWell(
-                    key: ValueKey<String>('day-plan-option-$i'),
-                    onTap: card.applied
-                        ? null
-                        : () => setState(() => _picked = i),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Icon(
-                          i == chosen
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
-                          size: 20,
+                Row(
+                  children: <Widget>[
+                    const CompanionOrb(size: 44, animated: false),
+                    const SizedBox(width: ZadSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.dayPlanTitle,
+                        style: ZadType.titleMedium.copyWith(
+                          fontWeight: FontWeight.w700,
                           color: tone.ink,
                         ),
-                        const SizedBox(width: ZadSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            <String>[
-                              card.options[i].label,
-                              if (card.options[i].recommended)
-                                l10n.dayPlanRecommended,
-                              if (card.options[i].detail.isNotEmpty)
-                                card.options[i].detail,
-                            ].join(' · '),
-                            style: ink,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
+                  ],
+                ),
+                for (final c in card.conflicts)
+                  Padding(
+                    padding: const EdgeInsets.only(top: ZadSpacing.sm),
+                    child: Text(c, style: ink),
                   ),
-                ),
-              if (card.reason.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: ZadSpacing.sm),
-                  child: Text(
-                    card.reason,
-                    key: const ValueKey<String>('day-plan-reason'),
-                    style: ink,
+                if (card.locked) ...<Widget>[
+                  const SizedBox(height: ZadSpacing.sm),
+                  Text(l10n.dayPlanLocked, style: ink),
+                  const SizedBox(height: ZadSpacing.sm),
+                  AdOrPremiumActions(
+                    kind: AdKind.chat,
+                    onEarned: _refreshAfterAd,
                   ),
-                ),
-              if (_reply != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: ZadSpacing.sm),
-                  child: Text(_reply!, style: ink),
-                ),
-              if (!card.applied && card.options.isNotEmpty) ...<Widget>[
-                const SizedBox(height: ZadSpacing.sm),
-                FilledButton(
-                  key: const ValueKey<String>('day-plan-agree'),
-                  onPressed: _busy ? null : () => _agree(card, chosen + 1),
-                  child: Text(l10n.dayPlanAgree),
-                ),
+                ] else if (card.hasPlan) ...<Widget>[
+                  for (var i = 0; i < card.options.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(top: ZadSpacing.sm),
+                      child: InkWell(
+                        key: ValueKey<String>('day-plan-option-$i'),
+                        onTap: card.applied
+                            ? null
+                            : () => setState(() => _picked = i),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Icon(
+                              i == chosen
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_unchecked,
+                              size: 20,
+                              color: tone.ink,
+                            ),
+                            const SizedBox(width: ZadSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                <String>[
+                                  card.options[i].label,
+                                  if (card.options[i].recommended)
+                                    l10n.dayPlanRecommended,
+                                  if (card.options[i].detail.isNotEmpty)
+                                    card.options[i].detail,
+                                ].join(' · '),
+                                style: ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (card.reason.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: ZadSpacing.sm),
+                      child: Text(
+                        card.reason,
+                        key: const ValueKey<String>('day-plan-reason'),
+                        style: ink,
+                      ),
+                    ),
+                  if (_reply != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: ZadSpacing.sm),
+                      child: Text(_reply!, style: ink),
+                    ),
+                  if (!card.applied && card.options.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: ZadSpacing.sm),
+                    FilledButton(
+                      key: const ValueKey<String>('day-plan-agree'),
+                      onPressed: _busy ? null : () => _agree(card, chosen + 1),
+                      child: Text(l10n.dayPlanAgree),
+                    ),
+                  ],
+                ],
               ],
-            ],
+            ),
           ],
         ),
       ),
