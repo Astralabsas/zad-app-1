@@ -681,8 +681,13 @@ export async function answerErrandCallback(data: string, userId: string, port: R
       const r = await execAnswerMemberRequest(userId, cb, port);
       return r.replace(/^(accepted|declined): /, "");
     }
-    case "unavailable":
-      return await execErrandUnavailable(userId, cb.id, null, port);
+    case "unavailable": {
+      if (!familyMeshEnabled()) return "مرفوض: الرد على طلبات العيلة مش متاح دلوقتي.";
+      const row = await port.get(cb.id, userId);
+      if (!row) return ERRAND_WORDS.notFound;
+      if (row.status !== "accepted") return row.status === "done" ? ERRAND_WORDS.alreadyClosed : ERRAND_WORDS.reasonText("not_accepted");
+      return ERRAND_WORDS.askAlt; // الضغطة سؤال بس؛ البديل (أو «مفيش») بيوصل في رد تاني على execErrandUnavailable
+    }
     case "alt_accept":
     case "alt_refuse":
       return await execErrandAltAnswer(userId, cb.id, cb.ok, port);
@@ -717,6 +722,12 @@ export async function answerErrandCallback(data: string, userId: string, port: R
 
 const ERRAND_ROW_COLUMNS = "id,status,from_user_id,to_user_id,payload,family_id,subject_person_id,item_name,item_qty,house_amount,alt_item,paid_from";
 
+/** RPC result for the port: an error is logged (the caller sees only the generic text) and becomes null. */
+function rpcAnswer(fn: string, data: unknown, error: { message: string } | null): ErrandAnswer | null {
+  if (error) console.error(fn, error.message);
+  return error ? null : (data as ErrandAnswer);
+}
+
 export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort {
   return {
     async get(id, userId) {
@@ -731,25 +742,25 @@ export function supabaseRequestAnswerPort(sb: SupabaseClient): RequestAnswerPort
     },
     async answer(id, userId, accept) {
       const { data, error } = await sb.rpc("zad_errand_answer_service", { p_user: userId, p_handoff: id, p_accept: accept });
-      return error ? null : (data as ErrandAnswer);
+      return rpcAnswer("zad_errand_answer_service", data, error);
     },
     async unavailable(id, userId, alt) {
       const { data, error } = await sb.rpc("zad_errand_unavailable_service", { p_user: userId, p_handoff: id, p_alt: alt });
-      return error ? null : (data as ErrandAnswer);
+      return rpcAnswer("zad_errand_unavailable_service", data, error);
     },
     async altAnswer(id, userId, ok) {
       const { data, error } = await sb.rpc("zad_errand_alt_answer_service", { p_user: userId, p_handoff: id, p_ok: ok });
-      return error ? null : (data as ErrandAnswer);
+      return rpcAnswer("zad_errand_alt_answer_service", data, error);
     },
     async done(id, userId, paidFrom, amount, item, qty) {
       const { data, error } = await sb.rpc("zad_errand_done_service", {
         p_user: userId, p_handoff: id, p_paid_from: paidFrom, p_amount: amount, p_item: item, p_qty: qty,
       });
-      return error ? null : (data as ErrandAnswer);
+      return rpcAnswer("zad_errand_done_service", data, error);
     },
     async approve(id, userId, ok) {
       const { data, error } = await sb.rpc("zad_errand_approve_service", { p_user: userId, p_handoff: id, p_ok: ok });
-      return error ? null : (data as ErrandAnswer);
+      return rpcAnswer("zad_errand_approve_service", data, error);
     },
     async approvers(familyId, amount) {
       const { data, error } = await sb.from("zad_family_responsibilities").select("user_id,max_amount,ends_at")
@@ -817,7 +828,7 @@ export function supabaseErrandExpiryPort(sb: SupabaseClient): ErrandExpiryPort {
     },
     async expire(id) {
       const { data, error } = await sb.rpc("zad_errand_expire_service", { p_handoff: id });
-      return error ? null : (data as ErrandAnswer);
+      return rpcAnswer("zad_errand_expire_service", data, error);
     },
   };
 }

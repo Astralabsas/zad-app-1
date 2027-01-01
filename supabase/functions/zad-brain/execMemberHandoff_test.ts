@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { CHAT_TOOLS } from "./chatTools.ts";
 import {
-  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execErrandDone, execRemindMember, expireStaleErrands, type ErrandExpiryPort, type OpenErrand, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow, openErrandFor, stockedItemIn,
+  answerErrandCallback, type AlarmAnswerPort, type AlarmAskRow, appointmentBindOffer, deliverDueHandoffs, execAnswerMemberAlarm, execAnswerMemberRequest, type DueHandoff, execErrandDone, execErrandUnavailable, execRemindMember, expireStaleErrands, type ErrandExpiryPort, type OpenErrand, type HandoffDeliveryPort, type HandoffPort, HANDOFF_STALE_MS, type RequestAnswerPort, type RequestRow, openErrandFor, stockedItemIn,
 } from "./execMemberHandoff.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
@@ -703,10 +703,18 @@ function lifecyclePort(initial: RequestRow, approversList: string[] = ["u-dad"])
 
 Deno.test("errand callbacks: unavailable, alternative accept/refuse, approve/decline", () => withMesh("1", async () => {
   const gone = lifecyclePort({ id: "e-u", status: "accepted", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", payload: { message: "لبن" } });
-  const rU = await answerErrandCallback("er:e-u:u", "u-ahmed", gone.p);
+  // الضغطة سؤال: مفيش RPC ولا إشعار لحد ما البديل (أو «مفيش») يوصل.
+  assertEquals(await answerErrandCallback("er:e-u:u", "u-ahmed", gone.p), "لقيت بديل؟ اكتبه، أو اكتب «مفيش»:");
+  assertEquals(gone.calls.length, 0);
+  const rU = await execErrandUnavailable("u-ahmed", "e-u", null, gone.p);
   assertStringIncludes(String(rU), "مش موجود");
   assertEquals(gone.calls[0], ["unavailable", "e-u", "u-ahmed", null]);
   assertEquals(gone.notifications[0].userId, "u-mama");
+  const doneRow = lifecyclePort({ id: "e-u2", status: "done", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", payload: { message: "لبن" } });
+  assertEquals(await answerErrandCallback("er:e-u2:u", "u-ahmed", doneRow.p), "الطلب ده اتقفل قبل كده.");
+  const withAlt = lifecyclePort({ id: "e-u3", status: "accepted", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", payload: { message: "لبن" } });
+  await execErrandUnavailable("u-ahmed", "e-u3", "لبن خالي الدسم", withAlt.p);
+  assertEquals(withAlt.calls[0], ["unavailable", "e-u3", "u-ahmed", "لبن خالي الدسم"]);
 
   const altOk = lifecyclePort({ id: "e-ly", status: "alt_proposed", from_user_id: "u-mama", to_user_id: "u-ahmed", family_id: "fam", alt_item: "لبن خالي الدسم", payload: { message: "لبن" } });
   assertEquals(await answerErrandCallback("er:e-ly:ly", "u-mama", altOk.p), "وافق على البديل، هيجيبه");

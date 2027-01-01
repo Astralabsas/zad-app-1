@@ -419,5 +419,5 @@ export async function toInbox(sb: SupabaseClient, userId: string, title: string,
 export async function tellMember(sb: SupabaseClient, userId: string, title: string, body: string, typed?: readonly string[], errandId?: string): Promise<void> {
   await toInbox(sb, userId, title, body, typed);
   await pushToDevice(sb, userId, title, body, undefined, false, { critical: false }, undefined, typed).catch(() => {});
-  await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, false, errandId, typed).catch(() => {});
+  await pushToTelegram(userId, title, body, undefined, undefined, false, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, !!errandId, errandId, typed).catch(() => {});
 }

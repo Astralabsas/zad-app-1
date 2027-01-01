@@ -5,7 +5,10 @@ import {
   errandPaidFromKeyboard,
   type ErrandRole,
   isErrandCancelReply,
+  isErrandFailure,
+  parseErrandAlt,
   parseErrandAmount,
+  pickErrandPending,
   parseErrandCallback,
 } from "./errandTelegram.ts";
 
@@ -228,4 +231,37 @@ Deno.test("parseErrandAmount and isErrandCancelReply", () => {
   assertEquals(isErrandCancelReply("cancel"), true);
   assertEquals(isErrandCancelReply("45"), false);
   assertEquals(isErrandCancelReply("هات لبن"), false);
+});
+
+Deno.test("parseErrandAmount takes only digits and an optional currency word", () => {
+  assertEquals(parseErrandAmount("45 ج"), 45);
+  assertEquals(parseErrandAmount("٤٥ جنيه"), 45);
+  assertEquals(parseErrandAmount("45egp"), 45);
+  assertEquals(parseErrandAmount("2 كيلو"), null);
+  assertEquals(parseErrandAmount("جبت 2 لبن"), null);
+  assertEquals(parseErrandAmount("تلاتة"), null);
+  assertEquals(parseErrandAmount("45 و 30"), null);
+});
+
+Deno.test("parseErrandAlt: مفيش is null, short text is the alternative, empty or long re-asks", () => {
+  assertEquals(parseErrandAlt("مفيش"), null);
+  assertEquals(parseErrandAlt(" لبن خالي الدسم "), "لبن خالي الدسم");
+  assertEquals(parseErrandAlt(""), undefined);
+  assertEquals(parseErrandAlt("ب".repeat(61)), undefined);
+});
+
+Deno.test("pickErrandPending: a reply to the prompt wins, else the newest row", () => {
+  const rows = [{ id: "new", input: { prompt_message_id: 20 } }, { id: "old", input: { prompt_message_id: 10 } }];
+  assertEquals(pickErrandPending(rows, 10)?.id, "old");
+  assertEquals(pickErrandPending(rows, 99)?.id, "new");
+  assertEquals(pickErrandPending(rows)?.id, "new");
+  assertEquals(pickErrandPending([]), null);
+});
+
+Deno.test("isErrandFailure: reasons and refusals fail, success words do not", () => {
+  assertEquals(isErrandFailure(ERRAND_WORDS.reasonText("no_house_money_holder")), true);
+  assertEquals(isErrandFailure(ERRAND_WORDS.reasonText()), true);
+  assertEquals(isErrandFailure("مرفوض: مفيش طلب"), true);
+  assertEquals(isErrandFailure(ERRAND_WORDS.done), false);
+  assertEquals(isErrandFailure(ERRAND_WORDS.alreadyClosed), false);
 });

@@ -47,6 +47,7 @@ export const ERRAND_WORDS = {
   reject: "لأ",
   askPaidFrom: "دفعت منين؟",
   askAmount: "اكتب المبلغ (مثلاً 45):",
+  askAlt: "لقيت بديل؟ اكتبه، أو اكتب «مفيش»:",
   done: "اتجاب ✓",
   awaitApproval: "مستني موافقة على فلوس البيت",
   approvalDeclined: "فلوس البيت اترفضت، ادفع من جيبك",
@@ -215,14 +216,33 @@ export function parseErrandCallback(data: string): ErrandCallback | null {
   }
 }
 
-// قراءة مبلغ قصير من رد العميل بعد «اكتب المبلغ».
+// قراءة مبلغ من رد العميل بعد «اكتب المبلغ»: أرقام (عربي أو لاتيني) وكلمة عملة اختيارية بس، أي كلام تاني null.
 export function parseErrandAmount(text: string): number | null {
-  const trimmed = text.trim();
-  if (trimmed.length === 0 || trimmed.length > 30) return null;
-  if (/(?:^|[\s])[-−]/.test(trimmed)) return null;
-  const n = parseAmountEgp(trimmed);
+  const m = /^([\d٠-٩]+(?:[.,٫][\d٠-٩]+)?)\s*(?:جنيه|جنية|ج|جم|ريال|درهم|دينار|egp|le|sar|aed|kwd)?$/i.exec(text.trim());
+  if (!m) return null;
+  const n = parseAmountEgp(m[1]);
   if (n === null || !Number.isFinite(n) || n <= 0 || n > 1_000_000) return null;
   return n;
+}
+
+// البديل بعد «مش لاقيه»: «مفيش» = null (مفيش بديل)، نص قصير = البديل، غير كده undefined (نسأل تاني).
+export function parseErrandAlt(text: string): string | null | undefined {
+  const t = text.trim();
+  if (t.length === 0 || t.length > 60) return undefined;
+  return /^(?:مفيش|مافيش|ما فيش|مفيش بديل|none)$/i.test(t) ? null : t;
+}
+
+// لو الرد على رسالة السؤال نفسها (reply_to) ناخد صفها، وإلا أحدث صف (الصفوف مرتبة الأحدث أولاً).
+export function pickErrandPending<T extends { input: Record<string, unknown> }>(rows: T[], replyToMessageId?: number): T | null {
+  return (replyToMessageId !== undefined && rows.find((r) => r.input.prompt_message_id === replyToMessageId)) || rows[0] || null;
+}
+
+const FAIL_REPLIES: string[] = [undefined, "no_house_money_holder", "not_accepted", "minor", "store_down", "invalid_input", "not_found"]
+  .map((r) => ERRAND_WORDS.reasonText(r));
+
+// رد فشل (رفض أو سبب من reasonText) مش نجاح ولا «اتقفل قبل كده».
+export function isErrandFailure(reply: string): boolean {
+  return reply.startsWith("مرفوض") || FAIL_REPLIES.includes(reply);
 }
 
 // رد إلغاء قصير أثناء سؤال المبلغ.

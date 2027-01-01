@@ -22,10 +22,13 @@ import {
   errandPaidFromKeyboard,
   type ErrandRole,
   isErrandCancelReply,
+  isErrandFailure,
+  parseErrandAlt,
   parseErrandAmount,
+  pickErrandPending,
   parseErrandCallback,
 } from "../_shared/errandTelegram.ts";
-import { answerErrandCallback, execErrandDone, supabaseRequestAnswerPort } from "../zad-brain/execMemberHandoff.ts";
+import { answerErrandCallback, execErrandDone, execErrandUnavailable, supabaseRequestAnswerPort } from "../zad-brain/execMemberHandoff.ts";
 import { secretMatches } from "../_shared/cronSecret.ts";
 import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
@@ -2031,7 +2034,7 @@ async function handleToolCallbackText(
   const row = (rows as {
     id: string; user_id: string; tool: string; input: Record<string, unknown>;
     summary: string; status: string; expires_at: string;
-  }[] | null)?.find((r) => !isWhoAsk(r.tool, r.input) && r.tool !== "errand_done_amount");
+  }[] | null)?.find((r) => !isWhoAsk(r.tool, r.input) && r.tool !== "errand_done_amount" && r.tool !== "errand_unavailable_alt");
   if (!row || row.user_id !== userId) return false;
 
   if (!isAffirm) {
@@ -2064,37 +2067,48 @@ async function handleToolCallbackText(
 }
 
 /**
- * رد بمبلغ بعد الضغط على «جبته» في طلب عيلة. بترجع true لو اتعالجت أو اتلغت.
+ * رد بمبلغ بعد «جبته» أو ببديل بعد «مش لاقيه» في طلب عيلة. بترجع true لو اتعالجت أو اتلغت.
  */
 async function handlePendingErrandAmount(
-  ctx: { reply: (t: string) => Promise<unknown> },
+  ctx: Context,
   sb: SupabaseClient,
   userId: string,
   text: string,
 ): Promise<boolean> {
-  const { data: row } = await sb.from("telegram_pending_tools")
-    .select("id,user_id,input,status,expires_at")
+  const { data: rows } = await sb.from("telegram_pending_tools")
+    .select("id,user_id,tool,input,status,expires_at")
     .eq("user_id", userId)
-    .eq("tool", "errand_done_amount")
+    .in("tool", ["errand_done_amount", "errand_unavailable_alt"])
     .eq("status", "pending")
     .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  const pending = row as {
-    id: string; user_id: string; input: Record<string, unknown>; status: string; expires_at: string;
-  } | null;
+    .limit(10);
+  const pending = pickErrandPending(
+    (rows ?? []) as { id: string; user_id: string; tool: string; input: Record<string, unknown>; status: string; expires_at: string }[],
+    ctx.message?.reply_to_message?.message_id,
+  );
   if (!pending || pending.user_id !== userId) return false;
+  const errandId = String(pending.input.errand_id ?? "");
+  // بعد إلغاء أو انتهاء أو فشل: الزراير ترجع للمنفّذ يحاول تاني.
+  const retryKeys = errandId
+    ? { reply_markup: toGrammyKeyboard(errandKeyboard(errandId, { status: "accepted", role: "runner" }).inline_keyboard) }
+    : undefined;
   if (new Date(pending.expires_at).getTime() < Date.now()) {
     await sb.from("telegram_pending_tools").update({ status: "cancelled" }).eq("id", pending.id);
-    return false;
+    await ctx.reply("الطلب ده عدى عليه وقت طويل — ابعته تاني لو لسه عايزه.", retryKeys);
+    return true;
   }
   if (isErrandCancelReply(text)) {
     await sb.from("telegram_pending_tools").update({ status: "cancelled" }).eq("id", pending.id).eq("status", "pending");
-    await ctx.reply("تمام، ملغيته");
+    await ctx.reply("تمام، ملغيته", retryKeys);
     return true;
   }
-  const amount = parseErrandAmount(text);
-  if (amount === null) return false;
+  const isAlt = pending.tool === "errand_unavailable_alt";
+  const amount = isAlt ? null : parseErrandAmount(text);
+  const alt = isAlt ? parseErrandAlt(text) : null;
+  if (isAlt ? alt === undefined : amount === null) {
+    await ctx.reply(isAlt ? ERRAND_WORDS.askAlt : ERRAND_WORDS.askAmount, { reply_markup: { force_reply: true } });
+    return true;
+  }
 
   const claim = await claimPendingRow(sb, "telegram_pending_tools", pending.id);
   if (claim === "already") return true;
@@ -2102,11 +2116,22 @@ async function handlePendingErrandAmount(
     await ctx.reply("معلش، حصلت مشكلة — جرب تاني.");
     return true;
   }
-  const errandId = String(pending.input.errand_id ?? "");
-  const paidFrom = pending.input.paid_from === "house" ? "house" : "own";
-  const item = String(pending.input.item ?? "الطلب").slice(0, 80);
-  const qty = Number(pending.input.qty ?? 1) || 1;
-  const reply = await execErrandDone(userId, { id: errandId, paidFrom, amount, item, qty }, supabaseRequestAnswerPort(sb));
+  const port = supabaseRequestAnswerPort(sb);
+  const reply = isAlt
+    ? await execErrandUnavailable(userId, errandId, alt ?? null, port)
+    : await execErrandDone(userId, {
+      id: errandId,
+      paidFrom: pending.input.paid_from === "house" ? "house" : "own",
+      amount: amount!,
+      item: String(pending.input.item ?? "الطلب").slice(0, 80),
+      qty: Number(pending.input.qty ?? 1) || 1,
+    }, port);
+  if (isErrandFailure(reply)) {
+    // فشل: الصف يرجع pending (زي باقي الأدوات) والزراير ترجع للمنفّذ.
+    await sb.from("telegram_pending_tools").update({ status: "pending" }).eq("id", pending.id);
+    await ctx.reply(reply, retryKeys);
+    return true;
+  }
   await ctx.reply(reply);
   return true;
 }
@@ -2939,7 +2964,7 @@ bot.on("callback_query:data", async (ctx) => {
   }
 
   // طلب من العيلة: الـuserId من الشات المربوط (resolveUserId) مش من الـcallback، والقرار في execMemberHandoff.
-  const errandReply = await answerErrandCallback(data, userId, supabaseRequestAnswerPort(sb));
+  let errandReply = await answerErrandCallback(data, userId, supabaseRequestAnswerPort(sb));
   if (errandReply !== null) {
     const cb = parseErrandCallback(data);
     let nextRows: InlineKeyboardButton[][] = [];
@@ -2947,27 +2972,35 @@ bot.on("callback_query:data", async (ctx) => {
       const { data: erRow } = await sb.from("zad_agent_handoffs").select("status,to_user_id")
         .eq("id", cb.id).eq("handoff_kind", "errand").maybeSingle();
       const r = erRow as { status?: string; to_user_id?: string } | null;
+      // ضغطة تانية على «هعملها» والطلب متقبّل فعلاً: نقول إنه متقبّل مش «اتقفل».
+      if (r?.to_user_id === userId && r.status === "accepted" && errandReply === ERRAND_WORDS.alreadyClosed) {
+        errandReply = "قولتله إنك هتعملها.";
+      }
       if (r?.to_user_id === userId && r.status === "accepted") {
         nextRows = errandKeyboard(cb.id, { status: r.status, role: "runner" }).inline_keyboard;
       }
     } else if (cb?.action === "bought" && errandReply === ERRAND_WORDS.askPaidFrom) {
       nextRows = errandPaidFromKeyboard(cb.id, true).inline_keyboard;
     } else if (
-      errandReply === ERRAND_WORDS.askAmount &&
-      (cb?.action === "bought" || cb?.action === "bought_own" || cb?.action === "bought_house")
+      (errandReply === ERRAND_WORDS.askAmount &&
+        (cb?.action === "bought" || cb?.action === "bought_own" || cb?.action === "bought_house")) ||
+      (errandReply === ERRAND_WORDS.askAlt && cb?.action === "unavailable")
     ) {
       const { data: erRow } = await sb.from("zad_agent_handoffs").select("item_name,item_qty,payload")
         .eq("id", cb.id).eq("handoff_kind", "errand").maybeSingle();
       const r = erRow as { item_name?: string | null; item_qty?: number | null; payload?: { message?: string } | null } | null;
       const item = String(r?.item_name || r?.payload?.message || "الطلب").slice(0, 80);
       const qty = Number(r?.item_qty ?? 1) || 1;
+      const tool = cb.action === "unavailable" ? "errand_unavailable_alt" : "errand_done_amount";
+      // نلغي أسئلة نفس الطلب بس، مش أسئلة طلبات تانية.
       await sb.from("telegram_pending_tools").update({ status: "cancelled" })
-        .eq("user_id", userId).eq("tool", "errand_done_amount").eq("status", "pending");
+        .eq("user_id", userId).in("tool", ["errand_done_amount", "errand_unavailable_alt"]).eq("status", "pending")
+        .eq("input->>errand_id", cb.id);
       const chatId = ctx.chat?.id ?? ctx.callbackQuery.message?.chat.id ?? 0;
-      await sb.from("telegram_pending_tools").insert({
+      const { data: ins, error: insErr } = await sb.from("telegram_pending_tools").insert({
         user_id: userId,
         chat_id: chatId,
-        tool: "errand_done_amount",
+        tool,
         input: {
           errand_id: cb.id,
           paid_from: cb.action === "bought_house" ? "house" : "own",
@@ -2975,13 +3008,23 @@ bot.on("callback_query:data", async (ctx) => {
           qty,
         },
         summary: item,
-      });
+      }).select("id,input").single();
+      if (insErr || !ins) {
+        console.error("errand pending row insert failed:", insErr?.message);
+        await ctx.reply(ERRAND_WORDS.reasonText());
+        return;
+      }
       await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
-      await ctx.reply(errandReply, { reply_markup: { force_reply: true } });
+      const prompt = await ctx.reply(`${item} — ${errandReply}`, { reply_markup: { force_reply: true } });
+      // رقم رسالة السؤال: الرد عليها بيتربط بالطلب ده بالظبط (pickErrandPending).
+      await sb.from("telegram_pending_tools")
+        .update({ input: { ...(ins as { input: Record<string, unknown> }).input, prompt_message_id: prompt.message_id } })
+        .eq("id", (ins as { id: string }).id);
       return;
     }
-    await ctx.editMessageText(errandReply, { reply_markup: nextRows.length ? toGrammyKeyboard(nextRows) : { inline_keyboard: [] } })
-      .catch(() => ctx.reply(errandReply, nextRows.length ? { reply_markup: toGrammyKeyboard(nextRows) } : undefined));
+    const shown = errandReply;
+    await ctx.editMessageText(shown, { reply_markup: nextRows.length ? toGrammyKeyboard(nextRows) : { inline_keyboard: [] } })
+      .catch(() => ctx.reply(shown, nextRows.length ? { reply_markup: toGrammyKeyboard(nextRows) } : undefined));
     return;
   }
 
@@ -4660,7 +4703,7 @@ Deno.serve(async (req: Request) => {
           .select("status,to_user_id,from_user_id,family_id,house_amount")
           .eq("id", errand_id).eq("handoff_kind", "errand").maybeSingle();
         if (erErr) {
-          errandRows = errandKeyboard(errand_id).inline_keyboard;
+          console.error("realtime_push: errand read failed:", erErr.message); // من غير كيبورد: مانخمّنش الحالة
         } else if (erData) {
           const erRow = erData as {
             status: string; to_user_id: string; from_user_id: string; family_id: string; house_amount: number | string | null;
