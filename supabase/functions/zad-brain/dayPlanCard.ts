@@ -11,6 +11,9 @@ export interface DayPlanCard {
 }
 
 /** Read-only (no attempt consumed): locked = a free account with no chat attempt left. */
+/** A bad zone name throws RangeError in toLocaleDateString; Cairo is the family default. */
+const zone = (tz: string): string => { try { new Intl.DateTimeFormat("en", { timeZone: tz }); return tz; } catch { return "Africa/Cairo"; } };
+
 export async function dayLocked(sb: SupabaseClient, userId: string, tz = "UTC"): Promise<boolean> {
   const { data, error } = await sb.rpc("zad_entitlement_status", { p_user: userId, p_tz: tz });
   const s = data as { tier?: string; chat_left?: number } | null;
@@ -29,7 +32,7 @@ async function read(sb: SupabaseClient, userId: string, day: string): Promise<{ 
 }
 
 export async function dayPlanCard(sb: SupabaseClient, userId: string, dayIn: unknown, tz = "UTC"): Promise<DayPlanCard> {
-  const day = typeof dayIn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dayIn) ? dayIn : new Date().toLocaleDateString("en-CA", { timeZone: tz });
+  const day = typeof dayIn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dayIn) ? dayIn : new Date().toLocaleDateString("en-CA", { timeZone: zone(tz) });
   const { got } = await read(sb, userId, day);
   if (!got) return { ok: false, error: "no_plan" };
   const locked = await dayLocked(sb, userId, tz);
@@ -41,7 +44,7 @@ export async function dayPlanCard(sb: SupabaseClient, userId: string, dayIn: unk
 
 /** The tap is the approval. A key the card did not return for this user is refused before anything is sent. */
 export async function dayPlanApply(sb: SupabaseClient, userId: string, input: { day?: unknown; plan_key?: unknown; option_index?: unknown }, tz = "UTC", act: Act = noAct): Promise<{ ok: boolean; error?: string; reply?: string }> {
-  const day = typeof input.day === "string" ? input.day : new Date().toLocaleDateString("en-CA", { timeZone: tz });
+  const day = typeof input.day === "string" ? input.day : new Date().toLocaleDateString("en-CA", { timeZone: zone(tz) });
   if (await dayLocked(sb, userId, tz)) return { ok: false, error: "locked" };
   const { got } = await read(sb, userId, day);
   if (!got || typeof input.plan_key !== "string" || input.plan_key !== got.listKey) return { ok: false, error: "plan_changed" };
@@ -55,7 +58,7 @@ export const isDayPlanAsk = (text: string): boolean => DAY_PLAN_ASK.test(text);
 
 /** The locked chat/Telegram reply for a day-plan ask: the clashes (free) and the one line saying the full plan needs an ad. */
 export async function lockedDayPlanReply(sb: SupabaseClient, userId: string, tz = "UTC", text = ""): Promise<string | null> {
-  const day = new Date(Date.now() + (/بكر[هة]/u.test(text) ? 864e5 : 0)).toLocaleDateString("en-CA", { timeZone: tz });
+  const day = new Date(Date.now() + (/بكر[هة]/u.test(text) ? 864e5 : 0)).toLocaleDateString("en-CA", { timeZone: zone(tz) });
   const { got } = await read(sb, userId, day);
   if (!got?.collisions.length) return null;
   return `${got.collisions.map((c) => `• ${c}`).join("\n")}\nالخطة الكاملة محتاجة إعلان، باقتك خلصت.`;

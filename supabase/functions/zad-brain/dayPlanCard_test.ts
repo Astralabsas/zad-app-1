@@ -88,3 +88,10 @@ Deno.test("locked reply: بكرة reads tomorrow, not today", () => mesh(async (
   assertEquals(await lockedDayPlanReply(sb, ME, "UTC", "رتبلي اليوم"), null);
   assertEquals((await lockedDayPlanReply(sb, ME, "UTC", "رتبلي يوم بكرة"))?.includes("•"), true);
 }));
+
+Deno.test("a bad tz does not throw in the card, the apply or the locked reply", () => mesh(async () => {
+  const sb = () => fakeSb({ tier: "premium", chat_left: 0 });
+  await dayPlanCard(sb(), ME, undefined, "Not/AZone");
+  await dayPlanApply(sb(), ME, {}, "Not/AZone");
+  await lockedDayPlanReply(fakeSb({ tier: "free", chat_left: 0 }), ME, "Not/AZone", "بكره");
+}));
