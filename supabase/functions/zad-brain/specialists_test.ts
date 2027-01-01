@@ -280,3 +280,22 @@ Deno.test("4.19: طلب مكان أكل أو خروج، أو «آه» على ع�
   assertEquals(places("لا شكرا", offer), []);
   for (const m of ["صرفت ٢٠٠ في مطعم", "اقترحلي وصفة", "دفعت ٥٠ في كافيه"]) assertEquals(places(m), [], m);
 });
+
+// رد على سؤال مواعيد الدوا يروح للصيدلية.
+const DOSE_ASK = "الأدوية دي بتتاخد الساعة كام؟ «TESTMED 30 TAB», «Samplex D Tabs» — قولّي ميعاد كل واحد وأنا أفكّرك";
+
+Deno.test("dose answer after a pharmacy question goes to pharmacy", () => {
+  for (const m of [
+    "لماما بيتاخد مرة قبل النوم",
+    "1 بتاع ماما بيتاخد بعد الغدا مرة في اليوم\n2 بتاعي يغدو مرة بعد الغدا",
+    "الدوا ال ايزي كارد لماما موني",
+  ]) assertEquals(routeSpecialists(m, DOSE_ASK).primary, "pharmacy", m);
+  // الرد السابق بيسمّي دوا من الصيدلية من غير كلمة دوا.
+  assertEquals(routeSpecialists("مرتين بعد الفطار", "«Samplex D» إمتى؟", ["Samplex D"]).primary, "pharmacy");
+});
+
+Deno.test("dose words without a pharmacy question keep their route", () => {
+  assertEquals(routeSpecialists("اطبخ ايه بعد الغدا", "اتسجلت المصروف").primary, routeSpecialists("اطبخ ايه بعد الغدا").primary);
+  assertEquals(routeSpecialists("صرفت 50 على الغدا", DOSE_ASK).primary, routeSpecialists("صرفت 50 على الغدا").primary);
+  assertEquals(routeSpecialists("شكرا", DOSE_ASK).primary, "general");
+});
