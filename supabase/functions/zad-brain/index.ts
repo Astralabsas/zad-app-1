@@ -203,7 +203,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { asksForId, asksRename, billDueWithoutAmount, claimsAsking, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mayRelay, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, withoutAsked, withoutRelayClaims, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, writeNotDoneReply, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
+import { asksDayPlan, asksForId, asksRename, billDueWithoutAmount, claimsAsking, claimsRename, NAME_AND_AMOUNT_REPLY, RENAME_NOT_DONE_REPLY, careCheckIntent, forcedHints, intentToolHints, mayRelay, mentionsLifeFact, moneyEditTools, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, NOTHING_SENT_REPLY, RELAY_NOT_SENT_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedRelayClaim, withoutAsked, withoutRelayClaims, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, writeNotDoneReply, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist, unbackedReminderReply } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -3418,7 +3418,8 @@ async function handleAgentTurnInLane(
   }).catch((e) => (console.error("home matter failed:", (e as Error)?.message), null));
   const planNow = matter === null && familyOn && touchesPlan(said.message) && !isChildSnapshot(snap)
     ? await planOf(null).then(({ plan }) => plan ? planBlock(plan) : "").catch((e) => (console.error("open plan failed:", (e as Error)?.message), "")) : "";
-  const newsEarly = familyOn
+  // A day-plan request has its own «send each their part»: a second offer would take its «آه» and send a free question instead of the errand.
+  const newsEarly = familyOn && !asksDayPlan(said.message)
     ? await newsOfferContext(userId, said.message, familyPort, gulf)
       .catch((e) => (console.error("news offer failed:", (e as Error)?.message), null))
     : null;
