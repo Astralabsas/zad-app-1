@@ -78,7 +78,7 @@ export async function buildFamilySnapshot(
   // المشاركة الصريحة (zad_family_shares) للأدوية تتعرض هنا بـowner_name وmember_id بعد التحقق من الموافقة.
   let family: {
     mine: { role: string; alias: string; balance: number; savings_goal: number };
-    members: Array<{ member_id: string | null; user_id: string | null; alias: string; role: string; online_now: boolean }>;
+    members: Array<{ member_id: string | null; user_id: string | null; alias: string; role: string; online_now: boolean; relation_unknown?: boolean }>;
     chores: Array<{ title: string; due: string | null; reward: number; done: boolean }>;
     goals: Array<{ target: number; current: number; month: string; reward: string | null }>;
     tasbiha: Array<{ name: string; level: number; score: number; clicks: number; streak: number; mature: boolean }>;
@@ -358,6 +358,19 @@ export async function buildFamilySnapshot(
         source: mr.source ?? "user",
       });
     }
+  }
+
+  // فرد من غير صلة محفوظة بيتعلّم عليه، عشان الموديل يسأل مرة بدل ما يخمّن.
+  if (family) {
+    const related = new Set([
+      ...relations.map((r) => r.user_id),
+      ...householdMembers.filter((h) => h.relation).flatMap((h) => [h.linked_user_id, h.family_member_id]),
+    ].filter(Boolean));
+    family.members = family.members.map((m) =>
+      m.user_id && m.user_id !== userId && !related.has(m.user_id) && !(m.member_id && related.has(m.member_id))
+        ? { ...m, relation_unknown: true }
+        : m
+    );
   }
 
   // ملاحظات العيلة بتتعرض سطور من sharedFactLines (مرتّبة ومن غير تكرار)، مش صفوف خام.
