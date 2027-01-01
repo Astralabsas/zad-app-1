@@ -6,7 +6,7 @@ import {Dark, Shot, Reveal, Cta as CtaFrame, Next} from '../series';
 export {Reveal};
 
 // Ten little notes, nine in red for Um Fahd and one in mint for Abu Fahd
-const Notes = ({s, y = 1130}) => {
+const Notes = ({s, y = 1180}) => {
   const t = useT();
   return (
     <div style={{position: 'absolute', left: 110, top: y, width: 860, display: 'flex', gap: 12, direction: 'rtl'}}>
@@ -20,8 +20,8 @@ const Notes = ({s, y = 1130}) => {
 export const Hook = ({at}) => (
   <Dark>
     <Shot file="e9_carry.jpg" z0={1.02} z1={1.14} />
-    <Strip y={790} s={-1} size={104} lines={[['10 مهام في البيت']]} />
-    <Stamp text="9 على أم فهد!" y={1030} s={at('تسع')} size={112} rot={-5} />
+    <Strip y={780} s={-1} size={90} lines={[['10 مهام في البيت']]} />
+    <Stamp text="9 على أم فهد!" y={1040} s={at('تسع')} size={104} rot={-5} />
     <Notes s={at('منها')} />
     <Act />
   </Dark>
@@ -62,7 +62,7 @@ export const Waste = ({at}) => {
       <Strip y={800} s={at('الغسيل')} out={k} size={84} lines={[['الغسيل']]} />
       <Strip y={950} s={at('والحليب')} out={k} size={84} lines={[['الحليب']]} />
       <Strip y={1100} s={at('وشنطة')} out={k} size={84} lines={[['شنطة سارة']]} />
-      <Stamp text="كلها في راس واحد!" y={1080} s={at('راس')} out={g} size={92} />
+      <Stamp text="كلها في راس واحد!" y={1080} s={at('راس')} out={g} size={82} />
       <Strip y={940} s={at('الراس')} size={92} lines={[['الراس المليان']]} />
       <Stamp text="ما ينام!" y={1190} s={at('ما')} size={120} rot={-5} />
       <Act />
@@ -88,17 +88,17 @@ export const Features = ({at}) => {
     </EmeraldBg>
   );
 };
-const CROP = 925; // the first chore row, past the sheet title
+const CROP = 908; // the first chore row, past the sheet title
 
 export const Cta = ({at}) => (
   <CtaFrame>
-    <Strip y={440} s={at('مين')} size={76} bg={C.cream} lines={[['مين شايل البيت في راسه'], [{t: 'عندكم؟', c: C.red}]]} />
+    <Strip y={440} s={at('مين')} size={66} bg={C.cream} lines={[['مين شايل البيت في راسه'], [{t: 'عندكم؟', c: C.red}]]} />
   </CtaFrame>
 );
 
 export const Outro = ({at}) => (
   <Next>
-    <Big y={520} s={at('سيارة')} size={130}>سيارة أبو فهد وقفت...</Big>
+    <Big y={520} s={at('سيارة')} size={118}>سيارة أبو فهد وقفت...</Big>
     <Stamp text="في نص الطريق!" y={980} s={at('نص')} size={100} />
   </Next>
 );
