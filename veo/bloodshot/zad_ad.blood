@@ -6,7 +6,7 @@ priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
 priv fn p(radius: f32, height: f32) -> bloodshot.Profile3D { bloodshot.profile3d(radius, height) }
 
 priv const DURATION_MS: u64 = 10000
-priv const FALL_MS: u64 = 900
+priv const FALL_MS: u64 = 1400
 priv const TITLE_MS: u64 = 7000
 priv const NAME: str = "زاد"
 priv const LINE: str = "فلوس العيلة، في مكان واحد"
@@ -52,8 +52,8 @@ pub struct Shop {
 priv fn camera(t: f32) -> bloodshot.Camera3D {
     // One slow push in and rise over the whole film, so the coins read against the dark inside.
     let u = bloodshot.ease_at(bloodshot.Ease.Bezier { x1: 0.38, y1: 0.0, x2: 0.21, y2: 1.0 }, ui.clamp01(t / 9.0))
-    let eye = v(-1.9 + 1.5*u, 2.2 + 1.3*u, 6.2 - 2.0*u)
-    let aim = v(0.0, 0.75 + 0.2*u, 0.0)
+    let eye = v(-1.6 + 1.2*u, 3.6 + 0.6*u, 5.4 - 1.2*u)
+    let aim = v(0.0, 0.9 - 0.2*u, 0.0)
     let distance = aim.sub(eye).length()
     bloodshot.Camera3D.photograph(eye, aim, distance, 0.24, 0.49, 5.6)
 }
@@ -64,7 +64,7 @@ priv fn coin_pose(i: u64, t_ns: u64) -> bloodshot.Transform3D {
     let fall = bloodshot.ms(FALL_MS)
     let u = bloodshot.ramp(t_ns, hit - fall, fall)
     let end = rest(i)
-    let start = v(end.x + 0.3 - 0.3 * i.to_f32(), 4.2, end.z)
+    let start = v(end.x + 0.3 - 0.3 * i.to_f32(), 2.7, end.z)
     let pos = start.lerp(end, u * u)
     let spin = 7.0 * (1.0 - u) + 0.15 * i.to_f32()
     bloodshot.Transform3D.at(pos).rotated_about(v(1.0, 0.0, 0.3).unit(), spin)

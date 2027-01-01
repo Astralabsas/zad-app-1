@@ -48,6 +48,13 @@ $S cp -a /tmp/ff/lib/lib*.so* /tmp/wgpu/lib/libwgpu_native.* /usr/local/lib/
 $S cp -a /tmp/ff/bin/ffmpeg /tmp/ff/bin/ffprobe /usr/local/bin/
 $S ldconfig; ffmpeg -version | head -1
 """, 1200)
+# Kaggle ships the NVIDIA driver but no Vulkan ICD file, so Vulkan only saw the CPU (llvmpipe) last time.
+sh("nvidia vulkan icd", """
+L=$(ls /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 /usr/local/nvidia/lib64/libGLX_nvidia.so.0 /usr/lib64/libGLX_nvidia.so.0 2>/dev/null | head -1 || true)
+echo "lib: $L"; test -n "$L"
+S=$(command -v sudo || true); $S mkdir -p /usr/share/vulkan/icd.d
+echo '{"file_format_version":"1.0.0","ICD":{"library_path":"'$L'","api_version":"1.3"}}' | $S tee /usr/share/vulkan/icd.d/nvidia_icd.json
+""", 60)
 need("blood toolchain", "bash scripts/install-toolchain.sh && ls .toolchain", 1200)
 tc = next(d for d in os.listdir("/tmp/bloodshot/.toolchain") if d.startswith("blood-"))
 os.makedirs("/tmp/blood-cache", mode=0o700, exist_ok=True)
