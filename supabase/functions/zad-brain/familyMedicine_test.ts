@@ -78,6 +78,12 @@ function fakeSb(tables: Record<string, Row[]>, granted: Array<[viewer: string, o
           Object.assign(row, p.patch as Row);
           return Promise.resolve({ data: { ok: true, duplicate: false, row_id: row.id, payload: { after: row } }, error: null });
         }
+        if (it.kind === "pharmacy.item_saved") {
+          const row = meds.find((r) => r.id === p.id);
+          if (!row || !canWrite(row.user_id)) return Promise.resolve({ data: { ok: false, reason: "item_not_found" }, error: null });
+          Object.assign(row, { for_person: p.for_person });
+          return Promise.resolve({ data: { ok: true, duplicate: false, row_id: row.id, payload: {} }, error: null });
+        }
         return Promise.resolve({ data: { ok: false, reason: "unknown_kind" }, error: null });
       }
       if (name === "zad_family_share_granted") {
@@ -317,4 +323,14 @@ Deno.test("PRN hint: add_pharmacy_item without dose_times or is_recurring asks w
   const { sb } = fakeSb(tables, []);
   const reply = String(await add(sb, { name: "مسكن", for_person: "أنا" }));
   assertStringIncludes(reply, "عند اللزوم");
+});
+
+Deno.test("update with only for_person assigns the medicine to that person", async () => {
+  const t = family();
+  t.zad_pharmacy_items.push({ id: "m9", user_id: SON, name: "TESTMED 30 TAB", for_person: null, dose_times: null });
+  const { sb } = fakeSb(t, []);
+  // deno-lint-ignore no-explicit-any
+  const r = String(await runTool(sb as any, SON, "update_pharmacy_item", { name: "TESTMED", for_person: "لماما" }, {}, freshContext(SON), { source: "telegram", runId: null }));
+  assertStringIncludes(r, "اتسجل");
+  assertEquals(t.zad_pharmacy_items.at(-1)!.for_person, "ماما");
 });
