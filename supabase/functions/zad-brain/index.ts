@@ -269,7 +269,7 @@ import { medicineAskResult, medicinePurchase } from "./medicinePurchase.ts";
 import { manasikStep } from "./manasikGuide.ts";
 import { FORCED_REPLIES, forcedIntentTool, forcedReply, moneyNoteIn } from "./forcedIntent.ts";
 import { fixSaidWeekday, keepStated } from "./clearAppointment.ts";
-import { CONFLICT_REPLY, rememberOutcome, rememberSaved } from "../_shared/rememberOutcome.ts";
+import { CONFLICT_REPLY, rememberOutcome } from "../_shared/rememberOutcome.ts";
 import { guardReply } from "./guardReplies.ts";
 import { buysAgain, householdUserIds, type JudgedRow, loadRestockVerdicts } from "./restockJudge.ts";
 import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
@@ -3975,7 +3975,7 @@ async function handleAgentTurnInLane(
       if (call.name === "remind_member") moneyWait = moneyNoteIn(result) ?? moneyWait;
       // `executed` = كتابات حقيقية بس — القراءة (web_search، find_nearby_stores…) نتيجتها
       // للموديل ومكانها toolResults تحت. شوف receipts.ts.
-      if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore || rememberSaved(call.name, result))) {
+      if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore)) {
         // تقرير عمل للصندوق: العقل في الرد الجاي (أو من cron) هيعرف إن الأيدجنت اشتغل.
         // fire-and-forget — فشل التسجيل مش بيكسر الرد. كانت `specialist as AgentSender`
         // (كاست بيسكت الخطأ بدل ما يحله — "general" مالوش قيمة مقابلة، فـsender_check
@@ -4194,7 +4194,7 @@ async function handleAgentTurnInLane(
           if (forcedTool === "remember") lastRemember = result;
           // plan_occasion قراية (الطلبات المعلّقة جوه نتيجتها)، فالرد هو الخطة نفسها.
           if (forcedTool === "plan_occasion" && !isToolFailure(result)) modelText = result;
-          if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore || rememberSaved(call.name, result))) {
+          if (recordCall(executed, consulted, call.name, result, ctx.mutationCount > mutationsBefore)) {
             modelText = forcedReply(forcedTool, result);
           } else if (forcedTool === "relay_to_partner") {
             relayProblem = relayFailureReply(result);
@@ -4214,7 +4214,7 @@ async function handleAgentTurnInLane(
     : null;
   if (fact) {
     lastRemember = await runTool(sb, userId, "remember", { scope: "general", note: fact, confidence: 0.8 }, snap, ctx, scope);
-    if (recordCall(executed, consulted, "remember", lastRemember, rememberSaved("remember", lastRemember))) {
+    if (recordCall(executed, consulted, "remember", lastRemember, false)) {
       modelText = FORCED_REPLIES.remember;
     } else {
       modelText = rememberOutcome(lastRemember) === "conflict" ? CONFLICT_REPLY

@@ -124,3 +124,11 @@ Deno.test("receipts: forModel notes are cut, and no notes add nothing", () => {
   assertEquals(forModel(" "), "");
   assertEquals(customerLine(`اتسجل "بنادول" في الصيدلية.${forModel("اسأله الساعة كام، وماتخترعش ميعاد.")}`), 'اتسجل "بنادول" في الصيدلية.');
 });
+
+Deno.test("a saved birthday, note or preference is a write though no counter moved", () => {
+  assert(isWrite("remember_occasion", "اتحفظ عيد ميلاد يوسف يوم 12 مارس", false));
+  assert(isWrite("set_item_preference", "اتسجّل: لبن مش المراعي.", false));
+  assert(isWrite("remember", "اتحفظت", false));
+  assertEquals(isWrite("remember_occasion", "فشل الحفظ: x", false), false);
+  assertEquals(isWrite("remember", "متعارضة مع ملاحظة", false), false);
+});
