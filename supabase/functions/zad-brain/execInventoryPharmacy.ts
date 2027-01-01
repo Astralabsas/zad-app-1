@@ -319,6 +319,27 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const hasForMemberId = typeof input.for_member_id === "string" && input.for_member_id.trim() !== "";
       const saidForSelf = hasForPerson && normalizeForPerson(input.for_person) === null && !hasForMemberId;
 
+      // «الدوا ده لماما» من غير تعديل تاني = نقل الدوا لصاحبه. باب pharmacy.updated مابيقبلش for_person،
+      // فبيعدّي من pharmacy.item_saved. shortcut: صفوف العميل نفسه بس (شرط الباب)، ومش صيدلية الفرد.
+      if (hasForPerson && ["dosage", "remaining_quantity", "units_per_dose", "is_recurring", "dose_times", "daily_dose_count"].every((k) => input[k] === undefined)) {
+        const person = normalizeForPerson(input.for_person);
+        const { data: items } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", userId);
+        const named = ((items ?? []) as any[]).filter(matchesMedName);
+        const theirs = named.find((row) => normalizeForPerson(row.for_person) === person);
+        if (theirs) return `"${theirs.name}" مسجل أصلاً ${person ? `لـ${person}` : "ليك"}`;
+        if (named.length === 0) return `مرفوض: مفيش دواء اسمه "${input.name}" في قايمة العميل.`;
+        if (named.length > 1) return `مرفوض: "${input.name}" مسجل أكتر من مرة — اسأل العميل يقصد أنهي واحد.`;
+        const before = named[0];
+        const u = await commitIntent(sb, userId, scope, name, input, "pharmacy.item_saved", { id: before.id, name: before.name, for_person: person });
+        if (!u.ok) return refusalText(u.reason);
+        if (u.duplicate) return DUPLICATE_REPLY;
+        const next = { ...before, for_person: person };
+        ctx.mutationCount++;
+        ctx.mutations.push({ tool: name, old: before, new: next });
+        await recordAction(sb, userId, scope, { tool: name, input, table: "zad_pharmacy_items", targetId: before.id, previous: before, next });
+        return `"${before.name}" اتسجل ${person ? `لـ${person}` : "ليك"}`;
+      }
+
       let hits: any[] = [];
       if (saidForSelf) {
         const { data: items } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", userId);
