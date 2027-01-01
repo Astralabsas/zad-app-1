@@ -288,7 +288,7 @@ Deno.test("dose answer after a pharmacy question goes to pharmacy", () => {
   for (const m of [
     "لماما بيتاخد مرة قبل النوم",
     "1 بتاع ماما بيتاخد بعد الغدا مرة في اليوم\n2 بتاعي يغدو مرة بعد الغدا",
-    "الدوا ال ايزي كارد لماما موني",
+    "الدوا ال بنادول لماما موني",
   ]) assertEquals(routeSpecialists(m, DOSE_ASK).primary, "pharmacy", m);
   // الرد السابق بيسمّي دوا من الصيدلية من غير كلمة دوا.
   assertEquals(routeSpecialists("مرتين بعد الفطار", "«Samplex D» إمتى؟", ["Samplex D"]).primary, "pharmacy");
