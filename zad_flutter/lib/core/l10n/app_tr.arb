@@ -7334,6 +7334,16 @@
   "@homePlanAsk": {"description": "Home plan card"},
   "homePlanAskText": "Geriye ne kaldı?",
   "@homePlanAskText": {"description": "Home plan card"},
+  "homePlanStateDone": "Tamam",
+  "@homePlanStateDone": {"description": "Home plan card: how a line stands"},
+  "homePlanStateWaiting": "Yanıt bekleniyor",
+  "@homePlanStateWaiting": {"description": "Home plan card: how a line stands"},
+  "homePlanStateNotYet": "Henüz değil",
+  "@homePlanStateNotYet": {"description": "Home plan card: how a line stands"},
+  "homePlanStatePartial": "Kısmen yapıldı",
+  "@homePlanStatePartial": {"description": "Home plan card: how a line stands"},
+  "homePlanStateCant": "Yapamadı",
+  "@homePlanStateCant": {"description": "Home plan card: how a line stands"},
   "scanEmptyPhotosLine": "Şimdilik ücretsiz fotoğraf hakkın bitti. Bir fotoğraf için reklam izle.",
   "@scanEmptyPhotosLine": {
     "description": "Shown above the camera or gallery buttons when free photos left is zero."

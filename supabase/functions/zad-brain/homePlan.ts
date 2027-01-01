@@ -7,10 +7,13 @@ import { accountDialect } from "../_shared/notifyWording.ts";
 import { accountTimeZone } from "./brainConsts.ts";
 import { supabaseFamilyTurnPort } from "./familyQuestionTurn.ts";
 import { loadPlan, moneyLine } from "./openPlan.ts";
+import type { TaskState } from "./taskState.ts";
 
 const MAX = 6;
 
-export interface HomePlan { attention: string[]; left: string[]; set: string[]; done: string[]; done_count: number; money: string | null; more?: number }
+export interface HomePlan { attention: string[]; left: string[]; set: string[]; done: string[]; done_count: number; money: string | null; more?: number;
+  /** How a line stands, by the line as sent; a line not in it has no state. [alt] only for «cant». */
+  states?: Record<string, { state: TaskState; alt?: string }> }
 
 export async function homePlan(sb: SupabaseClient, userId: string): Promise<{ ok: boolean; plan?: HomePlan | null }> {
   try {
@@ -33,11 +36,12 @@ export async function homePlan(sb: SupabaseClient, userId: string): Promise<{ ok
     const say = (lines: string[]) => lines.slice(0, MAX).map(word);
     const more = [plan.now, plan.left, plan.set, plan.done].reduce((n, l) => n + Math.max(0, l.length - MAX), 0);
     const money = moneyLine(plan, false);
+    const states = plan.states && Object.fromEntries(Object.entries(plan.states).map(([l, v]) => [l, v.alt ? { ...v, alt: word(v.alt) } : v]));
     return {
       ok: true,
       plan: {
         attention: say(plan.now), left: say(plan.left), set: say(plan.set), done: say(plan.done), done_count: plan.done.length,
-        money: money && word(money), ...(more ? { more } : {}),
+        money: money && word(money), ...(more ? { more } : {}), ...(states ? { states } : {}),
       },
     };
   } catch (e) {

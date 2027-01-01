@@ -9316,6 +9316,16 @@
   "@homePlanAsk": {"description": "Home plan card"},
   "homePlanAskText": "What's left?",
   "@homePlanAskText": {"description": "Home plan card"},
+  "homePlanStateDone": "Done",
+  "@homePlanStateDone": {"description": "Home plan card: how a line stands"},
+  "homePlanStateWaiting": "Waiting for a reply",
+  "@homePlanStateWaiting": {"description": "Home plan card: how a line stands"},
+  "homePlanStateNotYet": "Not yet",
+  "@homePlanStateNotYet": {"description": "Home plan card: how a line stands"},
+  "homePlanStatePartial": "Partly done",
+  "@homePlanStatePartial": {"description": "Home plan card: how a line stands"},
+  "homePlanStateCant": "Couldn't",
+  "@homePlanStateCant": {"description": "Home plan card: how a line stands"},
   "scanEmptyPhotosLine": "You're out of free photos for now. Watch an ad for one photo.",
   "@scanEmptyPhotosLine": {
     "description": "Shown above the camera or gallery buttons when free photos left is zero."
