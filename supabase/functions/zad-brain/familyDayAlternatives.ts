@@ -10,6 +10,8 @@ import { isExternallyFixed } from "./familyDayImpact.ts";
 import { closedName, type DayNeeds, type Errand, type Home, type Money, planErrand, type Ride, type Times } from "./familyDayNeeds.ts";
 
 export interface GivenSummary {
+  /** The customer said who: every plan keeps it. */
+  named?: true;
   task: FamilyOrTask;
   who: { userId: string; alias: string };
 }
@@ -399,10 +401,11 @@ export function buildRankedOptions(i: RankedInput): RankedOption[] {
   // 2. Caller-kept fallback when another adult took a child's event (recomputes errand with caller's ownership).
   if (i.best.given.length > 0 && i.asIsFallback) {
     const fbTasks = i.asIsFallback.tasks ?? i.tasks;
-    addCandidate(fbTasks, i.asIsFallback.assignments, i.asIsFallback.rides, [], undefined, false);
+    const named = i.best.given.filter((g) => g.named);
+    addCandidate(fbTasks, i.asIsFallback.assignments, i.asIsFallback.rides, named, undefined, false);
     for (const alt of i.asIsFallback.alternatives ?? []) {
       const altRides = i.ridesFor ? i.ridesFor(fbTasks, alt.assignments) : i.asIsFallback.rides;
-      addCandidate(fbTasks, alt.assignments, altRides, [], undefined, false);
+      addCandidate(fbTasks, alt.assignments, altRides, named, undefined, false);
     }
   }
 

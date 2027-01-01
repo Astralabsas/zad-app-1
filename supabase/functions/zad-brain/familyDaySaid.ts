@@ -8,7 +8,7 @@ import { extractNumbers } from "../_shared/or/numberGuard.ts";
 
 export interface SaidNeed { name: string; kind: "medicine" | "grocery"; forPerson: string | null; price: number | null }
 export interface Said {
-  appointments: Array<{ title: string; at: string; forPerson: string | null; cost: number | null }>;
+  appointments: Array<{ title: string; at: string; forPerson: string | null; cost: number | null; takenBy: string | null }>;
   needs: SaidNeed[];
   /** The money they say they have. */
   available: number | null;
@@ -53,7 +53,7 @@ export function readSaid(raw: unknown): Said | string {
   const said: Said = {
     appointments: rows("appointments").map((a) => ({
       title: text(a.title, "appointments.title"), at: time(a.at, "appointments.at"), forPerson: maybe(a.for_person, "appointments.for_person"),
-      cost: number(a.cost, "appointments.cost"),
+      cost: number(a.cost, "appointments.cost"), takenBy: maybe(a.taken_by, "appointments.taken_by"),
     })),
     needs: rows("needs").map((n) => {
       if (n.kind !== "medicine" && n.kind !== "grocery") bad.push("said.needs.kind لازم medicine أو grocery");
