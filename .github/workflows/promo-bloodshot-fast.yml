@@ -1,0 +1,55 @@
+name: Promo bloodshot fast
+
+# Quick look at the Zad ad: 6 machines each render 10 frames of the 2 s slice (3.5 s..5.5 s) at 720p, one job stitches a 30 fps MP4.
+# Touches neither the app nor production.
+on:
+  push:
+    branches: [promo/bloodshot-ad]
+    paths: ['veo/bloodshot/zad_ad.blood', 'veo/bloodshot/setup.sh', '.github/workflows/promo-bloodshot-fast.yml']
+  workflow_dispatch:
+
+concurrency: { group: promo-bloodshot-fast, cancel-in-progress: true }
+
+permissions:
+  contents: read
+
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy: { fail-fast: true, matrix: { shard: [0, 1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: veo/bloodshot }
+      - name: Set up and build
+        run: bash veo/bloodshot/setup.sh
+      - name: Render my frames
+        working-directory: /tmp/bloodshot
+        run: |
+          # Every other frame of f210..f328 (30 fps), dealt round-robin across the 6 shards.
+          AT=$(for j in $(seq 0 59); do [ $((j % 6)) -eq ${{ matrix.shard }} ] && printf 'f%d,' $((210 + 2*j)); done); AT=${AT%,}
+          echo "$AT"
+          mkdir -p /tmp/out
+          BLOODSHOT_SPP=8 ./target/zad_ad --size 1280x720 --scale 1 --stills /tmp/out --at "$AT" --json
+          ls /tmp/out
+      - uses: actions/upload-artifact@v4
+        with: { name: "frames-${{ matrix.shard }}", path: /tmp/out/, retention-days: 7 }
+  stitch:
+    needs: frames
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: frames-*, merge-multiple: true, path: f }
+      - name: Stitch 30 fps with a clink at the landing
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls f | sort -V | awk '{print "file '\''f/"$0"'\''"; print "duration 0.0333333"}' > list.txt
+          # shortcut: a synthetic clink at 0.5 s (the 4.0 s landing) stands in for the film's own mix, fine for a preview.
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt \
+            -f lavfi -i "aevalsrc='if(gte(t,0.5),0.5*sin(2*PI*1320*t)*exp(-9*(t-0.5)),0)':s=48000:d=2" \
+            -vf "fps=30,format=yuv420p" -c:v libx264 -crf 18 -c:a aac -shortest zad_ad_preview.mp4
+          ffprobe -hide_banner zad_ad_preview.mp4 2>&1 | grep -E "Duration|Stream"
+          mkdir -p out && cp zad_ad_preview.mp4 out/ && cp f/f240.png f/f270.png f/f300.png out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with: { name: zad-ad-preview, path: out/, retention-days: 14 }

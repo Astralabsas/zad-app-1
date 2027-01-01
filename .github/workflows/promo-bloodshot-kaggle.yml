@@ -1,10 +1,7 @@
 name: Promo bloodshot kaggle
 
-# Builds the Zad ad (veo/bloodshot/zad_ad.blood) with Bloodshot on the owner's free Kaggle GPU and brings back the MP4, stills and log. Touches neither the app nor production.
+# Manual only (full-length render). Builds the Zad ad (veo/bloodshot/zad_ad.blood) with Bloodshot on the owner's free Kaggle GPU and brings back the MP4, stills and log. Touches neither the app nor production.
 on:
-  push:
-    branches: [promo/bloodshot-ad]
-    paths: ['veo/bloodshot/**', '.github/workflows/promo-bloodshot-kaggle.yml']
   workflow_dispatch:
 
 concurrency: { group: promo-bloodshot-kaggle, cancel-in-progress: true }
