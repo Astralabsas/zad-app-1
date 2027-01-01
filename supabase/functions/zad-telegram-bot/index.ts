@@ -143,7 +143,7 @@ import { claimSend, markPartsReady } from "../_shared/jobSends.ts";
 import { isCustomerChatId } from "../_shared/telegramChat.ts";
 import {
   closeByAdmin, deliverSupportReply, END_KEYBOARD, endByCustomer, LIVE_TEXT, liveCustomerMessage, openFromTelegram,
-  relaySupportMessage, sendTicketToAdmin,
+  relaySupportMessage, sendTicketToAdmin, whoIsTicket,
 } from "./supportReply.ts";
 import { pushToDevice } from "../zad-brain/push.ts";
 import { URGENT_PUSH_MOMENTS } from "../zad-brain/quietPush.ts";
@@ -1273,10 +1273,22 @@ bot.use(async (ctx, next) => {
   if (route.kind === "ignore") return;
   if (route.kind === "flyer") return await handleFlyerPhoto(ctx as Parameters<typeof handleFlyerPhoto>[0]);
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-  if (route.kind === "button") await ctx.answerCallbackQuery().catch(() => {});
+  if (ctx.callbackQuery) await ctx.answerCallbackQuery().catch(() => {});
   if (!(await isAdminChat(sb, admin))) return;
   if (route.kind === "button") {
     await ctx.reply(replyPrompt(route.ticketId), { reply_markup: { force_reply: true } });
+    return;
+  }
+  if (route.kind === "help") {
+    await ctx.reply(SUPPORT_TEXT.help);
+    return;
+  }
+  if (route.kind === "who") {
+    const who = await whoIsTicket(sb, route.ticketId, admin).catch((e) => {
+      console.error("[support] who failed:", (e as Error)?.message);
+      return SUPPORT_TEXT.lookupFailed;
+    });
+    await ctx.reply(clampForTelegram(who));
     return;
   }
   const said = route.kind === "close"

@@ -71,6 +71,6 @@ Deno.test("adminRoute routes /update to desk and ignores everyday messages menti
   }
   assertEquals(adminRoute({ callback_query: { data: "sx:update" } }, botId).kind, "desk");
   for (const text of ["عايز أعمل update للتطبيق", "update", "عملت /update في الكلام"]) {
-    assertEquals(adminRoute({ message: { text } }, botId).kind, "ignore", text);
+    assertEquals(adminRoute({ message: { text } }, botId).kind, "help", text);
   }
 });
