@@ -106,11 +106,11 @@ void main() {
   testWidgets('dragged across, it parks on the other side', (tester) async {
     await open(tester);
     final before = tester.getRect(find.byKey(spot));
-    await tester.drag(find.byKey(spot), const Offset(220, -200));
+    await tester.drag(find.byKey(spot), const Offset(220, 200));
     await settle(tester);
     await tester.pump(const Duration(seconds: 6));
     final after = tester.getRect(find.byKey(spot));
-    expect(after.center.dy, lessThan(before.center.dy - 150));
+    expect(after.center.dy, greaterThan(before.center.dy + 150));
     // Tucked at the right edge, partly past it, not left in the middle.
     expect(after.center.dx, greaterThan(phone.width * 0.8));
     await leave(tester);

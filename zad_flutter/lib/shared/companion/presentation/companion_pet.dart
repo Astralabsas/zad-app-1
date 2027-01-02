@@ -721,8 +721,15 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
     duration: ZadDuration.settle,
   );
 
-  /// Fractions of the free room: (1, 1) is the bottom-right corner.
-  Offset _at = const Offset(0, 1);
+  /// Where the customer left it, as fractions of the free room: (1, 1) is the
+  /// bottom-right corner. Null until it is moved.
+  Offset? _spot;
+
+  /// Never moved, it rests in the top corner on the end side, beside the page
+  /// title: lower down it stood on the page's money and buttons.
+  Offset get _at =>
+      _spot ??
+      Offset(Directionality.of(context) == TextDirection.rtl ? 0 : 1, 0);
 
   double _lean = 0;
   bool _dragging = false;
@@ -845,7 +852,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
         final x = double.tryParse(parts[0]);
         final y = double.tryParse(parts[1]);
         if (x != null && y != null) {
-          _at = Offset(x.clamp(0.0, 1.0), y.clamp(0.0, 1.0));
+          _spot = Offset(x.clamp(0.0, 1.0), y.clamp(0.0, 1.0));
         }
       }
     } on Object catch (e) {
@@ -887,7 +894,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
     if (room.width <= 0 || room.height <= 0) return;
     setState(() {
       _dragging = true;
-      _at = Offset(
+      _spot = Offset(
         (_at.dx + d.delta.dx / room.width).clamp(0.0, 1.0),
         (_at.dy + d.delta.dy / room.height).clamp(0.0, 1.0),
       );
@@ -903,7 +910,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
       _dragging = false;
       _lean = 0;
       // Parked on the nearer side: left in the middle it stood on the page.
-      _at = Offset(_at.dx < 0.5 ? 0 : 1, _at.dy);
+      _spot = Offset(_at.dx < 0.5 ? 0 : 1, _at.dy);
     });
     unawaited(HapticFeedback.lightImpact());
     if (!MediaQuery.disableAnimationsOf(context)) _hop.forward(from: 0);
@@ -945,10 +952,15 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
           children: <Widget>[
             if (go != null && !_dragging)
               Positioned(
-                left: (_at.dx * room.width + box / 2 - GoBubble.width / 2)
-                    .clamp(0, math.max(0, c.maxWidth - GoBubble.width)),
-                // Over the pet; under it when it stands near the top.
-                top: petTop < 56 ? petTop + box : petTop - 52,
+                // Over the pet; beside it near the top, where under it stood
+                // on the page's money.
+                left:
+                    (_at.dx * room.width +
+                            (petTop >= 56
+                                ? box / 2 - GoBubble.width / 2
+                                : (_at.dx < 0.5 ? box : -GoBubble.width)))
+                        .clamp(0, math.max(0, c.maxWidth - GoBubble.width)),
+                top: petTop < 56 ? math.max(0, petTop - 8) : petTop - 52,
                 width: GoBubble.width,
                 child: GoBubble(onGo: go, onBank: widget.onBank),
               ),
