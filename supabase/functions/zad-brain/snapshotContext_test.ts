@@ -105,6 +105,8 @@ Deno.test("buildFamilySnapshot & buildSnapshot load full household_members, rela
   assertEquals(famOut.relations[0].name, "موني");
   assertEquals(famOut.relations[0].relation, "mother");
   assertEquals(famOut.relations[0].label, "الأم");
+  // Karim did not share his medicines: named as not shared (so Zad never says «nothing is recorded»); Mony shared.
+  assertEquals(famOut.medicinesNotShared, ["كريم"]);
 
   const snap = await buildSnapshot(sb, ME);
   const json = JSON.stringify(snap);
@@ -135,6 +137,9 @@ Deno.test("buildFamilySnapshot & buildSnapshot load full household_members, rela
   assert(Array.isArray(scoped.household_members));
   assert(Array.isArray(scoped.relations));
   assert(Array.isArray(scoped.medicines));
+  assertEquals(scoped.family_medicines_not_shared, ["كريم"]);
+  assertEquals(promptSnapshot(snap, { specialist: "finance" }).family_medicines_not_shared, undefined);
+  assertStringIncludes(buildChatSystemPrompt(snap, false, new Set<string>()), "ماشاركش أدويته");
 });
 
 Deno.test("Telegram and App turns receive identical family/household/relations/meds context and prompt rule", async () => {

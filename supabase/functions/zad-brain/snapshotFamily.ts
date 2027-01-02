@@ -91,6 +91,8 @@ export async function buildFamilySnapshot(
   let householdMembers: HouseholdMemberSnapshot[] = [];
   const relations: PersonRelationSnapshot[] = [];
   const sharedMedicines: SharedFamilyMedicine[] = [];
+  /** Family members whose medicines this user may not see: asked about them, Zad says so instead of «nothing is recorded». */
+  const medicinesNotShared: string[] = [];
 
   const householdPromise = Promise.resolve(
     sb.from("zad_household_members")
@@ -294,6 +296,11 @@ export async function buildFamilySnapshot(
       const consentingOwners = scope.members
         .filter((m) => m.id !== userId && m.consent.medicines === true && scope.can(m.id, "medicines", { medicinePrivate: false }))
         .map((m) => m.id).filter((id) => memberByUserId.has(id));
+      for (const m of scope.members) {
+        if (m.id === userId || consentingOwners.includes(m.id)) continue;
+        const name = (relations.find((r) => r.user_id === m.id)?.name ?? "").trim() || (memberByUserId.get(m.id)?.alias ?? "").trim();
+        if (name) medicinesNotShared.push(name);
+      }
       if (consentingOwners.length > 0) {
         const medResults = await Promise.all(
           consentingOwners.map((ownerId) =>
@@ -375,5 +382,5 @@ export async function buildFamilySnapshot(
 
   // ملاحظات العيلة بتتعرض سطور من sharedFactLines (مرتّبة ومن غير تكرار)، مش صفوف خام.
   const familyFactLines = sharedFactLines(familySharedMemory.map((m) => ({ note: m.note, shared_by: m.shared_by ?? "", last_seen: m.last_seen, evidence_count: m.evidence_count })));
-  return { family, familySharedMemory, familyFactLines, familyPollList, householdMembers, relations, sharedMedicines };
+  return { family, familySharedMemory, familyFactLines, familyPollList, householdMembers, relations, sharedMedicines, medicinesNotShared };
 }
