@@ -362,3 +362,21 @@ Deno.test("no quantity said: the result forbids claiming what is left; a said qu
   assertStringIncludes(await add({}), "الكمية اللي عنده ماتقالتش");
   assert(!(await add({ quantity: 30 })).includes("ماتقالتش"));
 });
+
+Deno.test("«لمدة ٥ أيام» when adding: the course end is written on the new medicine (day one is today)", async () => {
+  const { sb, inserts } = fakeSb(family(), []);
+  await add(sb, { name: "أوجمنتين", daily_dose_count: 3, course_days: 5, for_person: "أنا" });
+  const rows = pharmacyRows(inserts);
+  assertEquals(rows.length, 1);
+  const ends = String(rows[0].course_ends_on ?? "");
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(ends), `no course end: ${ends}`);
+  const days = Math.round((Date.parse(ends) - Date.parse(new Date().toISOString().slice(0, 10))) / 86_400_000);
+  assert(days >= 3 && days <= 5, `course end ${ends} is not 4 days after today`);
+  assertEquals(rows[0].is_recurring, false);
+});
+
+Deno.test("no course length said: no course end", async () => {
+  const { sb, inserts } = fakeSb(family(), []);
+  await add(sb, { name: "بنادول", for_person: "أنا" });
+  assertEquals(pharmacyRows(inserts)[0].course_ends_on, undefined);
+});
