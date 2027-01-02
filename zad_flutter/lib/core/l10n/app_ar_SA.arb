@@ -668,7 +668,7 @@
       }
     }
   },
-  "brainWorldEyebrow": "{count, plural, =0{للحين ما فيه عناصر} other{{count} عنصر متصل}}",
+  "brainWorldEyebrow": "{count, plural, =0{للحين ما فيه عناصر} =1{عنصر واحد متصل} =2{عنصرين متصلين} few{{count} عناصر متصلة} many{{count} عنصر متصل} other{{count} عنصر متصل}}",
   "brainNetworkEmptyMessage": "سجّل مصاريفك أو أضف مخزون وأدوية، وبتلقى الشبكة تكبر هنا.",
   "brainCardStaffBody": "ملاحظات جولة الصباح على بيتك وفلوسك",
   "brainCardMemoryTitle": "وش يعرف زاد عني",
@@ -2140,7 +2140,9 @@
   "ffMedsToday": "أدوية اليوم",
   "ffNoMeds": "ما فيه أدوية مسجلة.",
   "ffNoChoresOpen": "ما فيه مهام مفتوحة",
-  "ffChoresStillOpen": "{n} مهام للحين مفتوحة",
+  "ffChoresStillOpen": "{n, plural, =0{ما فيه مهام للحين مفتوحة} =1{مهمة وحدة للحين مفتوحة} =2{مهمتين للحين مفتوحتين} few{{n} مهام للحين مفتوحة} many{{n} مهمة للحين مفتوحة} other{{n} مهمة للحين مفتوحة}}",
+  "ffChoresOpen": "{n, plural, =0{ما فيه مهام مفتوحة} =1{مهمة وحدة مفتوحة} =2{مهمتين مفتوحتين} few{{n} مهام مفتوحة} many{{n} مهمة مفتوحة} other{{n} مهمة مفتوحة}}",
+  "famDoneTasks": "{count, plural, =0{ما فيه مهام} =1{مهمة وحدة} =2{مهمتين} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}",
   "ffNoDosesToday": "ما فيه جرعات اليوم",
   "ffZoneUnknown": "{place}: للحين",
   "ffNothingAgreed": "للحين ما وافق على أي متابعة",

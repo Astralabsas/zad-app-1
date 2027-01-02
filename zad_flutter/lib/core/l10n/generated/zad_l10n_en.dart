@@ -13504,12 +13504,26 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String ffChoresStillOpen(int n) {
-    return '$n chores still open';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n chores still open',
+      one: '1 chore still open',
+      zero: 'No chores still open',
+    );
+    return '$_temp0';
   }
 
   @override
   String ffChoresOpen(int n) {
-    return '$n open chores';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n open chores',
+      one: '1 open chore',
+      zero: 'No open chores',
+    );
+    return '$_temp0';
   }
 
   @override

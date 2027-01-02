@@ -4112,7 +4112,7 @@
     }
   },
   "brainWorldState": "متصل ويتعلم",
-  "brainWorldEyebrow": "{count, plural, =0{لسه مفيش عناصر} other{{count} عنصر متصل}}",
+  "brainWorldEyebrow": "{count, plural, =0{لسه مفيش عناصر} =1{عنصر واحد متصل} =2{عنصرين متصلين} few{{count} عناصر متصلة} many{{count} عنصر متصل} other{{count} عنصر متصل}}",
   "@brainWorldEyebrow": {
     "placeholders": {
       "count": {
@@ -13438,7 +13438,7 @@
   "ffSpend30": "المصروف آخر ٣٠ يوم",
   "ffTasksAppts": "المهام والمواعيد",
   "ffNoChoresOpen": "مفيش مهام مفتوحة",
-  "ffChoresStillOpen": "{n} مهام لسه مفتوحة",
+  "ffChoresStillOpen": "{n, plural, =0{مفيش مهام لسه مفتوحة} =1{مهمة واحدة لسه مفتوحة} =2{مهمتين لسه مفتوحتين} few{{n} مهام لسه مفتوحة} many{{n} مهمة لسه مفتوحة} other{{n} مهمة لسه مفتوحة}}",
   "@ffChoresStillOpen": {
     "placeholders": {
       "n": {
@@ -13446,7 +13446,7 @@
       }
     }
   },
-  "ffChoresOpen": "{n} مهام مفتوحة",
+  "ffChoresOpen": "{n, plural, =0{مفيش مهام مفتوحة} =1{مهمة واحدة مفتوحة} =2{مهمتين مفتوحتين} few{{n} مهام مفتوحة} many{{n} مهمة مفتوحة} other{{n} مهمة مفتوحة}}",
   "@ffChoresOpen": {
     "placeholders": {
       "n": {
@@ -15198,7 +15198,7 @@
   "@errandStWaiting": {
     "description": "Status of a request nobody answered yet"
   },
-  "errandStAccepted": "هيجيبها",
+  "errandStAccepted": "قبل وهيجيب الطلب",
   "@errandStAccepted": {
     "description": "Status of an accepted request"
   },
@@ -18190,7 +18190,7 @@
   "familyFailNotAllowed": "ده للمسؤول بس.",
   "familyFailOffline": "محتاج نت عشان ده.",
   "familyFailUnknown": "حصلت مشكلة. جرّب تاني.",
-  "famDoneTasks": "{count} مهام",
+  "famDoneTasks": "{count, plural, =0{مفيش مهام} =1{مهمة واحدة} =2{مهمتين} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}",
   "@famDoneTasks": {
     "placeholders": {
       "count": {
@@ -18288,7 +18288,7 @@
   "famChatStartHint": "ابدأ المحادثة بإرسال أول رسالة لعيلتك",
   "famChatAddChores": "أضف مهام",
   "famChatRequestGroceries": "اطلب بقالة",
-  "famChatAskZad": "استشر @Zad",
+  "famChatAskZad": "استشر @زاد",
   "famUnpin": "إلغاء التثبيت",
   "famPin": "تثبيت",
   "famReact": "تفاعل",
@@ -18367,7 +18367,7 @@
       }
     }
   },
-  "famComposerHint": "اكتب رسالة أو @Zad...",
+  "famComposerHint": "اكتب رسالة أو @زاد...",
   "alsOn": "شغّالة — زاد يقدر ينبهك حتى والتطبيق مقفول",
   "alsOff": "مقفولة — تنبيهات زاد مش هتوصلك",
   "alsChecking": "بنتأكد…",
