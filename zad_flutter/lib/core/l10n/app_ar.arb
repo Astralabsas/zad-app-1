@@ -8407,6 +8407,15 @@
   },
   "profileDoneEmpty": "لسه مفيش مهمة اتنجزت.",
   "profileUpcomingEmpty": "مفيش مهام جاية.",
+  "profileTasksWithZad": "{count, plural, =1{ومهمة كمان مع زاد} =2{ومهمتين تانيين مع زاد} few{و{count} مهام تانية مع زاد} other{و{count} مهمة تانية مع زاد}}",
+  "@profileTasksWithZad": {
+    "description": "Under a member's upcoming chores: how many more open tasks they have with Zad (count only, no titles).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileTreesEmpty": "لسه مفيش شجرة تسبيح. أول تسبيحة بتزرع شجرة.",
   "profileResponsibleBy": "مسؤوله: {name}",
   "@profileResponsibleBy": {

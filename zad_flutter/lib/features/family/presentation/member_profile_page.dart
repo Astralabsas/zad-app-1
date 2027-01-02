@@ -168,6 +168,11 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
     final chores = life.chores.where((c) => c.assignedTo == member.id).toList();
     final done = chores.where((c) => c.isCompleted).toList();
     final upcoming = chores.where((c) => !c.isCompleted).toList();
+    // The roster's count, so this page and the family chip agree; it also
+    // holds tasks with Zad, which are shared as a number only. Never fewer
+    // than the chores listed.
+    final withZad = (roster?.openTasks ?? 0) - upcoming.length;
+    final openTasks = upcoming.length + (withZad > 0 ? withZad : 0);
     final trees = life.treesOf(member.userId);
     final tabs = <String>[
       l.profileTabTasks,
@@ -274,9 +279,10 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
               art: ZadIconArt.calendar,
               icon: ZadIcons.chore,
               color: ZadColors.mustardOchre,
-              title: l.profileUpcomingTitle('${upcoming.length}'),
+              title: l.profileUpcomingTitle('$openTasks'),
               empty: l.profileUpcomingEmpty,
               chores: upcoming,
+              more: withZad > 0 ? l.profileTasksWithZad(withZad) : null,
               currency: currency,
               showFinancials: widget.showFinancials,
             ),
@@ -744,6 +750,7 @@ class _ChoreSection extends StatelessWidget {
     required this.chores,
     required this.currency,
     required this.showFinancials,
+    this.more,
   });
 
   final ZadIconArt art;
@@ -754,6 +761,9 @@ class _ChoreSection extends StatelessWidget {
   final List<Chore> chores;
   final String currency;
   final bool showFinancials;
+
+  /// A line under the list for what it does not name.
+  final String? more;
 
   @override
   Widget build(BuildContext context) => ZadWorldCard(
@@ -768,7 +778,7 @@ class _ChoreSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: ZadSpacing.sm),
-        if (chores.isEmpty)
+        if (chores.isEmpty && more == null)
           FamilyArtLine(art: art, text: empty)
         else
           for (final c in chores)
@@ -801,6 +811,12 @@ class _ChoreSection extends StatelessWidget {
                 ],
               ),
             ),
+        if (more case final more?)
+          Text(
+            more,
+            key: const ValueKey<String>('profile-more-tasks'),
+            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+          ),
       ],
     ),
   );

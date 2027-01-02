@@ -2537,6 +2537,7 @@
   "profileUpcomingTitle": "Yaklaşan ({count})",
   "profileDoneEmpty": "Henüz tamamlanan yok.",
   "profileUpcomingEmpty": "Yaklaşan bir şey yok.",
+  "profileTasksWithZad": "{count, plural, other{ve Zad ile {count} görev daha}}",
   "profileTreesEmpty": "Henüz tesbih ağacı yok. İlk tesbih bir ağaç diker.",
   "profileResponsibleBy": "{name} ilgileniyor",
   "profileAge": "{age} yaşında",

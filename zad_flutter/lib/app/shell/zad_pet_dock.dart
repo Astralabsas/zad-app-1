@@ -30,11 +30,12 @@ class ZadPetDock extends ConsumerStatefulWidget {
   /// The Navigator.
   final Widget child;
 
-  /// The status bar, then the header: the pet never goes above this.
-  static const double headerClear = 112;
+  /// Under the header's buttons: the pet never goes above this.
+  static const double headerClear = 84;
 
-  /// The bottom bar (80dp) and the page's buttons docked over it (68dp), so
-  /// Zado stands on neither (owner, 2026-12-05).
+  /// The bottom bar (80dp) and the page's buttons docked over it (68dp), so a
+  /// moved Zado stands on neither (owner, 2026-12-05). At rest he is below
+  /// this, in the lane the bar leaves beside its pill.
   static const double barClear = 152;
 
   @override
@@ -98,6 +99,8 @@ class _ZadPetDockState extends ConsumerState<ZadPetDock> {
                         visible: seen,
                         reading: stage.reading,
                         bottomClear: ZadPetDock.barClear,
+                        onShell: stage.onShell,
+                        onRoom: stage.setRoom,
                         onGo: (screen) => openAgentScreen(
                           _host(),
                           ref,

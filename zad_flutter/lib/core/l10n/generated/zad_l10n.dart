@@ -15218,6 +15218,12 @@ abstract class ZadL10n {
   /// **'مفيش مهام جاية.'**
   String get profileUpcomingEmpty;
 
+  /// Under a member's upcoming chores: how many more open tasks they have with Zad (count only, no titles).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ومهمة كمان مع زاد} =2{ومهمتين تانيين مع زاد} few{و{count} مهام تانية مع زاد} other{و{count} مهمة تانية مع زاد}}'**
+  String profileTasksWithZad(int count);
+
   /// No description provided for @profileTreesEmpty.
   ///
   /// In ar, this message translates to:

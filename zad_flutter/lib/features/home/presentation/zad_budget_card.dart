@@ -116,6 +116,7 @@ class ZadBudgetCard extends StatelessWidget {
                 ],
               ),
               Text.rich(
+                key: const ValueKey<String>('budget-amount'),
                 TextSpan(
                   children: [
                     TextSpan(
@@ -209,8 +210,10 @@ class ZadBudgetCard extends StatelessWidget {
                 alignment: WrapAlignment.spaceBetween,
                 spacing: 16,
                 runSpacing: 12,
-                children: figures.map((figure) {
+                children: figures.indexed.map((entry) {
+                  final (index, figure) = entry;
                   return Column(
+                    key: ValueKey<String>('budget-figure-$index'),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [

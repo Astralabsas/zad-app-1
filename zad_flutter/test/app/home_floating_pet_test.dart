@@ -81,8 +81,12 @@ void main() {
     final bar = tester.getRect(find.byType(ZadFourTabBar));
     final rect = tester.getRect(find.byKey(spot));
     expect(rect.shortestSide, greaterThanOrEqualTo(48));
-    // Over the bar, never on it; under the header and its add buttons.
-    expect(rect.bottom, lessThanOrEqualTo(bar.top));
+    // Beside the pill, level with it; under the header and its add buttons.
+    final pill = tester.getRect(
+      find.byKey(const ValueKey<String>('four-tab-pill')),
+    );
+    expect(rect.overlaps(pill), isFalse);
+    expect(rect.bottom, lessThanOrEqualTo(bar.bottom));
     expect(rect.top, greaterThanOrEqualTo(ZadPetDock.headerClear));
 
     for (final tab in <ZadNavDestination>[
@@ -95,6 +99,18 @@ void main() {
       expect(find.byKey(spot).hitTestable(), findsOneWidget, reason: '$tab');
     }
 
+    // Off the bar a resting pet is not drawn: a page's buttons are there.
+    navigator.currentState!.push<void>(
+      MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+    );
+    await settle(tester);
+    expect(find.byKey(spot).hitTestable(), findsNothing);
+    navigator.currentState!.pop();
+    await settle(tester);
+
+    // One the customer moved stays with them on a pushed page.
+    await tester.drag(find.byKey(spot), const Offset(0, -300));
+    await settle(tester);
     navigator.currentState!.push<void>(
       MaterialPageRoute<void>(builder: (_) => const Scaffold()),
     );

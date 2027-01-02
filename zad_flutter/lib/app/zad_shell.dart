@@ -574,10 +574,23 @@ class _ZadShellState extends ConsumerState<ZadShell> {
               // tells each scroll how much to clear.
               extendBody: true,
               body: _body(context, unread: unread, avatar: avatar),
-              bottomNavigationBar: ZadFourTabBar(
-                current: _tab,
-                onNavigate: _show,
-                onOpenChat: () => unawaited(_openChat()),
+              // Zado's bubble gets room of its own over the bar, so it
+              // stands on no button and no sum.
+              bottomNavigationBar: ValueListenableBuilder<double>(
+                valueListenable: ref.read(petStageProvider).room,
+                builder: (_, room, bar) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    SizedBox(height: room),
+                    bar!,
+                  ],
+                ),
+                child: ZadFourTabBar(
+                  current: _tab,
+                  onNavigate: _show,
+                  onOpenChat: () => unawaited(_openChat()),
+                ),
               ),
             ),
           ),
