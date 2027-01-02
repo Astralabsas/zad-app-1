@@ -13,6 +13,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/budget/domain/category_budgets.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -111,8 +112,8 @@ class BudgetAvailableCard extends StatelessWidget {
             const SizedBox(height: ZadSpacing.xs),
             Text(
               l.financesRemainingCommitted(
-                budgetMoney(view.spendable!),
-                budgetMoney(snapshot.committed),
+                '${formatMoney(view.spendable!, currency)} $currency'.trim(),
+                '${formatMoney(snapshot.committed, currency)} $currency'.trim(),
               ),
               style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
             ),
@@ -142,6 +143,7 @@ class BudgetSummaryCard extends StatelessWidget {
     required this.income,
     required this.spent,
     required this.budget,
+    required this.currency,
     super.key,
   });
 
@@ -154,6 +156,9 @@ class BudgetSummaryCard extends StatelessWidget {
   /// The monthly limit.
   final double budget;
 
+  /// Shown after money.
+  final String currency;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -163,11 +168,12 @@ class BudgetSummaryCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              _Item(l.txFilterIncome, income, ZadIconArt.coin),
-              _Item(l.txFilterExpenses, spent, ZadIconArt.cart),
+              _Item(l.txFilterIncome, income, currency, ZadIconArt.coin),
+              _Item(l.txFilterExpenses, spent, currency, ZadIconArt.cart),
               _Item(
                 l.sectionBudget,
                 budget > 0 ? budget : null,
+                currency,
                 ZadIconArt.jar,
               ),
             ],
@@ -193,12 +199,13 @@ class BudgetSummaryCard extends StatelessWidget {
 }
 
 class _Item extends StatelessWidget {
-  const new(this.label, this.amount, this.art);
+  const new(this.label, this.amount, this.currency, this.art);
 
   final String label;
 
   /// Null when nobody set it: a dash, not a zero.
   final double? amount;
+  final String currency;
   final ZadIconArt art;
 
   @override
@@ -209,7 +216,9 @@ class _Item extends StatelessWidget {
         const SizedBox(height: ZadSpacing.xs),
         FittedBox(
           child: Text(
-            amount == null ? '—' : NumberFormat('#,##0', 'en').format(amount),
+            amount == null
+                ? '—'
+                : '${formatMoney(amount!, currency)} $currency'.trim(),
             style: ZadType.titleMedium.copyWith(fontWeight: FontWeight.w800),
           ),
         ),

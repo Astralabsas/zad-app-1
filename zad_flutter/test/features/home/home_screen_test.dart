@@ -11,6 +11,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/design/zad_theme.dart';
@@ -779,6 +781,44 @@ void main() {
       expect(find.byType(MonthlyLimitSheet), findsOneWidget);
       expect(find.text('تعديل الرصيد'), findsWidgets);
     });
+  });
+
+  testWidgets('every money figure on home carries its currency', (
+    tester,
+  ) async {
+    final container = containerWith();
+    addTearDown(container.dispose);
+
+    await pumpHome(tester, container);
+    expect(money('3,179.5 ج.م'), findsOneWidget);
+    expect(money('1,200 ج.م'), findsOneWidget);
+    // The house's office: never «4.8 ألف».
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('house-plate-office')),
+        matching: find.text('4,820.5 ج.م'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey<String>('budget-edit')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final sheet = find.byType(MonthlyLimitSheet);
+    expect(find.textContaining('· 3,179.5 ج.م'), findsOneWidget);
+    // The currency keeps a gap from the typed figure.
+    final field = find.descendant(
+      of: sheet,
+      matching: find.byType(EditableText),
+    );
+    final suffix = find.descendant(of: sheet, matching: find.text('ج.م'));
+    // Either side: the sheet's direction is the app's.
+    final typed = tester.getRect(field);
+    final sign = tester.getRect(suffix);
+    expect(
+      math.max(typed.left - sign.right, sign.left - typed.right),
+      greaterThanOrEqualTo(ZadSpacing.sm),
+    );
   });
 
   testWidgets('the pencil on the money card changes the budget', (

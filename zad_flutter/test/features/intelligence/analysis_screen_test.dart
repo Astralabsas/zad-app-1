@@ -146,6 +146,17 @@ void main() {
     await open(tester, (_) => _fixture('rich_7'));
     expect(asked, <int>[30]);
     expect(inHero('1,532'), findsOneWidget);
+    expect(inHero('219 ج.م في اليوم'), findsOneWidget);
+    final categories = find.byType(AnalysisCategories);
+    await tester.scrollUntilVisible(
+      categories,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.descendant(of: categories, matching: find.textContaining(' ج.م')),
+      findsWidgets,
+    );
     expect(find.text(l.brainCardAnalysisTitle), findsOneWidget);
     expect(find.byType(AnalysisHours), findsOneWidget);
   });

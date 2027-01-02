@@ -250,6 +250,12 @@ void main() {
     return ai;
   }
 
+  testWidgets('an unpriced basket is a dash with no currency', (tester) async {
+    await pump(tester);
+    await tester.pump();
+    expect(find.text('—'), findsOneWidget);
+  });
+
   testWidgets('opening the list reads the server, not only the cache', (
     tester,
   ) async {

@@ -154,11 +154,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                     ? l.homeGlanceLoading
                     : l.homeGlanceUnknown)
               : perDay > 0
-              ? l.budgetWorldState(
-                  money(balance),
-                  // The currency once: «متاح 5,427 EGP · 180 في اليوم».
-                  NumberFormat('#,##0', 'en').format(perDay),
-                )
+              ? l.budgetWorldState(money(balance), money(perDay))
               : l.budgetWorldAvailable(money(balance)),
           scene: (loop) => BudgetWorldScene(loop, _coin, jars),
           zado: ZadWorldZado(
@@ -205,6 +201,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                   // shares with the ad.
                   const ZadInlineAd(),
                   BudgetSummaryCard(
+                    currency: currency,
                     income: income,
                     spent: spent,
                     budget: limit,

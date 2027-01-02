@@ -761,14 +761,12 @@ class _BudgetCard extends StatelessWidget {
             style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
           ),
           const SizedBox(height: ZadSpacing.xs),
-          // An empty list says so instead of «— EGP» (emulator, 2026-11-10).
+          // An empty list says so instead of a dash (emulator, 2026-11-10).
           if (basket == null && lines == 0)
             Text(context.l10n.shoppingBasketEmpty, style: ZadType.titleMedium)
           else
             Text(
-              basket == null
-                  ? '— $currency'.trim()
-                  : '${_money(basket)} $currency',
+              basket == null ? '—' : '${_money(basket)} $currency'.trim(),
               style: ZadType.figure(28).copyWith(color: color),
             ),
           if (basket != null && priced < lines)

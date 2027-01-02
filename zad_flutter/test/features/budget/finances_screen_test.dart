@@ -239,7 +239,7 @@ void main() {
       'allowance', (tester) async {
     await pumpFinances(tester, view: _realBudget());
     // 4,240 in hand, 1,240 of it free: over 12 days left is 103 a day.
-    expect(find.text('معاك 4,240 ج.م · 103 في اليوم'), findsOneWidget);
+    expect(find.text('معاك 4,240 ج.م · 103 ج.م في اليوم'), findsOneWidget);
     expect(find.text('لحد يوم 7'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

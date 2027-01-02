@@ -24,6 +24,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_look_setting.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/home/application/home_lead.dart';
 import 'package:zad/features/home/data/home_plan_remote.dart';
 import 'package:zad/features/home/presentation/all_sections_screen.dart';
@@ -586,6 +587,11 @@ class HomeMoneyCard extends ConsumerWidget {
     final snap = money.snapshot;
     final fmt = NumberFormat('#,##0', 'en');
     String n(num v) => fmt.format(v);
+    final currency = currencyLabel(
+      snap?.currency ?? '',
+      arabic: Localizations.localeOf(context).languageCode == 'ar',
+    );
+    String cash(num v) => '${formatMoney(v, currency)} $currency'.trim();
     final cycle = snap?.cycleLengthDays ?? 0;
     final left = snap?.daysLeft ?? 0;
     final room = money.spent + (balance ?? 0);
@@ -605,16 +611,13 @@ class HomeMoneyCard extends ConsumerWidget {
             ? '—'
             : '${money.isStale || money.pendingSpend > 0 ? '≈ ' : ''}'
                   '${n(balance)}',
-        currency: currencyLabel(
-          snap?.currency ?? '',
-          arabic: Localizations.localeOf(context).languageCode == 'ar',
-        ),
+        currency: currency,
         spentShare: room > 0 ? money.spent / room : 0,
         todayShare: cycle > 0 ? (cycle - left) / cycle : 0,
         todayLabel: l.budgetCardToday,
         figures: <(String, String)>[
-          (l.budgetCardSpent, n(money.spent)),
-          (l.budgetCardReserved, n(snap?.committed ?? 0)),
+          (l.budgetCardSpent, cash(money.spent)),
+          (l.budgetCardReserved, cash(snap?.committed ?? 0)),
           (l.budgetCardDaysLeft, '$left'),
         ],
         primaryLabel: l.budgetCardLog,

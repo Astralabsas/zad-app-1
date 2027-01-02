@@ -24,7 +24,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
-import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/market/application/shown_currency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
@@ -95,10 +95,7 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
   Widget build(BuildContext context) {
     final view = ref.watch(settingsControllerProvider);
     final inset = MediaQuery.viewInsetsOf(context).bottom;
-    final currency = currencyLabel(
-      view.settings?.currency ?? '',
-      arabic: context.l10n.localeName.startsWith('ar'),
-    );
+    final currency = ref.watch(shownCurrencyProvider);
     final committed =
         ref.watch(budgetControllerProvider).snapshot?.committed ?? 0;
 
@@ -138,7 +135,15 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
               decoration: InputDecoration(
                 labelText: context.l10n.rscBalanceLabel,
                 hintText: '0',
-                suffixText: currency.isEmpty ? null : currency,
+                // `suffixText` sits flush against the figure.
+                suffix: currency.isEmpty
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: ZadSpacing.sm,
+                        ),
+                        child: Text(currency),
+                      ),
               ),
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _parsed == null ? null : _save(),
@@ -188,7 +193,7 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
             // balance, each row editable and deletable — the usual reason
             // the figure is wrong is one of these.
             const Divider(height: ZadSpacing.xxl + ZadSpacing.sm),
-            const _CycleExpenses(),
+            _CycleExpenses(currency: currency),
           ],
         ),
       ),
@@ -198,7 +203,9 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
 
 /// The period's expenses, each with its edit and delete.
 class _CycleExpenses extends ConsumerWidget {
-  const new();
+  const new({required this.currency});
+
+  final String currency;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -215,7 +222,9 @@ class _CycleExpenses extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          context.l10n.monthlyLimitSpentCounted(_shown(spent)),
+          context.l10n.monthlyLimitSpentCounted(
+            '${formatMoney(spent, currency)} $currency'.trim(),
+          ),
           style: ZadType.titleSmall,
         ),
         const SizedBox(height: ZadSpacing.xs),
@@ -265,7 +274,7 @@ class _CycleExpenses extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      _shown(t.amount),
+                      '${formatMoney(t.amount, currency)} $currency'.trim(),
                       style: ZadType.bodyMedium.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

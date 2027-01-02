@@ -16,10 +16,13 @@ import 'package:zad/shared/worlds/world_card.dart';
 /// The card.
 class AnalysisCategories extends StatefulWidget {
   /// Creates it.
-  const new({required this.categories, super.key});
+  const new({required this.categories, required this.currency, super.key});
 
   /// Largest first.
   final List<AnalysisCategory> categories;
+
+  /// Shown after money.
+  final String currency;
 
   @override
   State<AnalysisCategories> createState() => _AnalysisCategoriesState();
@@ -31,6 +34,7 @@ class _AnalysisCategoriesState extends State<AnalysisCategories> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final cur = widget.currency;
     var most = 1.0;
     for (final c in widget.categories) {
       for (final v in <num>[c.amount, c.prev ?? 0]) {
@@ -70,7 +74,7 @@ class _AnalysisCategoriesState extends State<AnalysisCategories> {
                           Text('${c.sharePct}%', style: muted),
                           const SizedBox(width: ZadSpacing.md),
                           Text(
-                            figure(c.amount),
+                            amount(c.amount, widget.currency),
                             style: ZadType.titleSmall.copyWith(color: ink),
                           ),
                         ],
@@ -124,10 +128,11 @@ class _AnalysisCategoriesState extends State<AnalysisCategories> {
                                   (p) => p.n > 1
                                       ? l.anPlaceIn(
                                           p.name,
-                                          figure(p.amount),
+                                          amount(p.amount, cur),
                                           l.anTimes(p.n),
                                         )
-                                      : '${p.name} ${figure(p.amount)}',
+                                      : '${p.name} '
+                                            '${amount(p.amount, cur)}',
                                 )
                                 .join(l.anListSep),
                             style: muted,

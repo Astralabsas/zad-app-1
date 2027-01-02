@@ -100,8 +100,8 @@ class AnalysisHero extends StatelessWidget {
         area: AnalysisArea.money,
         text: top == null
             ? l.anNoExpenseYet
-            : l.anTopDay(shortDay(top.day), figure(top.spent)),
-        value: l.anPerDay(figure(t.avgDay)),
+            : l.anTopDay(shortDay(top.day), amount(top.spent, currency)),
+        value: l.anPerDay(amount(t.avgDay, currency)),
         was: null,
         off: t.txns == 0,
       ),
@@ -160,9 +160,9 @@ class AnalysisHero extends StatelessWidget {
         text: p.top.isEmpty
             ? l.anNoExpense
             : p.top
-                  .map((t) => '${t.name} ${figure(t.amount)}')
+                  .map((t) => '${t.name} ${amount(t.amount, currency)}')
                   .join(l.anListSep),
-        value: p.n > 0 ? figure(p.spent) : '—',
+        value: p.n > 0 ? amount(p.spent, currency) : '—',
         was: null,
         off: p.n == 0,
       ),

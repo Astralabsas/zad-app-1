@@ -171,9 +171,17 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
                     ),
                     decoration: InputDecoration(
                       labelText: context.l10n.gateCeiling,
-                      suffixText: market == null
-                          ? view.settings?.currency
-                          : context.currencyOf(market),
+                      // `suffixText` sits flush against the figure.
+                      suffix: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: ZadSpacing.sm,
+                        ),
+                        child: Text(
+                          market == null
+                              ? view.settings?.currency ?? ''
+                              : context.currencyOf(market),
+                        ),
+                      ),
                       filled: true,
                       fillColor: ZadColors.surface,
                       border: OutlineInputBorder(

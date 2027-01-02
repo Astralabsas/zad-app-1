@@ -167,6 +167,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
         AnalysisCategories(
           key: ValueKey<String>('categories-${view.days}'),
           categories: view.categories,
+          currency: currency,
         ),
       ],
       if (view.findings.isNotEmpty) ...needs,
@@ -214,7 +215,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
       ],
       if (categories.isNotEmpty) ...<Widget>[
         _Heading(l.anCategoriesTitle),
-        AnalysisCategories(categories: categories),
+        AnalysisCategories(categories: categories, currency: currency),
       ],
     ];
   }

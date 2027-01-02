@@ -51,6 +51,32 @@ void main() {
     );
     expect(find.text('معاك'), findsOneWidget);
     expect(find.text('7,000'), findsOneWidget);
-    expect(find.text('محجوز 4,000 · بعد دفعه يفضل 3,000'), findsOneWidget);
+    expect(
+      find.text('محجوز 4,000 EGP · بعد دفعه يفضل 3,000 EGP'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the summary writes money with its currency, a dash alone', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('ar'),
+        localizationsDelegates: ZadL10n.localizationsDelegates,
+        supportedLocales: ZadL10n.supportedLocales,
+        home: Scaffold(
+          body: BudgetSummaryCard(
+            income: 1000,
+            spent: 0,
+            budget: 0,
+            currency: 'ج.م',
+          ),
+        ),
+      ),
+    );
+    expect(find.text('1,000 ج.م'), findsOneWidget);
+    expect(find.text('0 ج.م'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
   });
 }

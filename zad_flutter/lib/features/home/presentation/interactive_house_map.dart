@@ -5,9 +5,9 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/features/home/application/home_lead.dart';
 import 'package:zad/features/home/presentation/home_needs.dart';
@@ -198,9 +198,8 @@ class InteractiveHouseMap extends ConsumerWidget {
           needs['office'] = l.houseNeedBudget;
           return l.houseMapSetBudget;
         }
-        final fmt = NumberFormat.compact(locale: context.dateLocale);
         final cur = ref.watch(shownCurrencyProvider);
-        return '${fmt.format(balance)} $cur'.trim();
+        return '${formatMoney(balance, cur)} $cur'.trim();
       } on Object {
         return loading;
       }
