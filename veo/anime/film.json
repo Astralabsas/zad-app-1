@@ -3,15 +3,6 @@
  "reem": "the girl Reem exactly as in her model sheet: 8 years old, warm tan skin, messy shoulder-length black hair with one small braid, loose indigo-blue long-sleeved dress to mid-calf with white triangle embroidery, off-white trousers, brown sandals, old round brass water flask on a leather strap",
  "zado": "the mint-green character exactly as in his model sheet: one big round egg-shaped body with no neck, short green stem with exactly two green leaves on top, small glossy dark eyes, thin brows, pink blush, small smile, short arms with mitten hands, two stubby legs, no clothes",
  "jobs": {
-  "reem_a": {
-   "tool": "picture",
-   "raw": 1,
-   "ratio": "16:9",
-   "refs": [
-    "family"
-   ],
-   "p": "Character model sheet for an animated film, in exactly the drawing style, ink line, colouring and cream paper of the reference picture. A new character: Reem, the 8-year-old daughter of this family. A real child's proportions, round face, big dark-brown eyes, warm tan skin like her father's, messy shoulder-length black hair with one small braid on her left side tied with a thin mint-green thread. Loose indigo-blue long-sleeved dress down to mid-calf with a narrow band of white triangle embroidery at the collar and cuffs, loose off-white trousers under it, worn brown leather sandals, an old round brass water flask on a leather strap across her body. Top row, large: the same girl full body from head to feet three times at the same height: front view, exact side profile, back view. Bottom row, smaller: four head-and-shoulders drawings of her: curious, sad, frightened, joyful with a wide smile. The same face, hair and dress in all seven drawings. Plain cream background. No other people, no text, no labels, no logos."
-  },
   "k2": {
    "tool": "picture",
    "refs": [
@@ -23,6 +14,24 @@
   "score": {
    "tool": "music",
    "p": "A 45-second instrumental film score for a short hand-drawn animated film set in the Saudi desert. No vocals, no singing, no drums at the start. [0:00-0:04] one deep mysterious low swell and a single oud note. [0:04-0:11] lonely desert: sparse solo oud melody over soft wind-like strings. [0:11-0:15] almost silence, two delicate glass and qanun notes, holding breath. [0:15-0:20] the giant wakes: warm low strings and French horns rise quickly with deep soft frame drum, wonder, not danger. [0:20-0:30] full emotional theme, oud and violin in unison with lush strings, joyful and tender, the family comes together. [0:30-0:38] gentle resolution, solo oud and soft harp, warm final major chord that rings out. Organic acoustic instruments, intimate, hopeful, cinematic, around 84 BPM, D minor turning to D major."
+  },
+  "reem": {
+   "tool": "picture",
+   "raw": 1,
+   "ratio": "16:9",
+   "refs": [
+    "family"
+   ],
+   "p": "Character model sheet for a 2D anime film, in exactly the drawing style, clean dark-brown ink line, soft flat colouring and cream paper of image 1. A new character who is the little daughter of that family: Reem, 8 years old, a real child's proportions, round face, big dark-brown eyes, warm tan skin, messy shoulder-length black hair with one small braid at the side. She wears a loose indigo-blue long-sleeved dress down to mid-calf with a narrow band of white triangle embroidery at the collar and cuffs, loose off-white trousers under the dress, brown leather sandals, and an old round brass water flask on a leather strap across her body. The same girl is drawn exactly three times side by side, full body from head to sandals, same height: on the left the front view, in the middle the side profile view facing left, on the right the back view. Empty plain cream background. Only this girl: no adults, no boy, no text, no labels."
+  },
+  "reem_faces": {
+   "tool": "picture",
+   "raw": 1,
+   "ratio": "16:9",
+   "refs": [
+    "reem"
+   ],
+   "p": "Expression sheet of exactly the same girl as image 1: same face, same messy black hair with one small braid, same indigo-blue dress with white triangle embroidery at the collar, same drawing style and cream paper. Four head-and-shoulders drawings side by side in one row: curious, sad, frightened with wide eyes, joyful with a wide smile. No text, no labels."
   }
  }
 }

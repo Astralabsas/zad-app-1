@@ -17,7 +17,11 @@ def one(line):
     out = f"out/{name}{f'_{seed}' if seed != 7 else ''}"
     text = j["p"].replace("{reem}", film["reem"]).replace("{zado}", film["zado"])
     if j["tool"] == "picture":
-        gemini.picture([ref(r) for r in j["refs"]], text if j.get("raw") else f"{text} {film['style']}", out + ".jpg", j.get("ratio", "9:16"))
+        text, refs, ratio = text if j.get("raw") else f"{text} {film['style']}", [ref(r) for r in j["refs"]], j.get("ratio", "9:16")
+        if gemini.KEY:
+            gemini.picture(refs, text, out + ".jpg", ratio)
+        else:  # free: FLUX.2 klein, in the exact shape Wan wants (480x832 for the tall ones)
+            hf.edit(refs, text, out + ".webp", *((1024, 576) if ratio == "16:9" else (592, 1024)), seed)
     elif j["tool"] == "music":
         gemini.music(text, out + ".mp3")
     else:
@@ -38,11 +42,8 @@ if __name__ == "__main__":
     lines = [l.strip() for l in open(f"{here}/run.txt") if l.strip()]
     clips = [l for l in lines if film["jobs"][l.split()[0]]["tool"] == "clip"]
     rest = [l for l in lines if l not in clips]
-    ok = []
-    if rest:
-        ok.append(guard(rest[0]))  # the first one finds the key with paid access
-        with cf.ThreadPoolExecutor(4) as ex:
-            ok += ex.map(guard, rest[1:])
-    ok += [guard(l) for l in clips]  # one at a time: each must fit in what is left of the day's free GPU time
-    print(f"spent at most ${gemini.spent:.2f}, paid key number: {None if gemini.good is None else gemini.good + 1}")
+    with cf.ThreadPoolExecutor(4 if gemini.KEY else 1) as ex:  # free GPU jobs go one at a time: each must fit in what is left of the day
+        ok = list(ex.map(guard, rest))
+    ok += [guard(l) for l in clips]
+    print(f"spent at most ${gemini.spent:.2f}")
     sys.exit(0 if all(ok) else 1)

@@ -4,36 +4,28 @@ Prices, ai.google.dev/gemini-api/docs/pricing, read 2027-01-02: Nano Banana 3 at
 """
 import base64, json, mimetypes, os, threading, urllib.error, urllib.request
 
-KEYS = [os.environ[k] for k in ("K1", "K2", "K3") if os.environ.get(k)]
+KEY = os.environ.get("GEMINI_PRO_KEY")
 CAP = float(os.environ.get("CAP_USD", "1"))
-spent, good, lock = 0.0, None, threading.Lock()
+spent, lock = 0.0, threading.Lock()
 
 
 def _ask(body, price):
-    """Try each key until one has paid access. A key without it is refused, which costs nothing."""
-    global spent, good
+    global spent
     with lock:
         if spent + price > CAP:
             raise RuntimeError(f"spending cap ${CAP} reached")
         spent += price
-    why = []
-    for i in [good] if good is not None else range(len(KEYS)):
-        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json", "Api-Revision": "2026-05-20", "x-goog-api-key": KEYS[i]})
-        try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                good = i
-                return [c for s in json.load(r).get("steps", []) if s.get("type") == "model_output" for c in s.get("content", [])]
-        except urllib.error.HTTPError as e:
-            text = e.read().decode(errors="replace")
-            # The log is public: say what kind of refusal it was, never the message (it can name the project).
-            kind = [w for w in ("free", "billing", "limit: 0", "quota", "API key", "not found", "safety", "invalid") if w.lower() in text.lower()]
-            why.append(f"key {i + 1}: {e.code} {kind}")
-            if e.code not in (401, 403, 429) and "api key" not in text.lower():
-                break  # the request itself is wrong: another key would not help
-    with lock:
-        spent -= price
-    raise RuntimeError("; ".join(why) or "no key set")
+    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions", json.dumps(body).encode(),
+                                 {"Content-Type": "application/json", "Api-Revision": "2026-05-20", "x-goog-api-key": KEY})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return [c for s in json.load(r).get("steps", []) if s.get("type") == "model_output" for c in s.get("content", [])]
+    except urllib.error.HTTPError as e:
+        text = e.read().decode(errors="replace").lower()
+        with lock:
+            spent -= price  # a refused request is not billed
+        # The log is public: say what kind of refusal it was, never the message (it can name the project).
+        raise RuntimeError(f"Gemini {e.code} {[w for w in ('free', 'billing', 'limit: 0', 'quota', 'api key', 'not found', 'safety', 'invalid') if w in text]}") from None
 
 
 def _img(p):
