@@ -34,14 +34,29 @@ RosterMember familyFace(FamilyMember m, RosterMember? r) => RosterMember(
   avatar: r?.avatar ?? m.avatarEmoji,
 );
 
+/// [member]'s open tasks with Zad, beside the [openChores] the screens list.
+/// The server's `open_tasks` is both together; only the number is shared.
+int tasksWithZad(RosterMember? member, int openChores) {
+  final n = (member?.openTasks ?? 0) - openChores;
+  return n > 0 ? n : 0;
+}
+
 /// The «آخر ظهور» line and the missed-doses / open-tasks chips. A null count
 /// draws nothing.
 class RosterInfo extends StatelessWidget {
   /// Creates the block.
-  const new({required this.member, required this.now, super.key});
+  const new({
+    required this.member,
+    required this.now,
+    required this.openChores,
+    super.key,
+  });
 
   /// The member.
   final RosterMember member;
+
+  /// The family's chores still open on them.
+  final int openChores;
 
   /// The clock.
   final DateTime now;
@@ -56,10 +71,15 @@ class RosterInfo extends StatelessWidget {
           text: l.wsMemberMissed(n),
           alert: n > 0,
         ),
-      if (member.openTasks case final n?)
+      if (member.openTasks != null)
         _Chip(
           key: const ValueKey<String>('roster-chip-tasks'),
-          text: l.wsMemberTasks(n),
+          text: l.wsMemberTasks(openChores),
+        ),
+      if (tasksWithZad(member, openChores) case final n when n > 0)
+        _Chip(
+          key: const ValueKey<String>('roster-chip-zad-tasks'),
+          text: l.profileTasksWithZad(n),
         ),
     ];
     return Column(

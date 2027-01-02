@@ -586,7 +586,11 @@ class _MemberCard extends StatelessWidget {
                     ),
                     const SizedBox(height: ZadSpacing.xs),
                     if (roster case final r?) ...<Widget>[
-                      RosterInfo(member: r, now: now),
+                      RosterInfo(
+                        member: r,
+                        now: now,
+                        openChores: chores.length - done,
+                      ),
                       const SizedBox(height: ZadSpacing.xs),
                     ],
                     Wrap(

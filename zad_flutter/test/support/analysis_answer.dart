@@ -15,6 +15,14 @@ AnalysisView analysisAnswer(
     today.day - ago,
   ).toIso8601String().substring(0, 10);
   final total = expenses.fold<double>(0, (sum, e) => sum + e.$3);
+  // The dearest day, as the server names it.
+  final days = <int, double>{};
+  for (final (ago, _, amount) in expenses) {
+    days[ago] = (days[ago] ?? 0) + amount;
+  }
+  final top = days.entries.isEmpty
+      ? null
+      : days.entries.reduce((a, b) => b.value > a.value ? b : a);
   return AnalysisView.tryParse(<String, Object?>{
     'ok': true,
     'period': <String, Object?>{
@@ -51,7 +59,9 @@ AnalysisView analysisAnswer(
       'spent': total,
       'txns': expenses.length,
       'avg_day': total / 4,
-      'top_day': null,
+      'top_day': top == null
+          ? null
+          : <String, Object?>{'d': day(top.key), 'spent': top.value},
       'items': 0,
       'trips': 0,
       'due': 0,

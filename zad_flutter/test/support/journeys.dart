@@ -330,6 +330,10 @@ Future<void> _expense(_Journey j, ProviderContainer container) async {
       'معاك to read 850',
       ok: j.shows(available, '≈ 850') || j.shows(available, '850'),
     );
+    j.check(
+      'no «${l.coverageBlind}» beside a recorded expense',
+      ok: find.text(l.coverageBlind).evaluate().isEmpty,
+    );
   });
 }
 
@@ -447,10 +451,15 @@ Future<void> _chef(_Journey j, ProviderContainer container) async {
       'the chef chip',
     );
     await j.dismissOverlays();
-    j.check(
-      'the chef page',
-      ok: find.byType(RecipesView).evaluate().isNotEmpty,
-    );
+    j
+      ..check(
+        'the chef page',
+        ok: find.byType(RecipesView).evaluate().isNotEmpty,
+      )
+      ..check(
+        'a stocked kitchen, as its «من مخزونك» cards say',
+        ok: find.text(l.chefStateEmpty).evaluate().isEmpty,
+      );
   });
   await j.step('open a recipe', () async {
     await j.tap(
@@ -494,6 +503,10 @@ Future<void> _family(_Journey j, ProviderContainer container) async {
       'the header to say «${l.familyMembersCount(2)}»',
       ok: find.textContaining(l.familyMembersCount(2)).evaluate().isNotEmpty,
     );
+    await j.reveal(
+      find.text(l.familyWorldChores(2)),
+      'the two open chores the family is told about',
+    );
     // The admin's list holds the kids and goals rows, once each.
     await j.reveal(place('kids'), 'the kids row');
     await j.reveal(place('goals'), 'the goals row');
@@ -509,8 +522,13 @@ Future<void> _family(_Journey j, ProviderContainer container) async {
   }
 
   await j.step('open tasks and missed doses', () async {
-    await roster('m1', <String>[l.wsMemberTasks(3)]);
-    await roster('m2', <String>[l.wsMemberTasks(2), l.wsMemberMissed(1)]);
+    // One chore open each (as «مهمتين قدامكم» counts); the rest are with Zad.
+    await roster('m1', <String>[l.wsMemberTasks(1), l.profileTasksWithZad(2)]);
+    await roster('m2', <String>[
+      l.wsMemberTasks(1),
+      l.profileTasksWithZad(1),
+      l.wsMemberMissed(1),
+    ]);
   });
   for (final (id, percent, tasks, trees) in <(String, int, String, String)>[
     ('m1', 72, '3/4', '2'),
@@ -528,6 +546,11 @@ Future<void> _family(_Journey j, ProviderContainer container) async {
         final got = j.tester.widget<Text>(value).data;
         j.check('$key of $id to be $expected, got $got', ok: got == expected);
       }
+      // 3/4 and 1/2 in the header: one still to come, as the list says.
+      await j.reveal(
+        find.text(l.profileUpcomingTitle('1')),
+        'the upcoming title counting the one open chore',
+      );
       j.tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     });
   }
@@ -733,7 +756,12 @@ Future<void> _brain(_Journey j, ProviderContainer container) async {
   await j.step('the analysis totals the expenses', () async {
     final hero = find.byType(AnalysisHero);
     await j.reveal(hero, 'the hero card');
-    j.check('the hero to read «250»', ok: j.shows(hero, '250'));
+    j
+      ..check('the hero to read «250»', ok: j.shows(hero, '250'))
+      ..check(
+        'no «${l.anNoExpenseYet}» beside recorded expenses',
+        ok: find.text(l.anNoExpenseYet).evaluate().isEmpty,
+      );
   });
   await j.step('the categories total the expenses', () async {
     final card = find.byType(AnalysisCategories);
@@ -784,6 +812,8 @@ void defineJourneys(
           ...overrides,
           if (chef) ...<Override>[
             tourChefOverride(harness),
+            // The kitchen that answer was asked about.
+            tourKitchenOverride,
             chefPicksProvider.overrideWithValue(const []),
           ],
         ],

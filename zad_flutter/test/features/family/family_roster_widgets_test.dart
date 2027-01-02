@@ -31,7 +31,7 @@ Future<void> _pump(WidgetTester t, RosterMember m) async {
           body: Column(
             children: <Widget>[
               RosterAvatar(member: m, online: rosterIsOnline(m, _now)),
-              RosterInfo(member: m, now: _now),
+              RosterInfo(member: m, now: _now, openChores: 0),
             ],
           ),
         ),

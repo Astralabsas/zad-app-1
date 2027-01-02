@@ -60,9 +60,11 @@ SpendCoverage? spendCoverage({
   if (elapsed < _minElapsedDays) return null;
   final expected = cap * elapsed / cycleLengthDays;
   final seen = spent < 0 ? 0.0 : spent;
+  final high = _tens(seen / (expected * _frugalShare));
   return SpendCoverage(
     low: _tens(seen / expected),
-    high: _tens(seen / (expected * _frugalShare)),
+    // Something recorded is never «nothing seen», however small it rounds.
+    high: seen > 0 && high == 0 ? 10 : high,
   );
 }
 
