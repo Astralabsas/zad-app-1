@@ -6,6 +6,7 @@ import { correctedStart } from "./saidTime.ts";
 import { mayRelay, mayRemind } from "./specialists.ts";
 import { normalizeDigits } from "./fastPath.ts";
 import { statedCash } from "./statedCash.ts";
+import { walletNamed } from "./saidToKeep.ts";
 import { RELATIONS } from "../_shared/kinship.ts";
 import { validateLogGlucoseReading } from "./glucoseTool.ts";
 import { occasionMd } from "./occasions.ts";
@@ -873,6 +874,8 @@ const once = (ctx: RunContext, name: string) => (ctx.counts[name] ?? 0) >= 1;
 export const validateMarkSubscriptionPaid: Validator = (input, _snap, ctx) => {
   if (once(ctx, "mark_subscription_paid")) return { ok: false, reason: "دفعة واحدة في اللفة — التانية في رسالة لوحدها" };
   if (!str(input.title)) return { ok: false, reason: "title ناقص — اسم الاشتراك زي ما قاله" };
+  // Written on the input now: the «أيوه» turn that executes it no longer carries the words.
+  if (walletNamed(ctx.said ?? "") === "cash") input.wallet = "cash";
   if (input.amount !== undefined && input.amount !== null && !(typeof input.amount === "number" && input.amount > 0 && input.amount < 10_000_000)) {
     return { ok: false, reason: "amount لازم رقم موجب" };
   }

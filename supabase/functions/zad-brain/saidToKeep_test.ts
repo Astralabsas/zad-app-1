@@ -50,6 +50,7 @@ Deno.test("pay day: not a condition, not somebody else, not a missing or wrong d
 Deno.test("wallet: named words are not asked about again", () => {
   assertEquals(walletNamed("دفعت ١٢٠٠ كاش"), "cash");
   assertEquals(walletNamed("دفعتها بالفيزا"), "other");
+  assertEquals(walletNamed("اتخصم من الكرت"), "other");
   assertEquals(walletNamed("حولتها انستاباي"), "other");
   assertEquals(walletNamed("دفعت ١٢٠٠ مش كاش"), null);
   assertEquals(walletNamed("دفعت ١٢٠٠"), null);
