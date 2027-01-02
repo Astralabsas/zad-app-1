@@ -23,6 +23,17 @@ class PetStage extends ChangeNotifier {
   /// True while a page is being read down.
   final ValueNotifier<bool> reading = ValueNotifier<bool>(false);
 
+  /// The height the bar gives the resting pet's bubble, above itself.
+  final ValueNotifier<double> room = ValueNotifier<double>(0);
+
+  /// Sets [room]; a late word from a pet already gone is dropped.
+  void setRoom(double height) {
+    if (!_disposed) room.value = height;
+  }
+
+  /// The shell's tabs are the page on top: its bar, and the lane in it.
+  bool get onShell => _routes.whereType<PageRoute<dynamic>>().length <= 1;
+
   /// The signed-in app is up, whatever is over it.
   bool get mounted => _shells > 0;
 
@@ -74,6 +85,7 @@ class PetStage extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     reading.dispose();
+    room.dispose();
     super.dispose();
   }
 }

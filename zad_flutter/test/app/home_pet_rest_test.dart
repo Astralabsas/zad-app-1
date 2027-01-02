@@ -1,5 +1,5 @@
-// Zado rests in the lane the bottom bar leaves him: on no tab does he stand
-// on a sum of money or on anything tappable, and no bubble of his on money.
+// Zado rests in the lane the bottom bar leaves him: on no tab does he, or a
+// bubble of his, stand on a sum of money or on anything tappable.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -15,6 +15,8 @@ import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/zad_look.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/appointments/presentation/appointments_screen.dart';
+import 'package:zad/features/documents/presentation/documents_screen.dart';
 import 'package:zad/shared/companion/application/go_bubble.dart';
 import 'package:zad/shared/companion/application/pet_stage_provider.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
@@ -243,10 +245,12 @@ void main() {
               expect(screen.expandToInclude(rect), screen, reason: key);
               expect(rect.bottom, lessThanOrEqualTo(pet.top), reason: key);
               final on = under(rect);
-              hits.addAll(on.money.map((h) => '$key $rect on $h'));
-              for (final h in on.taps) {
-                debugPrint('COVERS $key $rect on $h');
-              }
+              hits.addAll(
+                <String>[
+                  ...on.money,
+                  ...on.taps,
+                ].map((h) => '$key $rect on $h'),
+              );
               for (var i = 0; i < 12; i++) {
                 await tester.pump(const Duration(milliseconds: 500));
               }
@@ -285,5 +289,143 @@ void main() {
         }
       }
     }
+  }
+
+  // 360x800, Arabic, the default look: the shell with the pet over it.
+  Future<(ProviderContainer, GlobalKey<NavigatorState>)> open(
+    WidgetTester tester, {
+    Map<String, String> kept = const <String, String>{},
+  }) async {
+    await loadZadFonts();
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('zad/app'),
+      (_) async => true,
+    );
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await harness.deviceBox.delete('zad_look');
+      await harness.deviceBox.delete(CompanionHeaderPet.micHintKey);
+      await harness.deviceBox.delete('go_bubble_day');
+      for (final e in kept.entries) {
+        await harness.deviceBox.put(e.key, e.value);
+      }
+      await saveLastTab(harness.deviceBox, ZadNavDestination.home, harness.now);
+    });
+    CompanionHeaderPet.resetNudge();
+    final container = harness.container('user-1');
+    addTearDown(container.dispose);
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          navigatorKey: navigator,
+          navigatorObservers: <NavigatorObserver>[
+            container.read(petStageProvider).observer,
+          ],
+          builder: (_, child) =>
+              ZadPetDock(navigatorKey: navigator, child: child!),
+          home: const ZadShell(),
+        ),
+      ),
+    );
+    container.read(goBubbleProvider);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    return (container, navigator);
+  }
+
+  Future<void> leave(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  }
+
+  const petKey = ValueKey<String>('pet-floating-drag');
+  // Where he rests on that screen, read right to left: the bottom left.
+  const lane = Rect.fromLTWH(0, 800 - 6 - 68, 68, 68);
+
+  Future<void> dragBy(WidgetTester tester, Offset by) async {
+    await tester.drag(find.byKey(petKey), by);
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+  }
+
+  testWidgets('dragged out and dropped back by the lane, he rests again', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(tester.getRect(find.byKey(petKey)), lane);
+
+    await dragBy(tester, const Offset(40, -300));
+    final out = tester.getRect(find.byKey(petKey));
+    expect(out.width, 90);
+    expect(out.bottom, lessThan(600));
+    expect(harness.deviceBox.get(CompanionFloatingPet.positionKey), isNotNull);
+
+    // Back down to within reach of the lane's centre.
+    await dragBy(tester, lane.center + const Offset(20, 0) - out.center);
+    expect(tester.getRect(find.byKey(petKey)), lane);
+    expect(harness.deviceBox.get(CompanionFloatingPet.positionKey), isNull);
+    await leave(tester);
+  });
+
+  testWidgets('a spot saved before the lane starts at rest in it', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      kept: <String, String>{'pet_float_position': '1.000,0.400'},
+    );
+    expect(tester.getRect(find.byKey(petKey)), lane);
+    await leave(tester);
+  });
+
+  for (final (name, page) in const <(String, Widget)>[
+    ('appointments', AppointmentsScreen()),
+    ('documents', DocumentsScreen()),
+  ]) {
+    testWidgets('pushed $name: nothing of his stands on its buttons', (
+      tester,
+    ) async {
+      final (_, navigator) = await open(tester);
+      navigator.currentState!.push<void>(
+        MaterialPageRoute<void>(builder: (_) => page),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      // The page's own row reaches into the lane, so he is not drawn there.
+      final buttons = <Rect>[
+        for (final key in <String>['page-camera', 'page-voice', 'page-add'])
+          for (final e in find.byKey(ValueKey<String>(key)).evaluate())
+            (e.renderObject! as RenderBox).localToGlobal(Offset.zero) &
+                (e.renderObject! as RenderBox).size,
+      ];
+      expect(buttons.any(lane.overlaps), isTrue);
+      expect(find.byKey(petKey), findsNothing);
+      for (final key in <String>['pet-header-bubble', 'go-bubble']) {
+        expect(
+          find.byKey(ValueKey<String>(key)).hitTestable(),
+          findsNothing,
+          reason: key,
+        );
+      }
+
+      navigator.currentState!.pop();
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(tester.getRect(find.byKey(petKey)), lane);
+      await leave(tester);
+    });
   }
 }

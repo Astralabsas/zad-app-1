@@ -99,6 +99,8 @@ class _ZadPetDockState extends ConsumerState<ZadPetDock> {
                         visible: seen,
                         reading: stage.reading,
                         bottomClear: ZadPetDock.barClear,
+                        onShell: stage.onShell,
+                        onRoom: stage.setRoom,
                         onGo: (screen) => openAgentScreen(
                           _host(),
                           ref,

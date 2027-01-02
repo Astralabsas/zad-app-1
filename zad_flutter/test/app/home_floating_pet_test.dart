@@ -99,6 +99,18 @@ void main() {
       expect(find.byKey(spot).hitTestable(), findsOneWidget, reason: '$tab');
     }
 
+    // Off the bar a resting pet is not drawn: a page's buttons are there.
+    navigator.currentState!.push<void>(
+      MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+    );
+    await settle(tester);
+    expect(find.byKey(spot).hitTestable(), findsNothing);
+    navigator.currentState!.pop();
+    await settle(tester);
+
+    // One the customer moved stays with them on a pushed page.
+    await tester.drag(find.byKey(spot), const Offset(0, -300));
+    await settle(tester);
     navigator.currentState!.push<void>(
       MaterialPageRoute<void>(builder: (_) => const Scaffold()),
     );
