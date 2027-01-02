@@ -16,7 +16,11 @@ jobs:
         with: { sparse-checkout: veo/anime }
       - env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          GEMINI_PRO_KEY: ${{ secrets.ZAD_ANIME_GEMINI_KEY }}  # optional, paid; without it the free FLUX page draws
+          ZAD_ANIME_GEMINI_KEY: ${{ secrets.ZAD_ANIME_GEMINI_KEY }}
+          ZAD_PROMO_GEMINI_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          ZAD_PROMO_GEMINI_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          ZAD_PROMO_GEMINI_KEY_3: ${{ secrets.ZAD_PROMO_GEMINI_KEY_3 }}
+          ZAD_WORKER_GEMINI_KEY: ${{ secrets.ZAD_WORKER_GEMINI_KEY }}
           CAP_USD: '1'
         run: python3 veo/anime/run.py
       - uses: actions/upload-artifact@v4

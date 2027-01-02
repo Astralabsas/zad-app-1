@@ -28,6 +28,8 @@ def one(line):
             hf.edit(refs, text, out + ".webp", *((1024, 576) if ratio == "16:9" else (592, 1024)), seed)
     elif j["tool"] == "music":
         gemini.music(text, out + ".mp3")
+    elif j["tool"] == "clip" and not j.get("wan"):
+        gemini.video([ref(j[k]) for k in ("first", "last") if k in j], text, out + ".mp4", j["s"])
     else:
         hf.move(ref(j["first"]), text, out + ".mp4", j["s"], seed, ref(j["last"]) if "last" in j else None)
     return f"{out} {time.time() - t:.0f}s"
