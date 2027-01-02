@@ -467,7 +467,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
         const paidAmount = Number(input.amount ?? due.amount);
         if (!(paidAmount > 0)) return "مرفوض: الالتزام مالوش مبلغ — اسأله دفع كام وابعته في amount.";
         const booked = await executeTool(sb, userId, "log_transaction", {
-          amount: paidAmount, title: due.title, txn_kind: "expense",
+          amount: paidAmount, title: due.title, txn_kind: "expense", linked_obligation_id: due.id, wallet: input.wallet,
           category: due.kind === "tuition" ? "التعليم" : due.kind === "other" ? "أخرى" : categoryForCharge({ type: due.kind }),
           ...(input.allow_duplicate === true ? { allow_duplicate: true } : {}),
         }, snap, ctx, scope);
@@ -481,7 +481,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       const paid = paidRenewal(sub, /^\d{4}-\d{2}-\d{2}$/.test(dueSaid) && dueSaid < today ? dueSaid : today);
       // الدفعة الأول: لو اترفضت (تكرار في ١٠ دقايق) التجديد مايتحركش.
       const logged = await executeTool(sb, userId, "log_transaction", {
-        amount, title: sub.title, category: categoryForCharge(sub), txn_kind: "expense",
+        amount, title: sub.title, category: categoryForCharge(sub), txn_kind: "expense", wallet: input.wallet,
         ...(input.allow_duplicate === true ? { allow_duplicate: true } : {}),
       }, snap, ctx, scope);
       if (logged.startsWith("مرفوض")) return logged;

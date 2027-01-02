@@ -2,7 +2,7 @@
 // فاضلة هنا والباب بياخد id، ومفيش كتابة مباشرة على الجداول التلاتة.
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { executeTool } from "./index.ts";
-import { freshContext } from "./validators.ts";
+import { freshContext, validateTool } from "./validators.ts";
 
 type Row = Record<string, unknown>;
 const RUN = { source: "app_chat", runId: "run-1" } as const;
@@ -77,9 +77,17 @@ Deno.test("mark_subscription_paid: rent kept as an obligation is booked at its o
   const out = await executeTool(sb, "u1", "mark_subscription_paid", { title: "الإيجار" }, { now_local: { date: "2026-12-01", utc_offset: "+00:00" } }, freshContext("u1"), RUN);
   assertEquals(intents.map((i) => i.kind), ["money.logged"]);
   const p = intents[0].payload as Row;
-  assertEquals([p.amount, p.title, p.category, p.wallet], [3000, "إيجار", "الفواتير", "card"]);
+  assertEquals([p.amount, p.title, p.category, p.wallet, p.linked_obligation_id], [3000, "إيجار", "الفواتير", "card", "o1"]);
   assertStringIncludes(out, "اتسجلت دفعة");
   assertEquals(guarded(directWrites), []);
+});
+
+Deno.test("mark_subscription_paid: «كاش» said with the payment books the cash wallet, kept for the «أيوه» turn", async () => {
+  const { sb, intents } = fakeDb(okDoor);
+  const input: Record<string, unknown> = { title: "الإيجار" };
+  assert((await validateTool("mark_subscription_paid", input, {} as any, { ...freshContext("u1"), said: "دفعت الإيجار كاش" })).ok);
+  await executeTool(sb, "u1", "mark_subscription_paid", input, { now_local: { date: "2026-12-01", utc_offset: "+00:00" } }, freshContext("u1"), RUN);
+  assertEquals((intents[0].payload as Row).wallet, "cash");
 });
 
 Deno.test("debt tools: add, update (zero closes it) and delete go through the door", async () => {
