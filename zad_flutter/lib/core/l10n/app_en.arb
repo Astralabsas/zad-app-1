@@ -6257,6 +6257,7 @@
   "rscUnreadableBody": "Try a clearer photo — paper flat, good light, and the final total visible in the picture.",
   "rscOfflineTitle": "I couldn't reach the server",
   "rscOfflineBody": "You still have the photo. Try again when the internet is back.",
+  "edgeServerUnavailable": "The server isn't available right now. Try again in a bit.",
   "rscPickTitle": "Photograph the receipt",
   "rscPickBody": "I'll read the store, the total and the items, and show them to you to check before I record anything.",
   "rscOpenCamera": "Open the camera",

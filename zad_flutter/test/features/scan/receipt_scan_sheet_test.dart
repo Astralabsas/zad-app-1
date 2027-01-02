@@ -2,11 +2,16 @@
 // pantry, with a switch to keep them out; for anything else, the lines are for
 // checking only.
 
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/core/l10n/generated/zad_l10n_ar.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/features/scan/presentation/receipt_mismatch.dart';
@@ -21,10 +26,15 @@ import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
 import '../../support/quiet_household.dart';
+
+class _MockClient extends Mock implements SupabaseClient;
+
+class _MockFunctions extends Mock implements FunctionsClient;
 
 class _Scan extends ScanController {
   new(this.initial);
@@ -83,6 +93,56 @@ ScannedReceipt _receipt(ReceiptType type) => ScannedReceipt(
 
 void main() {
   late _Scan fake;
+
+  testWidgets('a 503 from the reader says the server is not available', (
+    tester,
+  ) async {
+    registerFallbackValue(HttpMethod.post);
+    final client = _MockClient();
+    final functions = _MockFunctions();
+    when(() => client.functions).thenReturn(functions);
+    when(
+      () => functions.invoke(
+        any(),
+        body: any(named: 'body'),
+        headers: any(named: 'headers'),
+        method: any(named: 'method'),
+      ),
+    ).thenThrow(const FunctionException(status: 503, details: 'down'));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...quietOrbOverrides,
+          signedInUserIdProvider.overrideWithValue(() => 'u'),
+          receiptScannerProvider.overrideWithValue(
+            SupabaseReceiptScanner(client),
+          ),
+          adsAllowedProvider.overrideWithValue(false),
+          kidsModeActiveProvider.overrideWithValue(false),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          supportedLocales: ZadL10n.supportedLocales,
+          home: const Scaffold(
+            body: SingleChildScrollView(child: ReceiptScanSheet()),
+          ),
+        ),
+      ),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ReceiptScanSheet)),
+    );
+    await container
+        .read(scanControllerProvider.notifier)
+        .scanImage(Uint8List(1));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text(ZadL10nAr().edgeServerUnavailable), findsOneWidget);
+    expect(find.text(ZadL10nAr().rscOfflineBody), findsNothing);
+  });
 
   Future<void> pump(
     WidgetTester tester,

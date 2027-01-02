@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `hide TextDirection`: intl exports one of its own, and the amount field
 // needs dart:ui's — digits read left to right inside a right-to-left sheet.
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
@@ -137,11 +138,11 @@ class ReceiptScanSheet extends ConsumerWidget {
                 title: refusal == null
                     ? context.l10n.rscOfflineTitle
                     : refusalTitle(context.l10n, refusal),
-                message:
-                    (refusal == null
-                        ? null
-                        : refusalMessage(context.l10n, refusal)) ??
-                    context.l10n.rscOfflineBody,
+                message: refusal != null
+                    ? refusalMessage(context.l10n, refusal)
+                    : isServerUnavailable(view.error)
+                    ? context.l10n.edgeServerUnavailable
+                    : context.l10n.rscOfflineBody,
                 tone: refusal != null
                     ? ZadEmptyTone.waiting
                     : ZadEmptyTone.problem,

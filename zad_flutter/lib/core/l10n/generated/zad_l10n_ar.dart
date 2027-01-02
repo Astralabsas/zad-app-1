@@ -14200,6 +14200,9 @@ class ZadL10nAr extends ZadL10n {
   String get rscOfflineBody => 'الصورة لسه معاك. جرب تاني لما النت يرجع.';
 
   @override
+  String get edgeServerUnavailable => 'السيرفر مش متاح دلوقتي، جرّب كمان شوية';
+
+  @override
   String get rscPickTitle => 'صوّر الفاتورة';
 
   @override
@@ -29024,6 +29027,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get rscOfflineBody => 'الصورة ما زالت معك. حاول مرة أخرى عندما يعود الاتصال بالإنترنت.';
+
+  @override
+  String get edgeServerUnavailable => 'السيرفر غير متاح الحين، جرّب بعد شوي';
 
   @override
   String get rscNotPurchaseTitle => 'هذه ليست فاتورة شراء';

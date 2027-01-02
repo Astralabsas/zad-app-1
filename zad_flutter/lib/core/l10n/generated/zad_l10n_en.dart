@@ -14174,6 +14174,9 @@ class ZadL10nEn extends ZadL10n {
   String get rscOfflineBody => 'You still have the photo. Try again when the internet is back.';
 
   @override
+  String get edgeServerUnavailable => 'The server isn\'t available right now. Try again in a bit.';
+
+  @override
   String get rscPickTitle => 'Photograph the receipt';
 
   @override

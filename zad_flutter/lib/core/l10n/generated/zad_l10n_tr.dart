@@ -14172,6 +14172,9 @@ class ZadL10nTr extends ZadL10n {
   String get rscOfflineBody => 'Fotoğraf hâlâ sende. İnternet geri gelince tekrar dene.';
 
   @override
+  String get edgeServerUnavailable => 'Sunucu şu anda kullanılamıyor. Biraz sonra tekrar deneyin.';
+
+  @override
   String get rscPickTitle => 'Faturanın fotoğrafını çek';
 
   @override

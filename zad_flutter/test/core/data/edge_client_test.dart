@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -139,6 +141,107 @@ void main() {
       );
       expect(heard, 0);
     });
+  });
+
+  group('a 401', () {
+    late List<http.Request> calls;
+    late int refreshes;
+
+    // The real library over a fake network; `replies` are the function's
+    // statuses, call by call.
+    Future<SupabaseClient> signedIn(
+      List<int> replies, {
+      bool refreshFails = false,
+    }) async {
+      calls = <http.Request>[];
+      refreshes = 0;
+      final real = SupabaseClient(
+        'http://localhost',
+        'key',
+        authOptions: const AuthClientOptions(
+          autoRefreshToken: false,
+          authFlowType: AuthFlowType.implicit,
+        ),
+        httpClient: MockClient((request) async {
+          const json = <String, String>{'content-type': 'application/json'};
+          if (request.url.path.startsWith('/auth/')) {
+            final isRefresh =
+                request.url.queryParameters['grant_type'] == 'refresh_token';
+            if (isRefresh) refreshes++;
+            if (isRefresh && refreshFails) {
+              return http.Response('{"msg":"no"}', 400, headers: json);
+            }
+            return http.Response(
+              jsonEncode(<String, Object>{
+                'access_token': 'token$refreshes',
+                'token_type': 'bearer',
+                'expires_in': 3600,
+                'refresh_token': 'r',
+                'user': <String, Object>{
+                  'id': 'u',
+                  'aud': 'authenticated',
+                  'created_at': '2027-01-01T00:00:00Z',
+                  'app_metadata': <String, Object>{},
+                  'user_metadata': <String, Object>{},
+                },
+              }),
+              200,
+              headers: json,
+            );
+          }
+          calls.add(request);
+          return http.Response('{}', replies[calls.length - 1], headers: json);
+        }),
+      );
+      addTearDown(real.dispose);
+      await real.auth.signInWithPassword(email: 'a@b.c', password: 'p');
+      return real;
+    }
+
+    Matcher status(int code) => throwsA(
+      isA<FunctionException>().having((e) => e.status, 'status', code),
+    );
+
+    test('refreshes once and retries once, with the same trace id', () async {
+      final real = await signedIn(<int>[401, 200]);
+      final reply = await invokeEdge(real, 'zad-brain');
+      expect(reply.status, 200);
+      expect(refreshes, 1);
+      expect(calls, hasLength(2));
+      expect(calls[1].headers['Authorization'], 'Bearer token1');
+      expect(calls[1].headers[traceHeader], calls[0].headers[traceHeader]);
+    });
+
+    test('a second 401 surfaces, with no loop', () async {
+      final real = await signedIn(<int>[401, 401]);
+      await expectLater(invokeEdge(real, 'zad-brain'), status(401));
+      expect(refreshes, 1);
+      expect(calls, hasLength(2));
+    });
+
+    test('a failed refresh surfaces the 401 without a retry', () async {
+      final real = await signedIn(<int>[401], refreshFails: true);
+      await expectLater(invokeEdge(real, 'zad-brain'), status(401));
+      expect(calls, hasLength(1));
+    });
+
+    test('402 and 500 are not retried', () async {
+      for (final code in <int>[402, 500]) {
+        final real = await signedIn(<int>[code]);
+        await expectLater(invokeEdge(real, 'zad-brain'), status(code));
+        expect(refreshes, 0);
+        expect(calls, hasLength(1));
+      }
+    });
+  });
+
+  test('what counts as the server being unavailable', () {
+    for (final code in <int>[0, 401, 500, 503]) {
+      expect(isServerUnavailable(FunctionException(status: code)), isTrue);
+    }
+    expect(isServerUnavailable(TimeoutException('slow')), isTrue);
+    expect(isServerUnavailable(const FunctionException(status: 402)), isFalse);
+    expect(isServerUnavailable(StateError('answered nothing')), isFalse);
   });
 
   // No fakes between the app and the reply: the real library, and the label
