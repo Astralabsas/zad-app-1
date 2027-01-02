@@ -30,12 +30,12 @@ class ZadPetDock extends ConsumerStatefulWidget {
   /// The Navigator.
   final Widget child;
 
-  /// Under the header's buttons: the pet never goes above this. At its top
-  /// rest it ends above the money card's pencil in the calm looks.
+  /// Under the header's buttons: the pet never goes above this.
   static const double headerClear = 84;
 
-  /// The bottom bar (80dp) and the page's buttons docked over it (68dp), so
-  /// Zado stands on neither (owner, 2026-12-05).
+  /// The bottom bar (80dp) and the page's buttons docked over it (68dp), so a
+  /// moved Zado stands on neither (owner, 2026-12-05). At rest he is below
+  /// this, in the lane the bar leaves beside its pill.
   static const double barClear = 152;
 
   @override

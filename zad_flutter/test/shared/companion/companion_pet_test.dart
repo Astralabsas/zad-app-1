@@ -239,23 +239,24 @@ void main() {
     await pump(tester, const CompanionFloatingPet());
     final drag = find.byKey(const ValueKey<String>('pet-floating-drag'));
     final before = tester.getCenter(drag);
-    // It starts in the top corner on the end side (left, read right to left),
-    // at most a fifth tucked past the edge: its face stays on screen.
+    // It starts in the bottom lane on the end side (left, read right to left),
+    // whole, and level with the bar.
     final box = tester.getRect(drag);
-    expect(box.left, greaterThanOrEqualTo(-0.2 * box.width - 1));
-    expect(box.left, lessThanOrEqualTo(0));
-    expect(box.top, 0);
-    await tester.drag(drag, const Offset(500, 250));
+    final area = tester.getRect(find.byType(CompanionFloatingPet));
+    expect(box.left, 0);
+    expect(box.width, CompanionFloatingPet.laneBox);
+    expect(box.bottom, area.bottom - CompanionFloatingPet.laneBottom);
+    await tester.drag(drag, const Offset(500, -250));
     await tester.pump(const Duration(seconds: 6));
     final after = tester.getCenter(drag);
     // Parked on the nearer side, at the height it was left.
     expect(after.dx, greaterThan(600));
-    expect(after.dy, greaterThan(before.dy + 200));
-    // Kept for the next launch, and there it wins over the resting corner.
+    expect(after.dy, lessThan(before.dy - 200));
+    // Kept for the next launch, and there it wins over the lane.
     expect(device.get(CompanionFloatingPet.positionKey), startsWith('1.000,'));
     await tester.pumpWidget(const SizedBox());
     await pump(tester, const CompanionFloatingPet());
-    expect(tester.getCenter(drag).dy, greaterThan(before.dy + 200));
+    expect(tester.getCenter(drag).dy, lessThan(before.dy - 200));
   });
 
   testWidgets('with reduced motion the floating pet holds still', (
@@ -423,7 +424,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 32500));
       await tester.pump(const Duration(milliseconds: 400));
       // Gone past the side, and quiet while it is.
-      expect(aside(tester).abs(), greaterThan(40));
+      expect(aside(tester).abs(), greaterThan(30));
       expect(find.byKey(bubble), findsNothing);
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
@@ -676,9 +677,7 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('floating, its bubble stands beside it, not over what is above', (
-    tester,
-  ) async {
+  testWidgets('floating at rest, its bubble opens above it', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pump(tester, const CompanionFloatingPet());
@@ -687,9 +686,7 @@ void main() {
       find.byKey(const ValueKey<String>('pet-header-bubble')),
     );
     final pet = tester.getRect(find.byType(CompanionOrb));
-    // Level with its feet: nothing of it rises past the pet's own top.
-    expect(bubble.top, greaterThanOrEqualTo(pet.top));
-    expect(bubble.bottom, lessThanOrEqualTo(pet.bottom + 1));
+    expect(bubble.bottom, lessThanOrEqualTo(pet.top));
     expect(bubble.left, greaterThanOrEqualTo(0));
     expect(bubble.right, lessThanOrEqualTo(360));
     await tester.pump(const Duration(seconds: 6));

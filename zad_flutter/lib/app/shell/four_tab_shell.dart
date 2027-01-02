@@ -15,6 +15,7 @@ import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
+import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
@@ -130,7 +131,7 @@ class ZadFourTabBar extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
+                    horizontal: 10,
                     vertical: 2,
                   ),
                   child: ZadArt.icon(_icon(tab), size: 26),
@@ -164,10 +165,18 @@ class ZadFourTabBar extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     const radius = BorderRadius.all(Radius.circular(pillHeight / 2));
+    // Under 360 the pet's lane leaves the tabs little: the margins give way.
+    final narrow = MediaQuery.sizeOf(context).width < 360;
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        // The end side is Zado's: he rests beside the pill, not over the page.
+        padding: EdgeInsetsDirectional.fromSTEB(
+          narrow ? 4 : 12,
+          0,
+          CompanionFloatingPet.laneBox,
+          8,
+        ),
         child: SizedBox(
           height: pillHeight + _lift,
           child: Stack(
@@ -208,7 +217,9 @@ class ZadFourTabBar extends StatelessWidget {
                               : BorderSide.none,
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: narrow ? 2 : 10,
+                          ),
                           // The pill has one height: past this size the four
                           // names touch each other and the pill's ends.
                           child: MediaQuery.withClampedTextScaling(
@@ -217,7 +228,7 @@ class ZadFourTabBar extends StatelessWidget {
                               children: <Widget>[
                                 _tab(context, fourTabOrder[0]),
                                 _tab(context, fourTabOrder[1]),
-                                const SizedBox(width: 68),
+                                SizedBox(width: narrow ? 66 : 68),
                                 _tab(context, fourTabOrder[2]),
                                 _tab(context, fourTabOrder[3]),
                               ],
