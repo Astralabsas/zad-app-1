@@ -36,11 +36,11 @@
   "k1b": {
    "tool": "picture",
    "refs": [
-    "giant_fixed",
+    "zado_sheet_fixed",
     "reem",
     "oasis_dry"
    ],
-   "p": "Extreme close-up in the red desert of image 3 in late afternoon light. The face of the gigantic mint-green creature of image 1, lying half buried in red sand, fills almost the whole frame: smooth mint-green skin, one enormous round glossy dark-brown eye wide open in the middle of the picture with a bright white highlight, soft pink blush under it, red sand sliding down around it. At the very bottom, tiny compared with the eye and seen from behind, stands {reem:2}, looking up at the eye."
+   "p": "Extreme close-up in the red desert of image 3, pale dusty orange sky. The face of a gigantic creature, the mint-green character of image 1, lies half buried in golden sand and fills almost the whole frame: clean smooth mint-green skin, one enormous round glossy dark-brown eye wide open in the middle of the picture with a bright white highlight, soft pink blush under it, one thin dark brow above, dry golden sand running down around it. At the very bottom, tiny compared with the eye and seen from behind, stands {reem:2}, looking up at the eye."
   },
   "k1a": {
    "tool": "picture",
@@ -53,34 +53,37 @@
    "tool": "picture",
    "refs": [
     "oasis_dry",
-    "reem"
+    "reem",
+    "sprout"
    ],
-   "p": "The dried-up oasis of image 1, same mud-brick houses, same old stone well and cracked earth, same painting style. Low camera near the ground. In the foreground, large and sharp, two small fresh bright-green leaves on one thin green stem grow out of a crack in the red sand, the only green thing in the picture, touched by a ray of warm light. Further back in the middle {reem:2} has just stopped walking and looks at the leaves with surprise, her long shadow on the ground."
+   "p": "The dried-up oasis of image 1, same mud-brick houses, same old stone well and cracked earth, same painting style, same pale dusty orange sky. Low camera near the ground. In the foreground, large and sharp, the little sprout of image 3 grows out of a crack in the red sand: one single short green stem with exactly two bright-green leaves, one to the left and one to the right, the only green thing in the picture, touched by a ray of warm light. Further back in the middle {reem:2} has just stopped walking and looks down at the sprout with surprise, her long shadow on the ground."
   },
   "k4": {
    "tool": "picture",
    "refs": [
     "reem",
-    "oasis_dry"
+    "oasis_dry",
+    "sprout"
    ],
-   "p": "Close-up at ground level in the dry oasis of image 2, warm low sun. {reem:1} kneels on the red sand in profile on the right and gently tips her old round brass flask with both hands. One single large glittering drop of water hangs from the mouth of the flask, just above two small bright-green leaves on one thin green stem growing out of the cracked sand on the left. Her face is hopeful and tender. Blurred mud-brick houses behind."
+   "p": "Close-up at ground level in the dry oasis of image 2, warm low sun, pale dusty orange sky. The girl of image 1, black shoulder-length hair, warm tan skin, indigo-blue dress with white triangle embroidery, kneels on the red sand in profile on the right. With both hands she gently tips her one old round brass flask; its empty leather strap hangs loose from her hands. There is only this one flask in the picture, nothing hangs at her side. One single large glittering drop of water falls from the mouth of the flask, just above the little sprout of image 3 on the left: one short green stem with exactly two bright-green leaves, growing out of the cracked sand. Her face is hopeful and tender. Blurred mud-brick houses behind."
   },
   "k5a": {
    "tool": "picture",
    "refs": [
     "oasis_dry",
-    "reem"
+    "reem",
+    "sprout"
    ],
-   "p": "The dried-up oasis of image 1, same camera, same mud-brick houses, same painting style. In the middle of the place the ground has swollen into a big round mound of red sand with cracks glowing soft green, two fresh green leaves on a thin stem stand on the very top of the mound, sand grains jump into the air, dust rises. In front, small and seen from behind, {reem:2} steps back with her arms out for balance."
+   "p": "The dried-up oasis of image 1, same mud-brick houses, same painting style, same pale dusty orange sky. Behind and between the houses the ground has swollen into a big round hill of golden sand, soft green light glows through its cracks, and on the very top of the hill stands the sprout of image 3, one short stem with exactly two green leaves. Sand grains jump into the air, golden dust rolls outwards. In front at the bottom, tiny and seen from behind, {reem:2} steps back with her arms out for balance."
   },
   "k5b": {
    "tool": "picture",
    "refs": [
     "oasis_dry",
-    "giant_fixed",
+    "zado_sheet_fixed",
     "reem"
    ],
-   "p": "The dried-up oasis of image 1, same camera, same mud-brick houses, same painting style. In the middle of the place now stands a gentle giant twice as tall as the houses: {zado:2}. Rivers of red sand pour off his head, shoulders and arms, big clouds of golden dust around his legs, his two green leaves high against the bright sky. He looks down kindly. In front at the bottom, tiny and seen from behind, {reem:3} looks up at him."
+   "p": "The dried-up oasis of image 1, same mud-brick houses, same painting style, same pale dusty orange sky. Behind the houses, towering over them, stands a gentle giant three times as tall as the houses: {zado:2}. His mint-green skin is clean and smooth. Dry golden sand falls freely through the air from his shoulders and hands in thin veils, and huge soft clouds of golden dust roll around his legs and between the houses. His two green leaves reach high into the sky near the top of the picture. He looks down kindly. In front at the bottom, tiny and seen from behind, {reem:3} looks up at him."
   },
   "k6": {
    "tool": "picture",

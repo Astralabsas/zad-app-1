@@ -1,7 +1,8 @@
-"""Call a public Hugging Face Space from code (stdlib only).
+"""Call a Hugging Face Space from code (stdlib only).
 
-The account token goes to huggingface.co alone, which swaps it for a short-lived pass (the way the official
-browser client does). The Space never sees the token. Without HF_TOKEN the call is anonymous, with a smaller quota.
+With HF_TOKEN the calls use the account's own free GPU minutes, sent the way the official Gradio client and the
+Hugging Face guide send it. So only add Spaces run by Hugging Face staff or by the company that made the model:
+these three are (checked 2027-01-02). Without HF_TOKEN the call is anonymous, with a much smaller quota.
 """
 import json, mimetypes, os, urllib.parse, urllib.request, uuid
 
@@ -19,11 +20,8 @@ def _open(url, data=None, headers=None, timeout=60):
 class Space:
     def __init__(self, key):
         self.repo, self.host = SPACES[key]
-        self.head = {}
         token = os.environ.get("HF_TOKEN")
-        if token:
-            with _open(f"https://huggingface.co/api/spaces/{self.repo}/jwt?include_pro_status=true", headers={"Authorization": f"Bearer {token}"}) as r:
-                self.head = {"X-ZeroGPU-Token": json.load(r)["token"], "X-ZeroGPU-UUID": uuid.uuid4().hex}
+        self.head = {"x-hf-authorization": f"Bearer {token}"} if token else {}
 
     def upload(self, path):
         b = uuid.uuid4().hex
