@@ -1,7 +1,7 @@
 {
  "style": "One frame of a hand-drawn 2D anime feature film, in exactly the drawing style of the reference pictures: clean thin dark-brown ink lines, soft flat cel shading, gentle watercolour and gouache texture, warm natural light, deep perspective, rich painted background. Original characters. No text, no letters, no logos, no border.",
- "reem": "the girl Reem exactly as in her model sheet: 8 years old, warm tan skin, messy shoulder-length black hair with one small braid, loose indigo-blue long-sleeved dress to mid-calf with white triangle embroidery, off-white trousers, brown sandals, old round brass water flask on a leather strap",
- "zado": "the mint-green character exactly as in his model sheet: one big round egg-shaped body with no neck, short green stem with exactly two green leaves on top, small glossy dark eyes, thin brows, pink blush, small smile, short arms with mitten hands, two stubby legs, no clothes",
+ "reem": "a small 8-year-old girl with messy shoulder-length black hair, warm tan skin, loose indigo-blue long-sleeved dress to mid-calf with white triangle embroidery, off-white trousers, brown sandals, old round brass water flask on a leather strap, exactly the girl of image {r}",
+ "zado": "the smooth mint-green egg-shaped character exactly as in image {z}: no neck, short green stem with exactly two green leaves on top of his head, small glossy dark eyes, pink blush, small smile, short arms with mitten hands",
  "jobs": {
   "k2": {
    "tool": "picture",
@@ -22,7 +22,7 @@
    "refs": [
     "family"
    ],
-   "p": "Character model sheet for a 2D anime film, in exactly the drawing style, clean dark-brown ink line, soft flat colouring and cream paper of image 1. A new character who is the little daughter of that family: Reem, 8 years old, a real child's proportions, round face, big dark-brown eyes, warm tan skin, messy shoulder-length black hair with one small braid at the side. She wears a loose indigo-blue long-sleeved dress down to mid-calf with a narrow band of white triangle embroidery at the collar and cuffs, loose off-white trousers under the dress, brown leather sandals, and an old round brass water flask on a leather strap across her body. The same girl is drawn exactly three times side by side, full body from head to sandals, same height: on the left the front view, in the middle the side profile view facing left, on the right the back view. Empty plain cream background. Only this girl: no adults, no boy, no text, no labels."
+   "p": "Character model sheet for a 2D anime film, in exactly the drawing style, clean dark-brown ink line, soft flat colouring and cream paper of image 1. A new character who is the little daughter of that family: Reem, 8 years old, a real child's proportions, round face, big dark-brown eyes, warm tan skin, messy shoulder-length black hair. She wears a loose indigo-blue long-sleeved dress down to mid-calf with a narrow band of white triangle embroidery at the collar and cuffs, loose off-white trousers under the dress, brown leather sandals, and an old round brass water flask on a leather strap across her body. The same girl is drawn exactly three times side by side, full body from head to sandals, same height: on the left the front view, in the middle the side profile view facing left, on the right the back view. Empty plain cream background. Only this girl: no adults, no boy, no text, no labels."
   },
   "reem_faces": {
    "tool": "picture",
@@ -31,7 +31,124 @@
    "refs": [
     "reem"
    ],
-   "p": "Expression sheet of exactly the same girl as image 1: same face, same messy black hair with one small braid, same indigo-blue dress with white triangle embroidery at the collar, same drawing style and cream paper. Four head-and-shoulders drawings side by side in one row: curious, sad, frightened with wide eyes, joyful with a wide smile. No text, no labels."
+   "p": "Expression sheet of exactly the same girl as image 1: same face, same messy black hair, same indigo-blue dress with white triangle embroidery at the collar, same drawing style and cream paper. Four head-and-shoulders drawings side by side in one row: curious, sad, frightened with wide eyes, joyful with a wide smile. No text, no labels."
+  },
+  "k1b": {
+   "tool": "picture",
+   "refs": [
+    "giant_fixed",
+    "reem",
+    "oasis_dry"
+   ],
+   "p": "Extreme close-up in the red desert of image 3 in late afternoon light. The face of the gigantic mint-green creature of image 1, lying half buried in red sand, fills almost the whole frame: smooth mint-green skin, one enormous round glossy dark-brown eye wide open in the middle of the picture with a bright white highlight, soft pink blush under it, red sand sliding down around it. At the very bottom, tiny compared with the eye and seen from behind, stands {reem:2}, looking up at the eye."
+  },
+  "k1a": {
+   "tool": "picture",
+   "refs": [
+    "k1b"
+   ],
+   "p": "The same picture as image 1, same camera, same girl, same place, same colours. Only one change: the enormous eye is closed in deep sleep. Instead of the round dark eye there is one thick gently curved dark line, a closed eyelid, in smooth mint-green skin, with more red sand lying over it."
+  },
+  "k3": {
+   "tool": "picture",
+   "refs": [
+    "oasis_dry",
+    "reem"
+   ],
+   "p": "The dried-up oasis of image 1, same mud-brick houses, same old stone well and cracked earth, same painting style. Low camera near the ground. In the foreground, large and sharp, two small fresh bright-green leaves on one thin green stem grow out of a crack in the red sand, the only green thing in the picture, touched by a ray of warm light. Further back in the middle {reem:2} has just stopped walking and looks at the leaves with surprise, her long shadow on the ground."
+  },
+  "k4": {
+   "tool": "picture",
+   "refs": [
+    "reem",
+    "oasis_dry"
+   ],
+   "p": "Close-up at ground level in the dry oasis of image 2, warm low sun. {reem:1} kneels on the red sand in profile on the right and gently tips her old round brass flask with both hands. One single large glittering drop of water hangs from the mouth of the flask, just above two small bright-green leaves on one thin green stem growing out of the cracked sand on the left. Her face is hopeful and tender. Blurred mud-brick houses behind."
+  },
+  "k5a": {
+   "tool": "picture",
+   "refs": [
+    "oasis_dry",
+    "reem"
+   ],
+   "p": "The dried-up oasis of image 1, same camera, same mud-brick houses, same painting style. In the middle of the place the ground has swollen into a big round mound of red sand with cracks glowing soft green, two fresh green leaves on a thin stem stand on the very top of the mound, sand grains jump into the air, dust rises. In front, small and seen from behind, {reem:2} steps back with her arms out for balance."
+  },
+  "k5b": {
+   "tool": "picture",
+   "refs": [
+    "oasis_dry",
+    "giant_fixed",
+    "reem"
+   ],
+   "p": "The dried-up oasis of image 1, same camera, same mud-brick houses, same painting style. In the middle of the place now stands a gentle giant twice as tall as the houses: {zado:2}. Rivers of red sand pour off his head, shoulders and arms, big clouds of golden dust around his legs, his two green leaves high against the bright sky. He looks down kindly. In front at the bottom, tiny and seen from behind, {reem:3} looks up at him."
+  },
+  "k6": {
+   "tool": "picture",
+   "refs": [
+    "zado_sheet_fixed",
+    "reem",
+    "house_night"
+   ],
+   "p": "Wide view over endless red dunes at blue and purple dusk with the first stars, same painting style and night colours as image 3. Seen from behind in the foreground, the gentle giant, {zado:1}, sits on top of a dune like a hill, and {reem:2} sits on his shoulder, tiny, pointing ahead. From his two leaves flow three long glowing green threads of light that curve far over the dunes, each one reaching one tiny lonely person standing on a distant dune. No house."
+  },
+  "k7": {
+   "tool": "picture",
+   "refs": [
+    "family",
+    "reem",
+    "zado_sheet_fixed"
+   ],
+   "p": "Inside one warm Najdi mud-brick room at night, golden lantern light, small triangular openings in the wall, blue night outside the open wooden door. The family of image 1, the father in white with the red and white checked headscarf, the mother in the plum-purple headscarf and sand-coloured dress, the curly-haired brother in green, sits on a red patterned rug around one big round tray of rice and roast chicken, close together and laughing, hands reaching for the food. Between them sit {reem:2}, and {zado:3}, now as small as a toddler, hands up with joy. Cosy, tender, everyone together at last."
+  },
+  "c1": {
+   "tool": "clip",
+   "first": "k1a",
+   "s": 3.0,
+   "p": "Hand-drawn 2D anime film shot. The gigantic sleeping creature's closed eyelid trembles, red sand slides off it, then the huge round dark eye slowly opens and looks at the tiny girl. The girl takes a small step back, her hair moving in the wind. The camera stays still. Same drawing style throughout.",
+   "last": "k1b"
+  },
+  "c2": {
+   "tool": "clip",
+   "first": "k2",
+   "s": 4.0,
+   "p": "Hand-drawn 2D anime film shot. A sandstorm blows from left to right, long streaks of sand race between the dunes, headscarves, clothes and the sack flap hard in the wind. Each of the three people takes slow heavy steps against the wind, alone. The camera slowly rises and pulls back. Same drawing style throughout."
+  },
+  "c3": {
+   "tool": "clip",
+   "first": "k3",
+   "s": 3.0,
+   "p": "Hand-drawn 2D anime film shot. The two green leaves in the foreground tremble gently in the breeze and catch the light. Behind them the girl walks slowly closer and bends down to look at them, dust drifting in the sun rays. The camera stays low and pushes in slightly. Same drawing style throughout."
+  },
+  "c4": {
+   "tool": "clip",
+   "first": "k4",
+   "s": 3.0,
+   "p": "Hand-drawn 2D anime film shot. The last drop of water swells, falls from the brass flask and lands on the green leaf, which bounces softly; tiny sparkles of green light spread from the leaf into the sand. The girl blinks and smiles a little. The camera stays still. Same drawing style throughout."
+  },
+  "c5": {
+   "tool": "clip",
+   "first": "k5a",
+   "s": 5.0,
+   "p": "Hand-drawn 2D anime film shot. The ground bursts open and the gentle giant rises slowly out of the sand until he stands, sand pouring off him like waterfalls, golden dust rolling outwards. The girl shields her face, then looks up at him in wonder. The camera tilts up slightly. Same drawing style throughout.",
+   "last": "k5b"
+  },
+  "c6": {
+   "tool": "clip",
+   "first": "k6",
+   "s": 4.0,
+   "p": "Hand-drawn 2D anime film shot. The glowing green threads flow out of the giant's two leaves, travel far over the dunes and touch each distant person, who lights up softly and turns around. The leaves sway, the stars twinkle, the girl on his shoulder swings her legs. The camera drifts slowly forward. Same drawing style throughout."
+  },
+  "c7": {
+   "tool": "clip",
+   "first": "k7",
+   "s": 3.0,
+   "p": "Hand-drawn 2D anime film shot. The family eats and laughs together, hands moving over the tray, steam rising from the rice, the lantern light flickers warmly. The small mint-green creature bounces happily and his two leaves wobble. The camera pushes in very slowly. Faces stay the same. Same drawing style throughout."
+  },
+  "c_house": {
+   "tool": "clip",
+   "first": "house_night",
+   "s": 5.0,
+   "p": "Hand-painted 2D anime film scene at night. The glowing green threads of light flow smoothly over the dunes and into the house, small green sparks drift along them. Palm leaves sway gently in the night wind, the warm window lights flicker softly, the pool ripples and the reflections shimmer, the stars twinkle. The camera pushes in very slowly toward the open door. Calm, warm, steady, same painting style throughout."
   }
  }
 }

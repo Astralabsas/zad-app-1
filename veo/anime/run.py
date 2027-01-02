@@ -1,5 +1,5 @@
 """Run the jobs listed in run.txt ("id" or "id seed") from film.json, results in out/. One failure never stops the others."""
-import concurrent.futures as cf, json, os, sys, time
+import concurrent.futures as cf, json, os, re, sys, time
 import gemini, hf
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -15,7 +15,7 @@ def one(line):
     name, *seed = line.split()
     j, seed, t = film["jobs"][name], int(seed[0]) if seed else 7, time.time()
     out = f"out/{name}{f'_{seed}' if seed != 7 else ''}"
-    text = j["p"].replace("{reem}", film["reem"]).replace("{zado}", film["zado"])
+    text = re.sub(r"\{(reem|zado):(\d)\}", lambda m: re.sub(r"\{[rz]\}", m[2], film[m[1]]), j["p"])  # {reem:2} = Reem, as drawn in image 2
     if j["tool"] == "picture":
         text, refs, ratio = text if j.get("raw") else f"{text} {film['style']}", [ref(r) for r in j["refs"]], j.get("ratio", "9:16")
         if gemini.KEY:

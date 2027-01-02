@@ -19,29 +19,29 @@ def _open(url, data=None, headers=None, timeout=60):
 class Space:
     def __init__(self, key):
         self.repo, self.host = SPACES[key]
-        self.q = ""
+        self.head = {}
         token = os.environ.get("HF_TOKEN")
         if token:
-            with _open(f"https://huggingface.co/api/spaces/{self.repo}/jwt", headers={"Authorization": f"Bearer {token}"}) as r:
-                self.q = "?__sign=" + urllib.parse.quote(json.load(r)["token"])
+            with _open(f"https://huggingface.co/api/spaces/{self.repo}/jwt?include_pro_status=true", headers={"Authorization": f"Bearer {token}"}) as r:
+                self.head = {"X-ZeroGPU-Token": json.load(r)["token"], "X-ZeroGPU-UUID": uuid.uuid4().hex}
 
     def upload(self, path):
         b = uuid.uuid4().hex
         mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
         body = (f'--{b}\r\nContent-Disposition: form-data; name="files"; filename="{uuid.uuid4().hex}{os.path.splitext(path)[1]}"\r\n'
                 f"Content-Type: {mime}\r\n\r\n").encode() + open(path, "rb").read() + f"\r\n--{b}--\r\n".encode()
-        with _open(f"{self.host}/gradio_api/upload{self.q}", body, {"Content-Type": f"multipart/form-data; boundary={b}"}) as r:
+        with _open(f"{self.host}/gradio_api/upload", body, {"Content-Type": f"multipart/form-data; boundary={b}"}) as r:
             return {"path": json.load(r)[0], "meta": {"_type": "gradio.FileData"}}
 
     def call(self, api, data, timeout=420):
-        with _open(f"{self.host}/config{self.q}") as r:
+        with _open(f"{self.host}/config") as r:
             fn = next(d["id"] for d in json.load(r)["dependencies"] if d.get("api_name") == api)
-        session, more = uuid.uuid4().hex[:12], self.q.replace("?", "&")
+        session = uuid.uuid4().hex[:12]
         join = {"data": data, "fn_index": fn, "session_hash": session, "event_data": None, "trigger_id": None}
-        with _open(f"{self.host}/gradio_api/queue/join{self.q}", json.dumps(join).encode(), {"Content-Type": "application/json"}) as r:
+        with _open(f"{self.host}/gradio_api/queue/join", json.dumps(join).encode(), {"Content-Type": "application/json", **self.head}) as r:
             r.read()
         # The queue, unlike the simple /call route, says why a job was refused (quota, sleeping page, bad input).
-        with _open(f"{self.host}/gradio_api/queue/data?session_hash={session}{more}", timeout=timeout) as r:
+        with _open(f"{self.host}/gradio_api/queue/data?session_hash={session}", timeout=timeout) as r:
             for line in r:
                 m = json.loads(line[6:]) if line.startswith(b"data: ") else {}
                 if m.get("msg") == "process_completed":
@@ -53,7 +53,7 @@ class Space:
 
     def save(self, item, out):
         path = item["path"]
-        with _open(f"{self.host}/gradio_api/file={urllib.parse.quote(path)}{self.q}", timeout=120) as r, open(out, "wb") as f:
+        with _open(f"{self.host}/gradio_api/file={urllib.parse.quote(path)}", timeout=120) as r, open(out, "wb") as f:
             f.write(r.read())
         return out
 
