@@ -200,7 +200,6 @@ class StockFields extends StatelessWidget {
       TextField(
         controller: quantity,
         keyboardType: TextInputType.number,
-        textDirection: TextDirection.ltr,
         decoration: InputDecoration(labelText: context.l10n.phFieldQty),
         onChanged: (_) => onChanged(),
       ),
