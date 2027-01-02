@@ -52,6 +52,17 @@ export async function dayPlanApply(sb: SupabaseClient, userId: string, input: { 
   return { ok: !reply.startsWith("مرفوض"), reply };
 }
 
+/** «اتعملت» / «ماقدرتش» on the app's own part. The RPC refuses a part that is not [userId]'s; userId is from the JWT. */
+export async function dayPlanAnswer(sb: SupabaseClient, userId: string, input: { handoff_id?: unknown; answer?: unknown }): Promise<{ ok: boolean; error?: string; status?: string; confirmed?: boolean }> {
+  const { handoff_id: id, answer } = input;
+  if (typeof id !== "string" || !id || (answer !== "done" && answer !== "cant")) return { ok: false, error: "invalid_input" };
+  const { data, error } = await sb.rpc("zad_day_plan_answer_service", { p_user: userId, p_handoff: id, p_answer: answer });
+  const out = data as { ok?: boolean; status?: string; reason?: string } | null;
+  if (error || out?.ok !== true) return { ok: false, error: out?.reason ?? "failed" };
+  // Every «done» this function returns has done_at set.
+  return { ok: true, status: out.status, confirmed: out.status === "done" };
+}
+
 // shortcut: a wording guess, not the model's intent; a missed ask just gets the ordinary locked reply.
 const DAY_PLAN_ASK = /(خطة|خطه|رتب|ترتيب|جدول|نظم).{0,25}(يوم|اليوم|النهارد[هة]|بكر[هة])/u;
 export const isDayPlanAsk = (text: string): boolean => DAY_PLAN_ASK.test(text);

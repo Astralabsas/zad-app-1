@@ -27620,6 +27620,18 @@ abstract class ZadL10n {
   /// **'اتجاب ✓'**
   String get errandStDone;
 
+  /// Button: I did my part of the day plan
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعملت'**
+  String get errandPlanDone;
+
+  /// Button: I could not do my part of the day plan
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش'**
+  String get errandPlanCant;
+
   /// Status of an agreed request waiting for confirmation
   ///
   /// In ar, this message translates to:

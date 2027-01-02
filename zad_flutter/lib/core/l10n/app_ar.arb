@@ -15215,6 +15215,14 @@
   "@errandStDone": {
     "description": "Status of a bought request"
   },
+  "errandPlanDone": "اتعملت",
+  "@errandPlanDone": {
+    "description": "Button: I did my part of the day plan"
+  },
+  "errandPlanCant": "ماقدرتش",
+  "@errandPlanCant": {
+    "description": "Button: I could not do my part of the day plan"
+  },
   "errandStAgreed": "وافق، ومستنيين التأكيد",
   "@errandStAgreed": {
     "description": "Status of an agreed request waiting for confirmation"

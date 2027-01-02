@@ -5044,6 +5044,14 @@
   "@errandStDone": {
     "description": "Status of a bought request"
   },
+  "errandPlanDone": "Yapıldı",
+  "@errandPlanDone": {
+    "description": "Button: I did my part of the day plan"
+  },
+  "errandPlanCant": "Yapamadım",
+  "@errandPlanCant": {
+    "description": "Button: I could not do my part of the day plan"
+  },
   "errandStAgreed": "Kabul etti, onay bekleniyor",
   "@errandStAgreed": {
     "description": "Status of an agreed request waiting for confirmation"

@@ -576,6 +576,9 @@ class _FakeErrands extends Notifier<List<Errand>> implements ErrandActions {
       );
 
   @override
+  Future<String?> planAnswer(String id, {required bool done}) async => null;
+
+  @override
   Future<String?> answer(String id, {required bool accept}) async {
     _set(id, (e) => _with(e, status: accept ? 'accepted' : 'declined'));
     return null;

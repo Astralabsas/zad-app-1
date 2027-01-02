@@ -15938,6 +15938,12 @@ class ZadL10nAr extends ZadL10n {
   String get errandStDone => 'اتجاب ✓';
 
   @override
+  String get errandPlanDone => 'اتعملت';
+
+  @override
+  String get errandPlanCant => 'ماقدرتش';
+
+  @override
   String get errandStAgreed => 'وافق، ومستنيين التأكيد';
 
   @override
@@ -29878,6 +29884,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get errandDecline => 'ما أقدر';
+
+  @override
+  String get errandPlanDone => 'تمت';
+
+  @override
+  String get errandPlanCant => 'ما قدرت';
 
   @override
   String get errandStAgreed => 'موافق، وبانتظار التأكيد';

@@ -94,6 +94,21 @@ class ErrandInboxBlock extends ConsumerWidget {
       );
     }
     final runner = e.role == 'received';
+    // An agreed day-plan part: the only requests that are done with no done_at.
+    if (runner && e.status == 'done' && !e.confirmed) {
+      return ZadRequestCard(
+        tokens: tokens,
+        from: e.fromAlias,
+        message: e.text,
+        status: l.errandStAgreed,
+        acceptKey: const ValueKey<String>('errand-plan-done'),
+        acceptLabel: l.errandPlanDone,
+        onAccept: () => run(acts.planAnswer(e.id, done: true)),
+        declineKey: const ValueKey<String>('errand-plan-cant'),
+        declineLabel: l.errandPlanCant,
+        onDecline: () => run(acts.planAnswer(e.id, done: false)),
+      );
+    }
     final buy =
         runner &&
         (e.status == 'accepted' ||
