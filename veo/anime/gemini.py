@@ -29,8 +29,8 @@ def _ask(body, price):
             # The log is public: say what kind of refusal it was, never the message (it can name the project).
             kind = [w for w in ("free", "billing", "limit: 0", "quota", "API key", "not found", "safety", "invalid") if w.lower() in text.lower()]
             why.append(f"key {i + 1}: {e.code} {kind}")
-            if e.code not in (401, 403, 429):
-                break
+            if e.code not in (401, 403, 429) and "api key" not in text.lower():
+                break  # the request itself is wrong: another key would not help
     with lock:
         spent -= price
     raise RuntimeError("; ".join(why) or "no key set")
