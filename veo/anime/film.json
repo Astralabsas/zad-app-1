@@ -40,7 +40,7 @@
     "reem",
     "oasis_dry"
    ],
-   "p": "Extreme close-up in the red desert of image 3, pale dusty orange sky. The face of a gigantic creature, the mint-green character of image 1, lies half buried in golden sand and fills almost the whole frame: clean smooth mint-green skin, one enormous round glossy dark-brown eye wide open in the middle of the picture with a bright white highlight, soft pink blush under it, one thin dark brow above, dry golden sand running down around it. At the very bottom, tiny compared with the eye and seen from behind, stands {reem:2}, looking up at the eye."
+   "p": "Extreme close-up in the red desert of image 3, pale dusty orange sky. The gigantic head of the mint-green character of image 1 lies half buried in the sand like a hill and fills almost the whole frame: clean smooth matte mint-green skin with a soft pink blush. In the middle of the picture is his one visible enormous eye, exactly the simple eye of image 1 made gigantic: one plain solid glossy dark-brown oval like a polished river stone, with one bright white round highlight and a soft reflection of the orange sky. No white of the eye, no iris, no pupil, no eyelashes, no wrinkles. Above it one thin short curved brow line. Dry matte red sand lies in drifts against his skin and slides down in fine dust, nothing wet, no drips. At the very bottom, very small, seen from behind, stands {reem:2}, looking up at the eye."
   },
   "k1a": {
    "tool": "picture",
@@ -60,12 +60,11 @@
   },
   "k4": {
    "tool": "picture",
+   "raw": 1,
    "refs": [
-    "reem",
-    "oasis_dry",
-    "sprout"
+    "k4_draft"
    ],
-   "p": "Close-up at ground level in the dry oasis of image 2, warm low sun, pale dusty orange sky. The girl of image 1, black shoulder-length hair, warm tan skin, indigo-blue dress with white triangle embroidery, kneels on the red sand in profile on the right. With both hands she gently tips her one old round brass flask; its empty leather strap hangs loose from her hands. There is only this one flask in the picture, nothing hangs at her side. One single large glittering drop of water falls from the mouth of the flask, just above the little sprout of image 3 on the left: one short green stem with exactly two bright-green leaves, growing out of the cracked sand. Her face is hopeful and tender. Blurred mud-brick houses behind."
+   "p": "The same picture as image 1 with one change only: remove the second brass flask that hangs at the girl's hip, and the brown strap that crosses her body. There is only plain indigo-blue dress there now. She still holds the one brass flask in her two hands and the water drop still falls toward the two green leaves. Everything else stays exactly the same: same camera, same drawing style, same colours."
   },
   "k5a": {
    "tool": "picture",
@@ -78,12 +77,12 @@
   },
   "k5b": {
    "tool": "picture",
+   "raw": 1,
    "refs": [
-    "oasis_dry",
-    "zado_sheet_fixed",
-    "reem"
+    "k5b_draft",
+    "zado_sheet_fixed"
    ],
-   "p": "The dried-up oasis of image 1, same mud-brick houses, same painting style, same pale dusty orange sky. Behind the houses, towering over them, stands a gentle giant three times as tall as the houses: {zado:2}. His mint-green skin is clean and smooth. Dry golden sand falls freely through the air from his shoulders and hands in thin veils, and huge soft clouds of golden dust roll around his legs and between the houses. His two green leaves reach high into the sky near the top of the picture. He looks down kindly. In front at the bottom, tiny and seen from behind, {reem:3} looks up at him."
+   "p": "The same picture as image 1 with two changes only. First: remove the girl on the right, so that there is only one girl, the one on the left, seen from behind, and plain cracked ground where the other girl stood. Second: the giant's hands become simple smooth rounded mittens with one small thumb and no fingers, like the hands of the character in image 2, and no strings hang from them. Everything else stays exactly the same: same camera, same drawing style, same colours."
   },
   "k6": {
    "tool": "picture",
@@ -92,16 +91,16 @@
     "reem",
     "house_night"
    ],
-   "p": "Wide view over endless red dunes at blue and purple dusk with the first stars, same painting style and night colours as image 3. Seen from behind in the foreground, the gentle giant, {zado:1}, sits on top of a dune like a hill, and {reem:2} sits on his shoulder, tiny, pointing ahead. From his two leaves flow three long glowing green threads of light that curve far over the dunes, each one reaching one tiny lonely person standing on a distant dune. No house."
+   "p": "Wide view over endless red dunes at blue and purple dusk with the first stars, same painting style and night colours as image 3. In the foreground, seen from behind, a colossal gentle giant sits between the dunes, as big as a hill, and fills the lower half of the picture: {zado:1}, smooth mint-green back and round head, and on top of his head the short green stem with exactly two very large green leaves spread wide against the night sky. {reem:2} is tiny next to him: she sits on top of his head beside the stem, seen from behind, one hand on it. From the tips of his two leaves stream three long glowing green threads of light that curve far out over the dunes to the left, to the middle and to the right, and each thread ends at one tiny person who stands alone on a distant dune and glows softly. No house."
   },
   "k7": {
    "tool": "picture",
+   "raw": 1,
    "refs": [
-    "family",
-    "reem",
+    "k7a",
     "zado_sheet_fixed"
    ],
-   "p": "Inside one warm Najdi mud-brick room at night, golden lantern light, small triangular openings in the wall, blue night outside the open wooden door. The family of image 1, the father in white with the red and white checked headscarf, the mother in the plum-purple headscarf and sand-coloured dress, the curly-haired brother in green, sits on a red patterned rug around one big round tray of rice and roast chicken, close together and laughing, hands reaching for the food. Between them sit {reem:2}, and {zado:3}, now as small as a toddler, hands up with joy. Cosy, tender, everyone together at last."
+   "p": "The same picture as image 1 with one addition only: the mint-green egg-shaped character of image 2, design unchanged, now as small as a toddler, sits on the rug in front on the empty place beside the tray, turned toward us, both short mitten arms up with joy, small dark eyes, pink blush, happy smile, short green stem with two green leaves on top of his own head. All the people stay exactly as they are, same faces, same clothes. Everything else stays exactly the same: same camera, same drawing style, same colours."
   },
   "c1": {
    "tool": "clip",
@@ -152,6 +151,14 @@
    "first": "house_night",
    "s": 5.0,
    "p": "Hand-painted 2D anime film scene at night. The glowing green threads of light flow smoothly over the dunes and into the house, small green sparks drift along them. Palm leaves sway gently in the night wind, the warm window lights flicker softly, the pool ripples and the reflections shimmer, the stars twinkle. The camera pushes in very slowly toward the open door. Calm, warm, steady, same painting style throughout."
+  },
+  "k7a": {
+   "tool": "picture",
+   "refs": [
+    "family",
+    "reem"
+   ],
+   "p": "Inside one warm Najdi mud-brick room at night, golden lantern light, small triangular openings in the wall, blue night outside the open wooden door. Exactly four people sit on a red patterned rug around one big round tray of rice and roast chicken: on the left the father of image 1 in white with the red and white checked headscarf and black agal, at the back the mother of image 1 in the plum-purple headscarf and sand-coloured dress, next to her {reem:2}, on the right the curly-haired brother of image 1 in green. They sit close together and laugh, hands reaching for the food. In front, at the bottom of the picture, a piece of the rug is empty. Nobody has leaves on the head. Cosy, tender, everyone together at last."
   }
  }
 }
