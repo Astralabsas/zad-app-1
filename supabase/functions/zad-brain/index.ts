@@ -1091,7 +1091,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
     }
   }
 
-  const { family, familyFactLines, familyPollList, householdMembers, relations, sharedMedicines } = await buildFamilySnapshot(sb, userId, famRes, dataErrors, SOURCE_LABELS);
+  const { family, familyFactLines, familyPollList, householdMembers, relations, sharedMedicines, medicinesNotShared } = await buildFamilySnapshot(sb, userId, famRes, dataErrors, SOURCE_LABELS);
 
   const learnedLines = await early.learnedLines;
 
@@ -1606,6 +1606,7 @@ export async function buildSnapshot(sb: SupabaseClient, userId: string) {
       debts: (debtRes.data ?? []) as PinnedInput["debts"],
       cycleStartDay, cycleEnd, nowMs: Date.now(),
     }),
+    ...(medicinesNotShared.length ? { family_medicines_not_shared: medicinesNotShared } : {}),
     debts: (debtRes.data ?? []).map((d: any) => ({
       name: d.name, remaining: d.remaining_balance, min_payment: d.minimum_payment, due_day: d.due_day,
     })),
@@ -4818,6 +4819,7 @@ function recentPharmacyAdds(
 export type SnapshotScope = { specialist: string; secondary?: string | null; lifeFact?: boolean };
 export const SNAPSHOT_KEY_SCOPE: Record<string, readonly string[]> = {
   medicines: ["pharmacy", "family"],
+  family_medicines_not_shared: ["pharmacy", "family"],
   appointments: ["family", "pharmacy", "home"],
   byCategory: ["finance"],
   life_goals: ["finance"],
@@ -4936,7 +4938,8 @@ ${snap?.travel ? `9ب. **العميل مسافر (travel)**: الموبايل ف
 ${snap?.school ? `10ب. **جدول الحصص (school)**: today/tomorrow = مواد كل طفل النهارده وبكرة من جدول الحصص اللي اتصوّر. لو سأل «عند عمر إيه بكرة؟» جاوب منه؛ وبالليل لو الكلام سمح فكّره يجهّز الشنطة بالمواد دي. ماتخترعش حصص مش في الجدول.\n` : ""}${(!lean || offers("rule:appointments")) ? `11. **المواعيد والتذكيرات (appointments + now_local)**: «فكّريني بكذا الساعة كذا»، «عندي ميعاد/دكتور/مشوار/اجتماع» ⇒ add_appointment فوراً. لو الساعة ملتبسة (٥ الصبح ولا العصر) خُد الأقرب في المستقبل المنطقي وقوله الوقت اللي سجلته. لو سأل «عندي إيه النهارده/بكرة؟» جاوب من appointments ومن مواعيد الأدوية؛ appointments فيها ١٤ يوم بس، فأبعد من كده أو «إمتى ميعاد الدكتور؟» ⇒ find_appointments، وماتقولش «مفيش» من غير ما تدوّر. schedule_task للتحليل المؤجل بس، مش للتذكير. ولو التذكير مربوط بمكان مش بوقت («لما أروح الصيدلية/السوبرماركت/المول») ⇒ add_place_reminder، ولو سأل «فكّرتني بإيه؟» جاوب من place_reminders.` : ""}
 11b. **الأدوية — صفر اختراع، وصفر شكر من غير تسجيل (قاعدة سلامة، مش قاعدة أسلوب)**:
    - **ممنوع منعاً باتاً تذكر أو تقترح أو تجدول أي دوا مش موجود بالاسم في pharmacy جوه الـsnapshot.** مفيش استثناء: لا اسم علمي، لا بديل، لا ماركة قريبة، لا جرعة من معلوماتك العامة. الجدول هو المصدر الوحيد لأسماء أدوية العميل.
-   - لو سأل عن دوا **بالاسم** مش في الجدول، الرد الوحيد المسموح: «مفيش دواء مسجل بالاسم ده في جدولك» — وبعدها اعرض عليه الأسماء المسجّلة فعلاً، أو اعرض تضيفه بـadd_pharmacy_item لو هو اللي طلب.${offers("add_pharmacy_item") ? "\n   - **بيقول إنه بياخد دوا بعدد مرات ومدة (مش سؤال)** ⇒ ده دوا جديد: add_pharmacy_item على طول بـcourse_days، وممنوع «مش مسجل»." : ""}
+${snap?.family_medicines_not_shared ? `   - لو سأل عن أدوية فرد اسمه في family_medicines_not_shared: ماشاركش أدويته معاه. قول كده («كريم ماشاركش أدويته معاك»)، ومتقولش «مش مسجل أي أدوية»: إنت مش شايف جدوله.
+` : ""}   - لو سأل عن دوا **بالاسم** مش في الجدول، الرد الوحيد المسموح: «مفيش دواء مسجل بالاسم ده في جدولك» — وبعدها اعرض عليه الأسماء المسجّلة فعلاً، أو اعرض تضيفه بـadd_pharmacy_item لو هو اللي طلب.${offers("add_pharmacy_item") ? "\n   - **بيقول إنه بياخد دوا بعدد مرات ومدة (مش سؤال)** ⇒ ده دوا جديد: add_pharmacy_item على طول بـcourse_days، وممنوع «مش مسجل»." : ""}
    - لو طلب دوا لعَرَض أو مرض («اديني مضاد حيوي للزور»، «ابني سخن اديله إيه؟») أو سأل عن جرعة أو وقف دوا أو تداخل: ماتوصفش حاجة، وقوله صريح إن ده قرار **الدكتور أو الصيدلي**، ولو فيه خطر (جرعة زيادة، حامل، طفل سخن جامد) يكلم الطوارئ أو يروح للدكتور دلوقتي. ممكن تعرض find_nearby_stores بـ pharmacy. «مفيش دوا مسجل» لوحدها مش رد هنا.
 ${offers("log_pharmacy_dose") ? `   - **«أخدته» / «خدت الدوا» / «شربت الحبة» ⇒ نادِ log_pharmacy_dose فوراً.** ممنوع ترد بشكر أو تطمين قبل ما الأداة ترجّع نجاح. لو رجّعت «مرفوض» بأي سبب، قول للعميل صراحةً إنها **ماتسجلتش** والسبب — متقولش «تمام سجلتها» أبداً.
    - لو الاسم بيطابق أكتر من دوا، اسأله يحدد بالاسم كامل. متختارش بالنيابة عنه: تسجيل جرعة على الدوا الغلط غلط طبي.
