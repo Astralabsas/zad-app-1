@@ -4,7 +4,7 @@
 import { mayOrder, readOrders } from "./familyOrders.ts";
 import { groupOf } from "./execFamilyRelay.ts";
 import { about, agree, plain, PRIVATE, ZAD_VERB, LEADS_WITH_ORDER, joinNames } from "./familyQuestion.ts";
-import { happenedAnswer, NEWS_BODY } from "./askHappened.ts";
+import { happenedAnswer, NEWS_BODY, partSaidAnswer } from "./askHappened.ts";
 import { type AskRow } from "./execAgentAsk.ts";
 import { type FamilyTurnPort, homeOf } from "./familyQuestionTurn.ts";
 import { mayReport, saysPaidIt, mayTakeOver, medical, partPhrase, partsOf, reportsOn, spentOn, standing, takesOver } from "./familyWork.ts";
@@ -61,8 +61,11 @@ function newsIn(said: string): { news: string; whole: boolean } {
 /** null = it reports nothing about what was asked at home, and the turn goes on as before. */
 export async function familyReport(userId: string, said: string, port: FamilyTurnPort, nowMs = Date.now()): Promise<FamilyReport | null> {
   // «آه» right after «حصل؟» closes that day part, before anything reads it as news about an ask.
-  const happened = port.happened && await happenedAnswer(said, port.happened, () => port.lastSaid(), (...a) => port.asks.notify(...a),
-    async () => (await port.who.sender(userId))?.alias ?? "فرد من البيت", nowMs);
+  // A clear «خلصت» with no «حصل؟» before it answers today's one part the same way.
+  const notify = (...a: Parameters<FamilyTurnPort["asks"]["notify"]>) => port.asks.notify(...a);
+  const meName = async () => (await port.who.sender(userId))?.alias ?? "فرد من البيت";
+  const happened = port.happened && (await happenedAnswer(said, port.happened, () => port.lastSaid(), notify, meName, nowMs) ??
+    await partSaidAnswer(said, port.happened, () => port.lastSaid(), notify, meName, nowMs));
   if (happened && !happened.chat) {
     return {
       reply: happened.reply, whole: true, spent: null, did: [], names: happened.names,

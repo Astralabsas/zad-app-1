@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 
 /// One request as the server shows it to the signed-in member.
@@ -113,6 +114,28 @@ class ErrandActions {
     'zad_errand_answer',
     <String, Object?>{'p_handoff': id, 'p_accept': accept},
   );
+
+  /// «اتعملت» or «ماقدرتش» on an agreed day-plan part.
+  Future<String?> planAnswer(String id, {required bool done}) async {
+    try {
+      final r = await invokeEdge(
+        _ref.read(supabaseClientProvider),
+        'zad-brain',
+        body: <String, dynamic>{
+          'action': 'day_plan_answer',
+          'handoff_id': id,
+          'answer': done ? 'done' : 'cant',
+        },
+      );
+      _ref.invalidate(errandInboxProvider);
+      final d = r.data;
+      if (d is Map && d['ok'] == true) return null;
+      return d is Map ? '${d['error'] ?? 'failed'}' : 'failed';
+    } on Object catch (e) {
+      debugPrint('[errand] day_plan_answer failed: $e');
+      return 'offline';
+    }
+  }
 
   /// Reports the purchase of [item] for [amount], paid [fromHouse] or not.
   Future<String?> done(

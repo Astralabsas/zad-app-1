@@ -78,6 +78,9 @@ class _ErrandActs implements ErrandActions {
   final List<String> calls = <String>[];
 
   @override
+  Future<String?> planAnswer(String id, {required bool done}) async => null;
+
+  @override
   Future<String?> answer(String id, {required bool accept}) async {
     calls.add('answer:$id:$accept');
     return null;

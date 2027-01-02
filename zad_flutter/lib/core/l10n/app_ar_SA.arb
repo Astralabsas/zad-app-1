@@ -2456,6 +2456,8 @@
   "errandStAltAccepted": "وافق على البديل، بيجيبه",
   "errandStUnavailable": "غير متوفر",
   "errandStExpired": "ما أحد رد وانتهى الطلب",
+  "errandPlanDone": "تمت",
+  "errandPlanCant": "ما قدرت",
   "errandStAgreed": "موافق، وبانتظار التأكيد",
   "errandAltAsk": "لقى بديله: {alt}",
   "errandAltYes": "تمام",

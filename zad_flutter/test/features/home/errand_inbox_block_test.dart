@@ -4,10 +4,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/home/presentation/errand_inbox_block.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/errands/data/errand_inbox.dart';
+
+class _MockClient extends Mock implements SupabaseClient;
+
+class _MockFunctions extends Mock implements FunctionsClient;
 
 class _Budget extends BudgetController {
   @override
@@ -19,6 +26,12 @@ class _Budget extends BudgetController {
 
 class _Acts implements ErrandActions {
   final calls = <String>[];
+
+  @override
+  Future<String?> planAnswer(String id, {required bool done}) async {
+    calls.add('plan $id $done');
+    return result;
+  }
 
   @override
   Future<String?> answer(String id, {required bool accept}) async {
@@ -85,6 +98,8 @@ Future<_Acts> _pump(
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(HttpMethod.post));
+
   testWidgets('received pending: both buttons, accept calls answer(true)', (
     tester,
   ) async {
@@ -217,9 +232,69 @@ void main() {
     expect(acts.calls, isEmpty);
   });
 
+  testWidgets('own agreed part: both buttons send the exact edge call', (
+    tester,
+  ) async {
+    final client = _MockClient();
+    final functions = _MockFunctions();
+    when(() => client.functions).thenReturn(functions);
+    when(
+      () => functions.invoke(
+        any(),
+        body: any(named: 'body'),
+        headers: any(named: 'headers'),
+        method: any(named: 'method'),
+      ),
+    ).thenAnswer(
+      (_) async => const FunctionResponse(data: {'ok': true}, status: 200),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          errandInboxProvider.overrideWith(
+            (ref) async => const <Errand>[
+              Errand(
+                id: 'p1',
+                status: 'done',
+                role: 'received',
+                text: 'العيش',
+                confirmed: false,
+              ),
+            ],
+          ),
+          supabaseClientProvider.overrideWithValue(client),
+          budgetControllerProvider.overrideWith(_Budget.new),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          supportedLocales: ZadL10n.supportedLocales,
+          locale: Locale('ar'),
+          home: Scaffold(body: ErrandInboxBlock()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final key in <String>['errand-plan-done', 'errand-plan-cant']) {
+      await tester.tap(find.byKey(ValueKey<String>(key)));
+      await tester.pumpAndSettle();
+    }
+    final bodies = verify(
+      () => functions.invoke(
+        'zad-brain',
+        body: captureAny(named: 'body'),
+        headers: any(named: 'headers'),
+        method: any(named: 'method'),
+      ),
+    ).captured;
+    expect(bodies, <Map<String, dynamic>>[
+      {'action': 'day_plan_answer', 'handoff_id': 'p1', 'answer': 'done'},
+      {'action': 'day_plan_answer', 'handoff_id': 'p1', 'answer': 'cant'},
+    ]);
+  });
+
   for (final role in <String>['sent', 'received']) {
     testWidgets('agreed done part (done_at null) for $role shows waiting text '
-        'and no buttons', (tester) async {
+        'and buttons only for the one who took it', (tester) async {
       await _pump(tester, <Errand>[
         Errand.fromJson(<String, dynamic>{
           'id': 'p1',
@@ -233,8 +308,10 @@ void main() {
       ]);
       expect(find.text('وافق، ومستنيين التأكيد'), findsOneWidget);
       expect(find.textContaining('اتجاب'), findsNothing);
-      expect(find.byType(FilledButton), findsNothing);
-      expect(find.byType(OutlinedButton), findsNothing);
+      expect(
+        find.byKey(const ValueKey('errand-plan-done')),
+        role == 'received' ? findsOneWidget : findsNothing,
+      );
     });
   }
 

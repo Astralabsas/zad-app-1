@@ -15914,6 +15914,12 @@ class ZadL10nTr extends ZadL10n {
   String get errandStDone => 'Alındı ✓';
 
   @override
+  String get errandPlanDone => 'Yapıldı';
+
+  @override
+  String get errandPlanCant => 'Yapamadım';
+
+  @override
   String get errandStAgreed => 'Kabul etti, onay bekleniyor';
 
   @override

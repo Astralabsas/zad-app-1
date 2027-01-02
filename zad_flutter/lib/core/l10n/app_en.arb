@@ -7007,6 +7007,14 @@
   "@errandStDone": {
     "description": "Status of a bought request"
   },
+  "errandPlanDone": "Done",
+  "@errandPlanDone": {
+    "description": "Button: I did my part of the day plan"
+  },
+  "errandPlanCant": "Couldn't",
+  "@errandPlanCant": {
+    "description": "Button: I could not do my part of the day plan"
+  },
   "errandStAgreed": "Agreed, waiting for confirmation",
   "@errandStAgreed": {
     "description": "Status of an agreed request waiting for confirmation"

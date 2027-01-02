@@ -179,6 +179,27 @@ export interface HappenedPort {
   mine(nowMs: number): Promise<{ parts: AskedPart[]; appts: Appt[]; asks?: AskRow[]; timeZone: string; names: Record<string, string> }>;
   /** Writes the answer through zad_day_plan_answer_service (done sets done_at, like the confirm button). */
   answer(handoffId: string, answer: Answer): Promise<boolean>;
+  /** This person's agreed, not yet done day-plan parts of today, with or without an appointment. */
+  today?(nowMs: number): Promise<{ parts: TodayPart[]; names: Record<string, string> }>;
+}
+
+/** [label] tells them apart; [what] is what the asker hears. */
+export interface TodayPart { id: string; from_user_id: string; to_user_id: string; label: string; what: string }
+
+export function todayParts(parts: readonly AskedPart[], appts: readonly Appt[]): TodayPart[] {
+  return parts.flatMap((p): TodayPart[] => {
+    const own = (p.payload?.tasks ?? []).flatMap((t) => appts.filter((a) => a.id === t.id).map((a) => ({ ...a, agreed: t.title })));
+    const message = String((p.payload as { message?: string } | null)?.message ?? "");
+    if (own.some((a) => isSurprise(a.title) || isSurprise(a.agreed)) || isSurprise(message)) return [];
+    const base = { id: p.id, from_user_id: p.from_user_id, to_user_id: p.to_user_id };
+    if (own.length) {
+      const { what, bare } = named({ appts: own } as unknown as Overdue);
+      return [{ ...base, what, label: bare.replace(/^ميعاد /, "") }];
+    }
+    // The message is «خطة يوم …:» then one «- » line per thing.
+    const label = message.split("\n").map((l) => l.replace(/^- /, "").trim()).filter((l) => l && !l.startsWith("خطة يوم")).join("، ").replace(/[«»]/g, "").slice(0, 80) || "جزء الخطة";
+    return [{ ...base, what: `«${label}»`, label }];
+  });
 }
 
 export function supabaseHappenedPort(sb: SupabaseClient, userId: string): HappenedPort {
@@ -192,6 +213,18 @@ export function supabaseHappenedPort(sb: SupabaseClient, userId: string): Happen
     async answer(handoffId, answer) {
       const { data, error } = await sb.rpc("zad_day_plan_answer_service", { p_user: userId, p_handoff: handoffId, p_answer: answer });
       return !error && (data as { ok?: boolean } | null)?.ok === true;
+    },
+    async today(nowMs) {
+      const timeZone = await zoneOf(sb, userId), day = new Date(nowMs).toLocaleDateString("en-CA", { timeZone });
+      const parts = rows<AskedPart>(
+        await sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,status,done_at,payload").eq("handoff_kind", "errand")
+          .eq("to_user_id", userId).in("status", ["accepted", "done"]).is("done_at", null).eq("payload->>day", day).limit(50),
+      ).filter((p) => p.payload?.plan_key);
+      if (!parts.length) return { parts: [], names: {} };
+      const ids = parts.flatMap((p) => p.payload!.tasks?.map((t) => t.id) ?? []);
+      const appts = ids.length ? rows<Appt>(await sb.from("zad_appointments").select(COLS).in("id", ids)) : [];
+      const scope = await loadFamilyScope(sb, userId);
+      return { parts: todayParts(parts, appts), names: Object.fromEntries(scope.members.map((m) => [m.id, m.alias])) };
     },
   };
 }
@@ -215,6 +248,55 @@ export function answerOf(said: string): Answer | null {
   return NOT_YET.test(t) ? "not_yet" : null;
 }
 export const mayAnswerHappened = (said: string): boolean => answerOf(said) !== null;
+
+// «خلصت، جبت العيش»: what they got may follow, and nothing that takes it back.
+const GOT = /^(?:و ?)?(?:جبت|اشتريت|شريت) (?!(?:.* )?(?:بس|لكن|لا|ما|مش|مو)(?: |$))/;
+
+/**
+ * An answer clear enough without «حصل؟» before it: «خلصت…» or «ما قدرت / ما لحقت». A bare «آه», «تم» or «حصل»
+ * answers whatever Zad said last, so it is not one. A question is not one.
+ */
+export function clearAnswerOf(said: string): "done" | "cant" | null {
+  if (/[؟?]/.test(said)) return null;
+  const [head = "", ...rest] = said.split(/[،,.!؛\n]+/).map(plain).filter(Boolean);
+  const a = answerOf(head);
+  if (a === "done" && head.includes("خلص") && rest.every((r) => GOT.test(r))) return "done";
+  return a === "cant" && /قدر|لحق/.test(head) && !rest.length ? "cant" : null;
+}
+
+type Notify = (userId: string, title: string, body: string, typed: string[]) => Promise<void>;
+
+export const WHICH_DONE_WORDS = "أي واحدة خلصت؟";
+export const WHICH_CANT_WORDS = "أي واحدة ما قدرت عليها؟";
+
+/**
+ * «خلصت» with no «حصل؟» before it: the one part of today, or asked which. The reply to «أي واحدة» names one.
+ * null = no open part, or not about one; the turn goes on.
+ */
+export async function partSaidAnswer(
+  said: string, port: HappenedPort, lastSaid: () => Promise<{ text: string } | null>, notify: Notify, me: () => Promise<string>, nowMs: number,
+): Promise<{ reply: string; closed: boolean; names: string[]; chat?: ChatPart } | null> {
+  const clear = clearAnswerOf(said), name = plain(said);
+  // Anything longer than a name is not an answer to «أي واحدة», so most turns read nothing here.
+  if (!port.today || (!clear && (name.length < 3 || name.length > 80))) return null;
+  const last = (await lastSaid())?.text.trim() ?? "";
+  // A «حصل؟» that happenedAnswer did not match is about something else.
+  if (/(?:حصل|صار)[؟?]$/.test(last)) return null;
+  const asked = (line: string) => last.includes(line) || last.includes(inDialect(line, "SA"));
+  const which = asked(WHICH_DONE_WORDS) ? "done" : asked(WHICH_CANT_WORDS) ? "cant" : null;
+  if (!clear && !which) return null;
+  const { parts, names } = await port.today(nowMs);
+  const named_ = !clear ? parts.filter((p) => plain(p.label).includes(name) || name.includes(plain(p.label))) : parts;
+  const answer = clear ?? which!;
+  if (named_.length !== 1) {
+    if (!clear || !parts.length) return null;
+    const list = parts.map((p) => `«${p.label}»`).join(" أو ");
+    return { reply: `${answer === "done" ? WHICH_DONE_WORDS : WHICH_CANT_WORDS} ${list}`, closed: false, names: [] };
+  }
+  const [p] = named_, other = p.from_user_id === p.to_user_id ? "" : names[p.from_user_id] ?? "";
+  if (!await port.answer(p.id, answer)) return null;
+  return answered(answer, p.from_user_id, other, p.what, notify, me);
+}
 
 /** The answer to «حصل؟», only when that line is Zad's last one. null = not about it, the turn goes on. */
 export async function happenedAnswer(
@@ -241,9 +323,14 @@ export async function happenedAnswer(
     return said_ === "not_yet" ? stillOpen(chat.row.from_user_id, chat.part) : { reply: said_ === "cant" ? CANT_WORDS : PARTIAL_WORDS, closed: false, names: [] };
   }
   const asker = o.part.from_user_id, other = asker === o.part.to_user_id ? "" : names[asker] ?? "";
-  const words = { ...named(o), asker: other };
   if (!await port.answer(o.part.id, said_)) return null;
-  if (said_ === "not_yet") return stillOpen(other ? asker : "", words.bare);
+  if (said_ === "not_yet") return stillOpen(other ? asker : "", named(o).bare);
+  return answered(said_, asker, other, named(o).what, notify, me);
+}
+
+/** After the write of done, cant or partial: the reply, and the asker hears a done. */
+async function answered(said_: Answer, asker: string, other: string, what: string, notify: Notify, me: () => Promise<string>) {
+  const words = { what, asker: other };
   if (said_ !== "done") return { reply: said_ === "cant" ? CANT_WORDS : PARTIAL_WORDS, closed: false, names: [] };
   if (other) {
     const who = await me();
