@@ -125,6 +125,15 @@ def calm(pause, s=None):
     sys.exit("the server is slow: the family leaves. Run bye later if it did not finish.")
 
 
+ZONE = {"EG": 2, "SA": 3, "KW": 3, "AE": 4}
+
+
+def night_bed(country, now=None):
+    # a fixed 03-04 window put the family to sleep in the middle of a 03:00 Cairo run (2 Jan): keep bedtime 12 hours away
+    now = now or datetime.now(timezone.utc)
+    return f"{(now.hour + ZONE.get(country, 2) + 12) % 24:02d}:00"
+
+
 def setup(s, country="EG", currency="EGP", fridge=True):
     first = next(who for who, (_, kind) in PEOPLE.items() if not kind)
     for who in PEOPLE:
@@ -143,8 +152,10 @@ def setup(s, country="EG", currency="EGP", fridge=True):
         calm(5, s)
         step(f"{who} out of crowd data", rpc(s, who, "zad_set_crowd_sharing", p_on=False))
         step(f"{who} market", door(s, who, "settings.market_set", {"country": country, "currency": currency}))
-        if os.environ.get("ZAD_QA_NIGHT"):  # a night run: the made-up family sleeps 03-04, so Zad may speak first now
-            step(f"{who} sleeps 03-04", rpc(s, who, "zad_set_sleep_window", p_bed="03:00", p_wake="04:00", p_nights=7, p_source="manual"))
+        if os.environ.get("ZAD_QA_NIGHT"):  # a night run: the made-up family sleeps one hour, 12 hours from now, so Zad may speak first now
+            bed = night_bed(country)
+            step(f"{who} sleeps {bed}", rpc(s, who, "zad_set_sleep_window", p_bed=bed, p_wake=f"{(int(bed[:2]) + 1) % 24:02d}:00",
+                                           p_nights=7, p_source="manual"))
     fam = step(f"{first} creates the family", rpc(s, first, "zad_create_family", p_alias=PEOPLE[first][0]))
     s["family"] = fam.get("family_id")
     for who, (alias, kind) in PEOPLE.items():
@@ -343,7 +354,7 @@ def problem(path, pid):
     for i, m in enumerate(sorted(p["family"], key=lambda m: m["name"] != first)):
         PEOPLE[f"p{i}"] = (m["name"], m["kind"])
     key = {alias: who for who, (alias, _) in PEOPLE.items()}
-    zone = {"EG": 2, "SA": 3, "KW": 3, "AE": 4}[country]
+    zone = ZONE[country]
     by = (datetime.now(timezone.utc) + timedelta(hours=zone)).weekday() - p["weekday"]
     s, seen, leaked = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set(), False
     print(f"##### {pid} {p['title']}: written for {p['now']}, weekdays moved by {by % 7}")
@@ -840,6 +851,9 @@ def selfcheck():
             STATE, LOG = orig_state, orig_log
             PEOPLE.clear()
             PEOPLE.update(orig_people)
+    for h in range(24):
+        bed = int(night_bed("EG", datetime(2027, 1, 2, h, 30, tzinfo=timezone.utc))[:2])
+        assert min((bed - (h + 2)) % 24, ((h + 2) - bed) % 24) >= 10, (h, bed)  # the family is awake for the whole run
     print("selfcheck ok")
 
 
