@@ -14,7 +14,7 @@ insert into zad_inventory (id, user_id, item_name, quantity, unit, family_id) va
   ('c1000000-0000-0000-0000-000000000002', '33333333-3333-3333-3333-333333333333', 'رز', 5, 'كيلو', null);
 
 -- صف جديد بـid العميل، ونفس الـid بحدث تاني = صف واحد.
-select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"inventory.updated","client_event_id":"u1","payload":{"id":"c1000000-0000-0000-0000-0000000000a1","item_name":"زيت","quantity":2,"unit":"زجاجة","category":"البقالة","expiry_date":"2027-01-01","low_stock_threshold":1,"restock_mode":"staple","restock_cycle_days":30}}') ->> 'ok')::boolean, 'insert ok');
+select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"inventory.updated","client_event_id":"u1","payload":{"id":"c1000000-0000-0000-0000-0000000000a1","item_name":"زيت","quantity":2,"unit":"زجاجة","category":"البقالة","expiry_date":"2099-01-01","low_stock_threshold":1,"restock_mode":"staple","restock_cycle_days":30}}') ->> 'ok')::boolean, 'insert ok');
 select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"inventory.updated","client_event_id":"u2","payload":{"id":"c1000000-0000-0000-0000-0000000000a1","item_name":"زيت زيتون","unit":"زجاجة"}}') ->> 'ok')::boolean, 'retry with a new event id updates');
 select pg_temp.check((select count(*) = 1 and bool_and(user_id = '11111111-1111-1111-1111-111111111111' and item_name = 'زيت زيتون' and quantity = 2
     and low_stock_threshold = 1 and restock_mode = 'staple' and restock_cycle_days = 30)
