@@ -22028,6 +22028,30 @@ abstract class ZadL10n {
   /// **'حاجة اتعلّمها'**
   String get learnedUnnamed;
 
+  /// No description provided for @learnedPlansTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطط اللي خلصت'**
+  String get learnedPlansTitle;
+
+  /// No description provided for @learnedPlanAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعملت كلها'**
+  String get learnedPlanAll;
+
+  /// No description provided for @learnedPlanPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعمل منها {percent}٪'**
+  String learnedPlanPart(int percent);
+
+  /// No description provided for @learnedPlanChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتغيرت'**
+  String get learnedPlanChanged;
+
   /// No description provided for @learnedSettingsBody.
   ///
   /// In ar, this message translates to:

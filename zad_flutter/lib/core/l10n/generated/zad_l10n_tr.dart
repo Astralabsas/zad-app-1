@@ -12767,6 +12767,20 @@ class ZadL10nTr extends ZadL10n {
   String get learnedUnnamed => 'Öğrendiği bir şey';
 
   @override
+  String get learnedPlansTitle => 'Biten planlar';
+
+  @override
+  String get learnedPlanAll => 'Hepsi yapıldı';
+
+  @override
+  String learnedPlanPart(int percent) {
+    return '%$percent yapıldı';
+  }
+
+  @override
+  String get learnedPlanChanged => 'Değiştirildi';
+
+  @override
   String get learnedSettingsBody => 'Zad\'ın senin hakkında öğrendikleri ve kaydı';
 
   @override

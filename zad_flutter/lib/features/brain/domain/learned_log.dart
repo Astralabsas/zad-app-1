@@ -9,8 +9,22 @@ typedef LearnedPending = ({String id, String summary});
 /// One entry in the learned log.
 typedef LearnedEntry = ({String summary, DateTime? at});
 
-/// The whole answer.
-typedef LearnedLog = ({List<LearnedPending> pending, List<LearnedEntry> log});
+/// A finished day plan. result: done_all, done_part or changed.
+/// resultValue: the share done (0-100).
+typedef LearnedPlan = ({
+  String label,
+  String result,
+  int resultValue,
+  DateTime? at,
+});
+
+/// The whole answer. plans is empty when the server does not send it
+/// (older servers).
+typedef LearnedLog = ({
+  List<LearnedPending> pending,
+  List<LearnedEntry> log,
+  List<LearnedPlan> plans,
+});
 
 /// Parses the RPC answer; null for anything that is not `{ok: true}`.
 LearnedLog? learnedLogFromJson(Object? json) {
@@ -27,6 +41,15 @@ LearnedLog? learnedLogFromJson(Object? json) {
         (
           summary: '${r['summary'] ?? ''}'.trim(),
           at: DateTime.tryParse('${r['at'] ?? ''}')?.toLocal(),
+        ),
+    ],
+    plans: <LearnedPlan>[
+      for (final r in rows(json['plans']))
+        (
+          label: '${r['label'] ?? ''}'.trim(),
+          result: '${r['result'] ?? ''}',
+          resultValue: num.tryParse('${r['result_value'] ?? ''}')?.round() ?? 0,
+          at: DateTime.tryParse('${r['result_at'] ?? ''}')?.toLocal(),
         ),
     ],
   );

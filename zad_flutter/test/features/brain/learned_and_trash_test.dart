@@ -23,6 +23,7 @@ class _Learned implements LearnedLogRemote {
       if (answers.isEmpty) (id: 'p1', summary: 'خصم 50 — قهوة'),
     ],
     log: <LearnedEntry>[],
+    plans: <LearnedPlan>[],
   );
 
   @override

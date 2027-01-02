@@ -12769,6 +12769,20 @@ class ZadL10nEn extends ZadL10n {
   String get learnedUnnamed => 'Something it learned';
 
   @override
+  String get learnedPlansTitle => 'Finished plans';
+
+  @override
+  String get learnedPlanAll => 'All done';
+
+  @override
+  String learnedPlanPart(int percent) {
+    return '$percent% done';
+  }
+
+  @override
+  String get learnedPlanChanged => 'Changed';
+
+  @override
   String get learnedSettingsBody => 'What Zad learned about you and its log';
 
   @override
