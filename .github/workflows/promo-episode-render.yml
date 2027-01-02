@@ -3,11 +3,11 @@ name: Promo episode render
 on:
   push:
     branches: [promo/shorts]
-    paths: ['veo/ep4/project/src/s5/**', 'veo/ep4/project/src/series.jsx', 'veo/ep4/project/public/v_s5/**', 'veo/ep4/project/public/ph/s5_*', '.github/workflows/promo-episode-render.yml']
+    paths: ['veo/ep4/project/src/s6/**', 'veo/ep4/project/src/series.jsx', 'veo/ep4/project/public/v_s6/**', 'veo/ep4/project/public/ph/s6_*', '.github/workflows/promo-episode-render.yml']
 permissions:
   contents: read
 concurrency: { group: promo-episode-render, cancel-in-progress: true }
-env: { P: 4, EP: s5 }
+env: { P: 4, EP: s6 }
 jobs:
   part:
     runs-on: ubuntu-latest
