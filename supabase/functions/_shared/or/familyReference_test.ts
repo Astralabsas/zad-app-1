@@ -5,6 +5,7 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import {
   buildFamilyCandidates,
+  OVER_BUDGET_PENALTY,
   type FamilyOrProblem,
   type FamilyOrResource,
   type FamilyOrTask,
@@ -22,19 +23,21 @@ export function violations(p: FamilyOrProblem, plan: readonly TaskAssignment[]):
   const out: string[] = [];
   const res = new Map(p.resources.map((r) => [r.id, r]));
   const task = new Map(p.tasks.map((t) => [t.id, t]));
-  let cost = 0;
+  let critical = 0, other = 0;
   const uses = new Map<string, number>();
   for (const a of plan) {
     const t = task.get(a.taskId)!;
-    cost += a.totalCost;
     if (a.action === "defer") continue;
+    if (t.priorityTier === "emergency_health" || t.priorityTier === "fixed_critical") critical += a.totalCost; else other += a.totalCost;
     if (!t.reschedulable && a.assignedStartMin !== t.startMin) out.push(`${t.id}: fixed task moved`);
+    if (t.deadlineMin !== undefined && a.assignedStartMin !== t.startMin && a.assignedEndMin > t.deadlineMin) out.push(`${t.id}: moved past its deadline`);
     const rids = [a.driverId, a.escortId].filter((x): x is string => !!x);
     for (const rid of rids) {
       const r = res.get(rid);
       if (!r) { out.push(`${t.id}: unknown resource ${rid}`); continue; }
       const inWindow = r.availableWindows.some((w) => w.startMin <= a.assignedStartMin && a.assignedEndMin <= w.endMin);
       if (!inWindow) out.push(`${t.id}: ${rid} not available then`);
+      if (r.declinedTaskIds?.includes(t.id)) out.push(`${t.id}: ${rid} said no to it`);
       uses.set(rid, (uses.get(rid) ?? 0) + 1);
     }
     if (t.needsDriver && a.action !== "delegate_transport" && !a.driverId) out.push(`${t.id}: needs a driver, none`);
@@ -44,7 +47,8 @@ export function violations(p: FamilyOrProblem, plan: readonly TaskAssignment[]):
     const cap = res.get(rid)?.maxAssignments;
     if (cap !== undefined && n > cap) out.push(`${rid}: ${n} jobs over cap ${cap}`);
   }
-  if (cost > p.budgetHeadroom + 1e-6) out.push(`cost ${cost} over budget ${p.budgetHeadroom}`);
+  // Health and fixed dates may go over the budget (shown and asked); nothing else may, and nothing else rides on their overrun.
+  if (other > Math.max(0, p.budgetHeadroom - critical) + 1e-6) out.push(`other spending ${other} over what is left (${p.budgetHeadroom} - ${critical})`);
   const live = plan.filter((a) => a.action !== "defer");
   for (let i = 0; i < live.length; i++) {
     for (let j = i + 1; j < live.length; j++) {
@@ -71,7 +75,8 @@ function reference(p: FamilyOrProblem, cap = 300_000): { score: number; feasible
       const plan = pick.map((k, t) => candidates[t][k].assignment);
       if (violations(p, plan).length === 0) {
         feasible++;
-        best = Math.max(best, pick.reduce((n, k, t) => n + candidates[t][k].scoreDelta, 0));
+        const over = Math.max(0, plan.reduce((n, a) => n + (a.action !== "defer" && (a.priorityTier === "emergency_health" || a.priorityTier === "fixed_critical") ? a.totalCost : 0), 0) - p.budgetHeadroom);
+        best = Math.max(best, pick.reduce((n, k, t) => n + candidates[t][k].scoreDelta, 0) - OVER_BUDGET_PENALTY * over);
       }
       return;
     }
@@ -100,6 +105,7 @@ function randomProblem(seed: number): FamilyOrProblem {
       ...(routine ? { shiftOptionsMin: [60, 120, -60] } : {}),
       needsDriver: r() < 0.5, needsMedicalEscort: tier === "fixed_critical" && r() < 0.4,
       estimatedCost: pick([0, 0, 50, 150, 300]), delegateTransportCost: pick([60, 120, 200]),
+      ...(routine && r() < 0.3 ? { deadlineMin: start + dur + 60 } : {}),
     };
   });
   const resources: FamilyOrResource[] = [];
@@ -107,7 +113,8 @@ function randomProblem(seed: number): FamilyOrProblem {
   for (let d = 0; d < drivers; d++) {
     const a = 7 * 60 + Math.floor(r() * 6) * 60;
     resources.push({ id: `drv${d}`, name: `drv${d}`, kind: "driver", canDrive: true,
-      availableWindows: [{ startMin: a, endMin: Math.min(1440, a + 6 * 60) }], ...(r() < 0.3 ? { maxAssignments: 2 } : {}) });
+      availableWindows: [{ startMin: a, endMin: Math.min(1440, a + 6 * 60) }], ...(r() < 0.3 ? { maxAssignments: 2 } : {}),
+      ...(r() < 0.3 ? { declinedTaskIds: [`t${1 + Math.floor(r() * (n - 1))}`] } : {}) });
   }
   if (r() < 0.6) resources.push({ id: "esc0", name: "esc0", kind: "escort", canEscortMedical: true, availableWindows: [{ startMin: 8 * 60, endMin: 20 * 60 }] });
   return { familyId: "f", coordinatorUserId: "dad", members: [], tasks, resources, budgetHeadroom: pick([0, 150, 300, 600]), currency: "EGP" };
@@ -124,7 +131,8 @@ export function ownerCase(): FamilyOrProblem {
       t("gran_doctor", "mum", "gran", 630, 690, "fixed_critical", { needsDriver: true, needsMedicalEscort: true, estimatedCost: 150, delegateTransportCost: 120 }),
       t("kids_school_pickup", "mum", "kid1", 810, 840, "fixed_critical", { needsDriver: true, delegateTransportCost: 80 }),
       t("son_gym", "son", "", 660, 750, "routine_outing", { shiftOptionsMin: [120, 240, -120] }),
-      t("medicine_before_18", "son", "", 720, 765, "routine_outing", { needsDriver: true, shiftOptionsMin: [60, 180, 300], delegateTransportCost: 60, estimatedCost: 90 }),
+      // Gran's medicine runs out tonight: a health task with a deadline, not an outing.
+      t("medicine_before_18", "son", "", 720, 765, "fixed_critical", { reschedulable: true, needsDriver: true, shiftOptionsMin: [60, 180, 300, 420], deadlineMin: 1080, delegateTransportCost: 60, estimatedCost: 90, domain: "medical" }),
       t("groceries", "mum", "", 660, 750, "routine_outing", { needsDriver: true, shiftOptionsMin: [120, 360, -120], delegateTransportCost: 60, estimatedCost: 200 }),
     ],
     resources: [
@@ -161,23 +169,52 @@ Deno.test("family optimizer vs brute force on 300 random family days", async () 
   assertEquals({ feasible: engineFeasible, optimal: engineOptimal, noPlanButFeasible }, { feasible: compared, optimal: compared, noPlanButFeasible: 0 });
 });
 
-// Known model gap (audit 2 Jan 2027): the budget is a hard cap, so the plan defers the grandmother's doctor
-// rather than go 20 over «المتاح», and "medicine before 18:00" is not a deadline. The test logs the decision.
-Deno.test("the owner's composite family day", async () => {
+// The owner's composite day (audit 2 Jan 2027). Before the fix the budget was a hard cap: the plan deferred
+// the grandmother's doctor to save 20 over «المتاح». Now health and fixed dates stay, the overrun is shown and
+// asked, the medicine is done before 18:00, and only the groceries wait for the money.
+Deno.test("the owner's composite family day keeps the doctor and the medicine", async () => {
   const p = ownerCase();
   const ref = reference(p)!;
   const eng = solveFamilyScheduleConflicts(p, { enabled: true, maxAlternatives: 2 });
   const milp = await solveFamilyScheduleConflictsMilp(p, { enabled: true, milp: true, maxAlternatives: 2 });
   const show = (r: typeof eng, q: FamilyOrProblem = p) => r.ok
-    ? { score: r.optimalPlan.score, cost: r.optimalPlan.totalCost, alternatives: r.alternativePlans.length,
+    ? { score: r.optimalPlan.score, cost: r.optimalPlan.totalCost, over: r.optimalPlan.overBudgetBy, alternatives: r.alternativePlans.length,
         plan: r.optimalPlan.assignments.map((a) => `${a.taskId}:${a.action}@${a.assignedStartMin}${a.driverId ? "/" + a.driverId : ""}${a.escortId ? "/" + a.escortId : ""}`),
         violations: violations(q, r.optimalPlan.assignments) }
     : { failed: r.reason };
   console.log(JSON.stringify({ reference: ref, engine: show(eng), milp: show(milp) }));
-  // A moved appointment: the doctor moves to 13:30, on top of the school pickup.
+  if (!eng.ok || !milp.ok) throw new Error("no plan");
+  const act = (id: string) => eng.optimalPlan.assignments.find((a) => a.taskId === id)!;
+  assertEquals(violations(p, eng.optimalPlan.assignments), []);
+  assertEquals(eng.optimalPlan.score, ref.score);
+  assertEquals(milp.optimalPlan.score, ref.score);
+  assertEquals([act("gran_doctor").action === "defer", act("medicine_before_18").action === "defer", act("kids_school_pickup").action === "defer"], [false, false, false]);
+  assertEquals(act("medicine_before_18").assignedEndMin <= 1080, true);
+  assertEquals(act("groceries").action, "defer");
+  assertEquals(eng.optimalPlan.overBudgetBy > 0, true);
+  assertEquals(eng.reasoningAr.includes("محتاج موافقتك"), true);
+
+  // The doctor moves to 13:30, on top of the school pickup: still kept, nobody double-booked.
   const moved = { ...p, tasks: p.tasks.map((t) => t.id === "gran_doctor" ? { ...t, startMin: 810, endMin: 870 } : t) };
   const e2 = solveFamilyScheduleConflicts(moved, { enabled: true, maxAlternatives: 2 });
   console.log(JSON.stringify({ moved: { reference: reference(moved), engine: show(e2, moved) } }));
-  const richer = { ...p, budgetHeadroom: 300 };
-  console.log(JSON.stringify({ budget300: { reference: reference(richer), engine: show(solveFamilyScheduleConflicts(richer, { enabled: true, maxAlternatives: 2 }), richer) } }));
+  if (!e2.ok) throw new Error("no plan");
+  assertEquals(violations(moved, e2.optimalPlan.assignments), []);
+  assertEquals(e2.optimalPlan.assignments.find((a) => a.taskId === "gran_doctor")!.action === "defer", false);
+
+  // Mum said no to escorting: the doctor cannot go today, and the plan says it needs the family's decision.
+  const refused = { ...p, resources: p.resources.map((r) => r.id === "mum_escort" ? { ...r, declinedTaskIds: ["gran_doctor"] } : r) };
+  const e3 = solveFamilyScheduleConflicts(refused, { enabled: true, maxAlternatives: 2 });
+  console.log(JSON.stringify({ refused: { reference: reference(refused), engine: show(e3, refused) } }));
+  if (!e3.ok) throw new Error("no plan");
+  assertEquals(e3.optimalPlan.assignments.find((a) => a.taskId === "gran_doctor")!.action, "defer");
+  assertEquals(e3.reasoningAr.includes("من غير ما تقرر"), true);
+
+  // Enough money: nothing over the budget, nothing to approve beyond the usual.
+  const richer = { ...p, budgetHeadroom: 700 };
+  const e4 = solveFamilyScheduleConflicts(richer, { enabled: true, maxAlternatives: 2 });
+  console.log(JSON.stringify({ budget700: { reference: reference(richer), engine: show(e4, richer) } }));
+  if (!e4.ok) throw new Error("no plan");
+  assertEquals(e4.optimalPlan.overBudgetBy, 0);
+  assertEquals(violations(richer, e4.optimalPlan.assignments), []);
 });
