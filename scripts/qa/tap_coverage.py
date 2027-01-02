@@ -10,6 +10,9 @@ from pathlib import Path
 HANDLERS = ("onTap:", "onPressed:", "onLongPress:", "onChanged:", "onSubmitted:")
 TAP_CALLS = (".tap(", ".tapAt(", ".longPress(")
 CLASS_RE = re.compile(r"\bclass\s+([A-Z]\w*)")
+# A sheet or dialog is often private classes behind a public top-level opener (showXSheet): tests call that.
+# Only openers count; a helper such as a formatter is used by tests that never open the screen.
+TOP_FN_RE = re.compile(r"^[A-Za-z][\w<>?, ]*?\s((?:show|confirm|disclose)[A-Z]\w*)\s*(?:<[^>(]*>)?\(", re.M)
 TEST_DIRS = ("zad_flutter/test", "zad_flutter/integration_test")
 
 
@@ -34,7 +37,7 @@ def classify(root):
         hits = sum(text.count(t) for t in HANDLERS)
         if hits == 0:
             continue
-        names = set(CLASS_RE.findall(text))
+        names = set(CLASS_RE.findall(text)) | set(TOP_FN_RE.findall(text))
         pats = [re.compile(r"\b%s\b" % re.escape(n)) for n in names]
         screens.append((p.relative_to(root).as_posix(), hits, pats))
 
@@ -74,6 +77,11 @@ def selfcheck():
         write(pres + "rendered_screen.dart", "class RenderedScreen {\n  Widget b() => ElevatedButton(onPressed: () {});\n}\n")
         write(pres + "untested_screen.dart", "class UntestedScreen {\n  Widget b() => TextField(onChanged: (v) {});\n}\n")
         write(pres + "no_handler.dart", "class NoHandler {\n  Widget b() => const Text('hi');\n}\n")
+        write(pres + "private_sheet.dart",
+              "Future<List<String>?> showPrivateSheet(BuildContext c) async => null;\n"
+              "class _Sheet {\n  Widget b() => TextButton(onPressed: () {});\n}\n")
+        write("zad_flutter/test/private_sheet_test.dart",
+              "void main() { testWidgets('p', (t) async { showPrivateSheet(c); await t.tap(find.text('x')); }); }\n")
         write("zad_flutter/test/tapped_test.dart",
               "void main() { testWidgets('t', (t) async { await t.tap(find.byType(TappedScreen)); }); }\n")
         write("zad_flutter/test/rendered_test.dart",
@@ -86,6 +94,7 @@ def selfcheck():
             "tapped_screen.dart": (1, "tapped"),
             "rendered_screen.dart": (1, "rendered"),
             "untested_screen.dart": (1, "untested"),
+            "private_sheet.dart": (1, "tapped"),
         }
         if got != expected:
             print("selfcheck failed: got %r expected %r" % (got, expected), file=sys.stderr)
