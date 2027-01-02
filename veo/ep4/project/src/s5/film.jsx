@@ -6,8 +6,8 @@ import {Dark, Shot, Cta as CtaFrame} from '../series';
 export const Hook = ({at}) => (
   <Dark>
     <Shot file="s5_items.jpg" z0={1.02} z1={1.14} />
-    <Strip y={170} s={-1} size={104} lines={[['4 أقساط']]} />
-    <Stamp text="كل واحد 99 ريال" y={390} s={at('بتسعة')} size={92} rot={-3} />
+    <Strip y={125} s={-1} size={96} lines={[['4 أقساط']]} />
+    <Stamp text="كل واحد 99 ريال" y={335} s={at('بتسعة')} size={82} rot={-3} />
     <Strip y={1130} s={at('وين')} size={100} bg={C.cream} lines={[[{t: 'وين المشكلة؟', c: C.red}]]} />
     <Act />
   </Dark>
@@ -41,7 +41,7 @@ export const Stat = ({at}) => {
     <Dark>
       <Shot file="e4_payday.jpg" b={q} z0={1.03} z1={1.15} />
       <Shot file="dad_wallet.jpg" a={q} z0={1.02} z1={1.14} />
-      <Strip y={930} s={at('ويطلعون')} out={q} size={92} lines={[['كلهم في نفس اليوم!']]} />
+      <Strip y={1100} s={at('ويطلعون')} out={q} size={82} lines={[['كلهم في نفس اليوم!']]} />
       <Stamp text="396 ريال" y={990} s={q} size={150} rot={-5} />
       <Strip y={1150} s={at('قبل')} size={84} bg={C.cream} lines={[['قبل لا يشتري خبز']]} />
       <Act />
@@ -53,7 +53,7 @@ export const Gran = ({at}) => (
   <Dark>
     <Shot file="e3_gran.mp4" isVideo z0={1.03} z1={1.15} />
     <Strip y={940} s={at('القسط')} size={92} lines={[['القسط الصغير']]} />
-    <Stamp text="ما يجي لحاله!" y={1190} s={at('ما')} size={108} rot={-5} />
+    <Stamp text="ما يجي لحاله!" y={1180} s={at('ما')} size={92} rot={-5} />
     <Act />
   </Dark>
 );
