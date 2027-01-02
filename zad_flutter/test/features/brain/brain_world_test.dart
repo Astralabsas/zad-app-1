@@ -80,9 +80,7 @@ void main() {
     lowPantry: <MapStock>[MapStock('لبن', '1 علبة')],
   );
 
-  testWidgets('renders the title, the state line, the map and the status', (
-    tester,
-  ) async {
+  testWidgets('renders the title, the state line and the map', (tester) async {
     await pump(tester, inputs);
 
     expect(find.text('عقل زاد'), findsOneWidget);
@@ -94,7 +92,7 @@ void main() {
     // No technical indicators for the customer.
     expect(find.text('مؤشر الثبات'), findsNothing);
     expect(find.text('قرارات النهارده'), findsNothing);
-    expect(find.text('حالة زاد'), findsOneWidget);
+    // «حالة زاد» is the page's footer now; the order test finds it there.
   });
 
   testWidgets('says so when there is nothing to draw yet', (tester) async {
@@ -107,7 +105,7 @@ void main() {
     expect(find.text('1 عنصر متصل'), findsNothing);
   });
 
-  testWidgets('the analysis comes first, then every door in its group', (
+  testWidgets('today and the month first, two groups, the status last', (
     tester,
   ) async {
     // Tall enough to lay the whole page out at once.
@@ -119,24 +117,27 @@ void main() {
 
     var above = 0.0;
     for (final title in <String>[
+      'موجز زاد النهارده',
       'تحليل زاد',
-      'حالة زاد',
-      'بيتك وعيلتك',
-      'أرقام بيتك',
-      'خريطة زاد',
-      'زاد يعرفك قد إيه',
-      'زاد عارف عني إيه',
-      'زاد صح كام مرة',
       'شغل زاد',
       'اللي زاد عمله ليك',
+      'زاد صح كام مرة',
       'فريق زاد',
+      'زاد يعرفك قد إيه',
+      'زاد عارف عني إيه',
+      'أرقام بيتك',
       'معمل زاد',
+      'حالة زاد',
     ]) {
       expect(find.text(title), findsOneWidget);
       final at = tester.getTopLeft(find.text(title)).dy;
       expect(at, greaterThan(above), reason: '$title is out of its order');
       above = at;
     }
+    // The doors that repeated the app are gone: the family has its own tab,
+    // and the page opens on the map (the full map is inside the memory).
+    expect(find.text('بيتك وعيلتك'), findsNothing);
+    expect(find.text('خريطة زاد'), findsNothing);
   });
 
   // For the owner's review only: `ZAD_SCREENS=1 flutter test --update-goldens

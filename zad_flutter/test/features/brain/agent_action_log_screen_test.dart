@@ -180,6 +180,8 @@ void main() {
     await pump(tester, <AgentAction>[], home: const BrainHubScreen());
 
     await tester.scrollUntilVisible(find.text('اللي زاد عمله ليك'), 300);
+    // The last jump into view lays out on the next frame, not before the tap.
+    await tester.pumpAndSettle();
     await tester.tap(find.text('اللي زاد عمله ليك'));
     await tester.pumpAndSettle();
     expect(find.text('لسه مفيش تعديلات'), findsOneWidget);
