@@ -20,11 +20,6 @@ jobs:
         with: { sparse-checkout: veo/photos }
       - id: i
         run: echo "ids=$(jq -Rnc '[inputs|select(length>0)]' veo/photos/run.txt)" >> "$GITHUB_OUTPUT"
-      - name: HF token works (prints the status code only)
-        env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
-        run: |
-          [ -n "$HF_TOKEN" ] && echo "secret: set" || echo "secret: MISSING"
-          curl -s -o /dev/null -m 20 -w 'whoami: %{http_code}\n' -H "Authorization: Bearer $HF_TOKEN" https://huggingface.co/api/whoami-v2 || true
   photo:
     needs: list
     runs-on: ubuntu-24.04

@@ -643,6 +643,113 @@
     "zado_happy"
    ],
    "seed": 21
+  },
+  {
+   "id": "film_k4_41",
+   "plain": 1,
+   "raw": 1,
+   "p": "The same picture as image 1 with one change only: remove the second brass flask that hangs at the girl's hip, and the brown strap that crosses her body. There is only plain indigo-blue dress there now. She still holds the one brass flask in her two hands and the water drop still falls toward the two green leaves. Everything else stays exactly the same: same camera, same drawing style, same colours.",
+   "w": 592,
+   "h": 1024,
+   "ref": [
+    "film_k4_draft"
+   ],
+   "seed": 41
+  },
+  {
+   "id": "film_k5b_41",
+   "plain": 1,
+   "raw": 1,
+   "p": "The same picture as image 1 with two changes only. First: remove the girl on the right, so that there is only one girl, the one on the left, seen from behind, and plain cracked ground where the other girl stood. Second: the giant's hands become simple smooth rounded mittens with one small thumb and no fingers, like the hands of the character in image 2, and no strings hang from them. Everything else stays exactly the same: same camera, same drawing style, same colours.",
+   "w": 592,
+   "h": 1024,
+   "ref": [
+    "film_k5b_draft",
+    "film_zado_sheet_fixed"
+   ],
+   "seed": 41
+  },
+  {
+   "id": "film_k1b_41",
+   "plain": 1,
+   "raw": 1,
+   "p": "Extreme close-up in the red desert of image 3, pale dusty orange sky. The gigantic head of the mint-green character of image 1 lies half buried in the sand like a hill and fills almost the whole frame: clean smooth matte mint-green skin with a soft pink blush. In the middle of the picture is his one visible enormous eye, exactly the simple eye of image 1 made gigantic: one plain solid glossy dark-brown oval like a polished river stone, with one bright white round highlight and a soft reflection of the orange sky. No white of the eye, no iris, no pupil, no eyelashes, no wrinkles. Above it one thin short curved brow line. Dry matte red sand lies in drifts against his skin and slides down in fine dust, nothing wet, no drips. At the very bottom, very small, seen from behind, stands a small 8-year-old girl with messy shoulder-length black hair, warm tan skin, loose indigo-blue long-sleeved dress to mid-calf with white triangle embroidery, off-white trousers, brown sandals, old round brass water flask on a leather strap, exactly the girl of image 2, looking up at the eye. One frame of a hand-drawn 2D anime feature film, in exactly the drawing style of the reference pictures: clean thin dark-brown ink lines, soft flat cel shading, gentle watercolour and gouache texture, warm natural light, deep perspective, rich painted background. Original characters. No text, no letters, no logos, no border.",
+   "w": 592,
+   "h": 1024,
+   "ref": [
+    "film_zado_sheet_fixed",
+    "film_reem",
+    "film_oasis_dry"
+   ],
+   "seed": 41
+  },
+  {
+   "id": "film_k6_41",
+   "plain": 1,
+   "raw": 1,
+   "p": "Wide view over endless red dunes at blue and purple dusk with the first stars, same painting style and night colours as image 3. In the foreground, seen from behind, a colossal gentle giant sits between the dunes, as big as a hill, and fills the lower half of the picture: the smooth mint-green egg-shaped character exactly as in image 1: no neck, short green stem with exactly two green leaves on top of his head, small glossy dark eyes, pink blush, small smile, short arms with mitten hands, smooth mint-green back and round head, and on top of his head the short green stem with exactly two very large green leaves spread wide against the night sky. a small 8-year-old girl with messy shoulder-length black hair, warm tan skin, loose indigo-blue long-sleeved dress to mid-calf with white triangle embroidery, off-white trousers, brown sandals, old round brass water flask on a leather strap, exactly the girl of image 2 is tiny next to him: she sits on top of his head beside the stem, seen from behind, one hand on it. From the tips of his two leaves stream three long glowing green threads of light that curve far out over the dunes to the left, to the middle and to the right, and each thread ends at one tiny person who stands alone on a distant dune and glows softly. No house. One frame of a hand-drawn 2D anime feature film, in exactly the drawing style of the reference pictures: clean thin dark-brown ink lines, soft flat cel shading, gentle watercolour and gouache texture, warm natural light, deep perspective, rich painted background. Original characters. No text, no letters, no logos, no border.",
+   "w": 592,
+   "h": 1024,
+   "ref": [
+    "film_zado_sheet_fixed",
+    "film_reem",
+    "film_house_night"
+   ],
+   "seed": 41
+  },
+  {
+   "id": "film_k7a_41",
+   "plain": 1,
+   "raw": 1,
+   "p": "Inside one warm Najdi mud-brick room at night, golden lantern light, small triangular openings in the wall, blue night outside the open wooden door. Exactly four people sit on a red patterned rug around one big round tray of rice and roast chicken: on the left the father of image 1 in white with the red and white checked headscarf and black agal, at the back the mother of image 1 in the plum-purple headscarf and sand-coloured dress, next to her a small 8-year-old girl with messy shoulder-length black hair, warm tan skin, loose indigo-blue long-sleeved dress to mid-calf with white triangle embroidery, off-white trousers, brown sandals, old round brass water flask on a leather strap, exactly the girl of image 2, on the right the curly-haired brother of image 1 in green. They sit close together and laugh, hands reaching for the food. In front, at the bottom of the picture, a piece of the rug is empty. Nobody has leaves on the head. Cosy, tender, everyone together at last. One frame of a hand-drawn 2D anime feature film, in exactly the drawing style of the reference pictures: clean thin dark-brown ink lines, soft flat cel shading, gentle watercolour and gouache texture, warm natural light, deep perspective, rich painted background. Original characters. No text, no letters, no logos, no border.",
+   "w": 592,
+   "h": 1024,
+   "ref": [
+    "film_family",
+    "film_reem"
+   ],
+   "seed": 41
+  },
+  {
+   "id": "film_k1b_42",
+   "plain": 1,
+   "raw": 1,
+   "p": "Extreme close-up in the red desert of image 3, pale dusty orange sky. The gigantic head of the mint-green character of image 1 lies half buried in the sand like a hill and fills almost the whole frame: clean smooth matte mint-green skin with a soft pink blush. In the middle of the picture is his one visible enormous eye, exactly the simple eye of image 1 made gigantic: one plain solid glossy dark-brown oval like a polished river stone, with one bright white round highlight and a soft reflection of the orange sky. No white of the eye, no iris, no pupil, no eyelashes, no wrinkles. Above it one thin short curved brow line. Dry matte red sand lies in drifts against his skin and slides down in fine dust, nothing wet, no drips. At the very bottom, very small, seen from behind, stands a small 8-year-old girl with messy shoulder-length black hair, warm tan skin, loose indigo-blue long-sleeved dress to mid-calf with white triangle embroidery, off-white trousers, brown sandals, old round brass water flask on a leather strap, exactly the girl of image 2, looking up at the eye. One frame of a hand-drawn 2D anime feature film, in exactly the drawing style of the reference pictures: clean thin dark-brown ink lines, soft flat cel shading, gentle watercolour and gouache texture, warm natural light, deep perspective, rich painted background. Original characters. No text, no letters, no logos, no border.",
+   "w": 592,
+   "h": 1024,
+   "ref": [
+    "film_zado_sheet_fixed",
+    "film_reem",
+    "film_oasis_dry"
+   ],
+   "seed": 42
+  },
+  {
+   "id": "film_k6_42",
+   "plain": 1,
+   "raw": 1,
+   "p": "Wide view over endless red dunes at blue and purple dusk with the first stars, same painting style and night colours as image 3. In the foreground, seen from behind, a colossal gentle giant sits between the dunes, as big as a hill, and fills the lower half of the picture: the smooth mint-green egg-shaped character exactly as in image 1: no neck, short green stem with exactly two green leaves on top of his head, small glossy dark eyes, pink blush, small smile, short arms with mitten hands, smooth mint-green back and round head, and on top of his head the short green stem with exactly two very large green leaves spread wide against the night sky. a small 8-year-old girl with messy shoulder-length black hair, warm tan skin, loose indigo-blue long-sleeved dress to mid-calf with white triangle embroidery, off-white trousers, brown sandals, old round brass water flask on a leather strap, exactly the girl of image 2 is tiny next to him: she sits on top of his head beside the stem, seen from behind, one hand on it. From the tips of his two leaves stream three long glowing green threads of light that curve far out over the dunes to the left, to the middle and to the right, and each thread ends at one tiny person who stands alone on a distant dune and glows softly. No house. One frame of a hand-drawn 2D anime feature film, in exactly the drawing style of the reference pictures: clean thin dark-brown ink lines, soft flat cel shading, gentle watercolour and gouache texture, warm natural light, deep perspective, rich painted background. Original characters. No text, no letters, no logos, no border.",
+   "w": 592,
+   "h": 1024,
+   "ref": [
+    "film_zado_sheet_fixed",
+    "film_reem",
+    "film_house_night"
+   ],
+   "seed": 42
+  },
+  {
+   "id": "film_k7a_42",
+   "plain": 1,
+   "raw": 1,
+   "p": "Inside one warm Najdi mud-brick room at night, golden lantern light, small triangular openings in the wall, blue night outside the open wooden door. Exactly four people sit on a red patterned rug around one big round tray of rice and roast chicken: on the left the father of image 1 in white with the red and white checked headscarf and black agal, at the back the mother of image 1 in the plum-purple headscarf and sand-coloured dress, next to her a small 8-year-old girl with messy shoulder-length black hair, warm tan skin, loose indigo-blue long-sleeved dress to mid-calf with white triangle embroidery, off-white trousers, brown sandals, old round brass water flask on a leather strap, exactly the girl of image 2, on the right the curly-haired brother of image 1 in green. They sit close together and laugh, hands reaching for the food. In front, at the bottom of the picture, a piece of the rug is empty. Nobody has leaves on the head. Cosy, tender, everyone together at last. One frame of a hand-drawn 2D anime feature film, in exactly the drawing style of the reference pictures: clean thin dark-brown ink lines, soft flat cel shading, gentle watercolour and gouache texture, warm natural light, deep perspective, rich painted background. Original characters. No text, no letters, no logos, no border.",
+   "w": 592,
+   "h": 1024,
+   "ref": [
+    "film_family",
+    "film_reem"
+   ],
+   "seed": 42
   }
  ],
  "real": "Unedited documentary photo taken by a family member with a modern phone camera: natural daylight, true colours, no colour filter, no film look, real skin texture with pores, real fabric creases, ordinary slightly messy home, small imperfect framing, everything sharp enough to see details, no text, no logos."
