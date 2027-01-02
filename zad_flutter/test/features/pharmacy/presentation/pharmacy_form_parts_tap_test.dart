@@ -106,4 +106,34 @@ void main() {
     final due = DateTime.now().add(const Duration(days: 365));
     expect(picked, <DateTime>[DateTime.utc(due.year, due.month, due.day)]);
   });
+
+  testWidgets('the quantity field follows the form direction, not LTR', (
+    tester,
+  ) async {
+    final qty = TextEditingController(text: '20');
+    await pumpTapApp(
+      tester,
+      Scaffold(
+        body: StockFields(
+          quantity: qty,
+          daily: TextEditingController(),
+          unit: kMedicineUnits.first,
+          onUnit: (_) {},
+          onChanged: () {},
+        ),
+      ),
+    );
+    final field = find.byWidgetPredicate(
+      (w) => w is TextField && w.controller == qty,
+    );
+    expect(tester.widget<TextField>(field).textDirection, isNull);
+    expect(
+      Directionality.of(
+        tester.element(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        ),
+      ),
+      TextDirection.rtl,
+    );
+  });
 }

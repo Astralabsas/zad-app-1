@@ -655,6 +655,31 @@ void main() {
       tester.view.resetViewInsets();
     });
 
+    testWidgets('the title and close X stay in view when the body scrolls', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(360, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openAdd(tester);
+
+      final title = find.text('إضافة منتج جديد');
+      final body = find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(SingleChildScrollView),
+      );
+      await tester.drag(body, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(title, findsOneWidget);
+      expect(
+        tester.getRect(title).top,
+        greaterThanOrEqualTo(tester.getRect(find.byType(Dialog)).top),
+      );
+      expect(find.byIcon(Icons.close), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('«أسبوع» stores today + 7 in the account zone', (tester) async {
       final pantryCtl = await openAdd(tester);
       expect(find.text('2025-12-31'), findsNothing, reason: 'the stale hint');
