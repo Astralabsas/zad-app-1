@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 
@@ -102,14 +103,39 @@ class DayPlanCard {
   }
 }
 
+/// Which day the card shows: false is today (the default), true tomorrow.
+final NotifierProvider<DayPlanTomorrow, bool> dayPlanTomorrowProvider =
+    NotifierProvider.autoDispose<DayPlanTomorrow, bool>(DayPlanTomorrow.new);
+
+/// The choice behind [dayPlanTomorrowProvider].
+class DayPlanTomorrow extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// True shows tomorrow.
+  bool get tomorrow => state;
+
+  set tomorrow(bool value) => state = value;
+}
+
+/// The day key zad-brain takes: `YYYY-MM-DD`.
+String dayPlanDayKey(DateTime day) => DateFormat('yyyy-MM-dd').format(day);
+
 /// The card; null when there is none or on any failure.
 final FutureProvider<DayPlanCard?> dayPlanCardProvider =
     FutureProvider.autoDispose<DayPlanCard?>((ref) async {
+      final tomorrow = ref.watch(dayPlanTomorrowProvider);
+      final now = DateTime.now();
       try {
         final response = await invokeEdge(
           ref.watch(supabaseClientProvider),
           'zad-brain',
-          body: <String, dynamic>{'action': 'day_plan_card'},
+          body: <String, dynamic>{
+            'action': 'day_plan_card',
+            // No day sent = today, exactly as before the switch existed.
+            if (tomorrow)
+              'day': dayPlanDayKey(DateTime(now.year, now.month, now.day + 1)),
+          },
         );
         return DayPlanCard.tryParse(response.data);
       } on Object catch (e) {

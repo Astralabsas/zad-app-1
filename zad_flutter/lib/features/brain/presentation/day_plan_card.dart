@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -32,6 +33,16 @@ class _State extends ConsumerState<DayPlanCardView> {
   bool _busy = false;
   String? _reply;
 
+  // Today or tomorrow; the card reloads for the chosen day.
+  void _pickDay({required bool tomorrow}) {
+    if (tomorrow == ref.read(dayPlanTomorrowProvider)) return;
+    setState(() {
+      _picked = null;
+      _reply = null;
+    });
+    ref.read(dayPlanTomorrowProvider.notifier).tomorrow = tomorrow;
+  }
+
   Future<void> _agree(DayPlanCard card, int index) async {
     setState(() => _busy = true);
     final r = await applyDayPlan(ref, card, index);
@@ -58,8 +69,13 @@ class _State extends ConsumerState<DayPlanCardView> {
 
   @override
   Widget build(BuildContext context) {
-    final card = ref.watch(dayPlanCardProvider).value;
-    if (card == null) return const SizedBox.shrink();
+    final loaded = ref.watch(dayPlanCardProvider).value;
+    final tomorrow = ref.watch(dayPlanTomorrowProvider);
+    // Tomorrow can be empty: the switch still shows, so you can go back.
+    if (loaded == null && !tomorrow) return const SizedBox.shrink();
+    final card =
+        loaded ??
+        const DayPlanCard(day: '', conflicts: <String>[], locked: false);
     final l10n = context.l10n;
     final tone = ZadWorldTone.of(context);
     final ink = ZadType.bodyMedium.copyWith(color: tone.ink);
@@ -80,6 +96,13 @@ class _State extends ConsumerState<DayPlanCardView> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                ZadSegmentedTabs(
+                  key: const ValueKey<String>('day-plan-day'),
+                  tabs: <String>[l10n.dayPlanToday, l10n.dayPlanTomorrow],
+                  selectedIndex: tomorrow ? 1 : 0,
+                  margin: EdgeInsets.zero,
+                  onSelect: (i) => _pickDay(tomorrow: i == 1),
+                ),
                 if (occasion != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: ZadSpacing.sm),

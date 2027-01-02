@@ -4,6 +4,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/day_plan_card_remote.dart';
@@ -65,7 +68,85 @@ Future<void> _show(
   await tester.pump();
 }
 
+class _MockClient extends Mock implements SupabaseClient;
+
+class _MockFunctions extends Mock implements FunctionsClient;
+
+/// Shows the card with the real provider and a fake zad-brain; returns every
+/// body the card sent, in order.
+Future<List<Map<String, dynamic>>> _showLive(WidgetTester tester) async {
+  final sent = <Map<String, dynamic>>[];
+  final client = _MockClient();
+  final functions = _MockFunctions();
+  when(() => client.functions).thenReturn(functions);
+  when(
+    () => functions.invoke(
+      any(),
+      body: any(named: 'body'),
+      headers: any(named: 'headers'),
+      method: any(named: 'method'),
+    ),
+  ).thenAnswer((inv) async {
+    final body = inv.namedArguments[#body] as Map<String, dynamic>;
+    sent.add(body);
+    if (body['action'] == 'day_plan_apply') {
+      return const FunctionResponse(
+        status: 200,
+        data: <String, dynamic>{'ok': true, 'reply': 'تم'},
+      );
+    }
+    // Echoes the day asked for, as the server does.
+    return FunctionResponse(
+      status: 200,
+      data: <String, dynamic>{
+        'ok': true,
+        'day': body['day'] ?? '2027-01-01',
+        'conflicts': <String>['موعدين في نفس الساعة'],
+        'plan': <String, dynamic>{
+          'plan_key': 'k',
+          'reason': 'أوفر وقت',
+          'applied': false,
+          'options': <Map<String, dynamic>>[
+            <String, dynamic>{'label': 'أ', 'recommended': false},
+            <String, dynamic>{'label': 'ب', 'recommended': true},
+          ],
+        },
+      },
+    );
+  });
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...quietOrbOverrides,
+        adsAllowedProvider.overrideWithValue(false),
+        kidsModeActiveProvider.overrideWithValue(false),
+        supabaseClientProvider.overrideWithValue(client),
+        occasionTodayProvider.overrideWithValue(null),
+      ],
+      child: MaterialApp(
+        theme: ZadTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: ZadL10n.supportedLocales,
+        localizationsDelegates: ZadL10n.localizationsDelegates,
+        home: const Scaffold(
+          body: SingleChildScrollView(child: DayPlanCardView()),
+        ),
+      ),
+    ),
+  );
+  await _settle(tester);
+  return sent;
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    await tester.pump();
+  }
+}
+
 void main() {
+  setUpAll(() => registerFallbackValue(HttpMethod.post));
+
   testWidgets('occasion line shows only on an occasion day', (tester) async {
     const line = ValueKey<String>('day-plan-occasion');
     await _show(tester, _card());
@@ -130,5 +211,44 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey<String>('day-plan-agree')), findsNothing);
+  });
+
+  testWidgets('today is the default read and sends the same body as before', (
+    tester,
+  ) async {
+    final sent = await _showLive(tester);
+    expect(sent, <Map<String, dynamic>>[
+      <String, dynamic>{'action': 'day_plan_card'},
+    ]);
+    expect(find.text('موعدين في نفس الساعة'), findsOneWidget);
+  });
+
+  testWidgets('tomorrow re-reads for that day, and apply sends the same day', (
+    tester,
+  ) async {
+    final sent = await _showLive(tester);
+    final now = DateTime.now();
+    final tomorrow = dayPlanDayKey(
+      DateTime(now.year, now.month, now.day + 1),
+    );
+    await tester.tap(find.text('بكره'));
+    await _settle(tester);
+    expect(sent.last, <String, dynamic>{
+      'action': 'day_plan_card',
+      'day': tomorrow,
+    });
+    await tester.tap(find.byKey(const ValueKey<String>('day-plan-agree')));
+    await _settle(tester);
+    expect(
+      sent.where((b) => b['action'] == 'day_plan_apply'),
+      <Map<String, dynamic>>[
+        <String, dynamic>{
+          'action': 'day_plan_apply',
+          'day': tomorrow,
+          'plan_key': 'k',
+          'option_index': 2,
+        },
+      ],
+    );
   });
 }

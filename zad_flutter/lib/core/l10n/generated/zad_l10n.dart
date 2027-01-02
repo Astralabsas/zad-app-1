@@ -37519,6 +37519,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'تمام، اتسجلت الخطة'**
   String get dayPlanDone;
+
+  /// No description provided for @dayPlanToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get dayPlanToday;
+
+  /// No description provided for @dayPlanTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بكره'**
+  String get dayPlanTomorrow;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
