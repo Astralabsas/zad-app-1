@@ -234,6 +234,11 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         if (input.quantity != null) patch.remaining_quantity = input.quantity;
         if (input.units_per_dose !== undefined && input.units_per_dose !== dupe.units_per_dose) patch.units_per_dose = input.units_per_dose;
         if (typeof input.is_recurring === "boolean") patch.is_recurring = input.is_recurring;
+        const dupeEndsOn = await courseEndsOn(sb, medOwner, input.course_days);
+        if (dupeEndsOn) {
+          patch.course_ends_on = dupeEndsOn;
+          patch.is_recurring = false;
+        }
         if (Object.keys(patch).length > 0) {
           // من الباب (م٢.٥): الصف ممكن يكون في صيدلية فرد موافق، والباب بيتأكد من الموافقة بنفسه.
           const u = await commitIntent(sb, userId, scope, name, input, "pharmacy.updated", { item_id: dupe.id, patch });
@@ -271,6 +276,14 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       });
       if (!made.ok) return refusalText(made.reason);
       if (made.duplicate) return DUPLICATE_REPLY;
+      // «لمدة ٥ أيام» ساعة الإضافة: الباب بيقبل course_ends_on في التعديل بس، فبيتكتب بعد الإضافة على طول.
+      const addEndsOn = await courseEndsOn(sb, medOwner, input.course_days);
+      if (addEndsOn && made.rowId) {
+        const c = await commitIntent(sb, userId, scope, name, input, "pharmacy.updated", {
+          item_id: made.rowId, patch: { course_ends_on: addEndsOn, is_recurring: false },
+        });
+        if (!c.ok) console.error("course end after add failed:", c.reason);
+      }
       const newRow = { id: made.rowId, name: medName, dose_times: doseTimes };
       ctx.mutationCount++;
       ctx.mutations.push({ tool: name, old: null, new: { name: medName, dose_times: doseTimes } });
@@ -436,12 +449,9 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         patch.daily_dose_count = input.daily_dose_count;
       }
       if (input.is_recurring === true) patch.course_ends_on = null;
-      const courseDays = Number(input.course_days);
-      if (Number.isInteger(courseDays) && courseDays >= 1 && courseDays <= 3650) {
-        // آخر يوم في الكورس بتوقيت صاحب الدوا: النهارده هو اليوم الأول.
-        const { data: owner } = await sb.from("zad_users").select("timezone").eq("id", before.user_id ?? userId).maybeSingle();
-        const today = localNowContext((owner as { timezone?: string | null } | null)?.timezone || "Africa/Cairo").date;
-        patch.course_ends_on = new Date(Date.parse(today) + (courseDays - 1) * 86_400_000).toISOString().slice(0, 10);
+      const endsOn = await courseEndsOn(sb, before.user_id ?? userId, input.course_days);
+      if (endsOn) {
+        patch.course_ends_on = endsOn;
         patch.is_recurring = false;
       }
       // من الباب (م٢.٥). العدد من المواعيد بيتحسب هناك، فمابيتبعتش معاها.
@@ -607,4 +617,13 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
     default:
       return undefined;
   }
+}
+
+/** Last day of a course in the owner's timezone; today is day one. Null when no sane day count was said. */
+export async function courseEndsOn(sb: SupabaseClient, ownerId: string, days: unknown): Promise<string | null> {
+  const n = Number(days);
+  if (!Number.isInteger(n) || n < 1 || n > 3650) return null;
+  const { data: owner } = await sb.from("zad_users").select("timezone").eq("id", ownerId).maybeSingle();
+  const today = localNowContext((owner as { timezone?: string | null } | null)?.timezone || "Africa/Cairo").date;
+  return new Date(Date.parse(today) + (n - 1) * 86_400_000).toISOString().slice(0, 10);
 }
