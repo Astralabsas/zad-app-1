@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/profile/presentation/account_pages.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
 import 'package:zad/features/profile/presentation/version_line.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -97,7 +98,13 @@ void main() {
       'هدف حياة جديد',
       'الإنجازات والرتب',
     ],
-    'الإشعارات والأذونات': ['تنبيهات المساعد الذكي', 'بوت زاد على تليجرام'],
+    'الإشعارات والأذونات': [
+      'تنبيهات المساعد الذكي',
+      'بوت زاد على تليجرام',
+      'نغمة المنبّه',
+      'زاد يقرا من إيه؟',
+      'أماكنك وتنبيهات الشارع',
+    ],
     'الخصوصية والأمان': [
       'حاجتي أنا',
       'حالتي الصحية',
@@ -119,6 +126,9 @@ void main() {
   };
 
   testWidgets('every destination is behind exactly one door', (tester) async {
+    final before = ZadScreens.worldScreen;
+    addTearDown(() => ZadScreens.worldScreen = before);
+    ZadScreens.worldScreen = (_) => (_) async {};
     await _open(tester);
     for (final MapEntry(:key, :value) in pages.entries) {
       await tester.tap(find.text(key));
@@ -129,6 +139,27 @@ void main() {
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await _settle(tester);
     }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the phone rows open their screens', (tester) async {
+    final hit = <String>[];
+    final before = ZadScreens.worldScreen;
+    addTearDown(() => ZadScreens.worldScreen = before);
+    ZadScreens.worldScreen = (w) =>
+        (_) async => hit.add(w.name);
+    ZadScreens.showAppChoice = (_) async => hit.add('apps');
+    await _open(tester);
+    await tester.tap(find.text('الإشعارات والأذونات'));
+    await _settle(tester);
+    await tester.tap(find.text('زاد يقرا من إيه؟'));
+    await _settle(tester);
+    await tester.tap(find.text('أماكنك وتنبيهات الشارع'));
+    await _settle(tester);
+    expect(hit, <String>['apps', 'places']);
+    await tester.tap(find.text('نغمة المنبّه'));
+    await _settle(tester);
+    expect(find.byType(AlarmTonePage), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

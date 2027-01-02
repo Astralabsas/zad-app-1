@@ -201,8 +201,9 @@ Medicine _m(
 
 Future<void> _pumpOverview(
   WidgetTester tester,
-  List<Medicine> medicines,
-) async {
+  List<Medicine> medicines, {
+  Object? error,
+}) async {
   await tester.binding.setSurfaceSize(const Size(420, 2400));
   await tester.pumpWidget(
     ProviderScope(
@@ -212,7 +213,7 @@ Future<void> _pumpOverview(
         nowProvider.overrideWithValue(() => _now),
         pc.pharmacyControllerProvider.overrideWith(
           () => QuietPharmacy(
-            pc.PharmacyView(medicines: medicines, adherence: 90),
+            pc.PharmacyView(medicines: medicines, adherence: 90, error: error),
           ),
         ),
         budgetControllerProvider.overrideWith(_Budget.new),
@@ -367,6 +368,15 @@ void main() {
     await tester.tap(find.text('الكمية محتاجة تأكيد'));
     await tester.pumpAndSettle();
     expect(find.text('الجرعة الواحدة كام قرص؟'), findsOneWidget);
+  });
+
+  testWidgets('a list that did not load never says there are no doses', (
+    tester,
+  ) async {
+    await _pumpOverview(tester, const <Medicine>[], error: 'offline');
+    final l = tester.element(find.byType(PharmacyView)).l10n;
+    expect(find.text(l.phLoadFailed), findsOneWidget);
+    expect(find.text(l.phNoDosesToday), findsNothing);
   });
 
   testWidgets('no medicine has a price: the boxes cost card is hidden', (

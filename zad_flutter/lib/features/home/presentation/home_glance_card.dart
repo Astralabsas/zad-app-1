@@ -62,7 +62,10 @@ class HomeGlanceCard extends ConsumerWidget {
         if (m.available < kGlanceMoneyMargin) {
           return (_yellow, l.homeGlanceMoneyLow(a));
         }
-        return (_green, l.homeGlanceMoneyOk(a));
+        return (
+          _green,
+          l.homeGlanceMoneyOk('${fmt.format(m.balance)} $cur'.trim()),
+        );
       },
     );
 

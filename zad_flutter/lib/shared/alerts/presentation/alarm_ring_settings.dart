@@ -10,6 +10,7 @@ import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/presentation/alarm_check.dart';
 
@@ -28,8 +29,10 @@ class AlarmRingSettings extends ConsumerStatefulWidget {
   ConsumerState<AlarmRingSettings> createState() => _AlarmRingSettingsState();
 }
 
-class _AlarmRingSettingsState extends ConsumerState<AlarmRingSettings> {
+class _AlarmRingSettingsState extends ConsumerState<AlarmRingSettings>
+    with WidgetsBindingObserver {
   String? _soundTitle;
+  String? _notice;
 
   AlertPrefs? _prefsOrNull() {
     try {
@@ -42,7 +45,52 @@ class _AlarmRingSettingsState extends ConsumerState<AlarmRingSettings> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_consumePendingPick());
     unawaited(_readSoundTitle());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_consumePendingPick());
+      unawaited(ref.read(refreshNotificationStandProvider)());
+    }
+  }
+
+  Future<void> _consumePendingPick() async {
+    final pending = await takePendingNotificationSound();
+    if (!pending.hasResult || !mounted) return;
+    await _applyPickedUri(pending.uri);
+  }
+
+  Future<void> _applyPickedUri(String? uri) async {
+    final prefs = _prefsOrNull();
+    if (prefs == null) return;
+    final wanted = uri?.trim();
+    if (wanted == null || wanted.isEmpty) {
+      if (mounted) {
+        setState(() => _notice = context.l10n.psSoundSilentNotAllowed);
+      }
+      return;
+    }
+    await prefs.saveNotificationSoundUri(wanted);
+    // Reminders already set carry the old sound's channel.
+    await ref.read(localRemindersProvider).resyncAll();
+    await _readSoundTitle();
+    if (mounted) {
+      setState(
+        () => _notice = prefs.notificationSoundUri == wanted
+            ? null
+            : context.l10n.psSoundRefused,
+      );
+    }
   }
 
   Future<void> _readSoundTitle() async {
@@ -63,37 +111,68 @@ class _AlarmRingSettingsState extends ConsumerState<AlarmRingSettings> {
   Future<void> _pickSound() async {
     final prefs = _prefsOrNull();
     if (prefs == null) return;
+    if (_notice != null) setState(() => _notice = null);
     final picked = await pickNotificationSound(
       title: context.l10n.psSoundTitle,
       existing: prefs.notificationSoundUri,
     );
-    if (picked.cancelled || !mounted) return;
-    prefs.setNotificationSoundUri(picked.uri);
-    // Reminders already set carry the old sound's channel.
-    unawaited(ref.read(localRemindersProvider).resyncAll());
-    await _readSoundTitle();
+    if (!mounted) return;
+    if (picked.unavailable) {
+      setState(() => _notice = context.l10n.psSoundPickerUnavailable);
+      return;
+    }
+    if (picked.cancelled) return;
+    await _applyPickedUri(picked.uri);
   }
 
   Future<void> _useZadTone() async {
     final prefs = _prefsOrNull();
     if (prefs == null) return;
-    prefs.setNotificationSoundUri(null);
-    unawaited(ref.read(localRemindersProvider).resyncAll());
+    await prefs.saveNotificationSoundUri(null);
+    await ref.read(localRemindersProvider).resyncAll();
     await _readSoundTitle();
+    if (mounted) setState(() => _notice = null);
   }
 
   @override
   Widget build(BuildContext context) {
     final prefs = _prefsOrNull();
-    if (prefs == null) return const SizedBox.shrink();
+    if (prefs == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
+        child: Text(
+          context.l10n.psSoundUnavailable,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
     final scheme = Theme.of(context).colorScheme;
     final l = context.l10n;
     final zadRingOn = prefs.isEnabledUnlessOff(AlertPrefs.zadRing);
     final customUri = prefs.notificationSoundUri;
+    final stand = ref.watch(notificationStandProvider);
+    final notifsOff =
+        widget.showExactPermission &&
+        (stand == NotificationStand.denied ||
+            stand == NotificationStand.blocked);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (notifsOff)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.notifications_off_outlined),
+            title: Text(l.psSoundNotifsOff),
+            trailing: FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+              onPressed: () =>
+                  unawaited(ref.read(enableNotificationsProvider)()),
+              child: Text(l.permEnable),
+            ),
+          ),
         MergeSemantics(
           child: InkWell(
             onTap: () => _toggleZadRing(!zadRingOn),
@@ -169,6 +248,14 @@ class _AlarmRingSettingsState extends ConsumerState<AlarmRingSettings> {
               ),
           ],
         ),
+        if (_notice != null)
+          Padding(
+            padding: const EdgeInsets.only(top: ZadSpacing.xs),
+            child: Text(
+              _notice!,
+              style: TextStyle(fontSize: 13, color: scheme.error),
+            ),
+          ),
         const SizedBox(height: 12),
         AlarmCheck(showExactPermission: widget.showExactPermission),
       ],

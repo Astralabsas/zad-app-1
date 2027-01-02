@@ -193,14 +193,14 @@ class InteractiveHouseMap extends ConsumerWidget {
     String officeStatus() {
       try {
         final budget = ref.watch(budgetControllerProvider);
-        final spendable = budget.spendable;
-        if (spendable == null) {
+        final balance = budget.balance;
+        if (balance == null) {
           needs['office'] = l.houseNeedBudget;
           return l.houseMapSetBudget;
         }
         final fmt = NumberFormat.compact(locale: context.dateLocale);
         final cur = ref.watch(shownCurrencyProvider);
-        return '${fmt.format(spendable)} $cur'.trim();
+        return '${fmt.format(balance)} $cur'.trim();
       } on Object {
         return loading;
       }

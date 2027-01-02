@@ -582,6 +582,8 @@
   "amazonName": "أمازون",
   "amazonDisclosure": "رابط شراء أفلييت — عمولة لزاد بدون أي زيادة عليك",
   "amazonOut": "خلص",
+  "shopPlanButton": "خطة الشرا: أشتري إيه ومنين",
+  "shopPlanAsk": "اعملي خطة شرا: أشتري إيه ومنين والأرخص فين؟",
   "shopPhotoCredit": "الصور من Pexels",
   "sheinUnsplashCredit": "صور توضيحية من Unsplash، مش صورة المنتج نفسه",
   "sheinPexelsCredit": "صور توضيحية من Pexels، مش صورة المنتج نفسه",
@@ -983,10 +985,10 @@
   "financesCategoryBudgets": "ميزانيات الفئات",
   "financesSetCategory": "حدّد فئة",
   "financesNoCategories": "لسه ما حددتش ميزانية لأي فئة. اضغط «حدّد فئة» عشان زاد يتابعلك كل فئة لوحدها.",
-  "financesAvailable": "متاح",
+  "financesAvailable": "معاك",
   "financesEditBalance": "تعديل الرصيد",
   "financesNoBudget": "لسه محددتش ميزانيتك",
-  "financesRemainingCommitted": "متبقي {remaining} · محجوز {committed}",
+  "financesRemainingCommitted": "محجوز {committed} · بعد دفعه يفضل {remaining}",
   "@financesRemainingCommitted": {
     "placeholders": {
       "remaining": {
@@ -5533,7 +5535,7 @@
       }
     }
   },
-  "budgetWorldState": "متاح {amount} · {perDay} في اليوم",
+  "budgetWorldState": "معاك {amount} · {perDay} في اليوم",
   "@budgetWorldState": {
     "description": "Budget world: the state line — the real available amount and what it allows per day until payday.",
     "placeholders": {
@@ -5545,7 +5547,7 @@
       }
     }
   },
-  "budgetWorldAvailable": "متاح {amount}",
+  "budgetWorldAvailable": "معاك {amount}",
   "@budgetWorldAvailable": {
     "description": "Budget world: the state line when nothing is left per day.",
     "placeholders": {
@@ -6273,7 +6275,7 @@
     }
   },
   "homeNowTitle": "الأهم دلوقتي",
-  "homeFigureMoney": "متاح للصرف",
+  "homeFigureMoney": "معاك",
   "homeFigureDoses": "جرعات باقية",
   "homeTodayTitle": "النهارده في بيتك",
   "homeTodayEmpty": "مفيش نواقص ولا جرعات ولا تجديدات قريبة",
@@ -7298,7 +7300,7 @@
       }
     }
   },
-  "wsAvailable": "المتاح",
+  "wsAvailable": "معاك",
   "wsPerDay": "{amount} في اليوم",
   "@wsPerDay": {
     "description": "World status card.",
@@ -8228,7 +8230,7 @@
   "@familyLoungeBudget": {
     "description": "Living-room card: the family budget total, adults only."
   },
-  "familyLoungeRealAvailable": "المتاح الحقيقي للعيلة",
+  "familyLoungeRealAvailable": "اللي مع العيلة",
   "@familyLoungeRealAvailable": {
     "description": "Living-room card (family admin): money available across members who share spending, after reserved commitments."
   },
@@ -10167,6 +10169,30 @@
   "discExampleAppointment": "عندي ميعاد دكتور الخميس ٦ المغرب",
   "@discExampleAppointment": {
     "description": "Discovery (item 59)."
+  },
+  "homePlanStartBody": "قول لزاد مين عليه إيه، وهو يبلّغ كل واحد ويتابع لحد ما يخلص.",
+  "@homePlanStartBody": {
+    "description": "Home plan card with no plan yet: what it does."
+  },
+  "homePlanStart": "وزّع شغل البيت",
+  "@homePlanStart": {
+    "description": "Home plan card: button that puts the example in the chat box."
+  },
+  "discExampleShare": "بابا يجيب العيش واللبن، وسارة تودّي ماما الدكتور بكرة ٥",
+  "@discExampleShare": {
+    "description": "Example message: the organiser shares out work."
+  },
+  "discForFamily": "للعيلة",
+  "@discForFamily": {
+    "description": "Heading over the family examples."
+  },
+  "discExampleLeft": "إيه اللي فاضل ومين عليه إيه؟",
+  "@discExampleLeft": {
+    "description": "Example question: what is left and who has it."
+  },
+  "discExampleBillPaid": "دفعت قسط العربية",
+  "@discExampleBillPaid": {
+    "description": "Example message: an instalment was paid."
   },
   "discExampleMonth": "صرفت كام الشهر ده؟",
   "@discExampleMonth": {
@@ -14559,7 +14585,7 @@
   "@homeGlanceUnknown": {
     "description": "Home: parent quick-look card."
   },
-  "homeGlanceMoneyNeg": "ناقص {amount}",
+  "homeGlanceMoneyNeg": "المحجوز أكتر من اللي معاكم بـ{amount}",
   "@homeGlanceMoneyNeg": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -14568,7 +14594,7 @@
       }
     }
   },
-  "homeGlanceMoneyLow": "فاضل {amount} بس",
+  "homeGlanceMoneyLow": "بعد المحجوز يفضل {amount} بس",
   "@homeGlanceMoneyLow": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -14577,7 +14603,7 @@
       }
     }
   },
-  "homeGlanceMoneyOk": "متاح {amount}",
+  "homeGlanceMoneyOk": "معاكم {amount}",
   "@homeGlanceMoneyOk": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -14870,7 +14896,12 @@
   "acctSubscription": "الاشتراك والمحاولات",
   "acctSubscriptionSub": "باقتك ومميزاتك ومحاولاتك",
   "acctNotifications": "الإشعارات والأذونات",
-  "acctNotificationsSub": "تنبيهات المساعد وبوت تليجرام",
+  "acctNotificationsSub": "المنبّه ونغمته، والتطبيقات اللي زاد يقراها، وأماكنك",
+  "acctGroupPhone": "زاد على موبايلك",
+  "acctToneSub": "اختار نغمة منبّه زاد وجرّبها",
+  "acctAppsSub": "اختار تطبيقات زاد يقرا إشعاراتها: أبشر، الصيدلية، العروض، النت",
+  "acctPlacesTitle": "أماكنك وتنبيهات الشارع",
+  "acctPlacesSub": "زاد يفكّرك باللي ناقص البيت وإنت جنب المحل",
   "acctPrivacy": "الخصوصية والأمان",
   "acctPrivacySub": "ما يعرفه زاد عنك وبياناتك وحذف الحساب",
   "acctKnow": "تعرّف على زاد",
@@ -18725,6 +18756,20 @@
   "anCellTimes": " في {times}.",
   "@anSince": {"placeholders": {"date": {"type": "String"}}},
   "@anCellTimes": {"placeholders": {"times": {"type": "String"}}},
+  "psSoundPickerUnavailable": "مفيش قايمة نغمات على الموبايل ده. سيب نغمة زاد ودوس «جرّب المنبّه».",
+  "psSoundSilentNotAllowed": "المنبّه لازم يكون ليه صوت. دوس «تغيير» واختار نغمة، أو دوس «رجّع نغمة زاد».",
+  "psSoundRefused": "الموبايل ماقدرش يشغّل النغمة دي، فرجّعنا نغمة زاد. دوس «تغيير» واختار نغمة من الموبايل.",
+  "psSoundNotifsOff": "إشعارات زاد مقفولة، فالمنبّه مش هيرن. دوس «فعّل» وافتحها.",
+  "psSoundUnavailable": "إعدادات المنبّه مش جاهزة دلوقتي. اقفل الصفحة وافتحها تاني.",
+  "salaryAskTitle": "نزلّك {amount}. ده المرتب؟",
+  "@salaryAskTitle": {"placeholders": {"amount": {"type": "String"}}},
+  "salaryAskBody": "لو أيوه، الشهر يبدأ من يوم {day}.",
+  "@salaryAskBody": {"placeholders": {"day": {"type": "String"}}},
+  "salaryAskYes": "أيوه، ابدأ الشهر",
+  "salaryAskNo": "لأ، مش المرتب",
+  "salaryAskDone": "تمام، الشهر بدأ من يوم {day}.",
+  "@salaryAskDone": {"placeholders": {"day": {"type": "String"}}},
+  "salaryAskFailed": "ماوصلش. جرّب تاني كمان شوية.",
   "dayPlanTitle": "خطة اليوم",
   "dayPlanLocked": "باقتك خلصت: شاهد إعلان ونكمل الخطة",
   "dayPlanAgree": "موافق",

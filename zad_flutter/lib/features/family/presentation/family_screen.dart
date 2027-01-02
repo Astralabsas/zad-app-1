@@ -476,6 +476,8 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
               ),
             ),
           ),
+        // Who was asked for what, and the answers waiting on this member.
+        if (me != null && !isChildOrKids) _block(ZadSlots.errandInboxBlock()),
         _block(
           FamilyActivity(family: family, showFinancials: widget.showFinancials),
         ),

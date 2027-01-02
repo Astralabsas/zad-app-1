@@ -109,7 +109,12 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
             ? null
             : l.phEyebrowCount(activeCount),
         title: l.worldLabelPh,
-        stateLine: member != null ? l.phMemberState(name) : next.line,
+        // An empty list that did not load is not «no doses today».
+        stateLine: member != null
+            ? l.phMemberState(name)
+            : view.isEmpty && (view.isRefreshing || view.error != null)
+            ? null
+            : next.line,
         scene: (loop) => PharmacyWorldScene(
           loop,
           popped: _taken(view).clamp(0, kPharmacyPackCells),

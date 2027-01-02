@@ -11,7 +11,9 @@ void main() {
       locale: const Locale('ar'),
       localizationsDelegates: ZadL10n.localizationsDelegates,
       supportedLocales: ZadL10n.supportedLocales,
-      home: Scaffold(body: BudgetAvailableCard(view: view, currency: 'EGP')),
+      home: Scaffold(
+        body: BudgetAvailableCard(view: view, currency: 'EGP'),
+      ),
     ),
   );
   const noBudget = 'لسه محددتش ميزانيتك';
@@ -32,5 +34,23 @@ void main() {
       BudgetView(snapshot: BudgetSnapshot.fromJson(const <String, dynamic>{})),
     );
     expect(find.text(noBudget), findsOneWidget);
+  });
+
+  testWidgets('leads with the money in hand, the reserved bills under it', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      BudgetView(
+        snapshot: BudgetSnapshot.fromJson(const <String, dynamic>{
+          'remaining': 7000,
+          'available': 3000,
+          'committed': 4000,
+        }),
+      ),
+    );
+    expect(find.text('معاك'), findsOneWidget);
+    expect(find.text('7,000'), findsOneWidget);
+    expect(find.text('محجوز 4,000 · بعد دفعه يفضل 3,000'), findsOneWidget);
   });
 }

@@ -478,7 +478,7 @@ class FamilyPlaces extends ConsumerWidget {
                   ? familyMoney(budget, familyCurrency(ref))
                   : l.familyLoungeReservedValue(
                       familyMoney(
-                        real.available,
+                        real.balance,
                         currencyLabel(
                           real.currency,
                           arabic: context.l10n.localeName.startsWith('ar'),

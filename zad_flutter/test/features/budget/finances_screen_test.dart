@@ -235,11 +235,11 @@ void main() {
     );
   });
 
-  testWidgets('the state line is the real available amount and per-day '
+  testWidgets('the state line is the money in hand and the per-day '
       'allowance', (tester) async {
     await pumpFinances(tester, view: _realBudget());
-    // 1,240 available over 12 days left is 103 a day.
-    expect(find.text('متاح 1,240 ج.م · 103 في اليوم'), findsOneWidget);
+    // 4,240 in hand, 1,240 of it free: over 12 days left is 103 a day.
+    expect(find.text('معاك 4,240 ج.م · 103 في اليوم'), findsOneWidget);
     expect(find.text('لحد يوم 7'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

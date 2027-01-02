@@ -201,6 +201,7 @@ void main() {
 
     expect(find.text('مقدرتش أجيب المعاملات'), findsOneWidget);
     expect(find.text('لسه مفيش معاملات'), findsNothing);
+    expect(find.text(zadL10nArabic.txWorldState(0)), findsNothing);
     expect(find.text('مفيش معاملات الفترة دي'), findsNothing);
   });
 

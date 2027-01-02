@@ -30,6 +30,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -495,6 +496,7 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
   }
 
   void _tap() {
+    unawaited(HapticFeedback.lightImpact());
     _tapPulse = DateTime.now().millisecondsSinceEpoch;
     if (_shouldAnimate) {
       unawaited(_doubleBlink());

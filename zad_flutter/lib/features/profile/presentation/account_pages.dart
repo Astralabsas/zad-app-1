@@ -12,6 +12,7 @@ import 'package:zad/features/profile/presentation/automation_diagnostics_screen.
 import 'package:zad/features/profile/presentation/consumption_pattern_screen.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
 import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
+import 'package:zad/shared/alerts/presentation/alarm_ring_settings.dart';
 import 'package:zad/shared/family_vault/application/family_vault_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -141,9 +142,49 @@ class NotificationsAccountPage extends StatelessWidget {
             ),
           ],
         ),
+        // What Zad does on the phone itself. Each sat deep inside another
+        // feature, and the owner could not find any of them (2026-12-31).
+        ZadWorldGroup(
+          title: l.acctGroupPhone,
+          children: <Widget>[
+            _row(
+              ZadIconArt.bell,
+              l.psSoundTitle,
+              l.acctToneSub,
+              () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(builder: (_) => const AlarmTonePage()),
+              ),
+            ),
+            _row(
+              ZadIconArt.shield,
+              l.appChoiceTitle,
+              l.acctAppsSub,
+              () => unawaited(ZadScreens.showAppChoice(context)),
+            ),
+            if (ZadScreens.worldScreen(ZadWorld.places) case final open?)
+              _row(
+                ZadIconArt.target,
+                l.acctPlacesTitle,
+                l.acctPlacesSub,
+                () => unawaited(open(context)),
+              ),
+          ],
+        ),
       ],
     );
   }
+}
+
+/// Zad's own alarm: on or off, its tone, and a test ring.
+class AlarmTonePage extends StatelessWidget {
+  /// Creates the page.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) => _AccountPage(
+    title: context.l10n.psSoundTitle,
+    groups: const <Widget>[AlarmRingSettings()],
+  );
 }
 
 /// الخصوصية والأمان, with deleting the account two taps from the account.

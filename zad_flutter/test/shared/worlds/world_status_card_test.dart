@@ -155,14 +155,15 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('money card shows the server available and per-day', (t) async {
+  testWidgets('money card leads with the money in hand and per-day', (t) async {
     await _pump(
       t,
       const MoneyStatusCard(currency: 'ج.م'),
       rpc: (fn, p) async => <String, dynamic>{
         'ok': true,
         'numbers': <String, dynamic>{
-          'available': <String, dynamic>{'value': 1500, 'source': 's'},
+          'balance': <String, dynamic>{'value': 1500, 'source': 's'},
+          'available': <String, dynamic>{'value': 900, 'source': 's'},
           'daily_allowance_left': <String, dynamic>{'value': 50, 'source': 's'},
         },
       },
@@ -185,7 +186,7 @@ void main() {
         rpc: (fn, p) async => <String, dynamic>{
           'ok': true,
           'numbers': <String, dynamic>{
-            'available': <String, dynamic>{'value': 10, 'source': 's'},
+            'balance': <String, dynamic>{'value': 10, 'source': 's'},
           },
           'threat': <String, dynamic>{'value': code, 'source': 's'},
         },

@@ -332,7 +332,10 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
           sisters: true,
           eyebrow: l.apptWorldToday(weekday),
           title: l.worldLabelAppt,
-          stateLine: next == null || nextAt == null
+          // Not loaded is not the same as nothing booked.
+          stateLine: items == null
+              ? null
+              : next == null || nextAt == null
               ? l.apptWorldNone
               : l.apptWorldNext(next.title, _countdown(nextAt, nowLocal)),
           scene: (loop) =>

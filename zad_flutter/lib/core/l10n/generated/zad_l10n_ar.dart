@@ -823,6 +823,12 @@ class ZadL10nAr extends ZadL10n {
   String get amazonOut => 'خلص';
 
   @override
+  String get shopPlanButton => 'خطة الشرا: أشتري إيه ومنين';
+
+  @override
+  String get shopPlanAsk => 'اعملي خطة شرا: أشتري إيه ومنين والأرخص فين؟';
+
+  @override
   String get shopPhotoCredit => 'الصور من Pexels';
 
   @override
@@ -1470,7 +1476,7 @@ class ZadL10nAr extends ZadL10n {
   String get financesNoCategories => 'لسه ما حددتش ميزانية لأي فئة. اضغط «حدّد فئة» عشان زاد يتابعلك كل فئة لوحدها.';
 
   @override
-  String get financesAvailable => 'متاح';
+  String get financesAvailable => 'معاك';
 
   @override
   String get financesEditBalance => 'تعديل الرصيد';
@@ -1480,7 +1486,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String financesRemainingCommitted(String remaining, String committed) {
-    return 'متبقي $remaining · محجوز $committed';
+    return 'محجوز $committed · بعد دفعه يفضل $remaining';
   }
 
   @override
@@ -5941,12 +5947,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String budgetWorldState(String amount, String perDay) {
-    return 'متاح $amount · $perDay في اليوم';
+    return 'معاك $amount · $perDay في اليوم';
   }
 
   @override
   String budgetWorldAvailable(String amount) {
-    return 'متاح $amount';
+    return 'معاك $amount';
   }
 
   @override
@@ -6510,7 +6516,7 @@ class ZadL10nAr extends ZadL10n {
   String get homeNowTitle => 'الأهم دلوقتي';
 
   @override
-  String get homeFigureMoney => 'متاح للصرف';
+  String get homeFigureMoney => 'معاك';
 
   @override
   String get homeFigureDoses => 'جرعات باقية';
@@ -7721,7 +7727,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get wsAvailable => 'المتاح';
+  String get wsAvailable => 'معاك';
 
   @override
   String wsPerDay(String amount) {
@@ -8637,7 +8643,7 @@ class ZadL10nAr extends ZadL10n {
   String get familyLoungeBudget => 'إجمالي ميزانية العيلة';
 
   @override
-  String get familyLoungeRealAvailable => 'المتاح الحقيقي للعيلة';
+  String get familyLoungeRealAvailable => 'اللي مع العيلة';
 
   @override
   String familyLoungeReservedValue(String available, String reserved) {
@@ -10764,6 +10770,24 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get discExampleAppointment => 'عندي ميعاد دكتور الخميس ٦ المغرب';
+
+  @override
+  String get homePlanStartBody => 'قول لزاد مين عليه إيه، وهو يبلّغ كل واحد ويتابع لحد ما يخلص.';
+
+  @override
+  String get homePlanStart => 'وزّع شغل البيت';
+
+  @override
+  String get discExampleShare => 'بابا يجيب العيش واللبن، وسارة تودّي ماما الدكتور بكرة ٥';
+
+  @override
+  String get discForFamily => 'للعيلة';
+
+  @override
+  String get discExampleLeft => 'إيه اللي فاضل ومين عليه إيه؟';
+
+  @override
+  String get discExampleBillPaid => 'دفعت قسط العربية';
 
   @override
   String get discExampleMonth => 'صرفت كام الشهر ده؟';
@@ -15053,17 +15077,17 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String homeGlanceMoneyNeg(String amount) {
-    return 'ناقص $amount';
+    return 'المحجوز أكتر من اللي معاكم بـ$amount';
   }
 
   @override
   String homeGlanceMoneyLow(String amount) {
-    return 'فاضل $amount بس';
+    return 'بعد المحجوز يفضل $amount بس';
   }
 
   @override
   String homeGlanceMoneyOk(String amount) {
-    return 'متاح $amount';
+    return 'معاكم $amount';
   }
 
   @override
@@ -15555,7 +15579,22 @@ class ZadL10nAr extends ZadL10n {
   String get acctNotifications => 'الإشعارات والأذونات';
 
   @override
-  String get acctNotificationsSub => 'تنبيهات المساعد وبوت تليجرام';
+  String get acctNotificationsSub => 'المنبّه ونغمته، والتطبيقات اللي زاد يقراها، وأماكنك';
+
+  @override
+  String get acctGroupPhone => 'زاد على موبايلك';
+
+  @override
+  String get acctToneSub => 'اختار نغمة منبّه زاد وجرّبها';
+
+  @override
+  String get acctAppsSub => 'اختار تطبيقات زاد يقرا إشعاراتها: أبشر، الصيدلية، العروض، النت';
+
+  @override
+  String get acctPlacesTitle => 'أماكنك وتنبيهات الشارع';
+
+  @override
+  String get acctPlacesSub => 'زاد يفكّرك باللي ناقص البيت وإنت جنب المحل';
 
   @override
   String get acctPrivacy => 'الخصوصية والأمان';
@@ -21887,6 +21926,45 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get psSoundPickerUnavailable => 'مفيش قايمة نغمات على الموبايل ده. سيب نغمة زاد ودوس «جرّب المنبّه».';
+
+  @override
+  String get psSoundSilentNotAllowed => 'المنبّه لازم يكون ليه صوت. دوس «تغيير» واختار نغمة، أو دوس «رجّع نغمة زاد».';
+
+  @override
+  String get psSoundRefused => 'الموبايل ماقدرش يشغّل النغمة دي، فرجّعنا نغمة زاد. دوس «تغيير» واختار نغمة من الموبايل.';
+
+  @override
+  String get psSoundNotifsOff => 'إشعارات زاد مقفولة، فالمنبّه مش هيرن. دوس «فعّل» وافتحها.';
+
+  @override
+  String get psSoundUnavailable => 'إعدادات المنبّه مش جاهزة دلوقتي. اقفل الصفحة وافتحها تاني.';
+
+  @override
+  String salaryAskTitle(String amount) {
+    return 'نزلّك $amount. ده المرتب؟';
+  }
+
+  @override
+  String salaryAskBody(String day) {
+    return 'لو أيوه، الشهر يبدأ من يوم $day.';
+  }
+
+  @override
+  String get salaryAskYes => 'أيوه، ابدأ الشهر';
+
+  @override
+  String get salaryAskNo => 'لأ، مش المرتب';
+
+  @override
+  String salaryAskDone(String day) {
+    return 'تمام، الشهر بدأ من يوم $day.';
+  }
+
+  @override
+  String get salaryAskFailed => 'ماوصلش. جرّب تاني كمان شوية.';
+
+  @override
   String get dayPlanTitle => 'خطة اليوم';
 
   @override
@@ -22195,6 +22273,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get amazonDisclosure => 'رابط شراء بالعمولة — زاد ياخذ عمولة بدون أي زيادة عليك';
 
   @override
+  String get shopPlanButton => 'خطة الشراء: وش أشتري ومن وين';
+
+  @override
+  String get shopPlanAsk => 'سولي خطة شراء: وش أشتري ومن وين والأرخص وين؟';
+
+  @override
   String get shopPhotoCredit => 'الصور من Pexels';
 
   @override
@@ -22472,7 +22556,15 @@ class ZadL10nArSa extends ZadL10nAr {
   String get financesNoCategories => 'للحين ما حددت ميزانية لأي فئة. اضغط \"تحديد فئة\" عشان زاد يتابع لك كل فئة لحالها.';
 
   @override
+  String get financesAvailable => 'معك';
+
+  @override
   String get financesNoBudget => 'للحين ما حددت ميزانيتك';
+
+  @override
+  String financesRemainingCommitted(String remaining, String committed) {
+    return 'محجوز $committed · بعد دفعه يبقى $remaining';
+  }
 
   @override
   String get financesSetCategoryBudget => 'تحديد ميزانية فئة';
@@ -24388,12 +24480,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String budgetWorldState(String amount, String perDay) {
-    return 'متاح $amount · $perDay في اليوم';
+    return 'معك $amount · $perDay في اليوم';
   }
 
   @override
   String budgetWorldAvailable(String amount) {
-    return 'متاح $amount';
+    return 'معك $amount';
   }
 
   @override
@@ -24755,6 +24847,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homeNowTitle => 'الأهم الحين';
+
+  @override
+  String get homeFigureMoney => 'معك';
 
   @override
   String get homeTodayTitle => 'اليوم في بيتك';
@@ -25412,6 +25507,9 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get wsAvailable => 'معك';
+
+  @override
   String get wsFamilyMembers => 'أفراد العائلة';
 
   @override
@@ -25971,7 +26069,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyLoungeBudget => 'إجمالي ميزانية العائلة';
 
   @override
-  String get familyLoungeRealAvailable => 'المتاح الحقيقي للعائلة';
+  String get familyLoungeRealAvailable => 'اللي مع العائلة';
 
   @override
   String familyLoungeReservedValue(String available, String reserved) {
@@ -27328,6 +27426,24 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get discExampleAppointment => 'عندي موعد دكتور الخميس ٦ المغرب';
+
+  @override
+  String get homePlanStartBody => 'قل لزاد مين عليه وش، وهو يبلّغ كل واحد ويتابع لين يخلص.';
+
+  @override
+  String get homePlanStart => 'وزّع شغل البيت';
+
+  @override
+  String get discExampleShare => 'أبوي يجيب الخبز والحليب، وسارة تودي أمي الدكتور بكرة ٥';
+
+  @override
+  String get discForFamily => 'للعايلة';
+
+  @override
+  String get discExampleLeft => 'وش باقي ومين عليه وش؟';
+
+  @override
+  String get discExampleBillPaid => 'دفعت قسط السيارة';
 
   @override
   String get discExampleMonth => 'كم صرفت هالشهر؟';
@@ -29068,17 +29184,17 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String homeGlanceMoneyNeg(String amount) {
-    return 'ناقص $amount';
+    return 'المحجوز أكثر من اللي معكم بـ$amount';
   }
 
   @override
   String homeGlanceMoneyLow(String amount) {
-    return 'باقي $amount بس';
+    return 'بعد المحجوز يبقى $amount بس';
   }
 
   @override
   String homeGlanceMoneyOk(String amount) {
-    return 'متاح $amount';
+    return 'معكم $amount';
   }
 
   @override
@@ -29553,6 +29669,24 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get vaultEmergencyKind => 'بطاقة طوارئ';
+
+  @override
+  String get acctNotificationsSub => 'المنبّه ونغمته، والتطبيقات اللي يقرأها زاد، وأماكنك';
+
+  @override
+  String get acctGroupPhone => 'زاد على جوالك';
+
+  @override
+  String get acctToneSub => 'اختر نغمة منبّه زاد وجرّبها';
+
+  @override
+  String get acctAppsSub => 'اختر تطبيقات يقرأ زاد إشعاراتها: أبشر، الصيدلية، العروض، النت';
+
+  @override
+  String get acctPlacesTitle => 'أماكنك وتنبيهات الشارع';
+
+  @override
+  String get acctPlacesSub => 'زاد يذكّرك باللي ناقص البيت وأنت جنب المحل';
 
   @override
   String get voiceBargeInMicOn => 'المايك مفتوح: تكلم وزاد يسكت';
@@ -31759,6 +31893,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get homePlanAskText => 'وش اللي باقي؟';
 
   @override
+  String get homePlanStateNotYet => 'للحين';
+
+  @override
   String get scanEmptyPhotosLine => 'خلصت صورك المجانية الحين. شف إعلان وخذ صورة.';
 
   @override
@@ -32178,6 +32315,45 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get brainGroupKnows => 'قد إيش يعرفك زاد';
+
+  @override
+  String get psSoundPickerUnavailable => 'ما فيه قائمة نغمات على هالجوال. خلّ نغمة زاد واضغط «جرّب المنبّه».';
+
+  @override
+  String get psSoundSilentNotAllowed => 'المنبّه لازم يكون له صوت. اضغط «تغيير» واختر نغمة، أو اضغط «رجّع نغمة زاد».';
+
+  @override
+  String get psSoundRefused => 'الجوال ما قدر يشغّل هالنغمة، فرجّعنا نغمة زاد. اضغط «تغيير» واختر نغمة من الجوال.';
+
+  @override
+  String get psSoundNotifsOff => 'إشعارات زاد مقفلة، فالمنبّه ما بيرن. اضغط «فعّل» وافتحها.';
+
+  @override
+  String get psSoundUnavailable => 'إعدادات المنبّه غير جاهزة الحين. اقفل الصفحة وافتحها مرة ثانية.';
+
+  @override
+  String salaryAskTitle(String amount) {
+    return 'نزل لك $amount. هذا الراتب؟';
+  }
+
+  @override
+  String salaryAskBody(String day) {
+    return 'إذا إيه، الشهر يبدأ من يوم $day.';
+  }
+
+  @override
+  String get salaryAskYes => 'إيه، ابدأ الشهر';
+
+  @override
+  String get salaryAskNo => 'لا، مو الراتب';
+
+  @override
+  String salaryAskDone(String day) {
+    return 'تمام، الشهر بدأ من يوم $day.';
+  }
+
+  @override
+  String get salaryAskFailed => 'ما وصل. جرّب مرة ثانية بعد شوي.';
 
   @override
   String get dayPlanTitle => 'خطة اليوم';

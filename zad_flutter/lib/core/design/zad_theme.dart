@@ -45,7 +45,7 @@ class ZadTickSplash extends InteractiveInkFeatureFactory {
     double? radius,
     VoidCallback? onRemoved,
   }) {
-    unawaited(HapticFeedback.selectionClick());
+    unawaited(HapticFeedback.lightImpact());
     return NoSplash.splashFactory.create(
       controller: controller,
       referenceBox: referenceBox,

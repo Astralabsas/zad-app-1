@@ -838,6 +838,12 @@ class ZadL10nEn extends ZadL10n {
   String get amazonOut => 'Ran out';
 
   @override
+  String get shopPlanButton => 'Shopping plan: what to buy and where';
+
+  @override
+  String get shopPlanAsk => 'Make me a shopping plan: what do I need to buy, where, and where is it cheapest?';
+
+  @override
   String get shopPhotoCredit => 'Photos provided by Pexels';
 
   @override
@@ -1481,7 +1487,7 @@ class ZadL10nEn extends ZadL10n {
   String get financesNoCategories => 'You haven\'t set a budget for any category yet. Tap \"Set a category\" so Zad follows each one on its own.';
 
   @override
-  String get financesAvailable => 'Available';
+  String get financesAvailable => 'You have';
 
   @override
   String get financesEditBalance => 'Edit balance';
@@ -1491,7 +1497,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String financesRemainingCommitted(String remaining, String committed) {
-    return '$remaining left · $committed committed';
+    return '$committed reserved · $remaining left once paid';
   }
 
   @override
@@ -5946,12 +5952,12 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String budgetWorldState(String amount, String perDay) {
-    return '$amount available · $perDay a day';
+    return 'You have $amount · $perDay a day';
   }
 
   @override
   String budgetWorldAvailable(String amount) {
-    return '$amount available';
+    return 'You have $amount';
   }
 
   @override
@@ -6507,7 +6513,7 @@ class ZadL10nEn extends ZadL10n {
   String get homeNowTitle => 'Most important now';
 
   @override
-  String get homeFigureMoney => 'Available';
+  String get homeFigureMoney => 'You have';
 
   @override
   String get homeFigureDoses => 'Doses left';
@@ -7700,7 +7706,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get wsAvailable => 'Available';
+  String get wsAvailable => 'You have';
 
   @override
   String wsPerDay(String amount) {
@@ -8610,7 +8616,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyLoungeBudget => 'Family budget total';
 
   @override
-  String get familyLoungeRealAvailable => 'Family\'s real available';
+  String get familyLoungeRealAvailable => 'What the family has';
 
   @override
   String familyLoungeReservedValue(String available, String reserved) {
@@ -10729,6 +10735,24 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get discExampleAppointment => 'I have a doctor’s appointment Thursday at 6 pm';
+
+  @override
+  String get homePlanStartBody => 'Tell Zad who does what. It tells each person and follows up until it is done.';
+
+  @override
+  String get homePlanStart => 'Share the home’s work';
+
+  @override
+  String get discExampleShare => 'Dad gets bread and milk, and Sara takes Mum to the doctor tomorrow at 5';
+
+  @override
+  String get discForFamily => 'For the family';
+
+  @override
+  String get discExampleLeft => 'What’s left, and who has what?';
+
+  @override
+  String get discExampleBillPaid => 'I paid the car instalment';
 
   @override
   String get discExampleMonth => 'How much did I spend this month?';
@@ -15049,17 +15073,17 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String homeGlanceMoneyNeg(String amount) {
-    return 'Short by $amount';
+    return 'Reserved bills are $amount over what you have';
   }
 
   @override
   String homeGlanceMoneyLow(String amount) {
-    return 'Only $amount left';
+    return 'Only $amount left after reserved bills';
   }
 
   @override
   String homeGlanceMoneyOk(String amount) {
-    return '$amount available';
+    return 'You have $amount';
   }
 
   @override
@@ -15551,7 +15575,22 @@ class ZadL10nEn extends ZadL10n {
   String get acctNotifications => 'Notifications and permissions';
 
   @override
-  String get acctNotificationsSub => 'Assistant alerts and the Telegram bot';
+  String get acctNotificationsSub => 'Alarm and its tone, the apps Zad reads, and your places';
+
+  @override
+  String get acctGroupPhone => 'Zad on your phone';
+
+  @override
+  String get acctToneSub => 'Pick Zad\'s alarm tone and try it';
+
+  @override
+  String get acctAppsSub => 'Choose the apps Zad reads: Absher, pharmacy, offers, internet';
+
+  @override
+  String get acctPlacesTitle => 'Your places and street alerts';
+
+  @override
+  String get acctPlacesSub => 'Zad reminds you what home is missing when you are near a shop';
 
   @override
   String get acctPrivacy => 'Privacy and security';
@@ -22004,6 +22043,45 @@ class ZadL10nEn extends ZadL10n {
   String anCellTimes(String times) {
     return ' over $times.';
   }
+
+  @override
+  String get psSoundPickerUnavailable => 'No ringtone picker is available on this phone. Keep Zad tone and tap “Test the alarm”.';
+
+  @override
+  String get psSoundSilentNotAllowed => 'The alarm needs a sound. Tap “Change” to pick a tone, or tap “Use Zad tone”.';
+
+  @override
+  String get psSoundRefused => 'Your phone could not use that tone, so we kept Zad tone. Tap “Change” and pick a built-in tone.';
+
+  @override
+  String get psSoundNotifsOff => 'Zad\'s notifications are off, so the alarm cannot ring. Tap “Enable” to turn them on.';
+
+  @override
+  String get psSoundUnavailable => 'Alarm settings are not ready right now. Close this page and open it again.';
+
+  @override
+  String salaryAskTitle(String amount) {
+    return '$amount came in. Is it your salary?';
+  }
+
+  @override
+  String salaryAskBody(String day) {
+    return 'If so, your month starts on day $day.';
+  }
+
+  @override
+  String get salaryAskYes => 'Yes, start the month';
+
+  @override
+  String get salaryAskNo => 'No, it is not';
+
+  @override
+  String salaryAskDone(String day) {
+    return 'Done, your month started on day $day.';
+  }
+
+  @override
+  String get salaryAskFailed => 'It did not go through. Try again in a bit.';
 
   @override
   String get dayPlanTitle => 'Today\'s plan';

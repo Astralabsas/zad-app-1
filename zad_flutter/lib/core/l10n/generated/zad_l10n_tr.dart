@@ -838,6 +838,12 @@ class ZadL10nTr extends ZadL10n {
   String get amazonOut => 'Bitti';
 
   @override
+  String get shopPlanButton => 'Alışveriş planı: ne, nereden';
+
+  @override
+  String get shopPlanAsk => 'Bana bir alışveriş planı yap: ne almalıyım, nereden ve en ucuzu nerede?';
+
+  @override
   String get shopPhotoCredit => 'Fotoğraflar: Pexels';
 
   @override
@@ -1481,7 +1487,7 @@ class ZadL10nTr extends ZadL10n {
   String get financesNoCategories => 'Henüz hiçbir kategori için bütçe belirlemedin. \"Kategori belirle\"ye dokun; Zad her birini ayrı takip etsin.';
 
   @override
-  String get financesAvailable => 'Kullanılabilir';
+  String get financesAvailable => 'Elinizdeki';
 
   @override
   String get financesEditBalance => 'Bakiyeyi düzenle';
@@ -1491,7 +1497,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String financesRemainingCommitted(String remaining, String committed) {
-    return '$remaining kaldı · $committed ayrıldı';
+    return '$committed ayrıldı · ödenince $remaining kalır';
   }
 
   @override
@@ -5946,12 +5952,12 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String budgetWorldState(String amount, String perDay) {
-    return '$amount kullanılabilir · günde $perDay';
+    return 'Elinizde $amount · günde $perDay';
   }
 
   @override
   String budgetWorldAvailable(String amount) {
-    return '$amount kullanılabilir';
+    return 'Elinizde $amount';
   }
 
   @override
@@ -6507,7 +6513,7 @@ class ZadL10nTr extends ZadL10n {
   String get homeNowTitle => 'Şu an en önemlisi';
 
   @override
-  String get homeFigureMoney => 'Harcanabilir';
+  String get homeFigureMoney => 'Elinizdeki';
 
   @override
   String get homeFigureDoses => 'Kalan doz';
@@ -7700,7 +7706,7 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get wsAvailable => 'Kullanılabilir';
+  String get wsAvailable => 'Elinizdeki';
 
   @override
   String wsPerDay(String amount) {
@@ -8610,7 +8616,7 @@ class ZadL10nTr extends ZadL10n {
   String get familyLoungeBudget => 'Toplam aile bütçesi';
 
   @override
-  String get familyLoungeRealAvailable => 'Ailenin gerçek kullanılabilir tutarı';
+  String get familyLoungeRealAvailable => 'Ailenin elindeki';
 
   @override
   String familyLoungeReservedValue(String available, String reserved) {
@@ -10729,6 +10735,24 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get discExampleAppointment => 'Perşembe 18:00’de doktor randevum var';
+
+  @override
+  String get homePlanStartBody => 'Kimin ne yapacağını Zad’a söyle. Herkese haber verir ve bitene kadar takip eder.';
+
+  @override
+  String get homePlanStart => 'Ev işlerini paylaştır';
+
+  @override
+  String get discExampleShare => 'Babam ekmek ve süt alsın, Sara yarın 5’te annemi doktora götürsün';
+
+  @override
+  String get discForFamily => 'Aile için';
+
+  @override
+  String get discExampleLeft => 'Ne kaldı, kimde ne var?';
+
+  @override
+  String get discExampleBillPaid => 'Araba taksitini ödedim';
 
   @override
   String get discExampleMonth => 'Bu ay ne kadar harcadım?';
@@ -15048,17 +15072,17 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String homeGlanceMoneyNeg(String amount) {
-    return '$amount eksik';
+    return 'Ayrılan ödemeler elinizdekinden $amount fazla';
   }
 
   @override
   String homeGlanceMoneyLow(String amount) {
-    return 'Sadece $amount kaldı';
+    return 'Ayrılanlardan sonra sadece $amount kalıyor';
   }
 
   @override
   String homeGlanceMoneyOk(String amount) {
-    return '$amount kullanılabilir';
+    return 'Elinizde $amount';
   }
 
   @override
@@ -15550,7 +15574,22 @@ class ZadL10nTr extends ZadL10n {
   String get acctNotifications => 'Bildirimler ve izinler';
 
   @override
-  String get acctNotificationsSub => 'Asistan uyarıları ve Telegram botu';
+  String get acctNotificationsSub => 'Alarm ve sesi, Zad\'ın okuduğu uygulamalar ve yerlerin';
+
+  @override
+  String get acctGroupPhone => 'Telefonunda Zad';
+
+  @override
+  String get acctToneSub => 'Zad\'ın alarm sesini seç ve dene';
+
+  @override
+  String get acctAppsSub => 'Zad\'ın okuyacağı uygulamaları seç: Absher, eczane, fırsatlar, internet';
+
+  @override
+  String get acctPlacesTitle => 'Yerlerin ve sokak uyarıları';
+
+  @override
+  String get acctPlacesSub => 'Bir dükkânın yakınındayken Zad evde eksik olanı hatırlatır';
 
   @override
   String get acctPrivacy => 'Gizlilik ve güvenlik';
@@ -21951,6 +21990,45 @@ class ZadL10nTr extends ZadL10n {
   String anCellTimes(String times) {
     return ', $times.';
   }
+
+  @override
+  String get psSoundPickerUnavailable => 'Bu telefonda zil sesi seçici yok. Zad zil sesini bırakıp “Alarmı dene”ye dokun.';
+
+  @override
+  String get psSoundSilentNotAllowed => 'Alarmın bir sesi olmalı. Başka bir ses seçmek için “Değiştir”e veya “Zad zil sesini kullan”a dokun.';
+
+  @override
+  String get psSoundRefused => 'Telefonun bu sesi kullanamadı, Zad zil sesine döndük. “Değiştir”e dokunup telefonun seslerinden seç.';
+
+  @override
+  String get psSoundNotifsOff => 'Zad bildirimleri kapalı, alarm çalamaz. Açmak için “Etkinleştir”e dokun.';
+
+  @override
+  String get psSoundUnavailable => 'Alarm ayarları şu an hazır değil. Sayfayı kapatıp tekrar aç.';
+
+  @override
+  String salaryAskTitle(String amount) {
+    return '$amount geldi. Bu maaşınız mı?';
+  }
+
+  @override
+  String salaryAskBody(String day) {
+    return 'Evetse, ayınız $day. günde başlar.';
+  }
+
+  @override
+  String get salaryAskYes => 'Evet, ayı başlat';
+
+  @override
+  String get salaryAskNo => 'Hayır, maaş değil';
+
+  @override
+  String salaryAskDone(String day) {
+    return 'Tamam, ayınız $day. günde başladı.';
+  }
+
+  @override
+  String get salaryAskFailed => 'Gönderilemedi. Birazdan tekrar deneyin.';
 
   @override
   String get dayPlanTitle => 'Bugünün planı';

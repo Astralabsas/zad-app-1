@@ -124,6 +124,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
               TxSource.of(t).loggedItself && _dayOf(t.createdAt, zone) == today,
         )
         .length;
+    final failed = view.isEmpty && view.error != null;
 
     return ZadScrollAwayScope(
       child: Scaffold(
@@ -132,11 +133,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           world: ZadWorld.tx,
           // A failed load with nothing in hand shows the error alone, not
           // «لسه مفيش معاملات» above it.
-          eyebrow: view.isEmpty && view.error != null
-              ? null
-              : l.txWorldEyebrow(view.rows.length),
+          eyebrow: failed ? null : l.txWorldEyebrow(view.rows.length),
           title: l.worldLabelTx,
-          stateLine: l.txWorldState(itself),
+          stateLine: failed ? null : l.txWorldState(itself),
           scene: (loop) => TransactionsWorldScene(loop, _print),
           zado: ZadWorldZado(
             state: view.pendingCount > 0

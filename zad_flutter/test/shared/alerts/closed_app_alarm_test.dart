@@ -317,4 +317,35 @@ void main() {
       expect(android['channelId'], 'zad_alarm_v1');
     },
   );
+
+  test(
+    'closed-app ring reads saved tone snapshot, creates channel, and uses URI',
+    () async {
+      tz_data.initializeTimeZones();
+      Hive.init(dir.path);
+      final box = await Hive.openBox<String>(ZadBoxes.device);
+      await box.put(
+        AlertPrefs.boxKey(AlertPrefs.soundUriKey),
+        'content://media/alarm/42',
+      );
+      await box.put(AlertPrefs.boxKey(AlertPrefs.soundVersionKey), '3');
+      await box.close();
+
+      await showAlarmNotice(request, ring: true);
+      final created = of('createNotificationChannel').toList();
+      expect(
+        created.any(
+          (c) =>
+              c['id'] == 'zad_alarm_v3' &&
+              c['sound'] == 'content://media/alarm/42' &&
+              c['soundSource'] == 1,
+        ),
+        isTrue,
+      );
+      final android = of('zonedSchedule').single['platformSpecifics']! as Map;
+      expect(android['channelId'], 'zad_alarm_v3');
+      expect(android['sound'], 'content://media/alarm/42');
+      expect(android['soundSource'], 1); // a uri, not a file of the app
+    },
+  );
 }

@@ -85,6 +85,7 @@ class ZadPrimaryButton extends StatelessWidget {
     final primary = Theme.of(context).colorScheme.primary;
     return ZadPressable(
       onPressed: enabled && !loading ? onPressed : null,
+      haptic: false,
       child: SizedBox(
         height: 56,
         width: double.infinity,

@@ -6,7 +6,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/data/native_alarm.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 
@@ -36,6 +38,15 @@ class PharmacyClockButton extends StatelessWidget {
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final times = medicine.doseTimes.map((t) => t.wireName).join(' · ');
+    String? ringtoneUri;
+    try {
+      ringtoneUri = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(alertPrefsProvider).notificationSoundUri;
+    } on Object {
+      ringtoneUri = null;
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
@@ -63,6 +74,7 @@ class PharmacyClockButton extends StatelessWidget {
           label: medicine.name,
           days: const <int>[1, 2, 3, 4, 5, 6, 7],
         ),
+        ringtoneUri: ringtoneUri,
       );
       all = all && set;
     }

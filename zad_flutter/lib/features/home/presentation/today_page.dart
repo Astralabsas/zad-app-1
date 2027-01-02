@@ -52,6 +52,7 @@ import 'package:zad/features/home/presentation/prayer_mode_ask_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/features/home/presentation/rescue_plan_card.dart';
+import 'package:zad/features/home/presentation/salary_ask_card.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/subscribe_pulse_card.dart';
 import 'package:zad/features/home/presentation/travel_banner.dart';
@@ -180,6 +181,7 @@ class TodayPage extends ConsumerWidget {
                 _Hello(greeting: greeting, pose: pose, onZadoTap: onZadoTap),
               ),
             _block(const HomeMoneyCard()),
+            _block(const SalaryAskCard()),
             if (!living) ...<Widget>[
               _block(const HomeFigures()),
               _block(const HomeNowCard()),
@@ -570,7 +572,7 @@ class HomeNowCard extends ConsumerWidget {
   }
 }
 
-/// What is left to spend, with «سجّل مصروف» and the pencil that changes the
+/// The money in hand, with «سجّل مصروف» and the pencil that changes the
 /// budget on the card itself.
 class HomeMoneyCard extends ConsumerWidget {
   /// Creates the card.
@@ -580,16 +582,16 @@ class HomeMoneyCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final money = ref.watch(budgetControllerProvider);
-    final spendable = money.spendable;
+    final balance = money.balance;
     final snap = money.snapshot;
     final fmt = NumberFormat('#,##0', 'en');
     String n(num v) => fmt.format(v);
     final cycle = snap?.cycleLengthDays ?? 0;
     final left = snap?.daysLeft ?? 0;
-    final room = money.spent + (spendable ?? 0);
+    final room = money.spent + (balance ?? 0);
     void edit() => unawaited(ZadScreens.showMonthlyLimitSheet(context));
     // With no budget yet, the card is the way to set one.
-    void details() => spendable == null
+    void details() => balance == null
         ? edit()
         : ref.read(shellNavigationProvider.notifier).open(ShellTab.money);
     return KeyedSubtree(
@@ -599,10 +601,10 @@ class HomeMoneyCard extends ConsumerWidget {
         tokens: zadLookTokens(ref.watch(zadLookProvider)),
         title: l.homeFigureMoney,
         // "≈" until the server confirms it, as on the money page.
-        amount: spendable == null
+        amount: balance == null
             ? '—'
             : '${money.isStale || money.pendingSpend > 0 ? '≈ ' : ''}'
-                  '${n(spendable)}',
+                  '${n(balance)}',
         currency: currencyLabel(
           snap?.currency ?? '',
           arabic: Localizations.localeOf(context).languageCode == 'ar',

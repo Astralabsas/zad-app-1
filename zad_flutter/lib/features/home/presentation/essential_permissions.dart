@@ -222,6 +222,8 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
       debugPrint('permission request failed ($p): $e');
     } finally {
       _asking = false;
+      // The calendar's switch is saved after the system dialog has closed.
+      if (mounted) ref.invalidate(missingPermissionsProvider);
     }
   }
 

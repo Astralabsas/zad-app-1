@@ -5,7 +5,7 @@
          different names. The template's "zad" was never a decision. -->
     <string name="app_name">زاد</string>
     <!-- The home-screen widget (ZadBalanceWidget): labels and the companion's line, its name as %1$s. -->
-    <string name="widget_available">متاح</string>
+    <string name="widget_available">معاك</string>
     <string name="widget_empty">لسه مفيش معاملات</string>
     <string name="widget_pet_happy">%1$s مبسوط 💚</string>
     <string name="widget_pet_sleeping">%1$s نايم… تصبح على خير</string>

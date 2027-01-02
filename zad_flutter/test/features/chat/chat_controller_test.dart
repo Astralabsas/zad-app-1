@@ -271,7 +271,9 @@ void main() {
   /// Pumps the event loop until [ready], instead of guessing how many
   /// microtasks a Hive write takes.
   Future<void> until(bool Function() ready) async {
-    for (var i = 0; i < 200 && !ready(); i++) {
+    // By the clock: on a busy machine 200 turns can pass before the disk does.
+    final waited = Stopwatch()..start();
+    while (!ready() && waited.elapsed < const Duration(seconds: 5)) {
       await Future<void>.delayed(Duration.zero);
     }
     if (!ready()) throw StateError('condition never became true');
@@ -1141,40 +1143,42 @@ void main() {
     test(
       'forwards the resolved app locale language to AgentRemote.turn',
       () async {
-      final container = containerWith(locale: const Locale('en'));
-      addTearDown(container.dispose);
+        final container = containerWith(locale: const Locale('en'));
+        addTearDown(container.dispose);
 
-      final pending = container
-          .read(chatControllerProvider.notifier)
-          .send('Paid 120 TRY for lunch');
-      await until(() => agent.live?.isClosed == false);
-      expect(agent.sentLanguage, 'en');
-      agent.live!.add(done());
-      await agent.live!.close();
-      await pending;
-    });
+        final pending = container
+            .read(chatControllerProvider.notifier)
+            .send('Paid 120 TRY for lunch');
+        await until(() => agent.live?.isClosed == false);
+        expect(agent.sentLanguage, 'en');
+        agent.live!.add(done());
+        await agent.live!.close();
+        await pending;
+      },
+    );
 
     test(
       'bumps pharmacySyncVersionProvider when a pharmacy tool runs',
       () async {
-      final container = containerWith();
-      addTearDown(container.dispose);
-      expect(container.read(pharmacySyncVersionProvider), 0);
+        final container = containerWith();
+        addTearDown(container.dispose);
+        expect(container.read(pharmacySyncVersionProvider), 0);
 
-      final pending = container
-          .read(chatControllerProvider.notifier)
-          .send('add Concor for Mony');
-      await until(() => agent.live?.isClosed == false);
-      agent.live!.add(
-        done(
-          executed: const <AgentExecuted>[
-            AgentExecuted(tool: 'add_pharmacy_item', summary: 'Added Concor'),
-          ],
-        ),
-      );
-      await agent.live!.close();
-      await pending;
-      expect(container.read(pharmacySyncVersionProvider), 1);
-    });
+        final pending = container
+            .read(chatControllerProvider.notifier)
+            .send('add Concor for Mony');
+        await until(() => agent.live?.isClosed == false);
+        agent.live!.add(
+          done(
+            executed: const <AgentExecuted>[
+              AgentExecuted(tool: 'add_pharmacy_item', summary: 'Added Concor'),
+            ],
+          ),
+        );
+        await agent.live!.close();
+        await pending;
+        expect(container.read(pharmacySyncVersionProvider), 1);
+      },
+    );
   });
 }
