@@ -1,0 +1,26 @@
+name: Promo anime
+# Pictures, music and moving shots for the anime short (veo/anime). Runs the ids in run.txt. Touches neither the app nor production.
+on:
+  push:
+    branches: [promo/shorts]
+    paths: ['veo/anime/run.txt']
+permissions:
+  contents: read
+concurrency: { group: promo-anime, cancel-in-progress: false }
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: veo/anime }
+      - env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          K1: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          K2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          K3: ${{ secrets.ZAD_WORKER_GEMINI_KEY }}
+          CAP_USD: '1'
+        run: python3 veo/anime/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: anime, path: out, retention-days: 30, if-no-files-found: ignore }
