@@ -19,6 +19,8 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
+import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -38,7 +40,12 @@ final RegExp _youtube = RegExp(
 /// One pick.
 class HomePick {
   /// Creates a pick.
-  const new({required this.url, required this.title, required this.summary});
+  const new({
+    required this.url,
+    required this.title,
+    required this.summary,
+    this.kind = '',
+  });
 
   /// The post or video.
   final String url;
@@ -48,6 +55,9 @@ class HomePick {
 
   /// The server's short line, possibly empty.
   final String summary;
+
+  /// The server's kind (`recipe`, `offer`, ...), empty when missing.
+  final String kind;
 
   /// The YouTube cover, or empty.
   String get imageUrl {
@@ -66,6 +76,7 @@ class HomePick {
       url: url,
       title: title.trim(),
       summary: '${row['summary'] ?? ''}'.trim(),
+      kind: '${row['kind'] ?? ''}',
     );
   }
 }
@@ -127,7 +138,16 @@ class HomePicksStrip extends ConsumerWidget {
               children: <Widget>[
                 for (var i = 0; i < picks.length; i++) ...<Widget>[
                   if (i > 0) const SizedBox(width: ZadSpacing.sm),
-                  _Card(pick: picks[i], onTap: () => unawaited(open(picks[i]))),
+                  _Card(
+                    pick: picks[i],
+                    onTap: () => unawaited(open(picks[i])),
+                    onKitchen: () => unawaited(
+                      ZadScreens.showHouseholdSection(
+                        context,
+                        HouseholdSection.pantry,
+                      ),
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -139,10 +159,11 @@ class HomePicksStrip extends ConsumerWidget {
 }
 
 class _Card extends StatelessWidget {
-  const new({required this.pick, required this.onTap});
+  const new({required this.pick, required this.onTap, required this.onKitchen});
 
   final HomePick pick;
   final VoidCallback onTap;
+  final VoidCallback onKitchen;
 
   @override
   Widget build(BuildContext context) {
@@ -161,18 +182,28 @@ class _Card extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              SizedBox(
-                width: 180,
-                height: 101,
-                child: pick.imageUrl.isEmpty
-                    ? fallback
-                    : ZadNetworkImage(
-                        pick.imageUrl,
-                        fallback: fallback,
-                        fit: BoxFit.cover,
-                        width: 180,
-                        height: 101,
-                      ),
+              Stack(
+                children: <Widget>[
+                  SizedBox(
+                    width: 180,
+                    height: 101,
+                    child: pick.imageUrl.isEmpty
+                        ? fallback
+                        : ZadNetworkImage(
+                            pick.imageUrl,
+                            fallback: fallback,
+                            fit: BoxFit.cover,
+                            width: 180,
+                            height: 101,
+                          ),
+                  ),
+                  if (pick.kind == 'recipe')
+                    PositionedDirectional(
+                      top: 0,
+                      start: 0,
+                      child: _KitchenBadge(onTap: onKitchen),
+                    ),
+                ],
               ),
               Padding(
                 padding: const EdgeInsets.all(ZadSpacing.md),
@@ -200,6 +231,66 @@ class _Card extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «المطبخ» on a recipe's picture; its own tap, not the card's.
+class _KitchenBadge extends StatelessWidget {
+  const new({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = context.l10n.picksKitchenBadge;
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(ZadRadii.pill),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: kZadMinTapTarget,
+              minHeight: kZadMinTapTarget,
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Container(
+                margin: const EdgeInsets.all(ZadSpacing.sm),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ZadSpacing.sm,
+                  vertical: ZadSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: ZadColors.surfaceLow,
+                  borderRadius: BorderRadius.circular(ZadRadii.pill),
+                ),
+                child: ExcludeSemantics(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const Icon(Icons.restaurant_rounded, size: 14),
+                      const SizedBox(width: ZadSpacing.xs),
+                      Text(
+                        label,
+                        style: ZadType.labelSmall.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

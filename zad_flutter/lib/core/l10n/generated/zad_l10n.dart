@@ -13694,6 +13694,12 @@ abstract class ZadL10n {
   /// **'ترشيحات زاد'**
   String get picksBarTitle;
 
+  /// Badge on a recipe pick's picture on Home; opens the kitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطبخ'**
+  String get picksKitchenBadge;
+
   /// No description provided for @sheinBarTitle.
   ///
   /// In ar, this message translates to:

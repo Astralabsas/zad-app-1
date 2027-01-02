@@ -7461,6 +7461,10 @@
   "@picksBarTitle": {
     "description": "Home bar of social picks."
   },
+  "picksKitchenBadge": "المطبخ",
+  "@picksKitchenBadge": {
+    "description": "Badge on a recipe pick's picture on Home; opens the kitchen."
+  },
   "sheinBarTitle": "تسوق من SHEIN",
   "sheinBarSub": "اللي بيتك محتاجه واللي على ذوقك",
   "sheinBarTrending": "رائج",
