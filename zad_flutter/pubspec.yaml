@@ -171,6 +171,9 @@ dev_dependencies:
   json_serializable: ^6.14.1
   hive_ce_generator: ^1.11.3
   mocktail: ^1.0.5
+  # The fake link opener in test/support (already in the build, transitively).
+  url_launcher_platform_interface: ^2.3.2
+  plugin_platform_interface: ^2.1.8
   very_good_analysis: ^11.0.0
   flutter_native_splash: ^2.4.8
 
