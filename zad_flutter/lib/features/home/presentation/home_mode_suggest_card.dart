@@ -34,6 +34,11 @@ class HomeModeSuggestCard extends ConsumerWidget {
             children: <Widget>[
               FilledButton(
                 key: const ValueKey<String>('home-mode-try'),
+                // The theme's minimum is full width, which a Row cannot
+                // give: the button failed layout.
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, kZadMinTapTarget + 8),
+                ),
                 onPressed: () {
                   ref.read(homeModeProvider.notifier).set(HomeMode.simple);
                   done();
