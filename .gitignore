@@ -76,3 +76,4 @@ local.properties
 # Local agent configs hold keys: never commit them.
 .antigravity/
 .agents/mcp_config.json
+__pycache__/

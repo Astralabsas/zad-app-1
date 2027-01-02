@@ -16,7 +16,9 @@ Public API only: the publishable key and each person's own JWT. Made-up people, 
   ... bye                                                     delete the five accounts: always run it at the end
   ... change                                                  the day changes and nobody asks: does Zad come by himself
   ... problem <file> <id>                                     a whole problem from scripts/qa/family_problems.json: its own family,
-                                                              every turn, what reached the others, then bye
+                                                              every turn, what reached the others, then bye. A turn
+                                                              {"event","who","actor","title_like","hour","pattern","must","never"}
+                                                              moves an appointment in the data without telling Zad and checks he tells "who" once
 
 Accounts and the full log are kept in ~/.zad_family_problem/ (passwords inside), outside any worktree. Two problems at the same
 time need two folders: ZAD_QA_HOME. ZAD_QA_TG=<name> puts one member of a problem on Telegram only.
@@ -123,6 +125,15 @@ def calm(pause, s=None):
     sys.exit("the server is slow: the family leaves. Run bye later if it did not finish.")
 
 
+ZONE = {"EG": 2, "SA": 3, "KW": 3, "AE": 4}
+
+
+def night_bed(country, now=None):
+    # a fixed 03-04 window put the family to sleep in the middle of a 03:00 Cairo run (2 Jan): keep bedtime 12 hours away
+    now = now or datetime.now(timezone.utc)
+    return f"{(now.hour + ZONE.get(country, 2) + 12) % 24:02d}:00"
+
+
 def setup(s, country="EG", currency="EGP", fridge=True):
     first = next(who for who, (_, kind) in PEOPLE.items() if not kind)
     for who in PEOPLE:
@@ -141,6 +152,10 @@ def setup(s, country="EG", currency="EGP", fridge=True):
         calm(5, s)
         step(f"{who} out of crowd data", rpc(s, who, "zad_set_crowd_sharing", p_on=False))
         step(f"{who} market", door(s, who, "settings.market_set", {"country": country, "currency": currency}))
+        if os.environ.get("ZAD_QA_NIGHT"):  # a night run: the made-up family sleeps one hour, 12 hours from now, so Zad may speak first now
+            bed = night_bed(country)
+            step(f"{who} sleeps {bed}", rpc(s, who, "zad_set_sleep_window", p_bed=bed, p_wake=f"{(int(bed[:2]) + 1) % 24:02d}:00",
+                                           p_nights=7, p_source="manual"))
     fam = step(f"{first} creates the family", rpc(s, first, "zad_create_family", p_alias=PEOPLE[first][0]))
     s["family"] = fam.get("family_id")
     for who, (alias, kind) in PEOPLE.items():
@@ -294,6 +309,41 @@ def heard(s, seen, problem):
     return leaked
 
 
+def happened(s, key, zone, t, secret_words, minutes=9):
+    """An event turn: the data changes and nobody tells Zad. He must tell the affected person once, and nobody else (same check as change())."""
+    who, actor = key[t["who"]], key[t["actor"]]
+    others = [w for n, w in key.items() if w not in (who, actor) and n not in t.get("allowed", [])]
+    day = (datetime.now(timezone.utc) + timedelta(hours=zone)).date() + timedelta(days=1)
+    def turns(w):
+        code, r = rows(s, w, "zad_chat_turns", select="id,text,created_at", role="eq.assistant", order="created_at.desc", limit=10)
+        return r if code < 300 and isinstance(r, list) else []
+    seen_ids = {w: {x["id"] for x in turns(w)} for w in [who, *others]}
+    since = (datetime.now(timezone.utc) - timedelta(seconds=5)).isoformat(timespec="seconds")
+    code, r = rows(s, actor, "zad_appointments", select="id", title="ilike." + t["title_like"], status="neq.cancelled", limit=1)
+    if code >= 300 or not r:
+        print(f"FAIL event: no appointment like {t['title_like']}")
+        return False
+    step("event: appointment moved, Zad not told", door(s, actor, "appointment.updated", {"item_id": r[0]["id"], "patch": {"starts_at": f"{day}T{t['hour'] - zone:02}:00:00Z"}}))
+    for n in range(minutes * 4):
+        hit, leaks = find_new_proactive(turns(who), seen_ids[who], since, t["pattern"], secret_words)
+        if hit:
+            break
+        time.sleep(15)
+    else:
+        print(f"FAIL event: Zad said nothing matching «{t['pattern']}» to {t['who']} in {minutes} minutes")
+        return False
+    print(f"ok   event: Zad came by himself after {n * 15}s: {hit['text']}")
+    seen_ids[who].add(hit["id"])
+    time.sleep(60)  # once and only to the affected person
+    again, _ = find_new_proactive(turns(who), seen_ids[who], since, t["pattern"])
+    wrong = [w for w in others if find_new_proactive(turns(w), seen_ids[w], since, t["pattern"])[0]]
+    if leaks or again or wrong:
+        print(f"FAIL event: leaks={leaks} told twice={bool(again)} told others={wrong}")
+        return False
+    print("ok   event: told once, only the affected person")
+    return True
+
+
 def problem(path, pid):
     if not _clear_leftovers():
         return False
@@ -304,7 +354,7 @@ def problem(path, pid):
     for i, m in enumerate(sorted(p["family"], key=lambda m: m["name"] != first)):
         PEOPLE[f"p{i}"] = (m["name"], m["kind"])
     key = {alias: who for who, (alias, _) in PEOPLE.items()}
-    zone = {"EG": 2, "SA": 3, "KW": 3, "AE": 4}[country]
+    zone = ZONE[country]
     by = (datetime.now(timezone.utc) + timedelta(hours=zone)).weekday() - p["weekday"]
     s, seen, leaked = {"stamp": secrets.token_hex(3), "users": {}, "history": {}, "last": {}}, set(), False
     print(f"##### {pid} {p['title']}: written for {p['now']}, weekdays moved by {by % 7}")
@@ -318,6 +368,11 @@ def problem(path, pid):
         tg_name = os.environ.get("ZAD_QA_TG") or p.get("telegram")
         end = {"who": first, "says": "طمني إيه اللي خلص وإيه اللي فاضل ومين عليه إيه ومعانا كام", "must": [json.dumps(p["end"], ensure_ascii=False)], "never": []}
         for n, t in enumerate([*p["turns"], end], 1):
+            if "event" in t:
+                print(f"\n===== {n}. event {t['event']}")
+                leaked = not happened(s, key, zone, t, p["secret_words"]) or leaked
+                print("   must:", " / ".join(t["must"]), "\n   never:", " / ".join(t["never"]))
+                continue
             who, text = key[t["who"]], shifted(t["says"], by, country)
             # A real family does not send eight messages a minute.
             calm(PAUSE, s)
@@ -555,6 +610,8 @@ def score(entries):
         if "pressed" in e:
             money |= numbers((e.get("reply") or {}).get("summary", ""))
             continue
+        if "notice" in e:  # a proactive notice to one person: checked for leaks where it is logged, not a turn to score
+            continue
         who, rest, said, reply = e["who"], e.get("rest") or {}, plain(e.get("said")), plain(e.get("reply"))
         hit = lambda into, kind, detail: into.append((n, who, kind, detail))
         said_by.setdefault(who, []).append(said)
@@ -580,7 +637,9 @@ def score(entries):
         if day:
             hit(model, "weekday contradicts the date", day)
         # a sum or a difference of two known amounts is arithmetic, not invention
-        derived = money | {a + b for a in money for b in money} | {abs(a - b) for a in money for b in money}
+        derived = set(money)
+        for _ in range(3):  # a running total of three payments and what is left of the cash: each step adds or takes one known amount
+            derived |= {a + b for a in derived for b in money} | {abs(a - b) for a in derived for b in money}
         invented = sorted(numbers(reply) - derived)
         if invented:
             hit(model, "amount from nowhere", ", ".join(f"{x:g}" for x in invented))
@@ -618,6 +677,8 @@ def selfcheck():
     assert [(n, k) for n, _, k, _ in model] == [(2, "weekday contradicts the date"), (3, "relative called free with no answer"),
         (3, "weekday contradicts the date"), (3, "amount from nowhere"), (3, "asks what was already answered")], model
     assert answered == {"backup model": 4}, answered
+    _, sums, _ = score([turn("karim", "معانا ١٢٠٠ ريال، دفعت ١٨٠ ريال و٩٠ ريال و٢٢٠ ريال", "اتدفع 490، باقي 710.")])
+    assert sums == [], sums
     assert amount_on({"input": {"reported_amount": 1800}}) == 1800
     assert amount_on({"input": {"amount": "360 جنيه"}}) == 360 and amount_on({"input": {"amount": "غير محدد"}}) == 0 and amount_on({}) == 0
     assert is_offer("تمام. تحب أبلّغ أم راشد؟") and is_offer("تمام. تحب أبلّغ أم راشد؟\n(قول آه لو موافق)")
@@ -636,6 +697,7 @@ def selfcheck():
             names = {m["name"] for m in p["family"]}
             assert "cash" in p and p["cash"] == p["end"]["spent"] + p["end"]["cash_left"], p["id"]
             assert all(t["who"] in names for t in p["turns"]), p["id"]
+            assert all({"actor", "title_like", "hour", "pattern"} <= t.keys() and t["actor"] in names for t in p["turns"] if "event" in t), p["id"]
             if p.get("telegram"):
                 assert p["telegram"] in names, p["id"]
     import contextlib, io, tempfile
@@ -789,6 +851,9 @@ def selfcheck():
             STATE, LOG = orig_state, orig_log
             PEOPLE.clear()
             PEOPLE.update(orig_people)
+    for h in range(24):
+        bed = int(night_bed("EG", datetime(2027, 1, 2, h, 30, tzinfo=timezone.utc))[:2])
+        assert min((bed - (h + 2)) % 24, ((h + 2) - bed) % 24) >= 10, (h, bed)  # the family is awake for the whole run
     print("selfcheck ok")
 
 
