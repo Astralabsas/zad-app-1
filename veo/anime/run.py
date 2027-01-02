@@ -4,20 +4,24 @@ import gemini, hf
 
 here = os.path.dirname(os.path.abspath(__file__))
 film = json.load(open(f"{here}/film.json"))
-os.makedirs("out", exist_ok=True)
 
 
 def ref(name):
     return next(p for d in ("ref", "key") for p in [f"{here}/{d}/{name}.jpg"] if os.path.exists(p))
 
 
+def words(j):
+    text = re.sub(r"\{(reem|zado):(\d)\}", lambda m: re.sub(r"\{[rz]\}", m[2], film[m[1]]), j["p"])  # {reem:2} = Reem, as drawn in image 2
+    return text if j.get("raw") or j["tool"] != "picture" else f"{text} {film['style']}"
+
+
 def one(line):
     name, *seed = line.split()
     j, seed, t = film["jobs"][name], int(seed[0]) if seed else 7, time.time()
     out = f"out/{name}{f'_{seed}' if seed != 7 else ''}"
-    text = re.sub(r"\{(reem|zado):(\d)\}", lambda m: re.sub(r"\{[rz]\}", m[2], film[m[1]]), j["p"])  # {reem:2} = Reem, as drawn in image 2
+    text = words(j)
     if j["tool"] == "picture":
-        text, refs, ratio = text if j.get("raw") else f"{text} {film['style']}", [ref(r) for r in j["refs"]], j.get("ratio", "9:16")
+        refs, ratio = [ref(r) for r in j["refs"]], j.get("ratio", "9:16")
         if gemini.KEY:
             gemini.picture(refs, text, out + ".jpg", ratio)
         else:  # free: FLUX.2 klein, in the exact shape Wan wants (480x832 for the tall ones)
@@ -39,6 +43,7 @@ def guard(line):
 
 
 if __name__ == "__main__":
+    os.makedirs("out", exist_ok=True)
     lines = [l.strip() for l in open(f"{here}/run.txt") if l.strip()]
     clips = [l for l in lines if film["jobs"][l.split()[0]]["tool"] == "clip"]
     rest = [l for l in lines if l not in clips]
