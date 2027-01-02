@@ -12936,6 +12936,11 @@
   "learnedLogTitle": "اللي اتعلّمه",
   "learnedEmpty": "زاد لسه ماتعلّمش حاجة عنك.",
   "learnedUnnamed": "حاجة اتعلّمها",
+  "learnedPlansTitle": "الخطط اللي خلصت",
+  "learnedPlanAll": "اتعملت كلها",
+  "learnedPlanPart": "اتعمل منها {percent}٪",
+  "@learnedPlanPart": {"placeholders": {"percent": {"type": "int"}}},
+  "learnedPlanChanged": "اتغيرت",
   "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله",
   "placesNeedNotifications": "الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.",
   "@placesNeedNotifications": {
@@ -15209,6 +15214,14 @@
   "errandStDone": "اتجاب ✓",
   "@errandStDone": {
     "description": "Status of a bought request"
+  },
+  "errandPlanDone": "اتعملت",
+  "@errandPlanDone": {
+    "description": "Button: I did my part of the day plan"
+  },
+  "errandPlanCant": "ماقدرتش",
+  "@errandPlanCant": {
+    "description": "Button: I could not do my part of the day plan"
   },
   "errandStAgreed": "وافق، ومستنيين التأكيد",
   "@errandStAgreed": {
@@ -18788,5 +18801,8 @@
   "dayPlanLocked": "باقتك خلصت: شاهد إعلان ونكمل الخطة",
   "dayPlanAgree": "موافق",
   "dayPlanRecommended": "الأفضل",
-  "dayPlanDone": "تمام، اتسجلت الخطة"
+  "dayPlanDone": "تمام، اتسجلت الخطة",
+  "dayPlanToday": "النهارده",
+  "dayPlanTomorrow": "بكره",
+  "dayPlanTitleTomorrow": "خطة بكره"
 }

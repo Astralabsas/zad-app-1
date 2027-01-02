@@ -2102,6 +2102,10 @@
   "learnedLogTitle": "اللي تعلّمه",
   "learnedEmpty": "زاد للحين ما تعلّم شي عنك.",
   "learnedUnnamed": "شي تعلّمه",
+  "learnedPlansTitle": "الخطط اللي خلصت",
+  "learnedPlanAll": "انعمل كله",
+  "learnedPlanPart": "انعمل منه {percent}٪",
+  "learnedPlanChanged": "تغيّر",
   "learnedSettingsBody": "اللي تعلّمه زاد عنك وسجله",
   "placesNeedNotifications": "الإشعارات مقفلة لزاد، فالتنبيه وأنت عند المحل ما راح يطلع لك.",
   "placesAllowNotifications": "فعّل الإشعارات",
@@ -2456,6 +2460,8 @@
   "errandStAltAccepted": "وافق على البديل، بيجيبه",
   "errandStUnavailable": "غير متوفر",
   "errandStExpired": "ما أحد رد وانتهى الطلب",
+  "errandPlanDone": "تمت",
+  "errandPlanCant": "ما قدرت",
   "errandStAgreed": "موافق، وبانتظار التأكيد",
   "errandAltAsk": "لقى بديله: {alt}",
   "errandAltYes": "تمام",
@@ -3280,5 +3286,8 @@
   "dayPlanLocked": "باقتك خلصت: شاهد إعلان ونكمل الخطة",
   "dayPlanAgree": "موافق",
   "dayPlanRecommended": "الأفضل",
-  "dayPlanDone": "تمام، تسجلت الخطة"
+  "dayPlanDone": "تمام، تسجلت الخطة",
+  "dayPlanToday": "اليوم",
+  "dayPlanTomorrow": "بكرة",
+  "dayPlanTitleTomorrow": "خطة بكرة"
 }

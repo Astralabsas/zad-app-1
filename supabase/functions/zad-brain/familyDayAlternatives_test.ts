@@ -19,7 +19,7 @@ Deno.test("buildRankedOptions produces up to 3 distinct ranked options with cost
   const bestA = [baseTask("t1", "دكتور", 600, "keep", 300), baseTask("t2", "اجتماع مدرسة", 600, "keep", 0)];
   const alt1: FamilyOrPlan = {
     rank: 2, score: 400, harmonyScore: { score: 80, satisfiedMemberCount: 1, matchedInterestHits: 0, protectedBlocksRespected: true, withinBudget: true, summaryAr: "" },
-    totalCost: 300, remainingBudget: 200,
+    totalCost: 300, remainingBudget: 200, overBudgetBy: 0,
     assignments: [baseTask("t1", "دكتور", 600, "keep", 300), baseTask("t2", "اجتماع مدرسة", 660, "shift", 0)],
     summaryAr: "",
   };

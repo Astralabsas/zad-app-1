@@ -243,7 +243,7 @@ import { mayBeShopAsk, readShopAsk } from "./shopAsk.ts";
 import { answerAbility, mayAskAbility } from "./abilityAnswer.ts";
 import { buySteps, loadPlan, mayBuy, planBlock, mayAskAbout, planQuestion, planQuestionAbout, planText, touchesPlan } from "./openPlan.ts";
 import { homePlan } from "./homePlan.ts";
-import { dayPlanApply, dayPlanCard, isDayPlanAsk, lockedDayPlanReply } from "./dayPlanCard.ts";
+import { dayPlanAnswer, dayPlanApply, dayPlanCard, isDayPlanAsk, lockedDayPlanReply } from "./dayPlanCard.ts";
 import { dayPlanYes } from "./dayPlanYes.ts";
 import { isExplicitApproval } from "./memberGoalWiring.ts";
 import { familyReport } from "./familyReport.ts";
@@ -2202,7 +2202,7 @@ function describeProposal(
     case "add_appointment":
       return `ميعاد: ${input.title}${input.for_person ? ` (${input.for_person})` : ""} — ${input.starts_at}`;
     case "mark_subscription_paid":
-      return `دفعت «${input.title}»${input.amount ? ` بـ${money(input.amount)}` : ""} — هسجلها مصروف وأقدّم التجديد`;
+      return `دفعت «${input.title}»${input.amount ? ` بـ${money(input.amount)}` : ""} — هسجلها مصروف مدفوع`;
     default:
       return tool;
   }
@@ -7034,6 +7034,13 @@ async function handleRequest(req: Request): Promise<Response> {
       const uid = await resolveRequestUserId(req, body);
       if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       return new Response(JSON.stringify(await homePlan(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid)), { headers: CORS_HEADERS });
+    }
+
+    // «اتعملت» / «ماقدرتش» على جزء من خطة اليوم: الهوية من JWT بس، والـRPC بيرفض جزء حد تاني.
+    if (body.action === "day_plan_answer") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      return new Response(JSON.stringify(await dayPlanAnswer(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid, body)), { headers: CORS_HEADERS });
     }
 
     // كارت خطة اليوم على صفحة العقل (dayPlanCard.ts): التعارضات ببلاش دايماً، والخطة نفسها لو الباقة لسه فيها محاولات. الهوية من JWT بس.

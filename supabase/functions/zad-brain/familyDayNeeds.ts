@@ -341,12 +341,17 @@ export function planErrand(i: {
     }
     return null;
   };
+  // A medicine is due by the first dose it does not cover.
+  const due = Math.min(1440, ...needs.filter((n) => n.kind === "medicine").map((n) => n.firstMissing ?? 1440));
   // A medicine goes with the first outing; anything else may wait for whoever carried less this week.
   const first = (from: readonly Person[], week: WeeklyLoad, past: Outcomes) => {
     const ranked = sortByFairness(out.filter((o) => from.includes(o.who)).map((o) => ({ ...o, userId: o.who.userId })), medicine ? NO_LOAD : week, past, topic);
     // What happened last time never moves a medicine's hour: it only chooses between two at the same one.
-    return (medicine ? ranked.toSorted((a, b) => a.startMin - b.startMin) : ranked)
-      .map(({ who, after, startMin }) => ({ who, after, startMin })).at(0) ?? trip(from, week, past);
+    const went = (medicine ? ranked.toSorted((a, b) => a.startMin - b.startMin) : ranked)
+      .map(({ who, after, startMin }) => ({ who, after, startMin })).at(0);
+    // An outing that lands after the dose loses to a trip of its own that makes it: the saved trip is not worth the missed dose.
+    const alone = medicine && went && went.startMin + ERRAND_MIN > due ? trip(from, week, past) : null;
+    return alone && alone.startMin + ERRAND_MIN <= due ? alone : went ?? trip(from, week, past);
   };
   // Somebody who could not the last two times goes only when nobody else can.
   const pick = (from: readonly Person[], week: WeeklyLoad, past: Outcomes) => {

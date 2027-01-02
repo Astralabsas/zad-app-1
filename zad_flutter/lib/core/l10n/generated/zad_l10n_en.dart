@@ -12769,6 +12769,20 @@ class ZadL10nEn extends ZadL10n {
   String get learnedUnnamed => 'Something it learned';
 
   @override
+  String get learnedPlansTitle => 'Finished plans';
+
+  @override
+  String get learnedPlanAll => 'All done';
+
+  @override
+  String learnedPlanPart(int percent) {
+    return '$percent% done';
+  }
+
+  @override
+  String get learnedPlanChanged => 'Changed';
+
+  @override
   String get learnedSettingsBody => 'What Zad learned about you and its log';
 
   @override
@@ -15914,6 +15928,12 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get errandStDone => 'Done ✓';
+
+  @override
+  String get errandPlanDone => 'Done';
+
+  @override
+  String get errandPlanCant => 'Couldn\'t';
 
   @override
   String get errandStAgreed => 'Agreed, waiting for confirmation';
@@ -22114,4 +22134,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get dayPlanDone => 'Done, the plan is saved';
+
+  @override
+  String get dayPlanToday => 'Today';
+
+  @override
+  String get dayPlanTomorrow => 'Tomorrow';
+
+  @override
+  String get dayPlanTitleTomorrow => 'Tomorrow\'s plan';
 }

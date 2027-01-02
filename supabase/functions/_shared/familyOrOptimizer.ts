@@ -69,6 +69,8 @@ export interface FamilyOrTask {
   delegateTransportCost?: number;
   /** Candidate reschedule offsets in minutes (when reschedulable = true). */
   shiftOptionsMin?: readonly number[];
+  /** Latest minute the task may end (e.g. medicine before 18:00): no move goes past it. */
+  deadlineMin?: number;
   /** Optional domain override for resulting handoff. */
   domain?: "schedule" | "medical" | "child_schedule" | "child_driver_trip" | "general";
   /** Optional interest/activity tags used by scoreFamilyHarmony() (e.g., ["حديقة", "قراءة", "كرة"]). */
@@ -87,6 +89,8 @@ export interface FamilyOrResource {
   canDrive?: boolean;
   canEscortMedical?: boolean;
   maxAssignments?: number;
+  /** Tasks this person already said no to: they are not asked for them again today. */
+  declinedTaskIds?: readonly string[];
 }
 
 export interface FamilyOrProblem {
@@ -148,12 +152,31 @@ export interface TaskAssignment {
   requiresOneDoorApproval: boolean;
 }
 
+/** Health and fixed critical dates: the budget is never a reason to drop them. */
+export const isCriticalTier = (t: PriorityTier): boolean => t === "emergency_health" || t === "fixed_critical";
+
+/** Over its tier's other tasks, less than the gap to the next tier. */
+export const MEDICAL_BONUS = 100;
+export const isMedicalTask = (t: Pick<FamilyOrTask, "domain" | "needsMedicalEscort">): boolean =>
+  t.domain === "medical" || t.needsMedicalEscort === true;
+
+/** What one unit of money over «المتاح» weighs: enough to prefer the cheaper way, never enough to drop a critical task for a normal price. */
+export const OVER_BUDGET_PENALTY = 0.1;
+
+/** How far critical spending goes over the budget. Other spending never may. */
+export function overBudgetBy(assignments: readonly TaskAssignment[], budgetHeadroom: number): number {
+  const critical = assignments.reduce((n, a) => n + (a.action !== "defer" && isCriticalTier(a.priorityTier) ? a.totalCost : 0), 0);
+  return Math.max(0, Math.round((critical - budgetHeadroom) * 100) / 100);
+}
+
 export interface FamilyOrPlan {
   rank: number;
   score: number;
   harmonyScore: FamilyHarmonyScore;
   totalCost: number;
   remainingBudget: number;
+  /** Critical spending above the budget: the plan shows it and asks before spending it. */
+  overBudgetBy: number;
   assignments: TaskAssignment[];
   summaryAr: string;
 }
@@ -218,10 +241,12 @@ function compatibleDrivers(
   resources: readonly FamilyOrResource[],
   startMin: number,
   endMin: number,
+  taskId?: string,
 ): FamilyOrResource[] {
   return resources.filter(
     (r) =>
       (r.kind === "driver" || (r.kind === "parent" && r.canDrive === true)) &&
+      !(taskId && r.declinedTaskIds?.includes(taskId)) &&
       windowCovers(r.availableWindows, startMin, endMin),
   );
 }
@@ -235,6 +260,7 @@ function compatibleEscorts(
   const list = resources.filter((r) => {
     if (r.kind !== "escort" && r.kind !== "parent") return false;
     if (task.needsMedicalEscort && r.canEscortMedical === false) return false;
+    if (r.declinedTaskIds?.includes(task.id)) return false;
     return windowCovers(r.availableWindows, startMin, endMin);
   });
   const pref = new Set(task.preferredEscortIds ?? []);
@@ -427,7 +453,7 @@ export function detectFamilyCollisions(problem: FamilyOrProblem): DetectedCollis
   for (let i = 0; i < driverTasks.length; i++) {
     const a = driverTasks[i];
     const overlapping = driverTasks.filter((b) => overlaps(a.startMin, a.endMin, b.startMin, b.endMin));
-    const availableDrivers = compatibleDrivers(problem.resources, a.startMin, a.endMin);
+    const availableDrivers = compatibleDrivers(problem.resources, a.startMin, a.endMin, a.id);
     if (overlapping.length > availableDrivers.length) {
       const ids = overlapping.map((t) => t.id).sort();
       const key = ids.join(",");
@@ -502,7 +528,8 @@ function generateCandidatesForTask(
   members: readonly MeshMember[],
 ): CandidateOption[] {
   const options: CandidateOption[] = [];
-  const baseWeight = PRIORITY_WEIGHTS[task.priorityTier];
+  // Between two critical tasks, health goes first: a cheaper one never pushes the doctor or the medicine out.
+  const baseWeight = PRIORITY_WEIGHTS[task.priorityTier] + (isMedicalTask(task) ? MEDICAL_BONUS : 0);
   const baseCost = safeCost(task.estimatedCost);
   const needsDriver = Boolean(task.needsDriver);
   const needsEscort = Boolean(task.needsEscort || task.needsMedicalEscort);
@@ -518,6 +545,7 @@ function generateCandidatesForTask(
     penalty: number,
   ) => {
     if (startMin < 0 || endMin > 1440 || endMin <= startMin) return;
+    if (action === "shift" && task.deadlineMin !== undefined && endMin > task.deadlineMin) return;
     // Hard constraint: never schedule non-emergency tasks inside elder rest/meds or teen study blocks
     if (violatesProtectedLifeBlock(task, startMin, endMin, participants).violated) return;
 
@@ -528,7 +556,7 @@ function generateCandidatesForTask(
       ? 4
       : 0;
 
-    const drivers = needsDriver ? compatibleDrivers(resources, startMin, endMin) : [null];
+    const drivers = needsDriver ? compatibleDrivers(resources, startMin, endMin, task.id) : [null];
     const escorts = needsEscort ? compatibleEscorts(resources, task, startMin, endMin) : [null];
 
     for (const drv of drivers) {
@@ -654,7 +682,8 @@ function isCompatibleWithChosen(
   remainingBudget: number,
 ): boolean {
   const a = candidate.assignment;
-  if (a.totalCost > remainingBudget + 1e-9) return false;
+  // Critical tasks come first and may go over (shown, asked); everything else fits in what is left.
+  if (!isCriticalTier(a.priorityTier) && a.totalCost > 0 && a.totalCost > remainingBudget + 1e-9) return false;
   if (a.action === "defer") return true;
 
   for (const prev of chosen) {
@@ -698,17 +727,16 @@ export function buildFamilyCandidates(problem: FamilyOrProblem): { tasks: Family
   return { tasks, candidates: tasks.map((t) => generateCandidatesForTask(t, problem.resources, problem.members)) };
 }
 
-/** فحص القيود الصلبة للمحرك نفسه على خطة كاملة: تعارض زوجي، حد الموارد، الميزانية. */
+/** فحص القيود الصلبة للمحرك نفسه على خطة كاملة: تعارض زوجي، حد الموارد، والمصروف غير الحرج جوه اللي فاضل بعد الحرج. */
 export function isFamilyPlanFeasible(problem: FamilyOrProblem, plan: readonly CandidateOption[]): boolean {
   const resourceMap = new Map(problem.resources.map((r) => [r.id, r]));
   const chosen: CandidateOption[] = [];
-  let cost = 0;
   for (const c of plan) {
-    if (!isCompatibleWithChosen(c, chosen, resourceMap, problem.budgetHeadroom - cost)) return false;
+    if (!isCompatibleWithChosen(c, chosen, resourceMap, Infinity)) return false;
     chosen.push(c);
-    cost += c.assignment.totalCost;
   }
-  return true;
+  const spend = (critical: boolean) => plan.reduce((n, c) => n + (c.assignment.action !== "defer" && isCriticalTier(c.assignment.priorityTier) === critical ? c.assignment.totalCost : 0), 0);
+  return spend(false) <= Math.max(0, problem.budgetHeadroom - spend(true)) + 1e-9;
 }
 
 function planSignature(assignments: readonly TaskAssignment[]): string {
@@ -773,6 +801,13 @@ function buildArabicReasoning(
   }
   if (deferred.length > 0) {
     bullets.push(`تأجيل ${deferred.map((a) => `«${a.taskTitle}»`).join(" و")} حفاظاً على الأولويات وسقف الميزانية.`);
+  }
+  const lateCritical = deferred.filter((a) => isCriticalTier(a.priorityTier));
+  if (lateCritical.length > 0) {
+    bullets.push(`${lateCritical.map((a) => `«${a.taskTitle}»`).join(" و")} مهم ومش لاقيين له طريقة النهارده — مش هنأجّله من غير ما تقرر إنت.`);
+  }
+  if (optimal.overBudgetBy > 0) {
+    bullets.push(`المهم للصحة والمواعيد الثابتة بيعدّي المتاح بـ${optimal.overBudgetBy} ${currency} — محتاج موافقتك قبل الصرف، وباقي المصاريف مستنية.`);
   }
   bullets.push(`التكلفة الإجمالية ${optimal.totalCost} ${currency} من أصل ${budgetHeadroom} ${currency} متاح.`);
   if (alternative) {
@@ -1008,17 +1043,19 @@ export function solveFamilyScheduleConflicts(
     const chosen: CandidateOption[] = [];
     let bestCutoff = -Infinity;
 
+    const over = (cost: number) => OVER_BUDGET_PENALTY * Math.max(0, cost - problem.budgetHeadroom);
     const dfs = (idx: number, curScore: number, curCost: number) => {
       if (++visitedNodes > MAX_NODES) return;
       if (idx === orderedTasks.length) {
-        recordPlan(chosen, curScore, curCost);
+        recordPlan(chosen, curScore - over(curCost), curCost);
         if (foundPlans.length >= maxPlansToKeep * 4) {
           foundPlans.sort((a, b) => b.score - a.score || a.totalCost - b.totalCost || a.sig.localeCompare(b.sig));
           bestCutoff = foundPlans[Math.min(foundPlans.length - 1, maxPlansToKeep - 1)].score;
         }
         return;
       }
-      if (curScore + maxRemainingScore[idx] < bestCutoff) return;
+      // Critical tasks come first, so the money over the budget only grows from here: still an upper bound.
+      if (curScore - over(curCost) + maxRemainingScore[idx] < bestCutoff) return;
 
       for (const cand of candidatesByTask[idx]) {
         if (!isCompatibleWithChosen(cand, chosen, resourceMap, problem.budgetHeadroom - curCost)) {
@@ -1046,14 +1083,15 @@ export function solveFamilyScheduleConflicts(
         curCost += pick.assignment.totalCost;
       }
     }
-    recordPlan(chosen, curScore, curCost);
+    recordPlan(chosen, curScore - OVER_BUDGET_PENALTY * overBudgetBy(chosen.map((c) => c.assignment), problem.budgetHeadroom), curCost);
   }
 
   // خطة MILP المثبتة (بعد فحص القيود الصلبة) بتدخل الترتيب مع باقي الخطط.
   if (opts.seedPlan) {
     recordPlan(
       opts.seedPlan,
-      opts.seedPlan.reduce((n, c) => n + c.scoreDelta, 0),
+      opts.seedPlan.reduce((n, c) => n + c.scoreDelta, 0) -
+        OVER_BUDGET_PENALTY * overBudgetBy(opts.seedPlan.map((c) => c.assignment), problem.budgetHeadroom),
       opts.seedPlan.reduce((n, c) => n + c.assignment.totalCost, 0),
     );
   }
@@ -1075,6 +1113,7 @@ export function solveFamilyScheduleConflicts(
     harmonyScore: scoreFamilyHarmony(p.assignments, problem),
     totalCost: p.totalCost,
     remainingBudget: Math.round((problem.budgetHeadroom - p.totalCost) * 100) / 100,
+    overBudgetBy: overBudgetBy(p.assignments, problem.budgetHeadroom),
     assignments: p.assignments,
     summaryAr: buildPlanSummaryAr(p.assignments, p.totalCost, currency),
   }));

@@ -12767,6 +12767,20 @@ class ZadL10nTr extends ZadL10n {
   String get learnedUnnamed => 'Öğrendiği bir şey';
 
   @override
+  String get learnedPlansTitle => 'Biten planlar';
+
+  @override
+  String get learnedPlanAll => 'Hepsi yapıldı';
+
+  @override
+  String learnedPlanPart(int percent) {
+    return '%$percent yapıldı';
+  }
+
+  @override
+  String get learnedPlanChanged => 'Değiştirildi';
+
+  @override
   String get learnedSettingsBody => 'Zad\'ın senin hakkında öğrendikleri ve kaydı';
 
   @override
@@ -15912,6 +15926,12 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get errandStDone => 'Alındı ✓';
+
+  @override
+  String get errandPlanDone => 'Yapıldı';
+
+  @override
+  String get errandPlanCant => 'Yapamadım';
 
   @override
   String get errandStAgreed => 'Kabul etti, onay bekleniyor';
@@ -22060,4 +22080,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get dayPlanDone => 'Tamam, plan kaydedildi';
+
+  @override
+  String get dayPlanToday => 'Bugün';
+
+  @override
+  String get dayPlanTomorrow => 'Yarın';
+
+  @override
+  String get dayPlanTitleTomorrow => 'Yarının planı';
 }

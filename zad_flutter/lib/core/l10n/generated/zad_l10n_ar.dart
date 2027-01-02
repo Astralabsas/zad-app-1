@@ -12809,6 +12809,20 @@ class ZadL10nAr extends ZadL10n {
   String get learnedUnnamed => 'حاجة اتعلّمها';
 
   @override
+  String get learnedPlansTitle => 'الخطط اللي خلصت';
+
+  @override
+  String get learnedPlanAll => 'اتعملت كلها';
+
+  @override
+  String learnedPlanPart(int percent) {
+    return 'اتعمل منها $percent٪';
+  }
+
+  @override
+  String get learnedPlanChanged => 'اتغيرت';
+
+  @override
   String get learnedSettingsBody => 'اللي زاد اتعلّمه عنك وسجله';
 
   @override
@@ -15922,6 +15936,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get errandStDone => 'اتجاب ✓';
+
+  @override
+  String get errandPlanDone => 'اتعملت';
+
+  @override
+  String get errandPlanCant => 'ماقدرتش';
 
   @override
   String get errandStAgreed => 'وافق، ومستنيين التأكيد';
@@ -21997,6 +22017,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get dayPlanDone => 'تمام، اتسجلت الخطة';
+
+  @override
+  String get dayPlanToday => 'النهارده';
+
+  @override
+  String get dayPlanTomorrow => 'بكره';
+
+  @override
+  String get dayPlanTitleTomorrow => 'خطة بكره';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -28595,6 +28624,20 @@ class ZadL10nArSa extends ZadL10nAr {
   String get learnedUnnamed => 'شي تعلّمه';
 
   @override
+  String get learnedPlansTitle => 'الخطط اللي خلصت';
+
+  @override
+  String get learnedPlanAll => 'انعمل كله';
+
+  @override
+  String learnedPlanPart(int percent) {
+    return 'انعمل منه $percent٪';
+  }
+
+  @override
+  String get learnedPlanChanged => 'تغيّر';
+
+  @override
   String get learnedSettingsBody => 'اللي تعلّمه زاد عنك وسجله';
 
   @override
@@ -29841,6 +29884,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get errandDecline => 'ما أقدر';
+
+  @override
+  String get errandPlanDone => 'تمت';
+
+  @override
+  String get errandPlanCant => 'ما قدرت';
 
   @override
   String get errandStAgreed => 'موافق، وبانتظار التأكيد';
@@ -32407,4 +32456,13 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get dayPlanDone => 'تمام، تسجلت الخطة';
+
+  @override
+  String get dayPlanToday => 'اليوم';
+
+  @override
+  String get dayPlanTomorrow => 'بكرة';
+
+  @override
+  String get dayPlanTitleTomorrow => 'خطة بكرة';
 }

@@ -23,7 +23,7 @@ export function statedPayDay(message: string): number | null {
 }
 
 const CASH = /(^|\s)و?(ب)?(ال)?(كاش|نقدي|نقدا|cash)(?=[\s.،,!]|$)/;
-const NOT_CASH = /(^|\s)و?(ب)?(ال)?(كارت|فيزا|بطاقه|تحويل|انستاباي|محفظه)(?=[\s.،,!]|$)/;
+const NOT_CASH = /(^|\s)و?(ب)?(ال)?(كارت|كرت|فيزا|بطاقه|تحويل|انستاباي|محفظه)(?=[\s.،,!]|$)/;
 
 /** الكلام سمّى هو دفع منين؟ null = ماقالش، أو قال الاتنين. */
 export function walletNamed(message: string): "cash" | "other" | null {

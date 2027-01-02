@@ -3914,6 +3914,10 @@
   "learnedLogTitle": "Öğrendikleri",
   "learnedEmpty": "Zad henüz senin hakkında bir şey öğrenmedi.",
   "learnedUnnamed": "Öğrendiği bir şey",
+  "learnedPlansTitle": "Biten planlar",
+  "learnedPlanAll": "Hepsi yapıldı",
+  "learnedPlanPart": "%{percent} yapıldı",
+  "learnedPlanChanged": "Değiştirildi",
   "learnedSettingsBody": "Zad'ın senin hakkında öğrendikleri ve kaydı",
   "placesNeedNotifications": "Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.",
   "placesAllowNotifications": "Bildirimleri aç",
@@ -5039,6 +5043,14 @@
   "errandStDone": "Alındı ✓",
   "@errandStDone": {
     "description": "Status of a bought request"
+  },
+  "errandPlanDone": "Yapıldı",
+  "@errandPlanDone": {
+    "description": "Button: I did my part of the day plan"
+  },
+  "errandPlanCant": "Yapamadım",
+  "@errandPlanCant": {
+    "description": "Button: I could not do my part of the day plan"
   },
   "errandStAgreed": "Kabul etti, onay bekleniyor",
   "@errandStAgreed": {
@@ -7532,5 +7544,8 @@
   "dayPlanLocked": "Paketin bitti: bir reklam izle, planı tamamlayalım",
   "dayPlanAgree": "Onayla",
   "dayPlanRecommended": "Önerilen",
-  "dayPlanDone": "Tamam, plan kaydedildi"
+  "dayPlanDone": "Tamam, plan kaydedildi",
+  "dayPlanToday": "Bugün",
+  "dayPlanTomorrow": "Yarın",
+  "dayPlanTitleTomorrow": "Yarının planı"
 }

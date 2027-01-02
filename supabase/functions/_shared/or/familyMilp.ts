@@ -6,7 +6,10 @@ import {
   type CandidateOption,
   type FamilyOrProblem,
   type FamilyOrSolveResult,
+  isCriticalTier,
   isFamilyPlanFeasible,
+  OVER_BUDGET_PENALTY,
+  overBudgetBy,
   solveFamilyScheduleConflicts,
 } from "../familyOrOptimizer.ts";
 import type { LpConstraint, LpModel, LpResult } from "./lp.ts";
@@ -40,12 +43,28 @@ export async function milpPick(problem: FamilyOrProblem, solve: Solve): Promise<
     });
     constraints.push({ name: `t${t}`, terms, op: "=", rhs: 1 });
   });
-  const costTerms: Record<string, number> = {};
+  // الميزانية: الحرج ممكن يعدّي المتاح (ov = max(0, حرج − المتاح) بالظبط عن طريق y)، والباقي جوه اللي فاضل بعده.
+  const B = problem.budgetHeadroom, costOf = (f: { cand: CandidateOption }) => f.cand.assignment.totalCost;
+  const crit = (f: { cand: CandidateOption }) => isCriticalTier(f.cand.assignment.priorityTier);
+  const all: Record<string, number> = {}, critOnly: Record<string, number> = {};
   flat.forEach((f, k) => {
-    if (f.cand.assignment.totalCost > 0) costTerms[name(k)] = f.cand.assignment.totalCost;
+    if (costOf(f) <= 0) return;
+    all[name(k)] = costOf(f);
+    if (crit(f)) critOnly[name(k)] = costOf(f);
   });
-  if (Object.keys(costTerms).length > 0) {
-    constraints.push({ name: "bud", terms: costTerms, op: "<=", rhs: problem.budgetHeadroom });
+  const M = Object.values(all).reduce((n, c) => n + c, 0) + Math.abs(B) + 1;
+  const extraVars: Array<{ name: string; lb?: number; ub?: number; integer?: boolean }> = [];
+  if (Object.keys(all).length > 0) {
+    constraints.push({ name: "bud", terms: { ...all, ov: -1 }, op: "<=", rhs: B });
+    if (Object.keys(critOnly).length > 0) {
+      extraVars.push({ name: "ov", lb: 0 }, { name: "y", ub: 1, integer: true });
+      constraints.push({ name: "ovlo", terms: { ...critOnly, ov: -1 }, op: "<=", rhs: B });
+      constraints.push({ name: "ovy", terms: { ov: 1, y: -M }, op: "<=", rhs: 0 });
+      constraints.push({ name: "ovhi", terms: { ov: 1, ...Object.fromEntries(Object.entries(critOnly).map(([k, c]) => [k, -c])), y: M }, op: "<=", rhs: M - B });
+      constraints.push({ name: "ycr", terms: { ...critOnly, y: -M }, op: "<=", rhs: B });
+    } else {
+      extraVars.push({ name: "ov", ub: 0 });
+    }
   }
   // حد الاستعمال لكل مورد (maxAssignments).
   for (const r of problem.resources) {
@@ -71,7 +90,8 @@ export async function milpPick(problem: FamilyOrProblem, solve: Solve): Promise<
 
   const objective: Record<string, number> = {};
   flat.forEach((f, k) => objective[name(k)] = r4(f.cand.scoreDelta));
-  const vars = flat.map((_, k) => ({ name: name(k), ub: 1, integer: true }));
+  if (extraVars.some((v) => v.name === "ov")) objective.ov = -OVER_BUDGET_PENALTY;
+  const vars = [...flat.map((_, k) => ({ name: name(k), ub: 1, integer: true })), ...extraVars];
   const res = await solve({ sense: "max", objective, vars, constraints });
   if (res.status !== "optimal") return null;
 
@@ -104,7 +124,7 @@ export async function solveFamilyScheduleConflictsMilp(
     const solve = opts.solve ?? (await import("./lp.ts")).solveLp;
     const pick = await milpPick(problem, solve);
     if (!pick) return base;
-    const score = r2(pick.reduce((n, c) => n + c.scoreDelta, 0));
+    const score = r2(pick.reduce((n, c) => n + c.scoreDelta, 0) - OVER_BUDGET_PENALTY * overBudgetBy(pick.map((c) => c.assignment), problem.budgetHeadroom));
     if (!(score > base.optimalPlan.score)) return base;
     return solveFamilyScheduleConflicts(problem, { ...opts, seedPlan: pick });
   } catch {

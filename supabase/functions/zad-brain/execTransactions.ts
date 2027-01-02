@@ -86,6 +86,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
             if (input.merchant_name) patch.merchant_name = String(input.merchant_name).trim().slice(0, 80) || null;
             const forPerson = normalizeForPerson(input.for_person);
             if (forPerson) patch.for_person = forPerson;
+            if (input.linked_obligation_id) patch.linked_obligation_id = input.linked_obligation_id;
             // من الباب (م٢.٥): تعديل على صف البنك.
             const w = await commitIntent(sb, userId, scope, name, input, "money.updated", { item_id: twinId, patch });
             if (!w.ok) return refusalText(w.reason);
@@ -197,6 +198,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
         merchant_name: input.merchant_name ? String(input.merchant_name).trim().slice(0, 80) || null : null,
         // لمين في البيت (ZAD_PLAN ٥.٣).
         for_person: isExpense ? normalizeForPerson(input.for_person) : null,
+        ...(input.linked_obligation_id ? { linked_obligation_id: input.linked_obligation_id } : {}),
         ...(occurredAt ? { created_at: occurredAt } : {}),
       });
       if (!logged.ok) return refusalText(logged.reason);

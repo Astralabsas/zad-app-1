@@ -140,7 +140,7 @@ const UNITS: Array<[string, RegExp]> = [
 export const saidCurrency = (message: string): string | null => UNITS.find(([, re]) => re.test(fold(message)))?.[0] ?? null;
 
 const CASH_HINT = new RegExp(AR_START + "(?:كاش|نقدي|cash)" + AR_END);
-const CARD_HINT = new RegExp(AR_START + "(?:بالكارت|كارت|فيزا|card|visa)" + AR_END);
+const CARD_HINT = new RegExp(AR_START + "(?:بالكارت|بالكرت|كارت|كرت|فيزا|card|visa)" + AR_END);
 
 /** Words that carry no meaning for the title once the amount and verb are removed. */
 const TITLE_NOISE = new RegExp(

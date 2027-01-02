@@ -5806,6 +5806,11 @@
   "learnedLogTitle": "What it learned",
   "learnedEmpty": "Zad has not learned anything about you yet.",
   "learnedUnnamed": "Something it learned",
+  "learnedPlansTitle": "Finished plans",
+  "learnedPlanAll": "All done",
+  "learnedPlanPart": "{percent}% done",
+  "@learnedPlanPart": {"placeholders": {"percent": {"type": "int"}}},
+  "learnedPlanChanged": "Changed",
   "learnedSettingsBody": "What Zad learned about you and its log",
   "placesNeedNotifications": "Notifications are off for Zad, so the alert will not appear when you reach a shop.",
   "placesAllowNotifications": "Turn on notifications",
@@ -7006,6 +7011,14 @@
   "errandStDone": "Done ✓",
   "@errandStDone": {
     "description": "Status of a bought request"
+  },
+  "errandPlanDone": "Done",
+  "@errandPlanDone": {
+    "description": "Button: I did my part of the day plan"
+  },
+  "errandPlanCant": "Couldn't",
+  "@errandPlanCant": {
+    "description": "Button: I could not do my part of the day plan"
   },
   "errandStAgreed": "Agreed, waiting for confirmation",
   "@errandStAgreed": {
@@ -9514,5 +9527,8 @@
   "dayPlanLocked": "Your package is used up: watch an ad and we'll finish the plan",
   "dayPlanAgree": "Agree",
   "dayPlanRecommended": "Recommended",
-  "dayPlanDone": "Done, the plan is saved"
+  "dayPlanDone": "Done, the plan is saved",
+  "dayPlanToday": "Today",
+  "dayPlanTomorrow": "Tomorrow",
+  "dayPlanTitleTomorrow": "Tomorrow's plan"
 }
