@@ -10,7 +10,7 @@ const RUN = { source: "app_chat", runId: "run-1" } as const;
 const TABLES: Record<string, Row[]> = {
   zad_subscriptions: [{ id: "s1", title: "نتفلكس", amount: 200, renewal_date: "2026-12-01", due_day: 1, billing_cycle: "MONTHLY", category: null, type: "subscription", is_active: true }],
   zad_debts: [{ id: "d1", name: "سلفة أحمد", remaining_balance: 1500, minimum_payment: 100, is_active: true }],
-  zad_obligations: [{ id: "o1", title: "إيجار", amount: 3000, due_day: 1, active: true }],
+  zad_obligations: [{ id: "o1", title: "إيجار", amount: 3000, kind: "rent", due_day: 1, active: true }],
 };
 
 function fakeDb(door: (intent: Row) => Row) {
@@ -67,6 +67,17 @@ Deno.test("mark_subscription_paid: the payment goes through the money door and t
   const p = intents[1].payload as Row;
   assertEquals(p.item_id, "s1");
   assert(typeof (p.patch as Row).renewal_date === "string", JSON.stringify(p));
+  assertStringIncludes(out, "اتسجلت دفعة");
+  assertEquals(guarded(directWrites), []);
+});
+
+// The owner's report (2/1/2027): «دفعت الإيجار» went to this tool, which only knew subscriptions, so nothing was booked.
+Deno.test("mark_subscription_paid: rent kept as an obligation is booked at its own amount, and no renewal is written", async () => {
+  const { sb, intents, directWrites } = fakeDb(okDoor);
+  const out = await executeTool(sb, "u1", "mark_subscription_paid", { title: "الإيجار" }, { now_local: { date: "2026-12-01", utc_offset: "+00:00" } }, freshContext("u1"), RUN);
+  assertEquals(intents.map((i) => i.kind), ["money.logged"]);
+  const p = intents[0].payload as Row;
+  assertEquals([p.amount, p.title, p.category, p.wallet], [3000, "إيجار", "الفواتير", "card"]);
   assertStringIncludes(out, "اتسجلت دفعة");
   assertEquals(guarded(directWrites), []);
 });

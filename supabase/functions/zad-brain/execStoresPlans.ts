@@ -441,16 +441,38 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       const rows = (subs ?? []) as Array<{ id: string; title: string; amount: number; renewal_date: string | null; due_day: number | null; billing_cycle: string | null; category: string | null; type: string | null }>;
       const normSub = (s: string) => fold(s).split(/\s+/).map((w) => w.replace(/^ال(?=\S{2,})/, "")).filter(Boolean).join(" ");
       const b = normSub(spoken);
-      const exact = rows.filter((r) => normSub(r.title) === b);
-      const hits = exact.length ? exact : b.length < 2 ? [] : rows.filter((r) => {
+      const matching = <T extends { title: string }>(list: T[]): T[] => {
+        const exact = list.filter((r) => normSub(r.title) === b);
+        return exact.length ? exact : b.length < 2 ? [] : list.filter((r) => {
         const a = normSub(r.title);
         // «كهربا» is «كهرباء» and «نتفلي» is «نتفليكس», but «نت» is not «بنت»: whole words, or a long enough start of one.
         const [few, many] = [a.split(" "), b.split(" ")].sort((x, y) => x.length - y.length);
         return a.length >= 2 && few.every((w) => many.some((m) => m === w || (Math.min(m.length, w.length) >= 4 && (m.startsWith(w) || w.startsWith(m)))));
-      });
+        });
+      };
+      const hits = matching(rows);
       if (hits.length > 1) return `مرفوض: "${spoken}" بيطابق أكتر من اشتراك (${hits.map((h) => h.title).join("، ")}) — اسأله أنهي واحد.`;
       const sub = hits[0];
-      if (!sub) return `مرفوض: مفيش اشتراك شغال اسمه "${spoken}". المسجّل: ${rows.map((r) => r.title).join("، ") || "ولا حاجة"}.`;
+      if (!sub) {
+        // الإيجار والأقساط في zad_obligations مش في الاشتراكات. مفيش عمود «اتدفع» هناك، فالمصروف بس.
+        const { data: obligs } = await sb.from("zad_obligations").select("id,title,amount,kind").eq("user_id", userId).eq("active", true);
+        const dues = (obligs ?? []) as Array<{ id: string; title: string; amount: number; kind: string | null }>;
+        const found = matching(dues);
+        if (found.length > 1) return `مرفوض: "${spoken}" بيطابق أكتر من التزام (${found.map((h) => h.title).join("، ")}) — اسأله أنهي واحد.`;
+        const due = found[0];
+        if (!due) {
+          return `مرفوض: مفيش اشتراك ولا التزام شغال اسمه "${spoken}". المسجّل: ${[...rows, ...dues].map((r) => r.title).join("، ") || "ولا حاجة"}. ` +
+            "لو قال المبلغ سجّله بـlog_transaction.";
+        }
+        const paidAmount = Number(input.amount ?? due.amount);
+        if (!(paidAmount > 0)) return "مرفوض: الالتزام مالوش مبلغ — اسأله دفع كام وابعته في amount.";
+        const booked = await executeTool(sb, userId, "log_transaction", {
+          amount: paidAmount, title: due.title, txn_kind: "expense",
+          category: due.kind === "tuition" ? "التعليم" : due.kind === "other" ? "أخرى" : categoryForCharge({ type: due.kind }),
+          ...(input.allow_duplicate === true ? { allow_duplicate: true } : {}),
+        }, snap, ctx, scope);
+        return booked.startsWith("مرفوض") ? booked : `اتسجلت دفعة "${due.title}" (${paidAmount})`;
+      }
       const amount = Number(input.amount ?? sub.amount);
       if (!(amount > 0)) return "مرفوض: الاشتراك مالوش مبلغ — اسأله دفع كام وابعته في amount.";
       const today = snap?.now_local?.date ?? new Date().toISOString().slice(0, 10);

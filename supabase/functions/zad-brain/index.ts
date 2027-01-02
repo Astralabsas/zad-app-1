@@ -2202,7 +2202,7 @@ function describeProposal(
     case "add_appointment":
       return `ميعاد: ${input.title}${input.for_person ? ` (${input.for_person})` : ""} — ${input.starts_at}`;
     case "mark_subscription_paid":
-      return `دفعت «${input.title}»${input.amount ? ` بـ${money(input.amount)}` : ""} — هسجلها مصروف وأقدّم التجديد`;
+      return `دفعت «${input.title}»${input.amount ? ` بـ${money(input.amount)}` : ""} — هسجلها مصروف مدفوع`;
     default:
       return tool;
   }
