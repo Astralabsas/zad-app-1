@@ -69,7 +69,17 @@ def receipt_date(s):
     return None
 
 
-CASES = {"shopping": shopping, "memory": memory, "medicine_course": medicine_course, "receipt_date": receipt_date}
+def receipt_find(s):
+    # needs receipt_date first: it records the 250 pharmacy payment three days back (#1675 searches 30 days)
+    f.say(s, WHO, "فين فاتورة الصيدلية؟")
+    reply = last_reply(s)
+    if not re.search(r"٢٥٠|250", reply):
+        return f"the 250 pharmacy payment not found; reply: {reply[:120]}"
+    return None
+
+
+CASES = {"shopping": shopping, "memory": memory, "medicine_course": medicine_course, "receipt_date": receipt_date,
+         "receipt_find": receipt_find}
 
 
 def run(names):
