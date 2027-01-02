@@ -55,7 +55,7 @@ const okDoor = (i: Row): Row => {
 Deno.test("maintenance tools: add, update and delete send their intent, and none writes the table itself", async () => {
   const { sb, intents, directWrites } = fakeDb(okDoor);
   const ctx = () => freshContext("u1");
-  await executeTool(sb, "u1", "add_maintenance_item", { name: "تلاجة", warranty_expiry_date: "2027-01-01" }, {}, ctx(), RUN);
+  await executeTool(sb, "u1", "add_maintenance_item", { name: "تلاجة", warranty_expiry_date: "2099-01-01" }, {}, ctx(), RUN);
   await executeTool(sb, "u1", "update_maintenance_item", { name: "غسالة", last_service_date: "2026-11-01" }, {}, ctx(), RUN);
   await executeTool(sb, "u1", "delete_maintenance_item", { name: "غسالة" }, {}, ctx(), RUN);
   assertEquals(intents.map((i) => i.kind), ["maintenance.added", "maintenance.updated", "maintenance.deleted"]);

@@ -25,7 +25,7 @@ const count = async (table: string, filter: Record<string, string>) => {
 };
 
 // ١) إضافة: «اشتريت ٣ علب لبن».
-const add = { item_name: "لبن", quantity: 3, unit: "علبة", category: "الألبان", expiry_date: "2027-01-01" };
+const add = { item_name: "لبن", quantity: 3, unit: "علبة", category: "الألبان", expiry_date: "2099-01-01" };
 const r1 = await runTool(sb, AMIR, "add_inventory_item", add, { stock: [] }, freshContext(AMIR), run1);
 check(r1.includes("اتضاف"), "add: reply", r1);
 check(JSON.stringify(await qty("لبن")) === "[3]", "add: one row, 3", await qty("لبن"));
