@@ -63,7 +63,7 @@
   "paywallBasicBadge": "Best value",
   "paywallBasicPerkNoAds": "No ads at all",
   "paywallBasicPerkAttempts": "3,000 attempts a month (about 100 a day)",
-  "paywallBasicPerkPriority": "Your place is kept at busy times, and Zad remembers your conversations longer",
+  "paywallBasicPerkPriority": "Priority at busy times, and Zad remembers your conversations longer",
   "paywallBasicPerkTelegram": "Photos and voice notes in the Telegram bot",
   "paywallPlusTitle": "Plus",
   "paywallPlusBadge": "Most popular",
@@ -83,7 +83,7 @@
   "commonOk": "OK",
   "paywallTitle": "Zad Premium (Zad VIP)",
   "paywallHeadline": "Choose the Zad plan that fits your family",
-  "paywallSubhead": "No ads, more attempts, a place kept at busy times — paid through the official Google Play store.",
+  "paywallSubhead": "No ads, more attempts, priority at busy times — paid through the official Google Play store.",
   "paywallSafePayment": "Safe, secure payment",
   "paywallBillingNote": "Payment and renewal go securely through your Google Play account, and you can cancel any time from the store.",
   "paywallStayFree": "Or stay on the free plan",
@@ -928,7 +928,7 @@
     }
   },
   "chefAddedOne": "Added 1 item to the shopping list.",
-  "chefAddedMany": "Added {count} items to the shopping list.",
+  "chefAddedMany": "Added {count, plural, =1{1 item} other{{count} items}} to the shopping list.",
   "@chefAddedMany": {
     "placeholders": {
       "count": {
@@ -1116,7 +1116,7 @@
   "homeWidgetPantry": "Pantry",
   "homeWidgetPantryShort": "{count} low",
   "homeWidgetPantryFine": "All good",
-  "homeWidgetPantryCount": "{count} items",
+  "homeWidgetPantryCount": "{count, plural, =1{1 item} other{{count} items}}",
   "homeWidgetPantryEmpty": "Add items",
   "homeWidgetPharmacy": "Pharmacy",
   "homeWidgetPharmacyNone": "No doses left",
@@ -1246,7 +1246,7 @@
   "shopFilterEmptyBody": "Try another priority.",
   "shopBought": "Bought",
   "shopBasketTitle": "Zad's smart basket",
-  "shopBasketPartial": "Estimate for {priced} of {lines} items — «Smart fill» estimates the rest",
+  "shopBasketPartial": "Estimate for {priced} of {lines, plural, =1{1 item} other{{lines} items}} — «Smart fill» estimates the rest",
   "shopBudgetLeftUnknown": "Budget left: —",
   "shopBudgetLeft": "Budget left: {amount}",
   "shopBudgetPct": "{pct}% of the budget",
@@ -1558,7 +1558,7 @@
       }
     }
   },
-  "shopShareEstimate": "(estimate for {priced} of {all} items)",
+  "shopShareEstimate": "(estimate for {priced} of {all, plural, =1{1 item} other{{all} items}})",
   "@shopShareEstimate": {
     "description": "Shared shopping list: the total covers only the priced lines.",
     "placeholders": {
@@ -2180,7 +2180,7 @@
   "docsEyebrowCount": "{count, plural, =1{1 document} other{{count} documents}}",
   "docsStateEmpty": "The drawer is empty — add your first document",
   "docsStateNearest": "Nearest: {name} — {status}",
-  "docsPrivacy": "Zad keeps only the kind of document and its expiry date — no number, no photo — and reminds you ahead.",
+  "docsPrivacy": "Zad keeps only the kind of document and its expiry date — no number, no photo — and reminds you before it expires.",
   "docsDueOne": "One document needs renewing soon",
   "docsDueMany": "{count} documents need renewing soon",
   "docsEmptyTitle": "No documents yet",
@@ -2336,7 +2336,7 @@
   "homeTodayEmpty": "No shortages, doses or renewals coming up",
   "homeTodayEmptyHint": "A calm day. Anything that needs you will show here.",
   "homeTodayShortTitle": "Running short",
-  "homeTodayShortSub": "{count} items · first {name}",
+  "homeTodayShortSub": "{count, plural, =1{1 item · first {name}} other{{count} items · first {name}}}",
   "@homeTodayShortSub": {
     "placeholders": {
       "name": {
@@ -3562,7 +3562,7 @@
   "gameNameQuest": "Zado's Quest",
   "gameBlurbQuest": "Run and jump over gaps and spikes, stomp enemies, collect seeds",
   "questTitle": "{name}'s Quest",
-  "questHint": "Touch the screen to make {name} jump, keep touching to jump higher",
+  "questHint": "Tap to make {name} jump. Hold to jump higher.",
   "questOver": "{name} ran out of hearts",
   "questLevel": "Level {level}",
   "questLivesSemantics": "Hearts {count}",
@@ -3590,7 +3590,7 @@
   "scanSceneWaiting": "Reading your receipt, one moment…",
   "scanSceneEmpty": "I can't make the paper out. Photograph it again and I'm with you.",
   "scanSceneResult": "Read it. Check the amount and category, I'm right here.",
-  "supportSceneWaiting": "Ask me anything about Zad, I'm with you.",
+  "supportSceneWaiting": "Ask me anything about Zad. I'm here to help.",
   "supportSceneChatting": "Keep going with me. If we get nowhere, talk to the support team.",
   "supportSceneTicketSent": "Your message reached the support team. They will reply by email.",
   "marketScenePicking": "Pick your country and I'll set the dialect and currency.",
@@ -4334,7 +4334,7 @@
       }
     }
   },
-  "remoteStockLine": "{items} items, {low} running low",
+  "remoteStockLine": "{items, plural, =1{1 item} other{{items} items}}, {low} running low",
   "@remoteStockLine": {
     "placeholders": {
       "items": {
@@ -4395,7 +4395,7 @@
   "settingsAutoAccentTitle": "Colours that change over time",
   "settingsAutoAccentBody": "A new accent colour each week, and special ones for Ramadan, Eid and National Day. Turn it off for the classic look.",
   "settingsSeasonCountry": "Occasions of the country you are in",
-  "settingsSeasonBody": "Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.",
+  "settingsSeasonBody": "Seasonal colours switch on by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.",
   "settingsSeasonChristmas": "Christmas",
   "settingsSeasonNewYear": "New Year",
   "purchaseRatingTitle": "How was \"{item}\"?",
@@ -5621,7 +5621,7 @@
   "placesNeedAlways": "“Allow all the time” is missing in location settings; without it no outing is recorded while the app is closed.",
   "placesNeedLocation": "Location is off or refused on your phone.",
   "placesOpenSettings": "Open settings",
-  "placesOutingsOff": "With street alerts on, Zad knows when you left, came back and what you spent — without your home’s place leaving your phone.",
+  "placesOutingsOff": "With street alerts on, Zad knows when you left, came back and what you spent — without your home’s location leaving your phone.",
   "placesOutingsFailed": "Could not read your outings",
   "placesRetry": "Try again",
   "placesOutingsFailedBody": "Your outings are there, the connection did not bring them.",
@@ -5684,7 +5684,7 @@
   "periodTopicPharmacy": "Pharmacy",
   "periodTopicFamily": "Family",
   "periodPantryNow": "The pantry as it stands now.",
-  "periodPantryCounts": "{total} items, {low} out or running low",
+  "periodPantryCounts": "{total, plural, =1{1 item} other{{total} items}}, {low} out or running low",
   "periodPantryShare": "Out or running low",
   "periodPantryEmpty": "The pantry is empty.",
   "periodPharmacyEmpty": "No medicines recorded.",
@@ -6137,12 +6137,12 @@
   "camAnalyzeError": "Something went wrong during analysis. Try again",
   "camRecognized": "Recognised: {name}",
   "camMedUnclear": "Could not read the box clearly, please try a clearer angle",
-  "camItemsExtracted": "Found {n} items! Review and confirm",
+  "camItemsExtracted": "Found {n, plural, =1{1 item} other{{n} items}}! Review and confirm",
   "camNoItems": "The AI did not find clear items. Try a closer photo or better light, or add them by hand",
   "camReceiptExtracted": "Read the {store} receipt! Review and confirm",
   "camReceiptUnreadable": "We could not read the receipt, please try a clearer photo",
   "camAddCancelled": "Adding was cancelled",
-  "camInjecting": "Adding {n} items to the pantry...",
+  "camInjecting": "Adding {n, plural, =1{1 item} other{{n} items}} to the pantry...",
   "camInjected": "Added: {summary}",
   "camReceiptErrTitle": "Could not read the receipt",
   "camReceiptCancelled": "The receipt was cancelled",
@@ -6151,7 +6151,7 @@
   "camReceiptSummary": "Receipt {store}: {summary}",
   "camSavedWithTotal": "Receipt {store} saved for {total} and its items added to the pantry!",
   "camReceiptSummaryTotal": "Receipt {store} ({total}): {summary}",
-  "camManualAdded": "Added {n} items by hand!",
+  "camManualAdded": "Added {n, plural, =1{1 item} other{{n} items}} by hand!",
   "camCapturedImage": "The captured photo",
   "camPromptCapture": "Take a photo of the pantry or a receipt",
   "camPromptAi": "The AI will pull out the items automatically",
@@ -6708,7 +6708,7 @@
   "@homeGlanceHealthOk": {
     "description": "Home: parent quick-look card."
   },
-  "homeGlanceHouseSome": "{count} items running out or about to expire",
+  "homeGlanceHouseSome": "{count, plural, =1{1 item running out or about to expire} other{{count} items running out or about to expire}}",
   "@homeGlanceHouseSome": {
     "description": "Home: parent quick-look card.",
     "placeholders": {
@@ -7192,7 +7192,7 @@
   "houseMapNeedSomething": "Need something?",
   "houseMapAllGood": "All good",
   "houseMapMissing": "{count} missing",
-  "houseMapItems": "{count} items",
+  "houseMapItems": "{count, plural, =1{1 item} other{{count} items}}",
   "houseMapDoses": "{count} doses",
   "houseMapNoDoseNow": "No dose now",
   "houseMapSetBudget": "Set budget",
@@ -8087,7 +8087,7 @@
   "apptEmptyBody": "Add an appointment or errand, or tell Zad by voice, and it will remind you before.",
   "apptZadReminders": "Zad reminders",
   "apptSayTitle": "Tell Zad and it will record it and remind you",
-  "apptSayExample": "“Remind me tomorrow at 5 to go to the bank”, and it reminds you aloud before.",
+  "apptSayExample": "Say “Remind me tomorrow at 5 to go to the bank” and Zad reminds you out loud before it's time.",
   "apptMyPlaces": "My places: reminders when you arrive, and your outings",
   "apptMoneyDues": "Your payments due (rent, instalments, bills)",
   "apptDoneTooltip": "Done",

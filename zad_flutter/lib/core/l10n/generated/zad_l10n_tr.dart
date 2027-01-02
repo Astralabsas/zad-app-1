@@ -2899,7 +2899,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String chefAddedMany(int count) {
-    return 'Alışveriş listesine $count ürün eklendi.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alışveriş listesine $count ürün eklendi.',
+      one: 'Alışveriş listesine $count ürün eklendi.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3303,8 +3309,14 @@ class ZadL10nTr extends ZadL10n {
   String get homeWidgetPantryFine => 'Her şey yolunda';
 
   @override
-  String homeWidgetPantryCount(Object count) {
-    return '$count ürün';
+  String homeWidgetPantryCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ürün',
+      one: '$count ürün',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3747,7 +3759,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String shopBasketPartial(int priced, int lines) {
-    return '$lines ürünün $priced tanesi için tahmin — kalanı «Akıllı doldurma» tahmin eder';
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines ürünün $priced tanesi için tahmin — kalanı «Akıllı doldurma» tahmin eder',
+      one: '$lines ürünün $priced tanesi için tahmin — kalanı «Akıllı doldurma» tahmin eder',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4383,7 +4401,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String shopShareEstimate(int priced, int all) {
-    return '($all ürünün $priced tanesi için tahmin)';
+    String _temp0 = intl.Intl.pluralLogic(
+      all,
+      locale: localeName,
+      other: '($all ürünün $priced tanesi için tahmin)',
+      one: '($all ürünün $priced tanesi için tahmin)',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4903,7 +4927,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String gamesHubWeekly(int days, int goal) {
-    return 'Haftalık kutu: $goal günlük serinin $days günü';
+    return 'Haftalık kutu: $goal günlük seride $days gün tamam';
   }
 
   @override
@@ -6532,7 +6556,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String homeTodayShortSub(String name, int count) {
-    return '$count ürün · ilki $name';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ürün · ilki $name',
+      one: '$count ürün · ilki $name',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -9555,7 +9585,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String remoteStockLine(int items, int low) {
-    return '$items ürün, $low tanesi azalıyor';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items ürün, $low tanesi azalıyor',
+      one: '$items ürün, $low tanesi azalıyor',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -12428,7 +12464,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String periodPantryCounts(int total, int low) {
-    return '$total ürün, $low tanesi bitti ya da azalıyor';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total ürün, $low tanesi bitti ya da azalıyor',
+      one: '$total ürün, $low tanesi bitti ya da azalıyor',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -13789,7 +13831,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String camItemsExtracted(int n) {
-    return '$n ürün bulundu! Gözden geçirip onayla';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ürün bulundu! Gözden geçirip onayla',
+      one: '$n ürün bulundu! Gözden geçirip onayla',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -13808,7 +13856,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String camInjecting(int n) {
-    return '$n ürün stoka ekleniyor...';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ürün stoka ekleniyor...',
+      one: '$n ürün stoka ekleniyor...',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -13849,7 +13903,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String camManualAdded(int n) {
-    return '$n ürün elle eklendi!';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ürün elle eklendi!',
+      one: '$n ürün elle eklendi!',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -14828,7 +14888,7 @@ class ZadL10nTr extends ZadL10n {
   String get memUnfrozenDone => 'Sabitleme kaldırıldı';
 
   @override
-  String get modesBrokeTitle => 'Ay sonuna kadar param bitti mi?';
+  String get modesBrokeTitle => 'Ay sonuna kadar param tükenir mi?';
 
   @override
   String get modesBrokeSubtitle => 'Zad elindekini kalan günlere böler ve alışveriş önerilerini durdurur.';
@@ -15125,7 +15185,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String homeGlanceHouseSome(int count) {
-    return '$count ürün bitiyor veya bozulmak üzere';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ürün bitiyor veya bozulmak üzere',
+      one: '$count ürün bitiyor veya bozulmak üzere',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -16132,7 +16198,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String houseMapItems(int count) {
-    return '$count öğe';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe',
+      one: '$count öğe',
+    );
+    return '$_temp0';
   }
 
   @override

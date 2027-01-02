@@ -206,7 +206,7 @@ class ZadL10nEn extends ZadL10n {
   String get paywallBasicPerkAttempts => '3,000 attempts a month (about 100 a day)';
 
   @override
-  String get paywallBasicPerkPriority => 'Your place is kept at busy times, and Zad remembers your conversations longer';
+  String get paywallBasicPerkPriority => 'Priority at busy times, and Zad remembers your conversations longer';
 
   @override
   String get paywallBasicPerkTelegram => 'Photos and voice notes in the Telegram bot';
@@ -266,7 +266,7 @@ class ZadL10nEn extends ZadL10n {
   String get paywallHeadline => 'Choose the Zad plan that fits your family';
 
   @override
-  String get paywallSubhead => 'No ads, more attempts, a place kept at busy times — paid through the official Google Play store.';
+  String get paywallSubhead => 'No ads, more attempts, priority at busy times — paid through the official Google Play store.';
 
   @override
   String get paywallSafePayment => 'Safe, secure payment';
@@ -2899,7 +2899,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String chefAddedMany(int count) {
-    return 'Added $count items to the shopping list.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return 'Added $_temp0 to the shopping list.';
   }
 
   @override
@@ -3303,8 +3309,14 @@ class ZadL10nEn extends ZadL10n {
   String get homeWidgetPantryFine => 'All good';
 
   @override
-  String homeWidgetPantryCount(Object count) {
-    return '$count items';
+  String homeWidgetPantryCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3747,7 +3759,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String shopBasketPartial(int priced, int lines) {
-    return 'Estimate for $priced of $lines items — «Smart fill» estimates the rest';
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines items',
+      one: '1 item',
+    );
+    return 'Estimate for $priced of $_temp0 — «Smart fill» estimates the rest';
   }
 
   @override
@@ -4383,7 +4401,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String shopShareEstimate(int priced, int all) {
-    return '(estimate for $priced of $all items)';
+    String _temp0 = intl.Intl.pluralLogic(
+      all,
+      locale: localeName,
+      other: '$all items',
+      one: '1 item',
+    );
+    return '(estimate for $priced of $_temp0)';
   }
 
   @override
@@ -6108,7 +6132,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get docsPrivacy => 'Zad keeps only the kind of document and its expiry date — no number, no photo — and reminds you ahead.';
+  String get docsPrivacy => 'Zad keeps only the kind of document and its expiry date — no number, no photo — and reminds you before it expires.';
 
   @override
   String get docsDueOne => 'One document needs renewing soon';
@@ -6532,7 +6556,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String homeTodayShortSub(String name, int count) {
-    return '$count items · first $name';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items · first $name',
+      one: '1 item · first $name',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -8144,7 +8174,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String questHint(String name) {
-    return 'Touch the screen to make $name jump, keep touching to jump higher';
+    return 'Tap to make $name jump. Hold to jump higher.';
   }
 
   @override
@@ -8261,7 +8291,7 @@ class ZadL10nEn extends ZadL10n {
   String get scanSceneResult => 'Read it. Check the amount and category, I\'m right here.';
 
   @override
-  String get supportSceneWaiting => 'Ask me anything about Zad, I\'m with you.';
+  String get supportSceneWaiting => 'Ask me anything about Zad. I\'m here to help.';
 
   @override
   String get supportSceneChatting => 'Keep going with me. If we get nowhere, talk to the support team.';
@@ -9556,7 +9586,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String remoteStockLine(int items, int low) {
-    return '$items items, $low running low';
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items items',
+      one: '1 item',
+    );
+    return '$_temp0, $low running low';
   }
 
   @override
@@ -9646,7 +9682,7 @@ class ZadL10nEn extends ZadL10n {
   String get settingsSeasonCountry => 'Occasions of the country you are in';
 
   @override
-  String get settingsSeasonBody => 'Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.';
+  String get settingsSeasonBody => 'Seasonal colours switch on by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.';
 
   @override
   String get settingsSeasonChristmas => 'Christmas';
@@ -12353,7 +12389,7 @@ class ZadL10nEn extends ZadL10n {
   String get placesOpenSettings => 'Open settings';
 
   @override
-  String get placesOutingsOff => 'With street alerts on, Zad knows when you left, came back and what you spent — without your home’s place leaving your phone.';
+  String get placesOutingsOff => 'With street alerts on, Zad knows when you left, came back and what you spent — without your home’s location leaving your phone.';
 
   @override
   String get placesOutingsFailed => 'Could not read your outings';
@@ -12430,7 +12466,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String periodPantryCounts(int total, int low) {
-    return '$total items, $low out or running low';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total items',
+      one: '1 item',
+    );
+    return '$_temp0, $low out or running low';
   }
 
   @override
@@ -13791,7 +13833,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String camItemsExtracted(int n) {
-    return 'Found $n items! Review and confirm';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+    );
+    return 'Found $_temp0! Review and confirm';
   }
 
   @override
@@ -13810,7 +13858,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String camInjecting(int n) {
-    return 'Adding $n items to the pantry...';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+    );
+    return 'Adding $_temp0 to the pantry...';
   }
 
   @override
@@ -13851,7 +13905,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String camManualAdded(int n) {
-    return 'Added $n items by hand!';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+    );
+    return 'Added $_temp0 by hand!';
   }
 
   @override
@@ -15127,7 +15187,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String homeGlanceHouseSome(int count) {
-    return '$count items running out or about to expire';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items running out or about to expire',
+      one: '1 item running out or about to expire',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -16134,7 +16200,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String houseMapItems(int count) {
-    return '$count items';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -19087,7 +19159,7 @@ class ZadL10nEn extends ZadL10n {
   String get apptSayTitle => 'Tell Zad and it will record it and remind you';
 
   @override
-  String get apptSayExample => '“Remind me tomorrow at 5 to go to the bank”, and it reminds you aloud before.';
+  String get apptSayExample => 'Say “Remind me tomorrow at 5 to go to the bank” and Zad reminds you out loud before it\'s time.';
 
   @override
   String get apptMyPlaces => 'My places: reminders when you arrive, and your outings';

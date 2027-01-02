@@ -3294,7 +3294,7 @@ class ZadL10nAr extends ZadL10n {
   String get homeWidgetPantryFine => 'كله تمام';
 
   @override
-  String homeWidgetPantryCount(Object count) {
+  String homeWidgetPantryCount(num count) {
     return '$count صنف';
   }
 

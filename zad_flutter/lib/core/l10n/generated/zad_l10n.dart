@@ -5964,7 +5964,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'{count} صنف'**
-  String homeWidgetPantryCount(Object count);
+  String homeWidgetPantryCount(num count);
 
   /// No description provided for @homeWidgetPantryEmpty.
   ///
