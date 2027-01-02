@@ -7536,5 +7536,8 @@
   "dayPlanLocked": "Paketin bitti: bir reklam izle, planı tamamlayalım",
   "dayPlanAgree": "Onayla",
   "dayPlanRecommended": "Önerilen",
-  "dayPlanDone": "Tamam, plan kaydedildi"
+  "dayPlanDone": "Tamam, plan kaydedildi",
+  "dayPlanToday": "Bugün",
+  "dayPlanTomorrow": "Yarın",
+  "dayPlanTitleTomorrow": "Yarının planı"
 }

@@ -22128,4 +22128,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get dayPlanDone => 'Done, the plan is saved';
+
+  @override
+  String get dayPlanToday => 'Today';
+
+  @override
+  String get dayPlanTomorrow => 'Tomorrow';
+
+  @override
+  String get dayPlanTitleTomorrow => 'Tomorrow\'s plan';
 }

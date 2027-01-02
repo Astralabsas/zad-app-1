@@ -9519,5 +9519,8 @@
   "dayPlanLocked": "Your package is used up: watch an ad and we'll finish the plan",
   "dayPlanAgree": "Agree",
   "dayPlanRecommended": "Recommended",
-  "dayPlanDone": "Done, the plan is saved"
+  "dayPlanDone": "Done, the plan is saved",
+  "dayPlanToday": "Today",
+  "dayPlanTomorrow": "Tomorrow",
+  "dayPlanTitleTomorrow": "Tomorrow's plan"
 }

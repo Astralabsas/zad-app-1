@@ -3284,5 +3284,8 @@
   "dayPlanLocked": "باقتك خلصت: شاهد إعلان ونكمل الخطة",
   "dayPlanAgree": "موافق",
   "dayPlanRecommended": "الأفضل",
-  "dayPlanDone": "تمام، تسجلت الخطة"
+  "dayPlanDone": "تمام، تسجلت الخطة",
+  "dayPlanToday": "اليوم",
+  "dayPlanTomorrow": "بكرة",
+  "dayPlanTitleTomorrow": "خطة بكرة"
 }
