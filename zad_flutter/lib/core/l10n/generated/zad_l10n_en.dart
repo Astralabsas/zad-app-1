@@ -7953,6 +7953,9 @@ class ZadL10nEn extends ZadL10n {
   String get picksBarTitle => 'Picks from Zad';
 
   @override
+  String get picksKitchenBadge => 'Kitchen';
+
+  @override
   String get sheinBarTitle => 'Shop on SHEIN';
 
   @override

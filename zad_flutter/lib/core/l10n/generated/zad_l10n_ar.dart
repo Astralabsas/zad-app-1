@@ -7988,6 +7988,9 @@ class ZadL10nAr extends ZadL10n {
   String get picksBarTitle => 'ترشيحات زاد';
 
   @override
+  String get picksKitchenBadge => 'المطبخ';
+
+  @override
   String get sheinBarTitle => 'تسوق من SHEIN';
 
   @override
@@ -25562,6 +25565,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get picksBarTitle => 'ترشيحات زاد';
+
+  @override
+  String get picksKitchenBadge => 'المطبخ';
 
   @override
   String get sheinBarTitle => 'تسوق من SHEIN';
