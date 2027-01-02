@@ -84,7 +84,9 @@ class WhatILearnedScreen extends ConsumerWidget {
 
   static Widget _body(BuildContext context, LearnedLog d) {
     final l = context.l10n;
-    if (d.pending.isEmpty && d.log.isEmpty) return _Muted(l.learnedEmpty);
+    if (d.pending.isEmpty && d.log.isEmpty && d.plans.isEmpty) {
+      return _Muted(l.learnedEmpty);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -103,8 +105,29 @@ class WhatILearnedScreen extends ConsumerWidget {
                   : MaterialLocalizations.of(context).formatShortDate(e.at!),
             ),
         ],
+        if (d.plans.isNotEmpty) ...<Widget>[
+          _Heading(l.learnedPlansTitle),
+          for (final p in d.plans)
+            _Row(
+              _planLine(l, p),
+              p.at == null
+                  ? null
+                  : MaterialLocalizations.of(context).formatShortDate(p.at!),
+            ),
+        ],
       ],
     );
+  }
+
+  static String _planLine(ZadL10n l, LearnedPlan p) {
+    final phrase = switch (p.result) {
+      'done_all' => l.learnedPlanAll,
+      'done_part' => l.learnedPlanPart(p.resultValue),
+      'changed' => l.learnedPlanChanged,
+      _ => null,
+    };
+    final label = p.label.isEmpty ? l.learnedUnnamed : p.label;
+    return phrase == null ? label : '$label — $phrase';
   }
 }
 

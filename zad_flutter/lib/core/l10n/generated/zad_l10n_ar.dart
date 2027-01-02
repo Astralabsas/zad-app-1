@@ -12809,6 +12809,20 @@ class ZadL10nAr extends ZadL10n {
   String get learnedUnnamed => 'حاجة اتعلّمها';
 
   @override
+  String get learnedPlansTitle => 'الخطط اللي خلصت';
+
+  @override
+  String get learnedPlanAll => 'اتعملت كلها';
+
+  @override
+  String learnedPlanPart(int percent) {
+    return 'اتعمل منها $percent٪';
+  }
+
+  @override
+  String get learnedPlanChanged => 'اتغيرت';
+
+  @override
   String get learnedSettingsBody => 'اللي زاد اتعلّمه عنك وسجله';
 
   @override
@@ -28593,6 +28607,20 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get learnedUnnamed => 'شي تعلّمه';
+
+  @override
+  String get learnedPlansTitle => 'الخطط اللي خلصت';
+
+  @override
+  String get learnedPlanAll => 'انعمل كله';
+
+  @override
+  String learnedPlanPart(int percent) {
+    return 'انعمل منه $percent٪';
+  }
+
+  @override
+  String get learnedPlanChanged => 'تغيّر';
 
   @override
   String get learnedSettingsBody => 'اللي تعلّمه زاد عنك وسجله';

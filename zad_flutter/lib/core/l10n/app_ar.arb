@@ -12936,6 +12936,11 @@
   "learnedLogTitle": "اللي اتعلّمه",
   "learnedEmpty": "زاد لسه ماتعلّمش حاجة عنك.",
   "learnedUnnamed": "حاجة اتعلّمها",
+  "learnedPlansTitle": "الخطط اللي خلصت",
+  "learnedPlanAll": "اتعملت كلها",
+  "learnedPlanPart": "اتعمل منها {percent}٪",
+  "@learnedPlanPart": {"placeholders": {"percent": {"type": "int"}}},
+  "learnedPlanChanged": "اتغيرت",
   "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله",
   "placesNeedNotifications": "الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.",
   "@placesNeedNotifications": {
