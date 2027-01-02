@@ -13516,12 +13516,24 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String ffChoresStillOpen(int n) {
-    return '$n görev hâlâ açık';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n görev hâlâ açık',
+      one: '1 görev hâlâ açık',
+    );
+    return '$_temp0';
   }
 
   @override
   String ffChoresOpen(int n) {
-    return '$n açık görev';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n açık görev',
+      one: '1 açık görev',
+    );
+    return '$_temp0';
   }
 
   @override

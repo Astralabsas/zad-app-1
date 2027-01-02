@@ -8369,7 +8369,7 @@ abstract class ZadL10n {
   /// No description provided for @brainWorldEyebrow.
   ///
   /// In ar, this message translates to:
-  /// **'{count, plural, =0{لسه مفيش عناصر} other{{count} عنصر متصل}}'**
+  /// **'{count, plural, =0{لسه مفيش عناصر} =1{عنصر واحد متصل} =2{عنصرين متصلين} few{{count} عناصر متصلة} many{{count} عنصر متصل} other{{count} عنصر متصل}}'**
   String brainWorldEyebrow(int count);
 
   /// No description provided for @brainFilterAll.
@@ -23387,13 +23387,13 @@ abstract class ZadL10n {
   /// No description provided for @ffChoresStillOpen.
   ///
   /// In ar, this message translates to:
-  /// **'{n} مهام لسه مفتوحة'**
+  /// **'{n, plural, =0{مفيش مهام لسه مفتوحة} =1{مهمة واحدة لسه مفتوحة} =2{مهمتين لسه مفتوحتين} few{{n} مهام لسه مفتوحة} many{{n} مهمة لسه مفتوحة} other{{n} مهمة لسه مفتوحة}}'**
   String ffChoresStillOpen(int n);
 
   /// No description provided for @ffChoresOpen.
   ///
   /// In ar, this message translates to:
-  /// **'{n} مهام مفتوحة'**
+  /// **'{n, plural, =0{مفيش مهام مفتوحة} =1{مهمة واحدة مفتوحة} =2{مهمتين مفتوحتين} few{{n} مهام مفتوحة} many{{n} مهمة مفتوحة} other{{n} مهمة مفتوحة}}'**
   String ffChoresOpen(int n);
 
   /// No description provided for @ffLoadingShort.
@@ -27605,7 +27605,7 @@ abstract class ZadL10n {
   /// Status of an accepted request
   ///
   /// In ar, this message translates to:
-  /// **'هيجيبها'**
+  /// **'قبل وهيجيب الطلب'**
   String get errandStAccepted;
 
   /// Status of a request whose house money awaits approval
@@ -35435,7 +35435,7 @@ abstract class ZadL10n {
   /// No description provided for @famDoneTasks.
   ///
   /// In ar, this message translates to:
-  /// **'{count} مهام'**
+  /// **'{count, plural, =0{مفيش مهام} =1{مهمة واحدة} =2{مهمتين} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}'**
   String famDoneTasks(int count);
 
   /// No description provided for @famTreeScore.
@@ -35651,7 +35651,7 @@ abstract class ZadL10n {
   /// No description provided for @famChatAskZad.
   ///
   /// In ar, this message translates to:
-  /// **'استشر @Zad'**
+  /// **'استشر @زاد'**
   String get famChatAskZad;
 
   /// No description provided for @famUnpin.
@@ -35771,7 +35771,7 @@ abstract class ZadL10n {
   /// No description provided for @famComposerHint.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب رسالة أو @Zad...'**
+  /// **'اكتب رسالة أو @زاد...'**
   String get famComposerHint;
 
   /// No description provided for @alsOn.

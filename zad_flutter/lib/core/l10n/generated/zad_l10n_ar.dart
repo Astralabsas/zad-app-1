@@ -4650,6 +4650,10 @@ class ZadL10nAr extends ZadL10n {
       count,
       locale: localeName,
       other: '$count عنصر متصل',
+      many: '$count عنصر متصل',
+      few: '$count عناصر متصلة',
+      two: 'عنصرين متصلين',
+      one: 'عنصر واحد متصل',
       zero: 'لسه مفيش عناصر',
     );
     return '$_temp0';
@@ -13544,12 +13548,32 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String ffChoresStillOpen(int n) {
-    return '$n مهام لسه مفتوحة';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n مهمة لسه مفتوحة',
+      many: '$n مهمة لسه مفتوحة',
+      few: '$n مهام لسه مفتوحة',
+      two: 'مهمتين لسه مفتوحتين',
+      one: 'مهمة واحدة لسه مفتوحة',
+      zero: 'مفيش مهام لسه مفتوحة',
+    );
+    return '$_temp0';
   }
 
   @override
   String ffChoresOpen(int n) {
-    return '$n مهام مفتوحة';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n مهمة مفتوحة',
+      many: '$n مهمة مفتوحة',
+      few: '$n مهام مفتوحة',
+      two: 'مهمتين مفتوحتين',
+      one: 'مهمة واحدة مفتوحة',
+      zero: 'مفيش مهام مفتوحة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -15929,7 +15953,7 @@ class ZadL10nAr extends ZadL10n {
   String get errandStWaiting => 'مستني رد';
 
   @override
-  String get errandStAccepted => 'هيجيبها';
+  String get errandStAccepted => 'قبل وهيجيب الطلب';
 
   @override
   String get errandStAwaitApproval => 'مستني موافقة على فلوس البيت';
@@ -20496,7 +20520,17 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String famDoneTasks(int count) {
-    return '$count مهام';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة',
+      many: '$count مهمة',
+      few: '$count مهام',
+      two: 'مهمتين',
+      one: 'مهمة واحدة',
+      zero: 'مفيش مهام',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -20619,7 +20653,7 @@ class ZadL10nAr extends ZadL10n {
   String get famChatRequestGroceries => 'اطلب بقالة';
 
   @override
-  String get famChatAskZad => 'استشر @Zad';
+  String get famChatAskZad => 'استشر @زاد';
 
   @override
   String get famUnpin => 'إلغاء التثبيت';
@@ -20695,7 +20729,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get famComposerHint => 'اكتب رسالة أو @Zad...';
+  String get famComposerHint => 'اكتب رسالة أو @زاد...';
 
   @override
   String get alsOn => 'شغّالة — زاد يقدر ينبهك حتى والتطبيق مقفول';
@@ -23579,6 +23613,10 @@ class ZadL10nArSa extends ZadL10nAr {
       count,
       locale: localeName,
       other: '$count عنصر متصل',
+      many: '$count عنصر متصل',
+      few: '$count عناصر متصلة',
+      two: 'عنصرين متصلين',
+      one: 'عنصر واحد متصل',
       zero: 'للحين ما فيه عناصر',
     );
     return '$_temp0';
@@ -28806,7 +28844,32 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String ffChoresStillOpen(int n) {
-    return '$n مهام للحين مفتوحة';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n مهمة للحين مفتوحة',
+      many: '$n مهمة للحين مفتوحة',
+      few: '$n مهام للحين مفتوحة',
+      two: 'مهمتين للحين مفتوحتين',
+      one: 'مهمة وحدة للحين مفتوحة',
+      zero: 'ما فيه مهام للحين مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ffChoresOpen(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n مهمة مفتوحة',
+      many: '$n مهمة مفتوحة',
+      few: '$n مهام مفتوحة',
+      two: 'مهمتين مفتوحتين',
+      one: 'مهمة وحدة مفتوحة',
+      zero: 'ما فيه مهام مفتوحة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -31714,6 +31777,21 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyFailOffline => 'هذا يحتاج نت.';
+
+  @override
+  String famDoneTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة',
+      many: '$count مهمة',
+      few: '$count مهام',
+      two: 'مهمتين',
+      one: 'مهمة وحدة',
+      zero: 'ما فيه مهام',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get famGroceriesSubtitle => 'قائمة المشتريات التي تمت إضافتها من قبل أفراد العائلة أو اقترحها زاد.';
