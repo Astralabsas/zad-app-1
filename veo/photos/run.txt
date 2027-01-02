@@ -1,4 +1,1 @@
-s5_items
-s6_bread
 s6_phone
-s6_door
