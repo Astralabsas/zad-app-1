@@ -147,3 +147,52 @@ def bloom(img, cut=.8, gain=.5):
     s = np.maximum(s - cut, 0)
     g = sum(cv2.GaussianBlur(s, (0, 0), r * k) * w for r, w in ((3, .5), (10, .35), (32, .3)))
     return img + cv2.resize(g, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR) * gain
+
+
+def disc(img, x, y, r, col, ring=0.):
+    """A soft round light added to the picture; ring > 0 makes it a lens circle with a bright edge."""
+    R = int(r * (1.1 if ring else 1.9) + 2); a, b, c, d = int(x) - R, int(x) + R, int(y) - R, int(y) + R
+    if b <= 0 or d <= 0 or a >= img.shape[1] or c >= img.shape[0]: return
+    a0, b0, c0, d0 = max(a, 0), min(b, img.shape[1]), max(c, 0), min(d, img.shape[0])
+    v, u = np.mgrid[c0:d0, a0:b0]; q = np.hypot(u + .5 - x, v + .5 - y) / r
+    k = np.exp(-(q * 1.7) ** 2) if not ring else (1 - step(.9, 1.06, q)) * (.55 + ring * step(.6, .95, q))
+    img[c0:d0, a0:b0] += (k[..., None] * col).astype(np.float32)
+
+
+def moved(p, d):
+    """Points p before the drawing-sized displacement d (1, 2, H, W) was applied: where to read a bent layer."""
+    g = torch.stack([p[..., 0] / W * 2 - 1, p[..., 1] / H * 2 - 1], -1)[None]
+    return p - torch.nn.functional.grid_sample(d, g, padding_mode="border", align_corners=False)[0].permute(1, 2, 0)
+
+
+def look(a, p):
+    """Read a drawing-sized map at the points p."""
+    return cv2.remap(a, p[..., 0].numpy() - .5, p[..., 1].numpy() - .5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+
+def smear(img, now, soon):
+    """Motion blur for a fast camera: `now` is this frame's Cam, `soon` the same camera half a frame later. Use it just before finish()."""
+    v, u = np.mgrid[0:now.h, 0:now.w].astype(np.float32)
+    o = (now.land(1.).numpy() - np.array([W / 2, H / 2]) - soon.c) / (1 - soon.cz); c, n = np.cos(soon.r), np.sin(soon.r)
+    dx, dy = (soon.w / 2 + (o[..., 0] * c - o[..., 1] * n) * soon.k - u - .5).astype(np.float32), (soon.h / 2 + (o[..., 1] * c + o[..., 0] * n) * soon.k - v - .5).astype(np.float32)
+    n = int(min(np.hypot(dx, dy).max() / 1.6, 48))
+    if n < 2: return img
+    img = img.astype(np.float32)
+    return sum(cv2.remap(img, u + dx * j, v + dy * j, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for j in np.linspace(-.5, .5, n).astype(np.float32)) / n
+
+
+def finish(img, vignette=.3):
+    """The same last touch for every shot: darker corners, and the brightest parts roll off gently."""
+    h, w = img.shape[:2]; v, u = np.mgrid[0:h, 0:w].astype(np.float32)
+    img = img * (1 - vignette * step(.34, .82, np.hypot((u / w - .5) * 1.05, (v / h - .5) * 1.1)))[..., None]
+    img = np.where(img > .82, .82 + .18 * np.tanh((img - .82) / .18 * .8), img)
+    return (np.clip(img, 0, 1) * 255 + .5).astype(np.uint8)
+
+
+def shoot(frame, seconds, out, w, every=1, part="0/1", fps=24):
+    """Draw frame(t, w) for the whole shot into out/NNNN.png (jpg for a quick look). ONLY="12 48" draws just those frames."""
+    i, parts = map(int, part.split("/")); every = int(every); os.makedirs(out, exist_ok=True)
+    torch.set_num_threads(1); cv2.setNumThreads(1); only = os.environ.get("ONLY", "").split()
+    for f in range(0, round(seconds * fps), every):
+        if f // every % parts == i and (not only or str(f) in only):
+            cv2.imwrite(f"{out}/{f:04d}.{'jpg' if every > 1 else 'png'}", cv2.cvtColor(frame(f / fps, int(w)), cv2.COLOR_RGB2BGR))
