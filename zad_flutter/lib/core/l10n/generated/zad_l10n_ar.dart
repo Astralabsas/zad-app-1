@@ -8860,6 +8860,19 @@ class ZadL10nAr extends ZadL10n {
   String get profileUpcomingEmpty => 'مفيش مهام جاية.';
 
   @override
+  String profileTasksWithZad(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count مهمة تانية مع زاد',
+      few: 'و$count مهام تانية مع زاد',
+      two: 'ومهمتين تانيين مع زاد',
+      one: 'ومهمة كمان مع زاد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileTreesEmpty => 'لسه مفيش شجرة تسبيح. أول تسبيحة بتزرع شجرة.';
 
   @override
@@ -26023,6 +26036,19 @@ class ZadL10nArSa extends ZadL10nAr {
   String get profileUpcomingEmpty => 'ما فيه مهام جاية.';
 
   @override
+  String profileTasksWithZad(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count مهمة ثانية مع زاد',
+      few: 'و$count مهام ثانية مع زاد',
+      two: 'ومهمتين ثانيتين مع زاد',
+      one: 'ومهمة ثانية مع زاد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileTreesEmpty => 'ما فيه شجرة تسبيح للحين. أول تسبيحة تزرع شجرة.';
 
   @override
@@ -31757,6 +31783,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homePlanAskText => 'وش اللي باقي؟';
+
+  @override
+  String get homePlanStateNotYet => 'للحين';
 
   @override
   String get scanEmptyPhotosLine => 'خلصت صورك المجانية الحين. شف إعلان وخذ صورة.';

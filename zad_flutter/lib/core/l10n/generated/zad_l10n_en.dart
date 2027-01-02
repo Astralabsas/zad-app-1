@@ -8833,6 +8833,17 @@ class ZadL10nEn extends ZadL10n {
   String get profileUpcomingEmpty => 'Nothing coming up.';
 
   @override
+  String profileTasksWithZad(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more tasks with Zad',
+      one: 'and 1 more task with Zad',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileTreesEmpty => 'No tasbiha tree yet. The first tasbiha plants one.';
 
   @override

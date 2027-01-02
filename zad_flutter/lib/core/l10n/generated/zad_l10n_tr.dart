@@ -8833,6 +8833,16 @@ class ZadL10nTr extends ZadL10n {
   String get profileUpcomingEmpty => 'Yaklaşan bir şey yok.';
 
   @override
+  String profileTasksWithZad(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 've Zad ile $count görev daha',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileTreesEmpty => 'Henüz tesbih ağacı yok. İlk tesbih bir ağaç diker.';
 
   @override

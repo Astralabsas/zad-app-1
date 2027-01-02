@@ -3880,6 +3880,7 @@
   "profileUpcomingTitle": "Upcoming ({count})",
   "profileDoneEmpty": "Nothing done yet.",
   "profileUpcomingEmpty": "Nothing coming up.",
+  "profileTasksWithZad": "{count, plural, =1{and 1 more task with Zad} other{and {count} more tasks with Zad}}",
   "profileTreesEmpty": "No tasbiha tree yet. The first tasbiha plants one.",
   "profileResponsibleBy": "Looked after by {name}",
   "profileAge": "{age} years old",
