@@ -50,7 +50,9 @@ class RecipesView extends ConsumerWidget {
     final pantry = ref.watch(pantryControllerProvider.select((v) => v.items));
     final stocked = stockedPantry(pantry);
     final hasStock = stocked.isNotEmpty;
-    final suggestions = view.suggestions;
+    // The stored answer was asked about food that is gone: «من مخزونك» and
+    // «مكتملة» must not sit under «المخزن فاضي».
+    final suggestions = hasStock ? view.suggestions : null;
     final isStale =
         suggestions != null &&
         suggestions.pantrySignature != pantrySignature(pantry);

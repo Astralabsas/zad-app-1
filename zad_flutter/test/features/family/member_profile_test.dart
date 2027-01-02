@@ -207,11 +207,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the header counts the tasks the family chip counts', (
+  testWidgets('the title counts chores; tasks with Zad are their own line', (
     tester,
   ) async {
     await open(tester, 'm3', openTasks: 3);
-    expect(find.text(ZadL10nAr().profileUpcomingTitle('3')), findsOneWidget);
+    expect(find.text(ZadL10nAr().profileUpcomingTitle('0')), findsOneWidget);
     expect(find.text('و3 مهام تانية مع زاد'), findsOneWidget);
     expect(find.text('مفيش مهام جاية.'), findsNothing);
   });

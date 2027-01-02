@@ -25,12 +25,13 @@ import '../../../support/tap_app.dart';
 // 12 days left of a cycle that ends on 7 October: three days have passed.
 final DateTime _now = DateTime.utc(2026, 9, 25, 10);
 
-BudgetView _view() => BudgetView(
+BudgetView _view({double spent = 400, double pending = 0}) => BudgetView(
+  pendingSpend: pending,
   snapshot: BudgetSnapshot(
     userId: 'u',
     currency: 'ج.م',
     timeZone: 'Africa/Cairo',
-    spent: 400,
+    spent: spent,
     income: 8000,
     committed: 0,
     daysLeft: 12,
@@ -67,6 +68,27 @@ void main() {
   tearDown(() async {
     await Hive.deleteFromDisk();
     await dir.delete(recursive: true);
+  });
+
+  testWidgets('an expense the server has not seen yet is not «blind»', (
+    tester,
+  ) async {
+    await pumpTapApp(
+      tester,
+      Scaffold(
+        body: BudgetDaily(view: _view(spent: 0, pending: 150), currency: 'ج.م'),
+      ),
+      overrides: [
+        ...quietHouseholdOverrides,
+        localStoreProvider.overrideWithValue(store),
+        nowProvider.overrideWithValue(() => _now),
+        upcomingOutingsProvider.overrideWith(
+          (ref) async => const <OutingAppointment>[],
+        ),
+      ],
+    );
+    final note = tester.widget<CoverageNote>(find.byType(CoverageNote));
+    expect(note.coverage.isBlind, isFalse);
   });
 
   testWidgets('the coverage note opens the close-the-day sheet', (

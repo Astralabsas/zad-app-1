@@ -248,6 +248,10 @@ List<Override> get tourFamilyOverrides => <Override>[
   familyMemberScoresProvider.overrideWith((_) async => _fakeScores),
 ];
 
+/// The tour's pantry, which [tourChefOverride]'s answer was asked about.
+Override get tourKitchenOverride =>
+    pantryControllerProvider.overrideWith(() => _Kitchen(_pantry));
+
 /// The tour's one chef answer, already on the page.
 Override tourChefOverride(ShellHarness harness) =>
     recipesControllerProvider.overrideWith(
@@ -495,7 +499,7 @@ class ScreenTour {
       parent: root,
       overrides: [
         ...tourFamilyOverrides,
-        pantryControllerProvider.overrideWith(() => _Kitchen(_pantry)),
+        tourKitchenOverride,
         // A provider on the root cannot see this child's pantry.
         homeNeedsProvider.overrideWithValue(const <String>['رز']),
         // The plan is in the family's own words: only the Arabic tour has some.

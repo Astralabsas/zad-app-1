@@ -50,7 +50,8 @@ class BudgetDaily extends ConsumerWidget {
     final now = ref.read(nowProvider)();
     final days = math.max(1, period.daysToLiveOn(now));
     final coverage = spendCoverage(
-      spent: snapshot.spent,
+      // Queued spending included, like every other «spent» on screen.
+      spent: view.spent,
       cap: snapshot.cycleMoney,
       capConfirmed: snapshot.limitConfirmed,
       cycleLengthDays: snapshot.cycleLengthDays,

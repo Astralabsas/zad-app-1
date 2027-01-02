@@ -35,6 +35,12 @@ void main() {
     expect(c.isBlind, isTrue);
   });
 
+  test('a little spending is never «nothing seen»', () {
+    final c = _at(spent: 20, daysLeft: 16)!;
+    expect(c.isBlind, isFalse);
+    expect(c.label, '0–10%');
+  });
+
   test('spending past the pace caps at 100 and reads as full', () {
     final c = _at(spent: 2900, daysLeft: 16)!;
     expect((c.low, c.high), (100, 100));

@@ -168,11 +168,9 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
     final chores = life.chores.where((c) => c.assignedTo == member.id).toList();
     final done = chores.where((c) => c.isCompleted).toList();
     final upcoming = chores.where((c) => !c.isCompleted).toList();
-    // The roster's count, so this page and the family chip agree; it also
-    // holds tasks with Zad, which are shared as a number only. Never fewer
-    // than the chores listed.
-    final withZad = (roster?.openTasks ?? 0) - upcoming.length;
-    final openTasks = upcoming.length + (withZad > 0 ? withZad : 0);
+    // «المهام» counts the family's chores, here and on the family screens;
+    // tasks with Zad are named on their own line.
+    final withZad = tasksWithZad(roster, upcoming.length);
     final trees = life.treesOf(member.userId);
     final tabs = <String>[
       l.profileTabTasks,
@@ -279,7 +277,7 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
               art: ZadIconArt.calendar,
               icon: ZadIcons.chore,
               color: ZadColors.mustardOchre,
-              title: l.profileUpcomingTitle('$openTasks'),
+              title: l.profileUpcomingTitle('${upcoming.length}'),
               empty: l.profileUpcomingEmpty,
               chores: upcoming,
               more: withZad > 0 ? l.profileTasksWithZad(withZad) : null,

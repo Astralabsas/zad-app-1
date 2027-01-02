@@ -266,6 +266,15 @@ void main() {
     expect(find.text('وصفات من مخزني'), findsNothing);
   });
 
+  testWidgets('an empty pantry hides an answer asked about food that is gone', (
+    tester,
+  ) async {
+    await pump(tester, pantry: <InventoryItem>[], suggestions: _answer());
+    expect(find.text('المخزن فاضي — ضيف أكلك وأنا أقترح'), findsOneWidget);
+    expect(find.text('مكتملة'), findsNothing);
+    expect(find.text('من مخزونك'), findsNothing);
+  });
+
   testWidgets('an answer is shown in its two groups, with the chef line', (
     tester,
   ) async {
