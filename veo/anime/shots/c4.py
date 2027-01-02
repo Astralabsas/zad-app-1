@@ -1,0 +1,271 @@
+"""The last drop, moved by code: the flask gives its last drop, time stops round it, the leaf takes it and the ground lights up.
+
+usage: NN=models python3 shots/c4.py LAYERS OUT_DIR WIDTH [every] [part/parts]     (LAYERS comes from shots/c4_layers.py)
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import cv2, numpy as np, torch
+from rig import H, W, Cam, Layer, bloom, flow, over, step, tex
+
+FPS, LONG = 24, 5.6
+LET_GO, LAND = 1.2, 2.6               # the drop leaves the lip, the drop meets the leaf
+LIP, LEAF = (211, 694), (209, 862)    # in the drawing's pixels
+BASE, GREEN = (133, 1205), np.array([.30, 1., .52], np.float32)
+
+L = sys.argv[1]
+m = np.load(f"{L}/maps.npz")
+load = lambda n: np.load(f"{L}/{n}.npy").astype(np.float32)
+bg, reem, sprout = Layer(load("bg")), Layer(load("reem"), (146, 196, 736, 1216)), Layer(load("sprout"), (0, 780, 290, 1225))
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+soft = lambda a, r: cv2.GaussianBlur(a.astype(np.float32), (0, 0), r)
+
+# ---- how far: 1 at Reem. The depth model gives 0-1, her knees stand on ground that reads .75
+far = lambda d: .129 + (d - .10) / (.75 - .10) * .871
+bg_q = soft(far(m["bg"]), 3)
+who = m["who"]
+dr = np.where(who > .8, m["near"], 0); dr = soft(dr, 24) / (soft(who > .8, 24) + 1e-3)  # her own relief, spread past her edge
+relief = ((np.clip(dr, .6, .85) - .73) * 1.1).astype(np.float32)
+
+# ---- where each part of her bends
+hair = step(.85, 1.75, np.hypot((xx - 530) / 170, (yy - 330) / 140)) * ((xx > 548) & (yy < 575)) + step(300, 400, yy) * ((xx < 392) & (yy < 412)) * .55
+hair = soft(hair, 9) * step(545, 565, np.maximum(xx, 900 * (xx < 400)))
+head, trunk = 1 - step(520, 612, yy), 1 - step(700, 1010, yy)
+hands = soft((np.hypot((xx - 250) / 150, (yy - 625) / 130) < 1) | ((xx < 330) & (yy > 480) & (yy < 760)), 26) * (1 - step(330, 430, xx))
+hem = soft(((yy > 940) & (yy < 1115) & (xx > 600)) | ((yy > 960) & (yy < 1050) & (xx < 420)), 16)
+
+
+def turn(w, px, py, deg):
+    a = np.radians(deg); x, y = xx - px, yy - py
+    return w * (x * np.cos(a) - y * np.sin(a) - x), w * (x * np.sin(a) + y * np.cos(a) - y)
+
+
+def lid(top, low, roof, x0, x1, shut):
+    """Slide the upper lid down over the eye (shut 0-1) or open it wider (below 0)."""
+    w = step(x0 - 5, x0 + 4, xx) * (1 - step(x1 - 4, x1 + 5, xx))
+    t = top + (low - 5 - top) * shut
+    src = np.where(yy < t, roof + (yy - roof) * (top - roof) / (t - roof), low - (low - yy) * (low - top) / (low - t))
+    return np.where((yy > roof) & (yy < low), yy - src, 0) * w
+
+
+def pose(t):
+    """How far each pixel of Reem has moved. Drawn on twos, like hand-drawn film."""
+    t = int(t * 12 + 1e-6) / 12
+    hit = t - LAND
+    dx, dy = np.zeros_like(xx), np.zeros_like(xx)
+    def add(d):
+        nonlocal dx, dy
+        dx, dy = dx + d[0], dy + d[1]
+    add((0, -2.2 * np.sin(t * 2.1) * trunk))
+    add(turn(trunk, 560, 1020, flow(t, (0, 0), (.9, -1.1), (LAND, -1.7), (LAND + .25, 1.8), (LAND + 1.2, .6), (LONG, .2))))
+    add(turn(head, 535, 560, flow(t, (0, 1.2), (.8, -1.5), (LAND, -2.6), (LAND + .5, 1), (LAND + 1.15, 4), (LAND + 1.9, 2.4), (LONG, 2.8))))
+    add(turn(hands, 345, 660, flow(t, (0, 5), (.55, 1), (1.0, -5), (1.3, -2), (LAND, -1), (LAND + .8, 4), (LAND + 1.5, 2), (LONG, 2.8))))
+    gust = flow(t, (0, 3.2), (1.2, 2.4), (1.6, .7), (LAND + .4, 1), (LAND + .8, 16), (LAND + 1.7, 9), (LONG, 5))
+    ph = np.hypot(xx - 530, yy - 330) / 62
+    add((hair * (gust * .55 * (hit > 0.02) + gust * np.sin(t * 7.5 - ph)), -hair * gust * (.25 * (hit > .02) + .35 * np.cos(t * 7.5 - ph * 1.2))))
+    add((hem * gust * .4 * np.sin(t * 6.3 - xx / 45), -hem * gust * .15))
+    blink = max(0, 1 - abs(t - .5) / .1) + max(0, 1 - abs(hit - 1.25) / .11)
+    wide = -.16 * step(.3, .5, hit)
+    dy += lid(399, 440, 378, 424, 470, min(blink, 1) + wide) + lid(408, 447, 392, 373, 395, min(blink, 1) + wide)
+    gasp = step(.25, .45, hit) * 1.0
+    k = np.exp(-(((xx - 420) / 15) ** 2 + ((yy - 498) / 11) ** 2) ** 2)
+    dy += k * (yy - 496) * (1 - 1 / (1 + gasp))
+    return tex(np.stack([dx, dy], -1))
+
+
+def after(hit):
+    """Time since the drop landed, seen slowly for the first moment."""
+    return hit * .5 if hit < .42 else .21 + (hit - .42) * 1.25
+
+
+def sway(t):
+    """The sprout: breeze, then the right leaf dips under the drop and springs back, and the plant swells."""
+    h = after(t - LAND) if t > LAND else -1
+    bend = (np.clip(BASE[1] - yy, 0, None) / 400) ** 1.6
+    dx, dy = bend * (3.2 * np.sin(t * 2.3) if h < 0 else 1.6 * np.sin(t * 2.3) + 9 * np.exp(-3 * h) * np.sin(h * 11)), 0 * xx
+    a = 0 if h < 0 else 17 * np.exp(-3.4 * h) * np.sin(h * 13 + .25)
+    d = turn(step(156, 186, xx) * (yy < 938), 160, 925, a); dx, dy = dx + d[0], dy + d[1]
+    a = 0 if h < .08 else -9 * np.exp(-3 * (h - .08)) * np.sin((h - .08) * 12)
+    d = turn((1 - step(104, 130, xx)) * (yy < 903), 122, 898, a); dx, dy = dx + d[0], dy + d[1]
+    s = 1 + .09 * step(.15, .75, h)
+    return tex(np.stack([dx + (xx - BASE[0]) * (1 - 1 / s), dy + (yy - BASE[1]) * (1 - 1 / s)], -1))
+
+
+def moved(p, d):
+    g = torch.stack([p[..., 0] / W * 2 - 1, p[..., 1] / H * 2 - 1], -1)[None]
+    return p - torch.nn.functional.grid_sample(d, g, padding_mode="border", align_corners=False)[0].permute(1, 2, 0)
+
+
+def look(a, p):
+    """Read a drawing-sized map at the points p."""
+    return cv2.remap(a, p[..., 0].numpy() - .5, p[..., 1].numpy() - .5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+
+# ---- light: cracks in the ground, and the side of Reem that faces the plant
+gray = m["im"].mean(-1)
+crack = np.clip((soft(gray, 16) - gray - .045) / .12, 0, 1) * step(985, 1030, yy) * ~m["hole"]
+crack = crack * step(0, 1, soft(crack, 5) * 6)
+way = np.hypot(xx - BASE[0], (yy - BASE[1]) * 2.3)                      # the ground is seen at a slant
+z = soft(np.where(who > .5, m["near"], .4), 5); gx, gy = cv2.Sobel(z, cv2.CV_32F, 1, 0, ksize=5) * 60, cv2.Sobel(z, cv2.CV_32F, 0, 1, ksize=5) * 60
+n = np.stack([-gx, -gy, np.ones_like(gx)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+to = np.stack([175 - xx, 900 - yy, np.full_like(xx, 130)], -1); dist = np.linalg.norm(to, axis=-1); lit = (n * to / dist[..., None]).sum(-1)
+lit = (step(.36, .46, soft(lit, 2)) * .55 + step(.66, .74, soft(lit, 2)) * .45) * np.exp(-dist / 620)
+edge = np.clip(who - cv2.warpAffine(who, np.float32([[1, 0, 5], [0, 1, -4]]), (W, H)), 0, 1)  # the rim that faces down-left
+lit = soft(np.clip(lit * .85 + edge * .9 * np.exp(-dist / 700), 0, 1.4), 1.2)
+eyes = sum(np.exp(-(((xx - x) / 3.4) ** 2 + ((yy - y) / 4.2) ** 2)) for x, y in ((441, 431), (388, 436)))
+
+# ---- the drop is real glass: each pixel bends the light and sees the world behind it upside down
+world = m["im"].astype(np.float32)
+world = cv2.GaussianBlur(world, (0, 0), 1.2)
+
+
+def drop(img, x, y, r, tail=0., squash=1., glow=0.):
+    """x, y, r in screen pixels; tail 0-1 pulls the top into a neck."""
+    if r < 1.5: return
+    rx, ry = r * squash ** -.5, r * squash; top = ry * (1 + tail * 1.9)
+    a, b, c, d = int(max(0, x - rx - 4)), int(min(img.shape[1], x + rx + 4)), int(max(0, y - top - 4)), int(min(img.shape[0], y + ry + 4))
+    if b - a < 3 or d - c < 3: return
+    v, u = np.mgrid[c:d, a:b].astype(np.float32); u, v = (u + .5 - x) / rx, (v + .5 - y) / ry
+    s = np.clip(-v / (1 + tail * 1.9), 0, 1)
+    half2 = np.where(v > 0, 1 - v ** 2, ((1 - tail) * np.sqrt(1 - s ** 2) + tail * (1 - s) ** 1.5 * (1 + 1.5 * s)) ** 2)  # its width at this height, squared
+    rho = np.sqrt(np.clip(1 - half2 + u ** 2, 1e-6, None)); gy, gx = np.gradient(rho); g = np.hypot(gx, gy) + 1e-6
+    far_in = (1 - rho) / g                                   # pixels from the edge
+    cov = np.clip(far_in / 1.2 + .5, 0, 1); q = np.clip(rho, 0, .999); dx, dy = gx / g, gy / g
+    bend = np.tan(np.minimum(2 * (np.arcsin(q) - np.arcsin(q / 1.33)), 1.25))
+    col = np.stack([cv2.remap(world[..., i], (432 - dx * bend * D).astype(np.float32), (455 - dy * bend * D).astype(np.float32), cv2.INTER_LINEAR,
+                              borderMode=cv2.BORDER_REFLECT) for i, D in enumerate((455, 440, 424))], -1)  # red, green and blue bend a little differently
+    col = col * (1.12 - .55 * step(.72, 1, q))[..., None] + .05
+    col = col + (q ** 7 * .55 * (.45 + .55 * step(-.2, .9, dx * .5 + dy * .7)))[..., None] * np.array([1., .93, .8])
+    arc = np.exp(-((q - .80) / .055) ** 2) * step(.45, .95, dx * .62 + dy * .78); col = col + arc[..., None] * np.array([1, .88, .62]) * .9
+    wide = max(1.2, r * .016); line = (1 - step(wide, wide * 1.8, far_in)) * .8; col = col * (1 - line[..., None]) + np.array([.05, .09, .2]) * line[..., None]
+    ca, sa = np.cos(-.62), np.sin(-.62); hu, hv = (u + .40) * ca + (v + .44) * sa, (v + .44) * ca - (u + .40) * sa; e = 3 / r
+    hi = np.maximum(1 - step(1 - e / .13, 1 + e / .13, np.hypot(hu / .25, hv / .125)), .8 * (1 - step(1 - e / .055, 1 + e / .055, np.hypot(u + .62, v + .08) / .055)))
+    col = col + (1 - col) * hi[..., None] * .96 + GREEN * glow * .8
+    k = cov[..., None]; img[c:d, a:b] = img[c:d, a:b] * (1 - k) + col.astype(np.float32) * k
+
+
+def disc(img, x, y, r, col, ring=0.):
+    """A soft round light added to the picture; ring > 0 makes it a lens circle with a bright edge."""
+    R = int(r * 1.3 + 2); a, b, c, d = int(x) - R, int(x) + R, int(y) - R, int(y) + R
+    if b <= 0 or d <= 0 or a >= img.shape[1] or c >= img.shape[0]: return
+    a0, b0, c0, d0 = max(a, 0), min(b, img.shape[1]), max(c, 0), min(d, img.shape[0])
+    v, u = np.mgrid[c0:d0, a0:b0]; q = np.hypot(u + .5 - x, v + .5 - y) / r
+    k = np.exp(-(q * 1.7) ** 2) if not ring else (1 - step(.9, 1.06, q)) * (.55 + ring * step(.6, .95, q))
+    img[c0:d0, a0:b0] += (k[..., None] * col).astype(np.float32)
+
+
+rnd = np.random.default_rng(4)
+MOTE = np.stack([rnd.uniform(-80, 840, 150), rnd.uniform(0, 1344, 150), rnd.uniform(.45, 1.28, 150), rnd.uniform(0, 6.28, 150), rnd.uniform(.5, 1.5, 150)], 1)
+SPLASH = np.stack([np.arange(46) / 46 * 6.283 + rnd.uniform(-.1, .1, 46), rnd.uniform(.5, 1, 46), rnd.uniform(.55, 1.15, 46), rnd.uniform(.5, 1.3, 46)], 1)
+
+
+reach = lambda hit: 1000 * (1 - np.exp(-1.25 * max(0, hit - .05)))      # how far the green light has run along the cracks
+ys, xs = np.nonzero(crack > .45); pick = rnd.choice(len(ys), 90); EMBER = np.stack([xs[pick], ys[pick], rnd.uniform(0, .5, 90), rnd.uniform(.6, 1.4, 90), rnd.uniform(0, 6.28, 90)], 1)
+
+
+def slow(t):
+    """World time: it almost stops while the drop hangs in the air."""
+    ts = np.linspace(0, t, 60); v = 1 - .9 * step(1.25, 1.6, ts) * (1 - step(LAND - .05, LAND + .1, ts))
+    return float(np.trapezoid(v, ts))
+
+
+def frame(t, w):
+    hit = t - LAND; f = flow
+    # the drop: hangs, stretches, lets go, drifts in slow time, then falls the last stretch
+    r = f(t, (0, 9), (.5, 15), (LET_GO, 19), (1.7, 27), (LAND, 27))
+    dy = f(t, (0, 712), (.5, 738), (LET_GO - .05, 764), (1.55, 777), (2.3, 803), (LAND, LEAF[1] - 25))
+    dx = LIP[0] + f(t, (0, 0), (1.6, 0), (LAND, -1))
+    # the camera: eases in, dives to the drop, circles it, then pulls out to her face
+    hold = f(t, (.9, 0), (1.5, 1), (LAND + .42, 1), (LAND + .95, 0))
+    zoom = np.exp(f(t, (0, np.log(1.06)), (.95, np.log(1.40)), (1.52, np.log(6.6)), (2.3, np.log(7.3)), (LAND + .1, np.log(6.6)), (LAND + .42, np.log(5.2)), (LAND + 1.0, np.log(1.12)), (LAND + 1.3, np.log(1.13)), (LONG, np.log(1.46))))
+    fx, fy = f(t, (0, 384), (.95, 318), (1.6, 300), (LAND + .35, 300), (LAND + 1.0, 376), (LONG, 345)), f(t, (0, 672), (.95, 690), (LAND + .3, 700), (LAND + 1.0, 690), (LAND + 1.5, 680), (LONG, 640))
+    ty = dy if hit < 0 else LEAF[1] - 25
+    cx, cy = fx + (dx + 4 - fx) * hold, fy + (ty + 4 - fy) * hold
+    jolt = 0 if hit < 0 else np.exp(-hit * 5.5); cx += jolt * 9 / zoom * np.sin(hit * 71); cy += jolt * 13 / zoom * np.sin(hit * 83 + 1)
+    cam = Cam(w, cx, cy, zoom, roll=f(t, (0, 0), (.95, .6), (1.5, -5), (LAND + .3, 5), (LAND + 1, -1), (LONG, 0)), ox=f(t, (0, -6), (1.0, 0), (1.5, -62), (LAND + .3, 70), (LAND + 1, 14), (LONG, -16)), oy=f(t, (1, 0), (1.6, 20), (LAND, -14), (LAND + 1, 0), (LONG, 0)))
+    S = w / 1080
+    dim = f(t, (1.05, 0), (1.6, 1), (LAND + .2, 1), (LAND + 1.3, .66), (LONG, .42)); amb = 1 - dim * np.array([.56, .58, .42], np.float32)
+    lamp = 0 if hit < 0 else float(step(0, .45, hit) * (1 + .22 * np.sin(hit * 6.5)) * f(hit, (0, 1.25), (.6, 1.1), (2.3, .95)))
+    macro = f(t, (.98, 0), (1.5, 1), (LAND + .35, 1), (LAND + .85, 0))
+
+    p = cam.land(bg_q); img = bg.at(p, .2 + 5.5 * macro) * amb
+    if hit > 0:
+        front = reach(hit); wave = step(-60, 0, front - way) * (.6 + .4 * np.sin(way / 38 - hit * 9)) + np.exp(-((front - way) / 40) ** 2) * 1.5
+        g = crack * wave; halo = soft(g, 9) * 1.5 + soft(g, 30) * 2.2
+        pool = np.exp(-(way / (120 + 260 * step(0, .8, hit))) ** 2) * step(960, 1060, yy) * lamp * .55 + np.exp(-((way - front * 1.05) / 34) ** 2) * np.exp(-hit * 2.2) * .8 * step(900, 1010, yy)
+        base = img / np.maximum(amb, .2)
+        img = img + look(g.astype(np.float32), p)[..., None] * np.array([.75, 1.25, .85]) + (look(halo.astype(np.float32), p)[..., None] * (.35 + .65 * base) + look(pool.astype(np.float32), p)[..., None] * base * 1.25) * GREEN
+    # sun shafts from the upper left
+    v, u = np.mgrid[0:cam.h:4, 0:cam.w:4] / w; ang = np.arctan2(v + .35, u + .5); T = slow(t)
+    ray = (np.sin(ang * 31 + T * .5) + np.sin(ang * 57 - T * .8 + 1) + np.sin(ang * 17 + 2)) / 3; ray = step(.05, .95, ray) * np.exp(-np.hypot(u + .5, v + .35) * .62)
+    shaft = cv2.resize(ray.astype(np.float32), (cam.w, cam.h))[..., None] * np.array([1, .78, .46], np.float32) * (1 - .45 * dim) * .42
+    img = img + shaft
+
+    q = moved(cam.land((1 + relief * (1 - macro)).astype(np.float32)), pose(t)); body = reem.at(q, .0 + 3.0 * macro)
+    glow = look(lit.astype(np.float32), q)[..., None] * lamp; face = look(eyes.astype(np.float32), q)[..., None] * step(.1, .4, hit)
+    img = over(img, body, amb + glow * np.array([.92, 1.16, .92])) + body[..., 3:] * (glow * .10 * GREEN + face * np.array([.5, 1, .7]))
+
+    focus = f(t, (1.0, 0), (1.5, 1.3), (2.1, 1.0), (LAND - .1, .1), (LONG, 0))
+    q = moved(cam.land(1.03), sway(t)); plant = sprout.at(q, focus); fire = lamp * (.75 + .5 * np.exp(-max(hit, 0) * 2))
+    def leafy(img): return over(img, plant, amb * 1.06 + fire * np.array([.34, .58, .36])) + plant[..., 3:] * GREEN * fire * .12
+    img = leafy(img)
+
+    # the drop
+    if hit < .09:
+        x, y, k = cam.put(dx, dy, 1.03); R = r * k
+        tail = f(t, (0, .35), (.6, .55), (LET_GO - .12, 1), (LET_GO + .05, .85), (1.65, .2), (1.95, 0), (LAND, .0)); wob = 0 if t < LET_GO else .13 * np.exp(-1.7 * (t - LET_GO)) * np.sin((t - LET_GO) * 15)
+        if t < LET_GO:  # a thread of water still ties it to the flask
+            x1, y1, _ = cam.put(LIP[0] + 1, LIP[1] - 6, 1.03); wd = max(1.5, R * .30 * (1 - t / LET_GO) + 2 * S)
+            cv2.line(img, (int(x1), int(y1)), (int(x), int(y - R * 1.6)), (.86, .93, .98), int(wd), cv2.LINE_AA)
+        else:
+            for i in range(4):  # the small ones left behind
+                sx, sy, sk = cam.put(LIP[0] + (-1, 2, -2, 1)[i], LIP[1] + 20 + (0, 13, 25, 40)[i] + (dy - 764) * (.25 + .17 * i), 1.03); drop(img, sx, sy, (2.2, 3.4, 2.6, 4.2)[i] * sk)
+        disc(img, x, y, R * 2.1, np.array([1, .86, .6]) * .20 * macro)
+        flat = (1 + wob) if hit < 0 else 1 - .72 * step(-.01, .09, hit); drop(img, x, y + R * (1 - min(flat, 1)), R * (1 if hit < 0 else 1 - .25 * step(0, .09, hit)), tail, flat, glow=.5 * step(-.02, .09, hit))
+
+    # the crown: glass beads thrown up in slow time, sparks, and one ring of light
+    if 0 < hit < 1.3:
+        h = after(hit); x, y, k = cam.put(LEAF[0], LEAF[1] + 2, 1.03); e = np.exp(-hit * 2.6)
+        disc(img, x, y, (26 + 70 * hit) * k, GREEN * .55 * e); disc(img, x, y, (9 + 16 * hit) * k, np.array([1, 1.1, 1.]) * 1.1 * np.exp(-hit * 7))
+        R = (6 + 150 * h) * k; a, b, c, d = (int(np.clip(v, 0, n)) for v, n in ((x - R * 1.3, cam.w), (x + R * 1.3, cam.w), (y - R * .55, cam.h), (y + R * .55, cam.h)))
+        if b > a and d > c and h < .6:
+            v, u = np.mgrid[c:d, a:b]; o = np.abs(np.hypot((u - x) / R, (v - y) / (R * .36)) - 1) * R
+            img[c:d, a:b] += ((np.exp(-(o / (1.1 * k)) ** 2) * .8 + np.exp(-(o / (5 * k)) ** 2) * .4)[..., None] * (GREEN * .8 + .2) * np.exp(-h * 7)).astype(np.float32)
+        for i, (a, v0, up, size) in enumerate(SPLASH):
+            rr = 6 + 125 * v0 * h; hh = 215 * up * h - 420 * h * h
+            if hh < -24: continue
+            X, Y = x + np.cos(a) * rr * k, y + np.sin(a) * rr * .36 * k - hh * k
+            if i % 3 == 0 and hit < .9:
+                disc(img, X, Y, 7 * k * size, GREEN * .22 * e); drop(img, X, Y, 3.6 * k * size * (1 - step(.25, .55, h)), glow=.12)
+            else:
+                fade = (1 - step(.25, .7, h)) * size; disc(img, X, Y, 4.2 * k * size, GREEN * .5 * fade); disc(img, X, Y, 1.3 * k * size, np.array([.9, 1.2, .95]) * 1.4 * fade)
+    for x0, y0, late, sz, ph in EMBER if hit > 0 else ():
+        age = hit - .05 + np.log(max(1e-3, 1 - np.hypot(x0 - BASE[0], (y0 - BASE[1]) * 2.3) / 1000)) / 1.25 - late
+        if 0 < age < 2.4:
+            X, Y, k = cam.put(x0 + 12 * np.sin(age * 2.2 + ph), y0 - 95 * sz * age, .6 + .4 * (y0 - 985) / 215); up = step(0, .2, age) * (1 - step(1.2, 2.4, age))
+            disc(img, X, Y, 6.5 * sz * k, GREEN * .5 * up); disc(img, X, Y, 1.9 * sz * k, np.array([.85, 1.2, .9]) * 1.5 * up)
+
+    # dust in the light: points far away, glass circles when they are near the lens
+    for x0, y0, near, ph, sz in MOTE:
+        a, b = x0 + 26 * np.sin(T * .5 + ph) + T * 14, (y0 - T * 9 * sz + 9 * np.sin(T * .9 + ph * 2)) % 1344
+        if cam.cz * near > .93: continue
+        X, Y, k = cam.put(a, b, near); blur = macro * abs(near - 1.03) * 15 + .0
+        R = (1.5 * sz + blur) * min(k, 4.5 * S * 1.43); up = .55 + .45 * np.sin(T * 1.7 * sz + ph * 3)
+        tint = np.array([1, .84, .52]) * (1 - .35 * dim) + GREEN * lamp * .5
+        if R > 7 * S: disc(img, X, Y, min(R, 74 * S), tint * .17 * up, ring=.9)
+        else: disc(img, X, Y, max(R * 1.6, 2.2 * S), tint * .75 * up)
+
+    img = bloom(img, .86, .55 + .5 * (0 if hit < 0 else np.exp(-hit * 2.5)))
+    if 0 <= hit < .5: img = img + (np.array([.75, 1, .85]) * .6 * np.exp(-hit * 13)).astype(np.float32)
+    v, u = np.mgrid[0:cam.h, 0:cam.w].astype(np.float32); d = np.hypot((u / cam.w - .5) * 1.05, (v / cam.h - .5) * 1.1)
+    img = img * (1 - (.30 + .28 * macro) * step(.34, .82, d))[..., None]
+    img = np.where(img > .82, .82 + .18 * np.tanh((img - .82) / .18 * .8), img)  # roll the brightest parts off gently
+    return (np.clip(img, 0, 1) * 255 + .5).astype(np.uint8)
+
+
+if __name__ == "__main__":
+    out, w = sys.argv[2], int(sys.argv[3]); every = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+    part, parts = map(int, sys.argv[5].split("/")) if len(sys.argv) > 5 else (0, 1)
+    torch.set_num_threads(1 if parts > 2 else 2); cv2.setNumThreads(1 if parts > 2 else 2); os.makedirs(out, exist_ok=True)
+    for i in range(0, int(LONG * FPS), every):
+        if i // every % parts == part and (not os.environ.get("ONLY") or str(i) in os.environ["ONLY"].split()):
+            cv2.imwrite(f"{out}/{i:04d}.{'jpg' if every > 1 else 'png'}", cv2.cvtColor(frame(i / FPS, w), cv2.COLOR_RGB2BGR))

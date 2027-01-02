@@ -3,7 +3,7 @@
 Prices, ai.google.dev/gemini-api/docs/pricing, read 2027-01-02: Nano Banana 3 at 2K $0.0504 a picture, Lyria 4 $0.10 a piece,
 Omni 1.2 Flash $0.07 a second at 720p.
 """
-import base64, json, mimetypes, os, threading, time, urllib.error, urllib.request
+import base64, json, mimetypes, os, re, threading, time, urllib.error, urllib.request
 
 API = "https://generativelanguage.googleapis.com/v1beta/"
 # The owner says one of these is paid: the first one that is not refused is used. A refused request costs nothing.
@@ -36,7 +36,8 @@ def _ask(body, price):
         except urllib.error.HTTPError as e:
             text = e.read().decode(errors="replace").lower()
             # The log is public: say what kind of refusal it was, never the message (it can name the project).
-            why.append(f"{name}: {e.code} {[w for w in KINDS if w in text]}")
+            plan = sorted(set(re.findall(r'"quotaid": ?"([^"]+)"', text)))  # Google's own name for the limit: ...-freetier means the key is not paid
+            why.append(f"{name}: {e.code} {[w for w in KINDS if w in text]} {plan}")
             if e.code not in (401, 403, 429) and "api key" not in text:
                 break  # the request itself is wrong: another key would not help
     with lock:
