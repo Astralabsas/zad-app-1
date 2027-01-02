@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لقطات آخر قطرة</title>
+<meta name="claude:search" content="Working page for a hand-drawn anime short film. Each shot shows its start picture, a movement description with a Copy button, and the settings for Google Flow. The person saves the picture, copies the text and makes the clip. Night-blue page with painted scenes; also a shot list or storyboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&family=Rakkas&display=swap">
+<style>
+:root{color-scheme:dark;--night:#171b42;--deep:#0f1231;--sand:#f6e6cc;--clay:#d06a42;--mint:#93e6c0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--sand);font:16px/1.75 Alexandria,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1080px;margin:auto}
+header{position:relative;min-height:min(62vh,560px);display:flex;align-items:flex-end;background:linear-gradient(#171b4200 38%,var(--night)),url(family.jpg) 50% 62%/cover}
+h1{font:400 clamp(64px,13vw,128px)/1 Rakkas,serif;margin:0;text-shadow:0 4px 30px #0009}
+header p{margin:10px 0 0;max-width:34em;font-size:18px;text-shadow:0 1px 8px #000c}
+h2{font-size:26px;line-height:1.3;margin:0 0 14px}
+ol{margin:0;padding-inline-start:1.4em;display:grid;gap:10px;max-width:46em}
+li::marker{color:var(--mint);font-weight:700}
+a{color:var(--mint)}
+bdi,code{font:600 .94em Alexandria,sans-serif;color:#fff}
+code{overflow-wrap:anywhere}
+.how{background:var(--deep)}
+.how p{max-width:46em;margin:18px 0 0}
+article{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+article+article{margin-top:clamp(36px,5vw,64px)}
+figure{margin:0;display:grid;gap:12px}
+img{display:block;width:100%;border-radius:18px;aspect-ratio:9/16;object-fit:cover;background:var(--deep)}
+figcaption{font-size:14px;opacity:.85}
+h3{font-size:24px;margin:0 0 4px;line-height:1.35}
+.set{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:0;list-style:none}
+.set li{background:var(--deep);border-radius:99px;padding:6px 16px;font-weight:600;font-size:15px}
+.p{direction:ltr;text-align:left;background:var(--deep);border-radius:16px;padding:16px 18px;margin:0 0 14px;font-size:15px;line-height:1.6}
+button{font:700 16px Alexandria,sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:99px;background:var(--mint);color:#0d2a1e;cursor:pointer;margin-inline-end:8px;margin-block-end:8px}
+button.two{background:var(--clay);color:#1c0b04}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.next{background:var(--clay);color:#1c0b04}
+.next ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 40px}
+.next li{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #1c0b0433;padding:10px 0;font-weight:600}
+@media(max-width:640px){article{grid-template-columns:minmax(0,1fr)}figure{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in" style="width:100%"><h1>آخر قطرة</h1><p>هنا صورة كل لقطة ووصف حركتها. حوّلها لفيديو في Google Flow، وأنا أركّبها في الفيلم بالموسيقى والكلام.</p></div></header>
+<section class="band how"><div class="in"><h2>الخطوات لكل لقطة</h2><ol>
+<li>افتح <a href="https://labs.google/flow">Google Flow</a> من Chrome على الكمبيوتر بحساب جوجل بتاعك، واعمل مشروع جديد.</li>
+<li>في خانة الكتابة اضغط على اسم الموديل، واختار <bdi>Video</bdi> وبعدها <bdi>Frames</bdi>.</li>
+<li>نزّل الصورة من هنا واسحبها على <bdi>Add start frame</bdi>، ولو اللقطة ليها صورة نهاية اسحبها على <bdi>Add end frame</bdi>.</li>
+<li>انسخ الوصف والصقه، واختار الموديل والجودة والمدة المكتوبين في اللقطة، والمقاس <bdi>9:16</bdi>، ونسخة واحدة بس.</li>
+<li>اضغط <bdi>Generate</bdi>، ونزّل الفيديو، وارميه في VS Code جوه الفولدر <code>promo-shorts/anime/clips</code>.</li></ol>
+<p>أي حساب بياخد 50 نقطة كل يوم ببلاش. من غير اشتراك ممكن الفيديو يقف في ساعات الزحمة، من 5 لـ 8 مساءً بتوقيت الرياض.</p></div></section>
+<main class="band"><div class="in" id="shots"></div></main>
+<section class="band next" id="next"><div class="in"><h2>لقطات صورها لسه بتترسم</h2><ul id="wait"></ul></div></section>
+<script>
+{
+const SHOTS = __SHOTS__;
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const credits = s => 3 * s.sec;  // Google's table: Omni Flash 1.2 at 720p, 3 a second
+const pic = (s, f, word) => `<div><img src="${f}" alt="${esc(s.name)}، ${word}"><p style="margin:8px 0 0;font-size:14px">${word}</p></div>`;
+document.getElementById('shots').innerHTML = SHOTS.filter(s => s.start).map(s => `<article id="${s.id}"><figure>${pic(s, s.start, 'صورة البداية')}${s.end ? pic(s, s.end, 'صورة النهاية') : ''}</figure><div>
+<h3>${esc(s.name)}</h3><div>${esc(s.what)}</div>
+<ul class="set"><li><bdi>Omni Flash 1.2</bdi></li><li><bdi>${s.sec}s</bdi></li><li><bdi>720p</bdi></li><li><bdi>9:16</bdi></li><li>${credits(s)} نقطة</li></ul>
+<p class="p">${esc(s.p)}</p>
+<button data-copy="${s.id}">انسخ الوصف</button><span data-save="${s.id}">لحفظ الصورة: كليك يمين عليها، واختار حفظ الصورة.</span>
+<p style="margin:8px 0 0">سمّي الفيديو <code>${s.id}.mp4</code></p></div></article>`).join('');
+const wait = SHOTS.filter(s => !s.start);
+document.getElementById('next').hidden = !wait.length;
+document.getElementById('wait').innerHTML = wait.map(s => `<li><span>${esc(s.name)}</span><span>${s.sec} ثواني، ${credits(s)} نقطة</span></li>`).join('');
+const by = id => SHOTS.find(s => s.id === id);
+addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(by(b.dataset.copy).p); b.textContent = 'اتنسخ'; }
+  catch { getSelection().selectAllChildren(b.parentElement.querySelector('.p')); b.textContent = 'متحدد، دوس Ctrl+C'; }
+  setTimeout(() => b.textContent = 'انسخ الوصف', 2500);
+});
+self.claude?.use?.('downloads').then(dl => dl && document.querySelectorAll('[data-save]').forEach(box => {
+  const s = by(box.dataset.save);
+  box.replaceChildren(...[['start', 'نزّل صورة البداية'], ['end', 'نزّل صورة النهاية']].filter(([k]) => s[k]).map(([k, word]) => {
+    const b = Object.assign(document.createElement('button'), {className: 'two', textContent: word});
+    b.onclick = async () => {
+      try { await dl.save({filename: `${s.id}_${k}.jpg`, data: await (await fetch(s[k])).blob()}); }
+      catch { b.textContent = 'ماتحفظتش، احفظها بكليك يمين'; }
+    };
+    return b;
+  }));
+})).catch(() => {});
+}
+</script>
+</body>
+</html>

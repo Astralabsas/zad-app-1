@@ -6,10 +6,11 @@
   "k2": {
    "tool": "picture",
    "refs": [
-    "oasis_dry",
-    "family"
+    "family",
+    "reem",
+    "oasis_dry"
    ],
-   "p": "The red desert of picture 1, far from any house, in a sandstorm at the end of the day. Three huge dunes one behind the other. Three members of one family from picture 2, the same people in the same clothes, are far apart, each alone on a different dune and small in the frame: high on the left the father bent under his heavy sack, in the middle on the right the mother holding her basket against the wind, low on the left the teenage brother struggling with his stack of boxes. They face different directions and do not see each other. Long curved streaks of blowing sand pass between them, cloth and headscarves pulled by the wind, pale dusty orange sky. Lonely and heavy mood, much empty space at the top."
+   "p": "Wide view over red desert dunes in a tremendous sandstorm. A towering dark-orange wall of dust swallows the sky and the horizon, long streaks of flying sand cross the whole picture from left to right, torn light breaks through in one place. Three people of image 1, small and far from each other on three different dunes, walk away alone in three directions, bent against the wind, backs to each other: at the upper left the father in white with the red and white checked headscarf, at the middle right the mother in the plum-purple headscarf and sand-coloured dress, at the centre far away the curly-haired brother in green. In front, at the bottom of the picture, seen from behind, large and close, {reem:2} reaches one hand out after them, her hair and dress blown sideways by the wind. Same desert as image 3. Exactly four people."
   },
   "score": {
    "tool": "music",
@@ -56,7 +57,7 @@
     "reem",
     "sprout"
    ],
-   "p": "The dried-up oasis of image 1, same mud-brick houses, same old stone well and cracked earth, same painting style, same pale dusty orange sky. Low camera near the ground. In the foreground, large and sharp, the little sprout of image 3 grows out of a crack in the red sand: one single short green stem with exactly two bright-green leaves, one to the left and one to the right, the only green thing in the picture, touched by a ray of warm light. Further back in the middle {reem:2} has just stopped walking and looks down at the sprout with surprise, her long shadow on the ground."
+   "p": "Low camera right on the ground of the dried-out oasis village of image 1, soft pale light after the storm, fine dust in the air. In front, very large and sharp at the bottom of the picture, the last living plant: exactly the sprout of image 3, one short green stem with exactly two green leaves, growing out of a crack in dry red earth, one thin sunbeam falls on it. Behind it, in the middle of the picture, {reem:2} has just seen it: dusty and tired, she has dropped to her knees and leans toward it, face seen from the front, big dark eyes wide open with wonder, a first small hopeful smile. Dry palm trees and broken mud-brick houses behind her. Exactly one girl, exactly two leaves."
   },
   "k4": {
    "tool": "picture",
@@ -69,20 +70,20 @@
   "k5a": {
    "tool": "picture",
    "refs": [
-    "oasis_dry",
-    "reem",
-    "sprout"
+    "k5b"
    ],
-   "p": "The dried-up oasis of image 1, same mud-brick houses, same painting style, same pale dusty orange sky. Behind and between the houses the ground has swollen into a big round hill of golden sand, soft green light glows through its cracks, and on the very top of the hill stands the sprout of image 3, one short stem with exactly two green leaves. Sand grains jump into the air, golden dust rolls outwards. In front at the bottom, tiny and seen from behind, {reem:2} steps back with her arms out for balance."
+   "p": "The same picture as image 1, one moment earlier: same camera, same houses, same palm trees, same ground, same girl from behind in the same place, same sky, same drawing style, same colours. The giant green character is not there yet. In his place behind the houses stands one high smooth rounded hill of sand, exactly as tall and as wide as his body was, and on its very top, exactly where they were, the same green stem with the same two green leaves. Thin cracks in the hill glow soft green from inside and the first sand slides down. No face, no arms, no green skin anywhere.",
+   "raw": 1
   },
   "k5b": {
    "tool": "picture",
-   "raw": 1,
+   "raw": 0,
    "refs": [
-    "k5b_draft",
-    "zado_sheet_fixed"
+    "k5b_1",
+    "zado_sheet_fixed",
+    "k7a"
    ],
-   "p": "The same picture as image 1 with two changes only. First: remove the girl on the right, so that there is only one girl, the one on the left, seen from behind, and plain cracked ground where the other girl stood. Second: the giant's hands become simple smooth rounded mittens with one small thumb and no fingers, like the hands of the character in image 2, and no strings hang from them. Everything else stays exactly the same: same camera, same drawing style, same colours."
+   "p": "The same place, the same camera side and the same arrangement as image 1, now painted as the grand climax of a feature film, with the rich light and the painted detail of image 3. The storm is tearing open: deep dramatic clouds part and golden sun rays fan out behind his head. The colossal gentle giant rises behind the mud-brick village, three times taller than the houses: {zado:2}, both mitten arms opening wide to the sky, sand pours from his arms and shoulders like waterfalls, warm golden light along his edge, soft mint skin, kind small smile. Billowing golden dust around the houses, palm trees bend. At the bottom, tiny in front of him, exactly one girl seen from behind, the girl of image 1 in the same indigo-blue dress, looks up at him, her long shadow falls toward us."
   },
   "k6": {
    "tool": "picture",
@@ -91,7 +92,7 @@
     "reem",
     "house_night"
    ],
-   "p": "Wide view over endless red dunes at blue and purple dusk with the first stars, same painting style and night colours as image 3. In the foreground, seen from behind, a colossal gentle giant sits between the dunes, as big as a hill, and fills the lower half of the picture: {zado:1}, smooth mint-green back and round head, and on top of his head the short green stem with exactly two very large green leaves spread wide against the night sky. {reem:2} is tiny next to him: she sits on top of his head beside the stem, seen from behind, one hand on it. From the tips of his two leaves stream three long glowing green threads of light that curve far out over the dunes to the left, to the middle and to the right, and each thread ends at one tiny person who stands alone on a distant dune and glows softly. No house."
+   "p": "Wide view over endless red dunes at blue and purple dusk with the first stars, same painting style and night colours as image 3. In the foreground, seen from behind, a colossal gentle giant sits between the dunes, as big as a hill, and fills the lower half of the picture: {zado:1}, smooth mint-green back and round head, and on top of his head the short green stem with exactly two very large green leaves spread wide against the night sky. {reem:2} is tiny next to him: she sits on top of his head beside the stem, seen from behind, one hand on it. Far out on the dunes, tiny, alone and far from each other, stand exactly three people, each holding one small warm glowing lantern: at the left a man in white, in the middle a woman in a plum-purple headscarf, at the right a boy in green. No house, no threads, no lines in the air."
   },
   "k7": {
    "tool": "picture",
@@ -105,52 +106,46 @@
   "c1": {
    "tool": "clip",
    "first": "k1a",
-   "s": 3.0,
-   "p": "Hand-drawn 2D anime film shot. The gigantic sleeping creature's closed eyelid trembles, red sand slides off it, then the huge round dark eye slowly opens and looks at the tiny girl. The girl takes a small step back, her hair moving in the wind. The camera stays still. Same drawing style throughout.",
-   "last": "k1b"
+   "s": 4,
+   "p": "Use the picture as the opening frame. Hand-drawn 2D anime feature film, exactly the drawing style, colours, faces and number of people of the picture. Single continuous shot, no scene cuts. [0-1.5s] A gigantic mint-green creature sleeps buried in red sand and a tiny girl stands before its closed eyelid. The lid trembles and dry sand slides off it. [1.5-2.5s] The enormous glossy dark eye opens wide and looks at her, a gust throws her hair and dress back. [2.5-4s] Crash zoom: the camera rushes past the girl straight into the eye until the dark glossy eye fills the whole picture, and in its reflection a raging red sandstorm is moving. Dusty orange light, one bright highlight on the eye. Audio: a deep low rumble, falling sand, a sudden gust. No dialogue, no music, no on-screen text."
   },
   "c2": {
    "tool": "clip",
    "first": "k2",
-   "s": 4.0,
-   "p": "Hand-drawn 2D anime film shot. A sandstorm blows from left to right, long streaks of sand race between the dunes, headscarves, clothes and the sack flap hard in the wind. Each of the three people takes slow heavy steps against the wind, alone. The camera slowly rises and pulls back. Same drawing style throughout."
+   "s": 4,
+   "p": "Use the picture as the opening frame. Hand-drawn 2D anime feature film, exactly the drawing style, colours, faces and number of people of the picture. Single continuous shot, no scene cuts. The camera flies fast and low like a drone. [0-1s] It starts behind the girl, who reaches her hand out against the roaring sandstorm. [1-3s] It sweeps past her hand and races over the dunes toward the three small figures, who walk away in three different directions, their clothes whipping in the wind. [3-4s] A huge wave of red dust rolls over the dunes and swallows them one after the other until only flying sand is left. Dark orange storm light with one torn bright gap in the sky. Audio: a roaring desert wind. No dialogue, no music, no on-screen text."
   },
   "c3": {
    "tool": "clip",
    "first": "k3",
-   "s": 3.0,
-   "p": "Hand-drawn 2D anime film shot. The two green leaves in the foreground tremble gently in the breeze and catch the light. Behind them the girl walks slowly closer and bends down to look at them, dust drifting in the sun rays. The camera stays low and pushes in slightly. Same drawing style throughout."
+   "s": 3,
+   "p": "Use the picture as the opening frame. Hand-drawn 2D anime feature film, exactly the drawing style, colours, faces and number of people of the picture. Single continuous shot, no scene cuts. [0-2s] The camera glides forward just above the cracked red ground toward two small green leaves that tremble in a thin sunbeam, everything behind them soft and blurred. [2-3s] The focus shifts from the leaves to the girl's face right behind them: her tired eyes widen with wonder and she begins to smile. Soft pale light after the storm, glowing dust in the sunbeam. Audio: a light breeze, rustling leaves. No dialogue, no music, no on-screen text."
   },
   "c4": {
    "tool": "clip",
    "first": "k4",
-   "s": 3.0,
-   "p": "Hand-drawn 2D anime film shot. The last drop of water swells, falls from the brass flask and lands on the green leaf, which bounces softly; tiny sparkles of green light spread from the leaf into the sand. The girl blinks and smiles a little. The camera stays still. Same drawing style throughout."
+   "s": 4,
+   "p": "Use the picture as the opening frame. Hand-drawn 2D anime feature film, exactly the drawing style, colours, faces and number of people of the picture. Single continuous shot, no scene cuts. [0-1s] A girl in an indigo dress kneels on cracked red earth and tips her old brass flask. The very last drop swells at its lip and lets go. [1-3s] Extreme slow motion, bullet time: the camera swoops in and circles halfway around the falling drop, which is clear as glass and holds the girl's hopeful face upside down inside it. [3-4s] The drop lands on the green leaf and bursts into a crown of tiny glowing green sparks, the leaf bows and springs back, and green light runs out through the cracks in the ground. Low warm evening sun behind her, glowing dust in the air. Audio: silence, one clear water drop, then one deep soft pulse. No dialogue, no music, no on-screen text."
   },
   "c5": {
    "tool": "clip",
    "first": "k5a",
-   "s": 5.0,
-   "p": "Hand-drawn 2D anime film shot. The ground bursts open and the gentle giant rises slowly out of the sand until he stands, sand pouring off him like waterfalls, golden dust rolling outwards. The girl shields her face, then looks up at him in wonder. The camera tilts up slightly. Same drawing style throughout.",
-   "last": "k5b"
+   "last": "k5b",
+   "s": 6,
+   "p": "Open on the first frame and end exactly on the last frame. Hand-drawn 2D anime feature film, exactly the drawing style, colours, faces and number of people of the picture. Single continuous shot, no scene cuts. [0-1.5s] The ground shakes and green light shines out of the cracks in the hill of sand. [1.5-5s] The hill bursts open and a colossal gentle giant rises out of it, higher and higher above the houses, sand pouring off his shoulders and arms like waterfalls, golden dust rolling through the village, palm trees bending. The camera shakes and then steadies. [5-6s] He opens his arms wide, the clouds tear open and golden sun rays fan out behind his head. The tiny girl shields her face, then looks up at him. The light turns from dusty beige to radiant gold. Audio: a deep earthquake rumble, pouring sand, one huge warm breath of wind. No dialogue, no music, no on-screen text."
   },
   "c6": {
    "tool": "clip",
    "first": "k6",
-   "s": 4.0,
-   "p": "Hand-drawn 2D anime film shot. The glowing green threads flow out of the giant's two leaves, travel far over the dunes and touch each distant person, who lights up softly and turns around. The leaves sway, the stars twinkle, the girl on his shoulder swings her legs. The camera drifts slowly forward. Same drawing style throughout."
+   "s": 4,
+   "p": "Use the picture as the opening frame. Hand-drawn 2D anime feature film, exactly the drawing style, colours, faces and number of people of the picture. Single continuous shot, no scene cuts. [0-1s] Seen from behind, the giant's two big leaves sway and light up at their tips. [1-2s] Three bright green threads of light shoot out of the leaves into the night. [2-4s] The camera dives off his head and chases the threads at high speed, low over the dark dunes, toward the three tiny people with lanterns. Each thread wraps softly around one of them, and all three begin to glow and turn around. Deep blue and purple night, stars, glowing green light on the sand. Audio: a rising magical shimmer, rushing night wind. No dialogue, no music, no on-screen text."
   },
   "c7": {
    "tool": "clip",
-   "first": "k7",
-   "s": 3.0,
-   "p": "Hand-drawn 2D anime film shot. The family eats and laughs together, hands moving over the tray, steam rising from the rice, the lantern light flickers warmly. The small mint-green creature bounces happily and his two leaves wobble. The camera pushes in very slowly. Faces stay the same. Same drawing style throughout."
-  },
-  "c_house": {
-   "tool": "clip",
    "first": "house_night",
-   "s": 5.0,
-   "p": "Hand-painted 2D anime film scene at night. The glowing green threads of light flow smoothly over the dunes and into the house, small green sparks drift along them. Palm leaves sway gently in the night wind, the warm window lights flicker softly, the pool ripples and the reflections shimmer, the stars twinkle. The camera pushes in very slowly toward the open door. Calm, warm, steady, same painting style throughout."
+   "last": "k7",
+   "s": 6,
+   "p": "Open on the first frame and end exactly on the last frame. Hand-drawn 2D anime feature film, exactly the drawing style, colours, faces and number of people of the picture. Single continuous shot, no scene cuts. A smooth fast drone flight. [0-2.5s] The camera follows the glowing green threads low over the palm garden and the pool, with the stars mirrored in the water. [2.5-4s] It flies up the path and straight through the open lit door of the mud-brick house. [4-6s] Inside it slows down and settles in front of the family on the red rug around the big tray. They laugh and reach for the food, steam rises, the lantern sways, and the small mint-green creature beside them throws both arms up with joy. From cool blue night into warm golden lantern light. Audio: night wind, then soft laughter and the clink of dishes. No dialogue, no music, no on-screen text."
   },
   "k7a": {
    "tool": "picture",

@@ -1,0 +1,8 @@
+{
+ "shots": {"eye": "k1b.jpg", "storm": "k2.jpg", "find": "k3.jpg", "drop": "k4.jpg", "before": "k5a.jpg", "rise": "k5b.jpg", "threads": "k6.jpg", "house": "c_house.mp4", "home": "k7.jpg"},
+ "at": {
+  "drop": {"x": 17, "y": 72},
+  "rise": {"x": 50, "y": 45},
+  "threads": []
+ }
+}
