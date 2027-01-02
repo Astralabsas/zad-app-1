@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -144,6 +145,7 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
     MeterRead? read;
     ServerRefusal? refusal;
     String? cameraFailed;
+    var serverDown = false;
     try {
       final image =
           taken ??
@@ -157,10 +159,12 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
         try {
           read = await ref.read(meterScanProvider)(image);
           refusal = null;
+          serverDown = false;
           break;
         } on Object catch (e) {
           debugPrint('meter read failed: $e');
           refusal = serverRefusal(e);
+          serverDown = isServerUnavailable(e);
           if (tries > 0 || !(refusal?.outOfAttempts ?? false)) break;
           if (!context.mounted ||
               !await offerAdForRefusal(context, AdKind.scan)) {
@@ -210,7 +214,9 @@ class _GlucoseScreenState extends ConsumerState<GlucoseScreen> {
             : SnackBar(
                 content: Text(
                   cameraFailed ??
-                      (shown != null && shown != unit
+                      (serverDown
+                          ? l.edgeServerUnavailable
+                          : shown != null && shown != unit
                           ? l.glOtherUnit
                           : l.glUnclear),
                 ),

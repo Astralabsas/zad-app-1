@@ -4355,6 +4355,7 @@
   "rscUnreadableBody": "Daha net bir fotoğraf dene — kâğıt düz, ışık iyi ve son tutar fotoğrafta görünür olsun.",
   "rscOfflineTitle": "Sunucuya ulaşamadım",
   "rscOfflineBody": "Fotoğraf hâlâ sende. İnternet geri gelince tekrar dene.",
+  "edgeServerUnavailable": "Sunucu şu anda kullanılamıyor. Biraz sonra tekrar deneyin.",
   "rscPickTitle": "Faturanın fotoğrafını çek",
   "rscPickBody": "Mağazayı, tutarı ve ürünleri okuyup bir şey kaydetmeden önce kontrol etmen için sana göstereceğim.",
   "rscOpenCamera": "Kamerayı aç",

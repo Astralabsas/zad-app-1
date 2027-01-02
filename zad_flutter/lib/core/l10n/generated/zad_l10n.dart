@@ -24506,6 +24506,12 @@ abstract class ZadL10n {
   /// **'الصورة لسه معاك. جرب تاني لما النت يرجع.'**
   String get rscOfflineBody;
 
+  /// No description provided for @edgeServerUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'السيرفر مش متاح دلوقتي، جرّب كمان شوية'**
+  String get edgeServerUnavailable;
+
   /// No description provided for @rscPickTitle.
   ///
   /// In ar, this message translates to:

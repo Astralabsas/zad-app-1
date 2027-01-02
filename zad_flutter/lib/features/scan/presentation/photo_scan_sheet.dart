@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
@@ -130,9 +131,11 @@ class PhotoScanSheet extends ConsumerWidget {
                 title: refusal == null
                     ? context.l10n.photoScanNoServer
                     : refusalTitle(context.l10n, refusal),
-                message: refusal == null
-                    ? context.l10n.photoScanNoServerHint
-                    : refusalMessage(context.l10n, refusal),
+                message: refusal != null
+                    ? refusalMessage(context.l10n, refusal)
+                    : isServerUnavailable(view.error)
+                    ? context.l10n.edgeServerUnavailable
+                    : context.l10n.photoScanNoServerHint,
                 tone: refusal != null
                     ? ZadEmptyTone.waiting
                     : ZadEmptyTone.problem,
