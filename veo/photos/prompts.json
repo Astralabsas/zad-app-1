@@ -491,14 +491,159 @@
    ],
    "seed": 11
   },
-    {"id": "e9_carry", "plain": 1, "p": "Morning in a warm Saudi home hallway: the same woman as in the reference picture, same face, purple headscarf and orange dress, carries a full laundry basket, a plain milk bottle and a small school backpack all at the same time, hands full, tired face looking at the camera.", "w": 512, "h": 912, "ref": ["um_fahd"], "seed": 11},
-    {"id": "e9_sofa", "plain": 1, "p": "Evening in a warm Saudi living room: the man of the first reference picture, same face, beard, white thobe and red checked headscarf with black cord, sits back on the sofa with a television remote in his hand and smiles relaxed; the woman of the second reference picture, same face, purple headscarf and orange dress, stands beside him holding a full laundry basket and looks at him with one raised eyebrow.", "w": 512, "h": 912, "ref": ["abu_fahd", "um_fahd"], "seed": 11},
-    {"id": "e9_night", "plain": 1, "p": "Late at night in a dark home kitchen lit by one small lamp: the same woman as in the reference picture, same face, purple headscarf and orange dress, sits awake at the wooden table with her hand on her forehead, eyes wide open, many small blank yellow paper notes spread on the table in front of her.", "w": 512, "h": 912, "ref": ["um_fahd"], "seed": 11},
-    {"id": "s5_items", "plain": 1, "p": "Warm Saudi living room: the same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, sits on the sofa proudly among four new things: a plain smartphone in his hand, plain headphones around his neck, a plain glass perfume bottle on the table and a new office chair beside him, big happy smile.", "w": 512, "h": 912, "ref": ["abu_fahd"], "seed": 11},
-    {"id": "s6_bread", "plain": 1, "p": "Evening at the door of a small neighbourhood grocery shop in Riyadh: the same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, walks out with one bag of flat bread in his hand and a relaxed smile, warm shop light behind him, no signs.", "w": 512, "h": 912, "ref": ["abu_fahd"], "seed": 11},
-    {"id": "s6_phone", "plain": 1, "p": "Evening on a quiet Riyadh street: the same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, stands with a plain grocery bag in one hand, holds a smartphone to his ear with the other and looks up at the sky in despair, comic tired face.", "w": 512, "h": 912, "ref": ["abu_fahd"], "seed": 11},
-    {"id": "s6_door", "plain": 1, "p": "Evening in front of a small neighbourhood grocery shop: a friendly middle-aged shopkeeper in a plain apron holds the glass door wide open and laughs, the same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, comes toward him out of breath and embarrassed, no signs.", "w": 512, "h": 912, "ref": ["abu_fahd"], "seed": 11},
-    {"id": "s6_keeper", "plain": 1, "p": "Evening in front of a small neighbourhood grocery shop: an older South Asian shopkeeper with grey hair and a grey moustache, bareheaded, blue plain shirt and plain apron, holds the glass door wide open and laughs warmly at the camera as if he was waiting for someone, warm shop light, no signs.", "w": 512, "h": 912, "ref": [], "seed": 11}
+  {
+   "id": "e9_carry",
+   "plain": 1,
+   "p": "Morning in a warm Saudi home hallway: the same woman as in the reference picture, same face, purple headscarf and orange dress, carries a full laundry basket, a plain milk bottle and a small school backpack all at the same time, hands full, tired face looking at the camera.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "um_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "e9_sofa",
+   "plain": 1,
+   "p": "Evening in a warm Saudi living room: the man of the first reference picture, same face, beard, white thobe and red checked headscarf with black cord, sits back on the sofa with a television remote in his hand and smiles relaxed; the woman of the second reference picture, same face, purple headscarf and orange dress, stands beside him holding a full laundry basket and looks at him with one raised eyebrow.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd",
+    "um_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "e9_night",
+   "plain": 1,
+   "p": "Late at night in a dark home kitchen lit by one small lamp: the same woman as in the reference picture, same face, purple headscarf and orange dress, sits awake at the wooden table with her hand on her forehead, eyes wide open, many small blank yellow paper notes spread on the table in front of her.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "um_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "s5_items",
+   "plain": 1,
+   "p": "Warm Saudi living room: the same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, sits on the sofa proudly among four new things: a plain smartphone in his hand, plain headphones around his neck, a plain glass perfume bottle on the table and a new office chair beside him, big happy smile.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "s6_bread",
+   "plain": 1,
+   "p": "Evening at the door of a small neighbourhood grocery shop in Riyadh: the same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, walks out with one bag of flat bread in his hand and a relaxed smile, warm shop light behind him, no signs.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "s6_phone",
+   "plain": 1,
+   "p": "Evening on a quiet Riyadh street: the same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, stands with a plain grocery bag in one hand, holds a smartphone to his ear with the other and looks up at the sky in despair, comic tired face.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "s6_door",
+   "plain": 1,
+   "p": "Evening in front of a small neighbourhood grocery shop: a friendly middle-aged shopkeeper in a plain apron holds the glass door wide open and laughs, the same man as in the reference picture, same face, beard, white thobe and red checked headscarf with black cord, comes toward him out of breath and embarrassed, no signs.",
+   "w": 512,
+   "h": 912,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 11
+  },
+  {
+   "id": "s6_keeper",
+   "plain": 1,
+   "p": "Evening in front of a small neighbourhood grocery shop: an older South Asian shopkeeper with grey hair and a grey moustache, bareheaded, blue plain shirt and plain apron, holds the glass door wide open and laughs warmly at the camera as if he was waiting for someone, warm shop light, no signs.",
+   "w": 512,
+   "h": 912,
+   "ref": [],
+   "seed": 11
+  },
+  {
+   "id": "an_abu",
+   "plain": 1,
+   "raw": 1,
+   "p": "Saudi father, 42, short neat black beard, kind tired eyes, sturdy build, long white thobe, red and white checked shemagh with a black double-ring agal, brown leather sandals. Same face as the reference. Hand-drawn 2D anime film character model sheet, original character design, clean thin dark-brown ink lines, flat soft cel shading with gentle watercolour texture, warm natural palette, simple round expressive eyes. Exactly the same person drawn three times side by side, full body head to feet: front view, side view, back view, same height, standing relaxed. Plain cream background. No text, no letters, no labels, no logos.",
+   "w": 896,
+   "h": 640,
+   "ref": [
+    "abu_fahd"
+   ],
+   "seed": 21
+  },
+  {
+   "id": "an_um",
+   "plain": 1,
+   "raw": 1,
+   "p": "Saudi mother, 38, warm confident face, plum-purple hijab covering all hair and neck, loose long rust-orange modest dress with long sleeves, flat shoes. Same face as the reference. Hand-drawn 2D anime film character model sheet, original character design, clean thin dark-brown ink lines, flat soft cel shading with gentle watercolour texture, warm natural palette, simple round expressive eyes. Exactly the same person drawn three times side by side, full body head to feet: front view, side view, back view, same height, standing relaxed. Plain cream background. No text, no letters, no labels, no logos.",
+   "w": 896,
+   "h": 640,
+   "ref": [
+    "um_fahd"
+   ],
+   "seed": 21
+  },
+  {
+   "id": "an_fahd",
+   "plain": 1,
+   "raw": 1,
+   "p": "Saudi teenage boy, 15, lanky, short curly black hair, sleepy clever eyes, loose plain olive-green hoodie, long grey trousers, white sneakers. Hand-drawn 2D anime film character model sheet, original character design, clean thin dark-brown ink lines, flat soft cel shading with gentle watercolour texture, warm natural palette, simple round expressive eyes. Exactly the same person drawn three times side by side, full body head to feet: front view, side view, back view, same height, standing relaxed. Plain cream background. No text, no letters, no labels, no logos.",
+   "w": 896,
+   "h": 640,
+   "ref": [],
+   "seed": 21
+  },
+  {
+   "id": "an_sara",
+   "plain": 1,
+   "raw": 1,
+   "p": "Saudi little girl, 7, big curious eyes, black hair in two short braids with yellow ribbons, long-sleeved mustard-yellow dress below the knees, white leggings, red shoes. Hand-drawn 2D anime film character model sheet, original character design, clean thin dark-brown ink lines, flat soft cel shading with gentle watercolour texture, warm natural palette, simple round expressive eyes. Exactly the same person drawn three times side by side, full body head to feet: front view, side view, back view, same height, standing relaxed. Plain cream background. No text, no letters, no labels, no logos.",
+   "w": 896,
+   "h": 640,
+   "ref": [],
+   "seed": 21
+  },
+  {
+   "id": "an_jadda",
+   "plain": 1,
+   "raw": 1,
+   "p": "Saudi grandmother, 70, short and round, wise smiling wrinkled face, loose black head covering over all hair, long dark-teal embroidered traditional dress, wooden walking cane. Hand-drawn 2D anime film character model sheet, original character design, clean thin dark-brown ink lines, flat soft cel shading with gentle watercolour texture, warm natural palette, simple round expressive eyes. Exactly the same person drawn three times side by side, full body head to feet: front view, side view, back view, same height, standing relaxed. Plain cream background. No text, no letters, no labels, no logos.",
+   "w": 896,
+   "h": 640,
+   "ref": [],
+   "seed": 21
+  },
+  {
+   "id": "an_zado",
+   "plain": 1,
+   "raw": 1,
+   "p": "The round mint-green egg-shaped creature of the reference with a short stem and exactly two green leaves on top, black eyes, pink blush cheeks, short arms and two stubby legs, no neck, no clothes. Hand-drawn 2D anime film character model sheet, original character design, clean thin dark-brown ink lines, flat soft cel shading with gentle watercolour texture, warm natural palette, simple round expressive eyes. Exactly the same person drawn three times side by side, full body head to feet: front view, side view, back view, same height, standing relaxed. Plain cream background. No text, no letters, no labels, no logos.",
+   "w": 896,
+   "h": 640,
+   "ref": [
+    "zado_happy"
+   ],
+   "seed": 21
+  }
  ],
  "real": "Unedited documentary photo taken by a family member with a modern phone camera: natural daylight, true colours, no colour filter, no film look, real skin texture with pores, real fabric creases, ordinary slightly messy home, small imperfect framing, everything sharp enough to see details, no text, no logos."
 }
