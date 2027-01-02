@@ -48,8 +48,8 @@ export const Next = ({children}) => (
   </EmeraldBg>
 );
 
-// SFX rows: [sound, scene, word, shift, level]. In the scene called reveal he says «زادو»: the music turns warm there.
-export const makeEpisode = ({id, VO, SCENES, SFX, tail}) => {
+// SFX rows: [sound, scene, word, shift, level]. The music turns warm at `warm`: by default the word «زادو» in the scene called reveal.
+export const makeEpisode = ({id, VO, SCENES, SFX, tail, warm = ['reveal', 'زادو']}) => {
   const gap = 0.12;
   let cur = 0;
   const TL = [];
@@ -71,7 +71,7 @@ export const makeEpisode = ({id, VO, SCENES, SFX, tail}) => {
   const TOTAL = F(cur);
   const by = Object.fromEntries(TL.map((x) => [x.id, x]));
   const abs = (id, w, n = 0) => by[id].from + (typeof w === 'number' ? w : by[id].at(w, n));
-  const r0 = abs('reveal', 'زادو', 0);
+  const r0 = abs(...warm);
 
   const TRANS = TL.map((l) => l.id).slice(1).filter((x) => x !== 'reveal');
 

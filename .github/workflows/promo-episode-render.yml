@@ -3,11 +3,11 @@ name: Promo episode render
 on:
   push:
     branches: [promo/shorts]
-    paths: ['veo/ep4/project/src/ep9/**', 'veo/ep4/project/src/series.jsx', 'veo/ep4/project/public/v_ep9/**', 'veo/ep4/project/public/ph/e9_*', '.github/workflows/promo-episode-render.yml']
+    paths: ['veo/ep4/project/src/s5/**', 'veo/ep4/project/src/series.jsx', 'veo/ep4/project/public/v_s5/**', 'veo/ep4/project/public/ph/s5_*', '.github/workflows/promo-episode-render.yml']
 permissions:
   contents: read
 concurrency: { group: promo-episode-render, cancel-in-progress: true }
-env: { P: 4, EP: 9 }
+env: { P: 4, EP: s5 }
 jobs:
   part:
     runs-on: ubuntu-latest
@@ -20,14 +20,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: veo/ep4/project/package-lock.json }
       - run: npm ci --no-audit --no-fund
-      - run: npx remotion bundle src/ep$EP/index.jsx --out-dir=/tmp/b --public-dir=public --log=error
+      - run: npx remotion bundle src/$EP/index.jsx --out-dir=/tmp/b --public-dir=public --log=error
       - run: |
           mkdir -p /tmp/o
-          if [ "${{ matrix.i }}" = sound ]; then npx remotion render /tmp/b ep$EP /tmp/o/sound.wav --codec=wav --log=error; exit; fi
+          if [ "${{ matrix.i }}" = sound ]; then npx remotion render /tmp/b $EP /tmp/o/sound.wav --codec=wav --log=error; exit; fi
           npx remotion compositions /tmp/b | tee /tmp/c  # --log=error hides the table
           N=$(grep -oE "[0-9]+ +\([0-9.]+ sec" /tmp/c | grep -oE "^[0-9]+" | head -1); echo "frames $N"; [ "${N:-0}" -gt 1000 ]
           A=$(( N * ${{ matrix.i }} / P )); B=$(( N * (${{ matrix.i }} + 1) / P - 1 ))
-          npx remotion render /tmp/b ep$EP /tmp/o/part-${{ matrix.i }}.mp4 --frames=$A-$B --muted --concurrency=4 --crf=16 --log=error
+          npx remotion render /tmp/b $EP /tmp/o/part-${{ matrix.i }}.mp4 --frames=$A-$B --muted --concurrency=4 --crf=16 --log=error
       - uses: actions/upload-artifact@v4
         with: { name: "p-${{ matrix.i }}", path: /tmp/o, retention-days: 7 }
   join:
@@ -41,7 +41,7 @@ jobs:
           for i in 0 1 2 3; do echo "file 'o/part-$i.mp4'"; done > l.txt
           A="highpass=f=45,equalizer=f=280:t=q:w=1.1:g=-1.5,equalizer=f=3600:t=q:w=1.2:g=1.5,acompressor=threshold=-20dB:ratio=2:attack=12:release=160:makeup=1.5"
           ffmpeg -nostats -v error -y -f concat -safe 0 -i l.txt -i o/sound.wav -map 0:v -map 1:a -af "$A,loudnorm=I=-14:TP=-2.5:LRA=9,aresample=192000,alimiter=limit=0.72:level=false,aresample=48000" \
-            -r 30 -c:v libx264 -preset fast -b:v 4500k -maxrate 8000k -bufsize 12000k -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart hekayat-bayt-${{ env.EP }}.mp4
-          ffmpeg -nostats -hide_banner -i hekayat-bayt-${{ env.EP }}.mp4 -af ebur128=peak=true:framelog=quiet -f null - 2>&1 | grep -E "Duration|I:|Peak:"
+            -r 30 -c:v libx264 -preset fast -b:v 4500k -maxrate 8000k -bufsize 12000k -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart ${{ env.EP }}.mp4
+          ffmpeg -nostats -hide_banner -i ${{ env.EP }}.mp4 -af ebur128=peak=true:framelog=quiet -f null - 2>&1 | grep -E "Duration|I:|Peak:"
       - uses: actions/upload-artifact@v4
-        with: { name: film, path: "hekayat-bayt-${{ env.EP }}.mp4", retention-days: 30 }
+        with: { name: film, path: "${{ env.EP }}.mp4", retention-days: 30 }
