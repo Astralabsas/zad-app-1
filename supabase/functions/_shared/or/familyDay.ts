@@ -122,6 +122,7 @@ export function buildFamilyDay(input: DayInput): FamilyOrProblem {
       reschedulable,
       estimatedCost: cost,
       ...(shiftOptionsMin ? { shiftOptionsMin } : {}),
+      ...(appt.kind === "medical" ? { domain: "medical" as const } : {}),
     };
 
     tasks.push(task);

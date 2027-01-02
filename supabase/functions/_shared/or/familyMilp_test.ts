@@ -7,6 +7,8 @@ import {
   type FamilyOrResource,
   type FamilyOrTask,
   isFamilyPlanFeasible,
+  OVER_BUDGET_PENALTY,
+  overBudgetBy,
   type PriorityTier,
   solveFamilyScheduleConflicts,
 } from "../familyOrOptimizer.ts";
@@ -114,6 +116,7 @@ function bruteBest(problem: FamilyOrProblem): number | null {
   const chosen: CandidateOption[] = [];
   const go = (i: number, score: number) => {
     if (i === candidates.length) {
+      score -= OVER_BUDGET_PENALTY * overBudgetBy(chosen.map((c) => c.assignment), problem.budgetHeadroom);
       if (best === null || score > best) best = score;
       return;
     }
@@ -134,7 +137,8 @@ Deno.test("generated cases: MILP equals brute force and is never worse than the 
     const brute = bruteBest(problem);
     const pick = await milpPick(problem, solveLp);
     assert(pick !== null, `seed ${seed}: no pick`);
-    const score = Math.round(pick.reduce((n, c) => n + c.scoreDelta, 0) * 100) / 100;
+    const score = Math.round((pick.reduce((n, c) => n + c.scoreDelta, 0) -
+      OVER_BUDGET_PENALTY * overBudgetBy(pick.map((c) => c.assignment), problem.budgetHeadroom)) * 100) / 100;
     assert(Math.abs(score - brute!) < 0.011, `seed ${seed}: milp ${score} brute ${brute}`);
     const engine = solveFamilyScheduleConflicts(problem, on);
     assert(engine.ok);
