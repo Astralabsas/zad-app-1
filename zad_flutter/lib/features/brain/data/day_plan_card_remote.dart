@@ -4,7 +4,6 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 
@@ -118,14 +117,16 @@ class DayPlanTomorrow extends Notifier<bool> {
   set tomorrow(bool value) => state = value;
 }
 
-/// The day key zad-brain takes: `YYYY-MM-DD`.
-String dayPlanDayKey(DateTime day) => DateFormat('yyyy-MM-dd').format(day);
+/// The day key zad-brain takes: `YYYY-MM-DD`, always in Latin digits (the
+/// server reads `\d`, and `DateFormat` follows the app language).
+String dayPlanDayKey(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
+    '${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}';
 
 /// The server's today from the last today read (`YYYY-MM-DD`); null before.
-final NotifierProvider<DayPlanServerToday, String?>
-dayPlanServerTodayProvider = NotifierProvider<DayPlanServerToday, String?>(
-  DayPlanServerToday.new,
-);
+final NotifierProvider<DayPlanServerToday, String?> dayPlanServerTodayProvider =
+    NotifierProvider<DayPlanServerToday, String?>(DayPlanServerToday.new);
 
 /// Holds [dayPlanServerTodayProvider]. Kept alive on purpose: the card reads
 /// it without watching, so it must not be disposed between reads.

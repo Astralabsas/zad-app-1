@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
@@ -149,6 +150,14 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
+  test('the day key keeps Latin digits whatever the app language', () {
+    final before = Intl.defaultLocale;
+    addTearDown(() => Intl.defaultLocale = before);
+    Intl.defaultLocale = 'ar_EG';
+    expect(dayPlanDayKey(DateTime(2027, 1, 2)), '2027-01-02');
+    expect(dayPlanNextDay('2027-02-28'), '2027-03-01');
+  });
+
   setUpAll(() => registerFallbackValue(HttpMethod.post));
 
   testWidgets('occasion line shows only on an occasion day', (tester) async {
