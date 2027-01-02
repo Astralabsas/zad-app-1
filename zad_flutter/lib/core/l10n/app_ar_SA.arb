@@ -3282,5 +3282,6 @@
   "dayPlanRecommended": "الأفضل",
   "dayPlanDone": "تمام، تسجلت الخطة",
   "dayPlanToday": "اليوم",
-  "dayPlanTomorrow": "بكرة"
+  "dayPlanTomorrow": "بكرة",
+  "dayPlanTitleTomorrow": "خطة بكرة"
 }

@@ -18790,5 +18790,6 @@
   "dayPlanRecommended": "الأفضل",
   "dayPlanDone": "تمام، اتسجلت الخطة",
   "dayPlanToday": "النهارده",
-  "dayPlanTomorrow": "بكره"
+  "dayPlanTomorrow": "بكره",
+  "dayPlanTitleTomorrow": "خطة بكره"
 }

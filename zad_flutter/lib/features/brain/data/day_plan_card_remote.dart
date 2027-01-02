@@ -121,23 +121,59 @@ class DayPlanTomorrow extends Notifier<bool> {
 /// The day key zad-brain takes: `YYYY-MM-DD`.
 String dayPlanDayKey(DateTime day) => DateFormat('yyyy-MM-dd').format(day);
 
+/// The server's today from the last today read (`YYYY-MM-DD`); null before.
+final NotifierProvider<DayPlanServerToday, String?>
+dayPlanServerTodayProvider = NotifierProvider<DayPlanServerToday, String?>(
+  DayPlanServerToday.new,
+);
+
+/// Holds [dayPlanServerTodayProvider]. Kept alive on purpose: the card reads
+/// it without watching, so it must not be disposed between reads.
+class DayPlanServerToday extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  /// The server's today.
+  String? get today => state;
+
+  set today(String? value) => state = value;
+}
+
+/// The calendar day after [ymd] (`YYYY-MM-DD`), done on the Y-M-D parts so no
+/// time zone can shift it. Null when [ymd] is not a date.
+String? dayPlanNextDay(String ymd) {
+  final d = DateTime.tryParse(ymd);
+  if (d == null) return null;
+  return dayPlanDayKey(DateTime.utc(d.year, d.month, d.day + 1));
+}
+
 /// The card; null when there is none or on any failure.
 final FutureProvider<DayPlanCard?> dayPlanCardProvider =
     FutureProvider.autoDispose<DayPlanCard?>((ref) async {
       final tomorrow = ref.watch(dayPlanTomorrowProvider);
       final now = DateTime.now();
       try {
+        // Tomorrow is the server's today plus one; the device date only when no
+        // server day is known yet.
+        final serverToday = ref.read(dayPlanServerTodayProvider);
+        final day = serverToday == null
+            ? dayPlanDayKey(DateTime(now.year, now.month, now.day + 1))
+            : dayPlanNextDay(serverToday);
         final response = await invokeEdge(
           ref.watch(supabaseClientProvider),
           'zad-brain',
           body: <String, dynamic>{
             'action': 'day_plan_card',
             // No day sent = today, exactly as before the switch existed.
-            if (tomorrow)
-              'day': dayPlanDayKey(DateTime(now.year, now.month, now.day + 1)),
+            if (tomorrow) 'day': ?day,
           },
         );
-        return DayPlanCard.tryParse(response.data);
+        final data = response.data;
+        if (!tomorrow && data is Map && data['day'] is String) {
+          ref.read(dayPlanServerTodayProvider.notifier).today =
+              data['day'] as String;
+        }
+        return DayPlanCard.tryParse(data);
       } on Object catch (e) {
         debugPrint('day plan card skipped: $e');
         return null;

@@ -22066,4 +22066,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get dayPlanTomorrow => 'Yarın';
+
+  @override
+  String get dayPlanTitleTomorrow => 'Yarının planı';
 }

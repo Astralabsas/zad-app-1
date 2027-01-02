@@ -22003,6 +22003,9 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get dayPlanTomorrow => 'بكره';
+
+  @override
+  String get dayPlanTitleTomorrow => 'خطة بكره';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -32419,4 +32422,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get dayPlanTomorrow => 'بكرة';
+
+  @override
+  String get dayPlanTitleTomorrow => 'خطة بكرة';
 }

@@ -103,7 +103,7 @@ class _State extends ConsumerState<DayPlanCardView> {
                   margin: EdgeInsets.zero,
                   onSelect: (i) => _pickDay(tomorrow: i == 1),
                 ),
-                if (occasion != null)
+                if (occasion != null && !tomorrow)
                   Padding(
                     padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
                     child: Text(
@@ -118,7 +118,9 @@ class _State extends ConsumerState<DayPlanCardView> {
                     const SizedBox(width: ZadSpacing.sm),
                     Expanded(
                       child: Text(
-                        l10n.dayPlanTitle,
+                        tomorrow
+                            ? l10n.dayPlanTitleTomorrow
+                            : l10n.dayPlanTitle,
                         style: ZadType.titleMedium.copyWith(
                           fontWeight: FontWeight.w700,
                           color: tone.ink,

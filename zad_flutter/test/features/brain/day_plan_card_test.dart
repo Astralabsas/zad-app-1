@@ -74,7 +74,11 @@ class _MockFunctions extends Mock implements FunctionsClient;
 
 /// Shows the card with the real provider and a fake zad-brain; returns every
 /// body the card sent, in order.
-Future<List<Map<String, dynamic>>> _showLive(WidgetTester tester) async {
+Future<List<Map<String, dynamic>>> _showLive(
+  WidgetTester tester, {
+  String serverToday = '2027-01-01',
+  Occasion? occasion,
+}) async {
   final sent = <Map<String, dynamic>>[];
   final client = _MockClient();
   final functions = _MockFunctions();
@@ -100,7 +104,7 @@ Future<List<Map<String, dynamic>>> _showLive(WidgetTester tester) async {
       status: 200,
       data: <String, dynamic>{
         'ok': true,
-        'day': body['day'] ?? '2027-01-01',
+        'day': body['day'] ?? serverToday,
         'conflicts': <String>['موعدين في نفس الساعة'],
         'plan': <String, dynamic>{
           'plan_key': 'k',
@@ -121,7 +125,7 @@ Future<List<Map<String, dynamic>>> _showLive(WidgetTester tester) async {
         adsAllowedProvider.overrideWithValue(false),
         kidsModeActiveProvider.overrideWithValue(false),
         supabaseClientProvider.overrideWithValue(client),
-        occasionTodayProvider.overrideWithValue(null),
+        occasionTodayProvider.overrideWithValue(occasion),
       ],
       child: MaterialApp(
         theme: ZadTheme.light(),
@@ -227,10 +231,7 @@ void main() {
     tester,
   ) async {
     final sent = await _showLive(tester);
-    final now = DateTime.now();
-    final tomorrow = dayPlanDayKey(
-      DateTime(now.year, now.month, now.day + 1),
-    );
+    const tomorrow = '2027-01-02';
     await tester.tap(find.text('بكره'));
     await _settle(tester);
     expect(sent.last, <String, dynamic>{
@@ -250,5 +251,44 @@ void main() {
         },
       ],
     );
+  });
+
+  testWidgets('tomorrow shows its own title and hides the occasion line', (
+    tester,
+  ) async {
+    const line = ValueKey<String>('day-plan-occasion');
+    const occasion = Occasion(
+      kind: OccasionKind.newYear,
+      id: 'ny',
+      title: 'سنة جديدة سعيدة',
+      question: '',
+      actionLabel: '',
+      prompt: '',
+    );
+    await _showLive(tester, occasion: occasion);
+    expect(find.text('خطة بكره'), findsNothing);
+    expect(find.byKey(line), findsOneWidget);
+    await tester.tap(find.text('بكره'));
+    await _settle(tester);
+    expect(find.text('خطة بكره'), findsOneWidget);
+    expect(find.byKey(line), findsNothing);
+  });
+
+  testWidgets('tomorrow is the server today plus one day, across a month', (
+    tester,
+  ) async {
+    final sent = await _showLive(tester, serverToday: '2027-01-31');
+    await tester.tap(find.text('بكره'));
+    await _settle(tester);
+    expect(sent.last['day'], '2027-02-01');
+  });
+
+  testWidgets('tomorrow is the server today plus one day, across a year', (
+    tester,
+  ) async {
+    final sent = await _showLive(tester, serverToday: '2027-12-31');
+    await tester.tap(find.text('بكره'));
+    await _settle(tester);
+    expect(sent.last['day'], '2028-01-01');
   });
 }

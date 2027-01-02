@@ -9516,5 +9516,6 @@
   "dayPlanRecommended": "Recommended",
   "dayPlanDone": "Done, the plan is saved",
   "dayPlanToday": "Today",
-  "dayPlanTomorrow": "Tomorrow"
+  "dayPlanTomorrow": "Tomorrow",
+  "dayPlanTitleTomorrow": "Tomorrow's plan"
 }
