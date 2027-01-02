@@ -355,7 +355,11 @@ export function mayBeShopAsk(said: string): boolean {
 }
 
 /** Main matcher using `said`, `recent` turns, and `nowMs = Date.now()`. */
+/** «انقلهم لقائمة التسوق» / «ضيفهم للسته»: a write to the list, not a question the shop report answers. */
+const TO_LIST = /(?:^| )[وف]?(?:انقل|ضيف|ضيفي|اضف|اضيف|حط|حطي|نزل)\S*(?: \S+){0,3} (?:ل|لل|في|ع|علي)?(?:ال)?(?:قايمه|قائمه|لسته)(?= |$)/;
+
 export function readShopAsk(said: string, recent?: readonly RecentTurn[], nowMs = Date.now()): ShopAsk | null {
+  if (TO_LIST.test(norm(said))) return null;
   const direct = directShopAsk(said);
   if (direct) return direct;
 

@@ -31,6 +31,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/home_amazon_strip.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
+import 'package:zad/shared/chat/presentation/shop_plan_button.dart';
 import 'package:zad/shared/inventory/data/item_images.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
@@ -56,11 +57,22 @@ class HomeShopBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // وضع الطوارئ: no buying suggestions at all; the shops stay.
-    if (!ref.watch(amazonStoreAvailableProvider) ||
-        ref.watch(modesControllerProvider.select((v) => v.broke != null))) {
+    final broke = ref.watch(
+      modesControllerProvider.select((v) => v.broke != null),
+    );
+    if (broke || !ref.watch(amazonStoreAvailableProvider)) {
       return Padding(
         padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
-        child: ZadSlots.homeNearbyStores(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (!broke) ...const <Widget>[
+              ShopPlanButton(),
+              SizedBox(height: ZadSpacing.md),
+            ],
+            ZadSlots.homeNearbyStores(),
+          ],
+        ),
       );
     }
     final l = context.l10n;
@@ -110,6 +122,11 @@ class HomeShopBlock extends ConsumerWidget {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+                child: ShopPlanButton(),
               ),
               const SizedBox(height: ZadSpacing.md),
               if (needs.isEmpty)

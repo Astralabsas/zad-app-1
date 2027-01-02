@@ -12,7 +12,7 @@ insert into zad_inventory (id, user_id, item_name, quantity, unit, family_id) va
   ('a0000000-0000-0000-0000-000000000002', '33333333-3333-3333-3333-333333333333', 'رز', 5, 'كيلو', null);
 
 -- ١) إضافة: الصف والحدث مع بعض، والفرد «أنا» تلقائي.
-select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"inventory.added","client_event_id":"e1","payload":{"item_name":"زيت","quantity":2,"category":"البقالة","expiry_date":"2027-01-01"}}') ->> 'ok')::boolean, 'add ok');
+select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"inventory.added","client_event_id":"e1","payload":{"item_name":"زيت","quantity":2,"category":"البقالة","expiry_date":"2099-01-01"}}') ->> 'ok')::boolean, 'add ok');
 select pg_temp.check(exists (select 1 from zad_inventory where item_name = 'زيت' and quantity = 2 and unit = 'حبة'), 'row written, unit defaults to حبة');
 select pg_temp.check((select member_id = zad_self_member('11111111-1111-1111-1111-111111111111') and source = 'model' from zad_events where client_event_id = 'e1'), 'event by self, source model');
 

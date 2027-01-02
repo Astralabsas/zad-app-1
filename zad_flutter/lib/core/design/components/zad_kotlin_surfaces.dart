@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:zad/core/design/foundation/compose_shadow.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 
 /// Kotlin's `ZadHeroGradient` — the mockup's mesh (`120deg, #0B6B4E, #0F9B76,
@@ -216,35 +217,49 @@ class _ZadSwitchState extends State<ZadSwitch>
         : scheme.outlineVariant;
     return Semantics(
       toggled: widget.value,
-      child: GestureDetector(
-        onTap: widget.onChanged == null
-            ? null
-            : () => widget.onChanged!(!widget.value),
-        child: Container(
-          width: 51,
-          height: 31,
-          decoration: BoxDecoration(
-            color: track,
-            borderRadius: BorderRadius.circular(31),
-          ),
-          child: AnimatedBuilder(
-            animation: _t,
-            builder: (context, child) => Align(
-              alignment: AlignmentDirectional(-1 + 2 * _t.value, 0),
-              child: child,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(31),
+          onTap: widget.onChanged == null
+              ? null
+              : () => widget.onChanged!(!widget.value),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: 51,
+              minHeight: kZadMinTapTarget,
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
               child: Container(
-                width: 27,
-                height: 27,
+                width: 51,
+                height: 31,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: composeShadow(
-                    elevation: 2,
-                    ambient: Colors.black,
-                    spot: Colors.black,
+                  color: track,
+                  borderRadius: BorderRadius.circular(31),
+                ),
+                child: AnimatedBuilder(
+                  animation: _t,
+                  builder: (context, child) => Align(
+                    alignment: AlignmentDirectional(-1 + 2 * _t.value, 0),
+                    child: child,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Container(
+                      width: 27,
+                      height: 27,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: composeShadow(
+                          elevation: 2,
+                          ambient: Colors.black,
+                          spot: Colors.black,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),

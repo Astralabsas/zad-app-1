@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
@@ -217,9 +218,11 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
     } on Object catch (e) {
       final refusal = serverRefusal(e);
       outOfAttempts = refusal?.outOfAttempts ?? false;
-      error = refusal == null
-          ? l10n.stmtOffline
-          : refusalMessage(l10n, refusal);
+      error = refusal != null
+          ? refusalMessage(l10n, refusal)
+          : isServerUnavailable(e)
+          ? l10n.edgeServerUnavailable
+          : l10n.stmtOffline;
     }
     if (!mounted) return;
     setState(() {

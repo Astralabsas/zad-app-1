@@ -22,6 +22,8 @@ import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/family/domain/member_score.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/family_characters.dart';
 
 import '../../support/fonts.dart';
@@ -127,6 +129,7 @@ void main() {
     Size size = const Size(360, 800),
     FamilyMemberScores scores = _scores,
     bool viewerIsAdmin = true,
+    int? openTasks,
   }) async {
     await loadZadFonts();
     tester.view
@@ -140,6 +143,21 @@ void main() {
           familyControllerProvider.overrideWith(_AdminFamily.new),
           familyLifeControllerProvider.overrideWith(_Life.new),
           familyMemberScoresProvider.overrideWith((_) async => scores),
+          familyRosterProvider.overrideWith(
+            (_) async => FamilyRoster.tryParse(<String, dynamic>{
+              'ok': true,
+              'members': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'id': memberId,
+                  'user_id': 'u',
+                  'name': 'x',
+                  'kind': 'adult',
+                  'role': 'member',
+                  'open_tasks': ?openTasks,
+                },
+              ],
+            }),
+          ),
           supabaseClientProvider.overrideWithValue(quietSupabase),
           localStoreProvider.overrideWithValue(store),
         ],
@@ -187,6 +205,22 @@ void main() {
     expect(find.textContaining('777'), findsNothing);
     expect(find.textContaining('5000'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the header counts the tasks the family chip counts', (
+    tester,
+  ) async {
+    await open(tester, 'm3', openTasks: 3);
+    expect(find.text(ZadL10nAr().profileUpcomingTitle('3')), findsOneWidget);
+    expect(find.text('و3 مهام تانية مع زاد'), findsOneWidget);
+    expect(find.text('مفيش مهام جاية.'), findsNothing);
+  });
+
+  testWidgets('no shared count: the chores alone, as before', (tester) async {
+    await open(tester, 'm2');
+    expect(find.text(ZadL10nAr().profileUpcomingTitle('1')), findsOneWidget);
+    final more = find.byKey(const ValueKey<String>('profile-more-tasks'));
+    expect(more, findsNothing);
   });
 
   testWidgets('child mode switch: admin sees it and it calls the door', (

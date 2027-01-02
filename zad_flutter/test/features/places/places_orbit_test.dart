@@ -99,7 +99,7 @@ void main() {
       await tester.tap(find.text('كارفور'));
       await tester.pump();
       expect(opened, <String>['كارفور']);
-      expect(haptics, contains('HapticFeedbackType.selectionClick'));
+      expect(haptics, <String>['HapticFeedbackType.lightImpact']);
     });
 
     testWidgets('a card says how often and opens the shop', (tester) async {

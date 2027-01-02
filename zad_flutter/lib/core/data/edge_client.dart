@@ -53,6 +53,28 @@ bool _isPhotoCall(String name, Object? body) =>
     body is Map &&
     kPhotoEdgeActions.contains(body['action']);
 
+/// Whether [error] means the server could not be used at all: no reply, a
+/// token it still refuses after the refresh in [invokeEdge], or a 5xx. The
+/// server's worded refusals (`serverRefusal`) are told apart first.
+bool isServerUnavailable(Object? error) =>
+    error is TimeoutException ||
+    // 0: the request never got a reply (`FunctionsFetchException`).
+    (error is FunctionException &&
+        (error.status == 0 || error.status == 401 || error.status >= 500));
+
+/// A new token for a call the server answered 401: after an outage the one in
+/// hand can be expired while the session is still good. False: do not retry.
+Future<bool> _refreshed(SupabaseClient client) async {
+  try {
+    if (client.auth.currentSession == null) return false;
+    await client.auth.refreshSession();
+    return true;
+  } on Object catch (e) {
+    debugPrint('[edge] refresh after 401 failed: $e');
+    return false;
+  }
+}
+
 /// A fresh 32-hex trace id (the server accepts `[A-Za-z0-9_-]{8,64}`).
 String newTraceId() => List<String>.generate(
   16,
@@ -61,7 +83,8 @@ String newTraceId() => List<String>.generate(
 
 /// `client.functions.invoke(name, ...)` plus the trace header, a Sentry tag and
 /// breadcrumb. Same arguments, same return, same exception type: on failure the
-/// trace id is logged and the original error is rethrown untouched.
+/// trace id is logged and the original error is rethrown untouched. A 401 is
+/// retried once, with the same trace id, after one session refresh.
 Future<FunctionResponse> invokeEdge(
   SupabaseClient client,
   String name, {
@@ -72,13 +95,19 @@ Future<FunctionResponse> invokeEdge(
   final traceId = newTraceId();
   final isPhoto = _isPhotoCall(name, body);
   _tell(name, traceId);
+  Future<FunctionResponse> send() => client.functions.invoke(
+    name,
+    body: body,
+    headers: <String, String>{...?headers, traceHeader: traceId},
+    method: method,
+  );
   try {
-    return await client.functions.invoke(
-      name,
-      body: body,
-      headers: <String, String>{...?headers, traceHeader: traceId},
-      method: method,
-    );
+    try {
+      return await send();
+    } on FunctionException catch (e) {
+      if (e.status != 401 || !await _refreshed(client)) rethrow;
+      return await send();
+    }
   } on Object catch (e) {
     debugPrint('[edge] $name trace=$traceId failed: $e');
     if (e is FunctionException && _isTextRefusal(e)) {

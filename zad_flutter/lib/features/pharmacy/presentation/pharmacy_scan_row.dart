@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -119,7 +120,11 @@ class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
         // The form under this button is the typing way in.
         messenger?.showSnackBar(photoFallbackSnack(context, refusal));
       } else {
-        messenger?.showSnackBar(unclear);
+        messenger?.showSnackBar(
+          isServerUnavailable(error)
+              ? SnackBar(content: Text(l.edgeServerUnavailable))
+              : unclear,
+        );
       }
     } finally {
       if (mounted) setState(() => _scanning = false);

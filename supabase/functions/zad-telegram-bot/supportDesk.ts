@@ -40,6 +40,9 @@ export const SUPPORT_TEXT = {
   extendFailed: "التجديد وقع — جرّب تاني.",
   cancelled: "اتلغى.",
   replyTextOnly: "الرد على التذكرة لازم يكون نص — ماتبعتش حاجة للعميل.",
+  noCustomer: "التذكرة دي مش مربوطة بحساب — مفيش بيانات عميل.",
+  help: "ده شات الأدمن. عشان ترد على عميل: Reply على رسالة التذكرة بتاعته. عشان تعرف هو مين: زرار «مين العميل» تحت التذكرة، " +
+    "أو Reply على التذكرة بـ/support. بحث بحساب: /support <ID أو إيميل>.",
 } as const;
 
 export const SUPPORT_USAGE = {
@@ -173,10 +176,11 @@ export function ticketCard(t: TicketRow): string {
   return parts.join("\n\n");
 }
 
-/** أزرار رسايل التذكرة في شات الأدمن: `st:<uuid>` رد، `sc:<uuid>` إنهاء المحادثة الحية. */
+/** أزرار رسايل التذكرة في شات الأدمن: `st:<uuid>` رد، `si:<uuid>` مين العميل، `sc:<uuid>` إنهاء المحادثة الحية. */
 export function ticketButtons(ticketId: string, live: boolean): Array<Array<{ text: string; callback_data: string }>> {
   return [[
     { text: "رد", callback_data: `st:${ticketId}` },
+    { text: "مين العميل", callback_data: `si:${ticketId}` },
     ...(live ? [{ text: "إنهاء المحادثة", callback_data: `sc:${ticketId}` }] : []),
   ]];
 }
@@ -202,27 +206,31 @@ export type AdminRoute =
   | { kind: "desk" }
   | { kind: "button"; ticketId: string }
   | { kind: "close"; ticketId: string }
+  | { kind: "who"; ticketId: string }
   | { kind: "reply"; ticketId: string; text: string | null }
   | { kind: "flyer" }
+  | { kind: "help" }
   | { kind: "ignore" };
 
 /**
  * شات الأدمن: وظايف الأدمن بس. `desk` = /support و/extend وأزرار sx: (الـhandlers بتاعتها)، وكل الباقي
- * بيتحدد هنا. أي حاجة تانية (/start، كود ربط، كلام، فويس) = `ignore`: عمره ما يوصل مسار العميل.
+ * بيتحدد هنا. `/support` من غير حساب كـReply على تذكرة، أو زرار si: = `who` (بيانات صاحب التذكرة). أي نص تاني
+ * (/start، كود ربط، كلام) = `help`، والباقي (فويس، ملصق) = `ignore`: الاتنين عمرهم ما يوصلوا مسار العميل.
  */
 export function adminRoute(update: AdminUpdate, botId: number): AdminRoute {
   const data = update.callback_query?.data;
   if (data !== undefined) {
     if (data.startsWith("sx:")) return { kind: "desk" };
-    const m = /^(st|sc):(.+)$/.exec(data);
+    const m = /^(st|sc|si):(.+)$/.exec(data);
     if (!m || !UUID.test(m[2])) return { kind: "ignore" };
-    return { kind: m[1] === "st" ? "button" : "close", ticketId: m[2] };
+    return { kind: m[1] === "st" ? "button" : m[1] === "si" ? "who" : "close", ticketId: m[2] };
   }
   const msg = update.message;
   if (!msg) return { kind: "ignore" };
-  if (/^\/(support|extend|update)(@\w+)?(\s|$)/.test(msg.text ?? "")) return { kind: "desk" };
   const to = msg.reply_to_message;
   const ticketId = to?.from?.id === botId ? ticketIdFrom(to.text) : null;
+  if (ticketId && /^\/support(@\w+)?\s*$/.test(msg.text ?? "")) return { kind: "who", ticketId };
+  if (/^\/(support|extend|update)(@\w+)?(\s|$)/.test(msg.text ?? "")) return { kind: "desk" };
   if (ticketId && !(msg.text ?? "").startsWith("/")) return { kind: "reply", ticketId, text: msg.text?.trim() || null };
-  return msg.photo ? { kind: "flyer" } : { kind: "ignore" };
+  return msg.photo ? { kind: "flyer" } : msg.text ? { kind: "help" } : { kind: "ignore" };
 }

@@ -49,6 +49,7 @@ import 'package:zad/features/scan/presentation/camera_screen.dart';
 import 'package:zad/features/transactions/presentation/transactions_screen.dart';
 import 'package:zad/features/voice/presentation/zad_voice_sheet.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/application/child_reading_gate.dart';
@@ -184,6 +185,14 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       if (mounted) await maybeAskAppChoice(context, ref);
       // The prompts are done: the build shows the tour once the house does.
       if (mounted) setState(() => _tourReady = true);
+      // Save any tone pick left behind if Android recreated the activity.
+      if (mounted) {
+        final pending = await takePendingNotificationSound();
+        final uri = pending.uri?.trim();
+        if (pending.hasResult && uri != null && uri.isNotEmpty && mounted) {
+          await ref.read(alertPrefsProvider).saveNotificationSoundUri(uri);
+        }
+      }
       // Kotlin's on-phone reminders: doses, tasbih at 17:00, seasons.
       if (mounted) await ref.read(localRemindersProvider).resyncAll();
       // بند ٥٠: تحليل السكر التراكمي ومواعيد الكشف.
@@ -565,10 +574,23 @@ class _ZadShellState extends ConsumerState<ZadShell> {
               // tells each scroll how much to clear.
               extendBody: true,
               body: _body(context, unread: unread, avatar: avatar),
-              bottomNavigationBar: ZadFourTabBar(
-                current: _tab,
-                onNavigate: _show,
-                onOpenChat: () => unawaited(_openChat()),
+              // Zado's bubble gets room of its own over the bar, so it
+              // stands on no button and no sum.
+              bottomNavigationBar: ValueListenableBuilder<double>(
+                valueListenable: ref.read(petStageProvider).room,
+                builder: (_, room, bar) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    SizedBox(height: room),
+                    bar!,
+                  ],
+                ),
+                child: ZadFourTabBar(
+                  current: _tab,
+                  onNavigate: _show,
+                  onOpenChat: () => unawaited(_openChat()),
+                ),
               ),
             ),
           ),

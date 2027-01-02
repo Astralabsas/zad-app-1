@@ -78,6 +78,12 @@ function fakeSb(tables: Record<string, Row[]>, granted: Array<[viewer: string, o
           Object.assign(row, p.patch as Row);
           return Promise.resolve({ data: { ok: true, duplicate: false, row_id: row.id, payload: { after: row } }, error: null });
         }
+        if (it.kind === "pharmacy.item_saved") {
+          const row = meds.find((r) => r.id === p.id);
+          if (!row || !canWrite(row.user_id)) return Promise.resolve({ data: { ok: false, reason: "item_not_found" }, error: null });
+          Object.assign(row, { for_person: p.for_person });
+          return Promise.resolve({ data: { ok: true, duplicate: false, row_id: row.id, payload: {} }, error: null });
+        }
         return Promise.resolve({ data: { ok: false, reason: "unknown_kind" }, error: null });
       }
       if (name === "zad_family_share_granted") {
@@ -317,4 +323,60 @@ Deno.test("PRN hint: add_pharmacy_item without dose_times or is_recurring asks w
   const { sb } = fakeSb(tables, []);
   const reply = String(await add(sb, { name: "مسكن", for_person: "أنا" }));
   assertStringIncludes(reply, "عند اللزوم");
+});
+
+Deno.test("update with only for_person assigns the medicine to that person", async () => {
+  const t = family();
+  t.zad_pharmacy_items.push({ id: "m9", user_id: SON, name: "TESTMED 30 TAB", for_person: null, dose_times: null });
+  const { sb } = fakeSb(t, []);
+  // deno-lint-ignore no-explicit-any
+  const r = String(await runTool(sb as any, SON, "update_pharmacy_item", { name: "TESTMED", for_person: "لماما" }, {}, freshContext(SON), { source: "telegram", runId: null }));
+  assertStringIncludes(r, "اتسجل");
+  assertEquals(t.zad_pharmacy_items.at(-1)!.for_person, "ماما");
+});
+
+Deno.test("first person in the customer's words is the caller, «ماما بتاخد» is mom, a bare name still asks", async () => {
+  const heard = async (said: string) => {
+    const { sb, inserts } = fakeSb(family(), [[SON, MOM]]);
+    const ctx = { ...freshContext(SON), said };
+    // deno-lint-ignore no-explicit-any
+    const r = String(await runTool(sb as any, SON, "add_pharmacy_item", { name: "اوجمنتين" }, {}, ctx, { source: "telegram", runId: null }));
+    return { r, owner: pharmacyRows(inserts)[0]?.user_id };
+  };
+  for (const said of ["انا باخد دوا اسمه اوجمنتين", "أنا باخد اوجمنتين", "باخد اوجمنتين", "ضيف الدوا بتاعي اوجمنتين"]) {
+    assertEquals((await heard(said)).owner, SON, said);
+  }
+  assertEquals((await heard("ماما بتاخد دوا اوجمنتين")).owner, MOM);
+  for (const said of ["دوا اوجمنتين", "انا عاوز اسجل دوا اوجمنتين", "باخد بالي من دوا ابني", "انا باخد كونكور وماما بتاخد اوجمنتين"]) {
+    const { r, owner } = await heard(said);
+    assertEquals(owner, undefined, said);
+    assertStringIncludes(r, "لمين دوا", said);
+  }
+});
+
+// Live 1/1: «ماما نادية بتاخد كونكور الساعة ٨» answered «متبقاش منها غير يوم واحد» from the default 1.
+Deno.test("no quantity said: the result forbids claiming what is left; a said quantity does not", async () => {
+  const add = async (extra: Row) =>
+    // deno-lint-ignore no-explicit-any
+    String(await runTool(fakeSb({}, []).sb as any, SON, "add_pharmacy_item", { name: "كونكور", dose_times: "08:00", times_explicit: true, ...extra }, {}, freshContext(SON), { source: "telegram", runId: null }));
+  assertStringIncludes(await add({}), "الكمية اللي عنده ماتقالتش");
+  assert(!(await add({ quantity: 30 })).includes("ماتقالتش"));
+});
+
+Deno.test("«لمدة ٥ أيام» when adding: the course end is written on the new medicine (day one is today)", async () => {
+  const { sb, inserts } = fakeSb(family(), []);
+  await add(sb, { name: "أوجمنتين", daily_dose_count: 3, course_days: 5, for_person: "أنا" });
+  const rows = pharmacyRows(inserts);
+  assertEquals(rows.length, 1);
+  const ends = String(rows[0].course_ends_on ?? "");
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(ends), `no course end: ${ends}`);
+  const days = Math.round((Date.parse(ends) - Date.parse(new Date().toISOString().slice(0, 10))) / 86_400_000);
+  assert(days >= 3 && days <= 5, `course end ${ends} is not 4 days after today`);
+  assertEquals(rows[0].is_recurring, false);
+});
+
+Deno.test("no course length said: no course end", async () => {
+  const { sb, inserts } = fakeSb(family(), []);
+  await add(sb, { name: "بنادول", for_person: "أنا" });
+  assertEquals(pharmacyRows(inserts)[0].course_ends_on, undefined);
 });

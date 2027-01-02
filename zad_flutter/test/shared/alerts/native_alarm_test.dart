@@ -139,6 +139,41 @@ void main() {
     );
   });
 
+  test('setNativeAlarm forwards ringtone only when provided', () async {
+    const channel = MethodChannel('zad/alarm');
+    final calls = <MethodCall>[];
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call);
+          return true;
+        });
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    const req = AlarmRequest(hour: 7, minute: 15, label: 'Wake');
+    await setNativeAlarm(req, ringtoneUri: 'content://alarm/custom');
+    await setNativeAlarm(req);
+
+    expect(calls[0].method, 'setAlarm');
+    expect(calls[0].arguments, <String, Object>{
+      'hour': 7,
+      'minute': 15,
+      'label': 'Wake',
+      'days': <int>[],
+      'ringtone': 'content://alarm/custom',
+    });
+    expect(calls[1].arguments, <String, Object>{
+      'hour': 7,
+      'minute': 15,
+      'label': 'Wake',
+      'days': <int>[],
+    });
+  });
+
   group('parseNativeTimerPayload', () {
     test('reads valid payloads, bounds, and seconds alias', () {
       final r = parseNativeTimerPayload(_timerPush())!;

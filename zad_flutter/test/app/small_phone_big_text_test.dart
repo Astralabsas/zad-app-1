@@ -25,6 +25,7 @@ import 'package:zad/features/appointments/presentation/appointments_screen.dart'
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
 import 'package:zad/features/family/presentation/family_screen.dart';
+import 'package:zad/features/home/data/salary_ask_remote.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/features/inventory/data/shopping_allergy.dart';
 import 'package:zad/features/notifications/presentation/notification_center_screen.dart';
@@ -854,6 +855,9 @@ const ZadHouseView _richHouseView = ZadHouseView(
 );
 
 List<Override> _richOverrides() => <Override>[
+  salaryAskProvider.overrideWith(
+    (ref) async => (id: 'm', amount: 123456.75, day: 31),
+  ),
   adsAllowedProvider.overrideWithValue(false),
   interstitialsProvider.overrideWithValue(_FakeInterstitials()),
   accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
@@ -1232,7 +1236,7 @@ void main() {
       harness,
       name: 'home',
       buildScreen: ZadShell.new,
-      expectContent: '3,420',
+      expectContent: '7,270',
     );
   });
 

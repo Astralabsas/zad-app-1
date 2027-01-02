@@ -66,6 +66,7 @@ const PHRASES: Record<Exclude<Ask["kind"], "home_matter">, string[]> = {
   restock: ["معايا 500 أجيب ايه للبيت؟", "معي ٢٠٠ ريال وش اشتري للبيت", "عندي 1000 جنيه اجيب ايه للبيت", "معايا 300 ايه اجيب للبيت", "اجيب ايه للبيت ب 400", "معي 150 ايش اشتري للبيت"],
   store_link: ["هاتلي لينك كارفور", "ابعتلي لينك كارفور مصر", "عايز رابط نون", "لينك موقع امازون؟", "أبي رابط جرير", "لا كارفور مصر مش تركيا"],
   intend: ["ناوي أشتري غسالة", "عايز أشتري لابتوب ب 20000 جنيه"],
+  receipt: ["فين فاتورة الصيدلية؟", "وين فاتورة الكهربا", "فين إيصال صيدلية النور", "فين وصل الغاز"],
 };
 
 Deno.test("Egyptian and Gulf phrasings of every kind", () => {
@@ -335,4 +336,20 @@ Deno.test("«ايه الناقص» names what the pantry card names: none left o
   assertStringIncludes(said, "- لبن");
   assertStringIncludes(said, "- ملح: الكمية قليلة");
   for (const not of ["سكر", "شاي", "رنجة"]) assert(!said.includes(not), said);
+});
+
+// Live 1/1: «فين فاتورة الصيدلية؟» looked at today only and missed the payment of 29/12.
+Deno.test("«فين فاتورة الصيدلية» finds the latest matching payment and names its day", () => {
+  assertEquals(parseAsk("فين فاتورة الصيدلية؟"), { kind: "receipt", word: "صيدليه" });
+  assertEquals(parseAsk("فين فاتورة الصيدلية بتاعة امبارح"), null);
+  assertEquals(parseAsk("فين فاتورة النهارده"), null);
+  const receipts: AskSpendRow[] = [
+    { amount: 90, category: "صحة", title: "صيدلية العزبي", created_at: "2026-12-10T10:00:00Z" },
+    { amount: 250, category: "صحة", title: "صيدلية النور", created_at: "2026-12-29T10:00:00Z" },
+    { amount: 40, category: "مطاعم", title: "قهوة", created_at: "2026-12-31T10:00:00Z" },
+  ];
+  const said = ask("فين فاتورة الصيدلية؟", { snap: snap(), receipts })!;
+  assertStringIncludes(said, "250");
+  assertStringIncludes(said, "29 ديسمبر");
+  assertEquals(ask("فين فاتورة الغسالة", { snap: snap(), receipts }), null);
 });

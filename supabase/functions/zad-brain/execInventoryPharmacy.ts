@@ -4,7 +4,7 @@ import type { AuditScope } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
 import type { ToolDeps } from "./execDeps.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
-import { itemKey, normalizeDoseTimes, matchMedicineByName, medicineLabel, medicinesOfPerson, normalizeForPerson, pharmacyIsRecurring } from "./shared.ts";
+import { itemKey, normalizeDoseTimes, matchMedicineByName, medicineLabel, medicinesOfPerson, normalizeForPerson, pharmacyIsRecurring, localNowContext } from "./shared.ts";
 import { familyMedicineCandidates } from "../_shared/familyMembers.ts";
 import { pickPantryMatch, staleEmptyOtherUnitRows, type PantryRow } from "./pantryMatch.ts";
 import { consumeReply, matchConsumeRow, openedNote, openedOnlyReply, openOnly, quantityAfter, usedInRowUnits, type ConsumeRow } from "./consumeItem.ts";
@@ -208,7 +208,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       // medicine. Fill in whatever the new call knows and leave the rest alone.
       // نفس الدوا لشخصين (ليا ولماما) دوايين مش تكرار — المفتاح الاسم + لمين.
       // «لماما» وماما فرد في العيلة وموافقة على المتابعة ⇒ صيدليتها هي (familyMedicine.ts، قرار المالك ١٣/١١).
-      const ask = await whoQuestion(sb, userId, input);
+      const ask = await whoQuestion(sb, userId, input, ctx.said);
       if (ask) return `مرفوض: ${ask} ماتخمنش: اسأل العميل، ونادي الأداة تاني بـfor_person (لو ليه هو ابعت "أنا").`;
       const holder = await medicineHolder(sb, userId, input);
       if ("refused" in holder) return `مرفوض: ${holder.refused}`;
@@ -234,6 +234,11 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         if (input.quantity != null) patch.remaining_quantity = input.quantity;
         if (input.units_per_dose !== undefined && input.units_per_dose !== dupe.units_per_dose) patch.units_per_dose = input.units_per_dose;
         if (typeof input.is_recurring === "boolean") patch.is_recurring = input.is_recurring;
+        const dupeEndsOn = await courseEndsOn(sb, medOwner, input.course_days);
+        if (dupeEndsOn) {
+          patch.course_ends_on = dupeEndsOn;
+          patch.is_recurring = false;
+        }
         if (Object.keys(patch).length > 0) {
           // من الباب (م٢.٥): الصف ممكن يكون في صيدلية فرد موافق، والباب بيتأكد من الموافقة بنفسه.
           const u = await commitIntent(sb, userId, scope, name, input, "pharmacy.updated", { item_id: dupe.id, patch });
@@ -271,6 +276,14 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       });
       if (!made.ok) return refusalText(made.reason);
       if (made.duplicate) return DUPLICATE_REPLY;
+      // «لمدة ٥ أيام» ساعة الإضافة: الباب بيقبل course_ends_on في التعديل بس، فبيتكتب بعد الإضافة على طول.
+      const addEndsOn = await courseEndsOn(sb, medOwner, input.course_days);
+      if (addEndsOn && made.rowId) {
+        const c = await commitIntent(sb, userId, scope, name, input, "pharmacy.updated", {
+          item_id: made.rowId, patch: { course_ends_on: addEndsOn, is_recurring: false },
+        });
+        if (!c.ok) console.error("course end after add failed:", c.reason);
+      }
       const newRow = { id: made.rowId, name: medName, dose_times: doseTimes };
       ctx.mutationCount++;
       ctx.mutations.push({ tool: name, old: null, new: { name: medName, dose_times: doseTimes } });
@@ -284,9 +297,12 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         ? " اسأله بهدوء لو الدوا ده يومي بانتظام ولا عند اللزوم بس قبل ما تفترض تكراره."
         : "";
       // السؤال مرة واحدة، ساعة التسجيل. الكريم بيتسجل صفر من الداتابيز، فمابيتسألش عليه.
-      const sizeHint = (made.payload.after as { units_per_dose?: number | null } | undefined)?.units_per_dose == null
+      // shortcut: the column is NOT NULL DEFAULT 1, so only this reply knows the count was never said; a nullable
+      // column (migration) when later surfaces must know it too.
+      const sizeHint = ((made.payload.after as { units_per_dose?: number | null } | undefined)?.units_per_dose == null
         ? " اسأله مرة واحدة بياخد كام في المرة (قرص؟ قرصين؟)، ولما يرد نادِ update_pharmacy_item بـunits_per_dose. لحد ما يرد ماتقولش بيكفي كام يوم."
-        : "";
+        : "") +
+        (input.quantity == null ? " الكمية اللي عنده ماتقالتش: ماتقولش فاضل كام ولا بيكفي كام يوم ولا إنه قرب يخلص." : "");
       if (holder.memberName) {
         const notice = memberNoticeNames(input.member_notice, medName);
         if (notice) {
@@ -318,6 +334,27 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const hasForPerson = typeof input.for_person === "string" && input.for_person.trim() !== "";
       const hasForMemberId = typeof input.for_member_id === "string" && input.for_member_id.trim() !== "";
       const saidForSelf = hasForPerson && normalizeForPerson(input.for_person) === null && !hasForMemberId;
+
+      // «الدوا ده لماما» من غير تعديل تاني = نقل الدوا لصاحبه. باب pharmacy.updated مابيقبلش for_person،
+      // فبيعدّي من pharmacy.item_saved. shortcut: صفوف العميل نفسه بس (شرط الباب)، ومش صيدلية الفرد.
+      if (hasForPerson && ["dosage", "remaining_quantity", "units_per_dose", "is_recurring", "dose_times", "daily_dose_count"].every((k) => input[k] === undefined)) {
+        const person = normalizeForPerson(input.for_person);
+        const { data: items } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", userId);
+        const named = ((items ?? []) as any[]).filter(matchesMedName);
+        const theirs = named.find((row) => normalizeForPerson(row.for_person) === person);
+        if (theirs) return `"${theirs.name}" مسجل أصلاً ${person ? `لـ${person}` : "ليك"}`;
+        if (named.length === 0) return `مرفوض: مفيش دواء اسمه "${input.name}" في قايمة العميل.`;
+        if (named.length > 1) return `مرفوض: "${input.name}" مسجل أكتر من مرة — اسأل العميل يقصد أنهي واحد.`;
+        const before = named[0];
+        const u = await commitIntent(sb, userId, scope, name, input, "pharmacy.item_saved", { id: before.id, name: before.name, for_person: person });
+        if (!u.ok) return refusalText(u.reason);
+        if (u.duplicate) return DUPLICATE_REPLY;
+        const next = { ...before, for_person: person };
+        ctx.mutationCount++;
+        ctx.mutations.push({ tool: name, old: before, new: next });
+        await recordAction(sb, userId, scope, { tool: name, input, table: "zad_pharmacy_items", targetId: before.id, previous: before, next });
+        return `"${before.name}" اتسجل ${person ? `لـ${person}` : "ليك"}`;
+      }
 
       let hits: any[] = [];
       if (saidForSelf) {
@@ -410,6 +447,12 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         patch.daily_dose_count = normalized.split(",").length;
       } else if (input.daily_dose_count !== undefined) {
         patch.daily_dose_count = input.daily_dose_count;
+      }
+      if (input.is_recurring === true) patch.course_ends_on = null;
+      const endsOn = await courseEndsOn(sb, before.user_id ?? userId, input.course_days);
+      if (endsOn) {
+        patch.course_ends_on = endsOn;
+        patch.is_recurring = false;
       }
       // من الباب (م٢.٥). العدد من المواعيد بيتحسب هناك، فمابيتبعتش معاها.
       if (patch.dose_times !== undefined) delete patch.daily_dose_count;
@@ -574,4 +617,13 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
     default:
       return undefined;
   }
+}
+
+/** Last day of a course in the owner's timezone; today is day one. Null when no sane day count was said. */
+export async function courseEndsOn(sb: SupabaseClient, ownerId: string, days: unknown): Promise<string | null> {
+  const n = Number(days);
+  if (!Number.isInteger(n) || n < 1 || n > 3650) return null;
+  const { data: owner } = await sb.from("zad_users").select("timezone").eq("id", ownerId).maybeSingle();
+  const today = localNowContext((owner as { timezone?: string | null } | null)?.timezone || "Africa/Cairo").date;
+  return new Date(Date.parse(today) + (n - 1) * 86_400_000).toISOString().slice(0, 10);
 }

@@ -63,8 +63,7 @@ import 'zad_l10n_tr.dart';
 /// be consistent with the languages listed in the ZadL10n.supportedLocales
 /// property.
 abstract class ZadL10n {
-  ZadL10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  ZadL10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -84,20 +83,19 @@ abstract class ZadL10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('ar', 'SA'),
     Locale('en'),
-    Locale('tr'),
+    Locale('tr')
   ];
 
   /// Said once when Google Play holds a purchase made by another Zad account on this phone
@@ -1558,6 +1556,18 @@ abstract class ZadL10n {
   /// **'خلص'**
   String get amazonOut;
 
+  /// No description provided for @shopPlanButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة الشرا: أشتري إيه ومنين'**
+  String get shopPlanButton;
+
+  /// No description provided for @shopPlanAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعملي خطة شرا: أشتري إيه ومنين والأرخص فين؟'**
+  String get shopPlanAsk;
+
   /// No description provided for @shopPhotoCredit.
   ///
   /// In ar, this message translates to:
@@ -2683,7 +2693,7 @@ abstract class ZadL10n {
   /// No description provided for @financesAvailable.
   ///
   /// In ar, this message translates to:
-  /// **'متاح'**
+  /// **'معاك'**
   String get financesAvailable;
 
   /// No description provided for @financesEditBalance.
@@ -2701,7 +2711,7 @@ abstract class ZadL10n {
   /// No description provided for @financesRemainingCommitted.
   ///
   /// In ar, this message translates to:
-  /// **'متبقي {remaining} · محجوز {committed}'**
+  /// **'محجوز {committed} · بعد دفعه يفضل {remaining}'**
   String financesRemainingCommitted(String remaining, String committed);
 
   /// No description provided for @financesNoLimit.
@@ -10393,13 +10403,13 @@ abstract class ZadL10n {
   /// Budget world: the state line — the real available amount and what it allows per day until payday.
   ///
   /// In ar, this message translates to:
-  /// **'متاح {amount} · {perDay} في اليوم'**
+  /// **'معاك {amount} · {perDay} في اليوم'**
   String budgetWorldState(String amount, String perDay);
 
   /// Budget world: the state line when nothing is left per day.
   ///
   /// In ar, this message translates to:
-  /// **'متاح {amount}'**
+  /// **'معاك {amount}'**
   String budgetWorldAvailable(String amount);
 
   /// Statement world: the state line when this month is running under last month at the same day.
@@ -11299,7 +11309,7 @@ abstract class ZadL10n {
   /// No description provided for @homeFigureMoney.
   ///
   /// In ar, this message translates to:
-  /// **'متاح للصرف'**
+  /// **'معاك'**
   String get homeFigureMoney;
 
   /// No description provided for @homeFigureDoses.
@@ -13327,7 +13337,7 @@ abstract class ZadL10n {
   /// No description provided for @wsAvailable.
   ///
   /// In ar, this message translates to:
-  /// **'المتاح'**
+  /// **'معاك'**
   String get wsAvailable;
 
   /// World status card.
@@ -13683,6 +13693,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ترشيحات زاد'**
   String get picksBarTitle;
+
+  /// Badge on a recipe pick's picture on Home; opens the kitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطبخ'**
+  String get picksKitchenBadge;
 
   /// No description provided for @sheinBarTitle.
   ///
@@ -14797,7 +14813,7 @@ abstract class ZadL10n {
   /// Living-room card (family admin): money available across members who share spending, after reserved commitments.
   ///
   /// In ar, this message translates to:
-  /// **'المتاح الحقيقي للعيلة'**
+  /// **'اللي مع العيلة'**
   String get familyLoungeRealAvailable;
 
   /// Available amount with the reserved commitments in brackets.
@@ -15207,6 +15223,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'مفيش مهام جاية.'**
   String get profileUpcomingEmpty;
+
+  /// Under a member's upcoming chores: how many more open tasks they have with Zad (count only, no titles).
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ومهمة كمان مع زاد} =2{ومهمتين تانيين مع زاد} few{و{count} مهام تانية مع زاد} other{و{count} مهمة تانية مع زاد}}'**
+  String profileTasksWithZad(int count);
 
   /// No description provided for @profileTreesEmpty.
   ///
@@ -15788,12 +15810,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم'**
-  String balanceCardSemantics(
-    String balance,
-    String free,
-    String currency,
-    int days,
-  );
+  String balanceCardSemantics(String balance, String free, String currency, int days);
 
   /// No description provided for @stockSignalsCardTitle.
   ///
@@ -16189,12 +16206,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'{item}: +{pct}% ({before} ← {recent})'**
-  String stockSignalsPriceLine(
-    String item,
-    int pct,
-    String before,
-    String recent,
-  );
+  String stockSignalsPriceLine(String item, int pct, String before, String recent);
 
   /// No description provided for @stockSignalsPriceSource.
   ///
@@ -18385,6 +18397,42 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'عندي ميعاد دكتور الخميس ٦ المغرب'**
   String get discExampleAppointment;
+
+  /// Home plan card with no plan yet: what it does.
+  ///
+  /// In ar, this message translates to:
+  /// **'قول لزاد مين عليه إيه، وهو يبلّغ كل واحد ويتابع لحد ما يخلص.'**
+  String get homePlanStartBody;
+
+  /// Home plan card: button that puts the example in the chat box.
+  ///
+  /// In ar, this message translates to:
+  /// **'وزّع شغل البيت'**
+  String get homePlanStart;
+
+  /// Example message: the organiser shares out work.
+  ///
+  /// In ar, this message translates to:
+  /// **'بابا يجيب العيش واللبن، وسارة تودّي ماما الدكتور بكرة ٥'**
+  String get discExampleShare;
+
+  /// Heading over the family examples.
+  ///
+  /// In ar, this message translates to:
+  /// **'للعيلة'**
+  String get discForFamily;
+
+  /// Example question: what is left and who has it.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي فاضل ومين عليه إيه؟'**
+  String get discExampleLeft;
+
+  /// Example message: an instalment was paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت قسط العربية'**
+  String get discExampleBillPaid;
 
   /// Discovery (item 59).
   ///
@@ -24458,6 +24506,12 @@ abstract class ZadL10n {
   /// **'الصورة لسه معاك. جرب تاني لما النت يرجع.'**
   String get rscOfflineBody;
 
+  /// No description provided for @edgeServerUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'السيرفر مش متاح دلوقتي، جرّب كمان شوية'**
+  String get edgeServerUnavailable;
+
   /// No description provided for @rscPickTitle.
   ///
   /// In ar, this message translates to:
@@ -26003,19 +26057,19 @@ abstract class ZadL10n {
   /// Home: parent quick-look card.
   ///
   /// In ar, this message translates to:
-  /// **'ناقص {amount}'**
+  /// **'المحجوز أكتر من اللي معاكم بـ{amount}'**
   String homeGlanceMoneyNeg(String amount);
 
   /// Home: parent quick-look card.
   ///
   /// In ar, this message translates to:
-  /// **'فاضل {amount} بس'**
+  /// **'بعد المحجوز يفضل {amount} بس'**
   String homeGlanceMoneyLow(String amount);
 
   /// Home: parent quick-look card.
   ///
   /// In ar, this message translates to:
-  /// **'متاح {amount}'**
+  /// **'معاكم {amount}'**
   String homeGlanceMoneyOk(String amount);
 
   /// Home: parent quick-look card.
@@ -26933,8 +26987,38 @@ abstract class ZadL10n {
   /// No description provided for @acctNotificationsSub.
   ///
   /// In ar, this message translates to:
-  /// **'تنبيهات المساعد وبوت تليجرام'**
+  /// **'المنبّه ونغمته، والتطبيقات اللي زاد يقراها، وأماكنك'**
   String get acctNotificationsSub;
+
+  /// No description provided for @acctGroupPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد على موبايلك'**
+  String get acctGroupPhone;
+
+  /// No description provided for @acctToneSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار نغمة منبّه زاد وجرّبها'**
+  String get acctToneSub;
+
+  /// No description provided for @acctAppsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار تطبيقات زاد يقرا إشعاراتها: أبشر، الصيدلية، العروض، النت'**
+  String get acctAppsSub;
+
+  /// No description provided for @acctPlacesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أماكنك وتنبيهات الشارع'**
+  String get acctPlacesTitle;
+
+  /// No description provided for @acctPlacesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يفكّرك باللي ناقص البيت وإنت جنب المحل'**
+  String get acctPlacesSub;
 
   /// No description provided for @acctPrivacy.
   ///
@@ -32148,11 +32232,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'متبقي {balance} {currency} · محجوز {committed} {currency}'**
-  String limitRemainingCommitted(
-    String balance,
-    String currency,
-    String committed,
-  );
+  String limitRemainingCommitted(String balance, String currency, String committed);
 
   /// No description provided for @limitAvailable.
   ///
@@ -37343,6 +37423,102 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **' في {times}.'**
   String anCellTimes(String times);
+
+  /// No description provided for @psSoundPickerUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش قايمة نغمات على الموبايل ده. سيب نغمة زاد ودوس «جرّب المنبّه».'**
+  String get psSoundPickerUnavailable;
+
+  /// No description provided for @psSoundSilentNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّه لازم يكون ليه صوت. دوس «تغيير» واختار نغمة، أو دوس «رجّع نغمة زاد».'**
+  String get psSoundSilentNotAllowed;
+
+  /// No description provided for @psSoundRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل ماقدرش يشغّل النغمة دي، فرجّعنا نغمة زاد. دوس «تغيير» واختار نغمة من الموبايل.'**
+  String get psSoundRefused;
+
+  /// No description provided for @psSoundNotifsOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات زاد مقفولة، فالمنبّه مش هيرن. دوس «فعّل» وافتحها.'**
+  String get psSoundNotifsOff;
+
+  /// No description provided for @psSoundUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المنبّه مش جاهزة دلوقتي. اقفل الصفحة وافتحها تاني.'**
+  String get psSoundUnavailable;
+
+  /// No description provided for @salaryAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزلّك {amount}. ده المرتب؟'**
+  String salaryAskTitle(String amount);
+
+  /// No description provided for @salaryAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو أيوه، الشهر يبدأ من يوم {day}.'**
+  String salaryAskBody(String day);
+
+  /// No description provided for @salaryAskYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، ابدأ الشهر'**
+  String get salaryAskYes;
+
+  /// No description provided for @salaryAskNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، مش المرتب'**
+  String get salaryAskNo;
+
+  /// No description provided for @salaryAskDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، الشهر بدأ من يوم {day}.'**
+  String salaryAskDone(String day);
+
+  /// No description provided for @salaryAskFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماوصلش. جرّب تاني كمان شوية.'**
+  String get salaryAskFailed;
+
+  /// No description provided for @dayPlanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة اليوم'**
+  String get dayPlanTitle;
+
+  /// No description provided for @dayPlanLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقتك خلصت: شاهد إعلان ونكمل الخطة'**
+  String get dayPlanLocked;
+
+  /// No description provided for @dayPlanAgree.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق'**
+  String get dayPlanAgree;
+
+  /// No description provided for @dayPlanRecommended.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأفضل'**
+  String get dayPlanRecommended;
+
+  /// No description provided for @dayPlanDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، اتسجلت الخطة'**
+  String get dayPlanDone;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
@@ -37354,40 +37530,35 @@ class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZadL10nDelegate old) => false;
 }
 
 ZadL10n lookupZadL10n(Locale locale) {
+
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'ar':
-      {
-        switch (locale.countryCode) {
-          case 'SA':
-            return ZadL10nArSa();
-        }
-        break;
-      }
+    case 'ar': {
+  switch (locale.countryCode) {
+    case 'SA': return ZadL10nArSa();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return ZadL10nAr();
-    case 'en':
-      return ZadL10nEn();
-    case 'tr':
-      return ZadL10nTr();
+    case 'ar': return ZadL10nAr();
+    case 'en': return ZadL10nEn();
+    case 'tr': return ZadL10nTr();
   }
 
   throw FlutterError(
     'ZadL10n.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

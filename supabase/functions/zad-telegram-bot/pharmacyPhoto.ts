@@ -182,7 +182,7 @@ export function routedMemberName(summary: string | undefined): string | null {
 }
 
 /** الرد بعد التسجيل: كام اتسجل وفين، وسؤال المواعيد مرة واحدة (أو إن صاحب الصيدلية هو اللي هيتسأل). */
-export function batchDoneMessage(input: { added: string[]; failed: string[]; memberName: string | null; forLabel: string | null; timed?: boolean }): string {
+export function batchDoneMessage(input: { added: string[]; failed: string[]; memberName: string | null; forLabel: string | null; timed?: boolean; asking?: boolean }): string {
   const n = input.added.length;
   const parts: string[] = [];
   if (n > 0) {
@@ -192,7 +192,7 @@ export function batchDoneMessage(input: { added: string[]; failed: string[]; mem
       parts.push(`التذكير هيروح لـ${input.memberName}، وأنا سألت على المواعيد هناك. ولو جرعة فاتت هبلغك.`);
     } else {
       parts.push(`اتسجل ${what}${input.forLabel ? ` لـ${input.forLabel}` : ""}`);
-      if (!input.timed) parts.push(n === 1
+      if (!input.timed && !input.asking) parts.push(n === 1
         ? "بيتاخد الساعة كام، وكام في المرة؟ قولّي («قرص ٨ الصبح و٨ بالليل») وأفعّل التذكير."
         : "قولّي كل واحد بيتاخد الساعة كام وكام في المرة («الأول قرص ٨ الصبح، والتاني بعد الغدا…») وأفعّل التذكير.");
     }

@@ -14,6 +14,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
@@ -77,8 +79,10 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
   const new({
     this.size = 56,
     this.bubbleBeside = false,
+    this.bubbleAbove = false,
     this.onOpenVoice,
     this.onTalking,
+    this.onBubbleHeight,
     this.gaze = Offset.zero,
     this.host,
     super.key,
@@ -96,6 +100,12 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
   /// The bubble opens beside it, level with its feet (floating over the bar),
   /// instead of below: above it, it stood on the money card's figure.
   final bool bubbleBeside;
+
+  /// The bubble opens over the bar (the floating pet at rest in its lane).
+  final bool bubbleAbove;
+
+  /// Told the height of the bubble opened over the bar.
+  final ValueChanged<double>? onBubbleHeight;
 
   /// Opens the mic. Given, the pet's very first bubble on this phone sends
   /// the customer to try it, and a tap on that bubble opens it.
@@ -508,6 +518,7 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
               : Directionality.of(overlay) == TextDirection.rtl;
           // Beside the pet it takes only the room left on that side.
           final beside = widget.bubbleBeside;
+          final above = widget.bubbleAbove;
           var maxWidth = _HeaderBubble.width;
           if (beside && spot is RenderBox && spot.attached && spot.hasSize) {
             final left = spot.localToGlobal(Offset.zero).dx;
@@ -517,6 +528,33 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
             maxWidth = (room + _tuck - ZadSpacing.sm).clamp(
               _HeaderBubble.minWidth,
               _HeaderBubble.besideWidth,
+            );
+          }
+          if (above) {
+            // Fixed over the bar, in the room the bar keeps: tied to the pet
+            // it would bob and hop onto the page's buttons.
+            return Align(
+              alignment: AlignmentDirectional.bottomEnd,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: ZadSpacing.sm,
+                  right: ZadSpacing.sm,
+                  bottom:
+                      MediaQuery.paddingOf(overlay).bottom +
+                      CompanionFloatingPet.barHeight +
+                      ZadSpacing.xs,
+                ),
+                child: _Measured(
+                  onHeight: (h) => widget.onBubbleHeight?.call(h),
+                  child: _HeaderBubble(
+                    text: _line,
+                    rtl: growsRight,
+                    compact: true,
+                    maxWidth: _HeaderBubble.width,
+                    onTap: () => _open(mood),
+                  ),
+                ),
+              ),
             );
           }
           return Align(
@@ -670,8 +708,17 @@ class CompanionFloatingPet extends ConsumerStatefulWidget {
     this.bottomClear = 72,
     this.onGo,
     this.onBank,
+    this.onShell = true,
+    this.onRoom,
     super.key,
   });
+
+  /// The bar's lane is on screen. Off it (a pushed page) a resting pet is
+  /// not drawn: it would stand on the page's buttons.
+  final bool onShell;
+
+  /// Told the height to keep free over the bar for the resting pet's bubble.
+  final ValueChanged<double>? onRoom;
 
   /// Opens the screen the «تعالى نروح» bubble names; null shows no bubble.
   final void Function(AgentScreen screen)? onGo;
@@ -696,11 +743,28 @@ class CompanionFloatingPet extends ConsumerStatefulWidget {
   /// True while a list is being read down: it steps out of the way.
   final ValueListenable<bool>? reading;
 
-  /// Free room kept under the pet at its lowest.
+  /// Never moved, it is this small and rests in the bottom bar's lane on the
+  /// end side; the bar leaves [laneBox] free for it.
+  static const double laneSize = 52;
+
+  /// The resting pet's box: the width the bar gives up.
+  static const double laneBox = laneSize + ZadSpacing.lg;
+
+  /// Under the resting box, so it sits level with the bar's pill.
+  static const double laneBottom = 6;
+
+  /// The bar's height: the resting pet's bubbles open just above it.
+  static const double barHeight = 80;
+
+  /// Dropped this near the lane's centre, it goes back to rest.
+  static const double snapRadius = 48;
+
+  /// Free room kept under a moved pet at its lowest.
   final double bottomClear;
 
-  /// Where it was left, as fractions of the box (device box key).
-  static const String positionKey = 'pet_float_position';
+  /// Where it was left, as fractions of the box (device box key). A new name
+  /// since the lane: a spot saved before it starts at rest once.
+  static const String positionKey = 'pet_float_spot';
 
   /// A screen untouched this long gets a knock or a hide-and-seek.
   static const Duration idleAfter = Duration(seconds: 40);
@@ -721,12 +785,34 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
     duration: ZadDuration.settle,
   );
 
-  /// Fractions of the free room: (1, 1) is the bottom-right corner.
-  Offset _at = const Offset(0, 1);
+  /// Where the customer left it, as fractions of the free room: (1, 1) is the
+  /// bottom-right corner. Null until it is moved.
+  Offset? _spot;
+
+  /// Never moved, it rests in the bar's lane ([CompanionFloatingPet.laneBox])
+  /// on the end side, clear of every page; a first drag lifts it from there.
+  Offset get _at =>
+      _spot ??
+      Offset(Directionality.of(context) == TextDirection.rtl ? 0 : 1, 1);
 
   double _lean = 0;
-  bool _dragging = false;
+
+  /// Its top left corner while a finger holds it.
+  Offset? _drag;
+  bool get _dragging => _drag != null;
   bool _talking = false;
+
+  /// The heights of the two bubbles at rest, for [CompanionFloatingPet.onRoom].
+  double _goHeight = 0;
+  double _sayHeight = 0;
+
+  void _room() {
+    if (!mounted) return;
+    final height = math.max(_goHeight, _sayHeight);
+    widget.onRoom?.call(
+      _spot == null && height > 0 ? height + ZadSpacing.sm : 0,
+    );
+  }
 
   /// How much of its box a quiet pet at a side keeps off the screen, so it
   /// stands less on the page. At 0.45 its face was past the edge and it did
@@ -756,7 +842,9 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
 
   /// The customer sees it: not hidden, and nothing open over it.
   bool get _inView =>
-      widget.visible && (ModalRoute.of(context)?.isCurrent ?? true);
+      widget.visible &&
+      (widget.onShell || _spot != null) &&
+      (ModalRoute.of(context)?.isCurrent ?? true);
 
   void _armIdle() {
     _idle?.cancel();
@@ -845,7 +933,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
         final x = double.tryParse(parts[0]);
         final y = double.tryParse(parts[1]);
         if (x != null && y != null) {
-          _at = Offset(x.clamp(0.0, 1.0), y.clamp(0.0, 1.0));
+          _spot = Offset(x.clamp(0.0, 1.0), y.clamp(0.0, 1.0));
         }
       }
     } on Object catch (e) {
@@ -880,42 +968,70 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
     _act.dispose();
     _bob.dispose();
     _hop.dispose();
+    final onRoom = widget.onRoom;
+    if (onRoom != null) scheduleMicrotask(() => onRoom(0));
     super.dispose();
   }
 
-  void _move(DragUpdateDetails d, Size room) {
-    if (room.width <= 0 || room.height <= 0) return;
+  /// Follows the finger over the whole area, the lane included; [from] is
+  /// where its box stood when the finger took it.
+  void _move(DragUpdateDetails d, Offset from, Size area) {
+    final box = widget.size + ZadSpacing.lg;
+    final at = (_drag ?? from) + d.delta;
     setState(() {
-      _dragging = true;
-      _at = Offset(
-        (_at.dx + d.delta.dx / room.width).clamp(0.0, 1.0),
-        (_at.dy + d.delta.dy / room.height).clamp(0.0, 1.0),
+      _drag = Offset(
+        at.dx.clamp(0.0, math.max(0, area.width - box)),
+        at.dy.clamp(
+          0.0,
+          math.max(0, area.height - box - CompanionFloatingPet.laneBottom),
+        ),
       );
       _lean = (d.delta.dx / 40).clamp(-0.25, 0.25);
     });
   }
 
-  void _drop() {
-    if (!_dragging) return;
+  void _drop(Size area) {
+    final at = _drag;
+    if (at == null) return;
     final moved = _pet.currentState?._asideFor(FourthWallEvent.petMoved);
     if (moved != null) _pet.currentState!._say(moved);
+    final box = widget.size + ZadSpacing.lg;
+    const half = CompanionFloatingPet.laneBox / 2;
+    final lane = Offset(
+      Directionality.of(context) == TextDirection.rtl
+          ? half
+          : area.width - half,
+      area.height - CompanionFloatingPet.laneBottom - half,
+    );
+    final home =
+        (at + Offset(box / 2, box / 2) - lane).distance <=
+        CompanionFloatingPet.snapRadius;
+    final width = area.width - box;
+    final height = area.height - box - widget.bottomClear;
     setState(() {
-      _dragging = false;
+      _drag = null;
       _lean = 0;
       // Parked on the nearer side: left in the middle it stood on the page.
-      _at = Offset(_at.dx < 0.5 ? 0 : 1, _at.dy);
+      _spot = home
+          ? null
+          : Offset(
+              at.dx < width / 2 ? 0 : 1,
+              height <= 0 ? 0 : (at.dy / height).clamp(0.0, 1.0),
+            );
     });
+    _room();
     unawaited(HapticFeedback.lightImpact());
     if (!MediaQuery.disableAnimationsOf(context)) _hop.forward(from: 0);
     try {
+      final device = ref.read(localStoreProvider).device;
+      final spot = _spot;
       unawaited(
-        ref
-            .read(localStoreProvider)
-            .device
-            .put(
-              CompanionFloatingPet.positionKey,
-              '${_at.dx.toStringAsFixed(3)},${_at.dy.toStringAsFixed(3)}',
-            ),
+        spot == null
+            ? device.delete(CompanionFloatingPet.positionKey)
+            : device.put(
+                CompanionFloatingPet.positionKey,
+                '${spot.dx.toStringAsFixed(3)},${spot.dy.toStringAsFixed(3)}',
+              ),
       );
     } on Object catch (e) {
       debugPrint('[pet] spot not saved: $e');
@@ -927,9 +1043,12 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
     final care = ref.watch(petCareProvider);
     if (care == null) return const SizedBox.shrink();
     final glow = _moodGlow(petMood(ref, care, ref.watch(petClockProvider)()));
-    final box = widget.size + ZadSpacing.lg;
     return LayoutBuilder(
       builder: (context, c) {
+        final resting = _spot == null && _drag == null;
+        final area = c.biggest;
+        final size = resting ? CompanionFloatingPet.laneSize : widget.size;
+        final box = size + ZadSpacing.lg;
         final room = Size(
           (c.maxWidth - box).clamp(0.0, double.infinity),
           // Clear of the bottom bar's edge: it stood on «نهارك سعيد».
@@ -937,23 +1056,61 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
         );
         // At a side and quiet, it only peeks; it comes out to talk or move.
         final side = _at.dx < 0.1 ? -1 : (_at.dx > 0.9 ? 1 : 0);
-        final tucked = side != 0 && !_dragging && !_talking;
-        final petTop = _at.dy * room.height;
+        // In the lane it covers nothing, so it neither tucks nor steps aside.
+        final tucked = !resting && side != 0 && !_dragging && !_talking;
+        final petLeft = _drag?.dx ?? _at.dx * room.width;
+        final petTop =
+            _drag?.dy ??
+            (resting
+                ? c.maxHeight - box - CompanionFloatingPet.laneBottom
+                : _at.dy * room.height);
+        // Where a finger that takes it finds its box, at the dragged size.
+        final held =
+            Offset(petLeft, petTop) +
+            Offset(box - widget.size, box - widget.size) / 2 -
+            const Offset(ZadSpacing.lg / 2, ZadSpacing.lg / 2);
         final go = widget.onGo;
-        return Stack(
+        final stack = Stack(
           clipBehavior: Clip.none,
           children: <Widget>[
-            if (go != null && !_dragging)
+            // Both open over the bar: one at a time.
+            if (go != null && resting && !_talking)
               Positioned(
-                left: (_at.dx * room.width + box / 2 - GoBubble.width / 2)
-                    .clamp(0, math.max(0, c.maxWidth - GoBubble.width)),
-                // Over the pet; under it when it stands near the top.
-                top: petTop < 56 ? petTop + box : petTop - 52,
+                left:
+                    ZadSpacing.sm +
+                    _at.dx *
+                        math.max(
+                          0,
+                          c.maxWidth - GoBubble.width - ZadSpacing.sm * 2,
+                        ),
+                bottom: CompanionFloatingPet.barHeight + ZadSpacing.xs,
+                width: GoBubble.width,
+                child: _Measured(
+                  onHeight: (h) {
+                    _goHeight = h;
+                    _room();
+                  },
+                  child: GoBubble(onGo: go, onBank: widget.onBank),
+                ),
+              )
+            else if (go != null && !resting && !_dragging)
+              Positioned(
+                // Over the pet; beside it near the top, where under it stood
+                // on the page's money.
+                left:
+                    (_at.dx * room.width +
+                            (petTop >= 56
+                                ? box / 2 - GoBubble.width / 2
+                                : (_at.dx < 0.5 ? box : -GoBubble.width)))
+                        .clamp(0, math.max(0, c.maxWidth - GoBubble.width)),
+                top: petTop < 56 ? math.max(0, petTop - 8) : petTop - 52,
                 width: GoBubble.width,
                 child: GoBubble(onGo: go, onBank: widget.onBank),
               ),
             Positioned(
-              left: _at.dx * room.width,
+              // Keyed: the bubble before it comes and goes.
+              key: const ValueKey<String>('pet-slot'),
+              left: petLeft,
               top: petTop,
               width: box,
               height: box,
@@ -965,14 +1122,14 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                     : ZadDuration.quick,
                 curve: ZadCurves.standard,
                 child: _AsideWhileReading(
-                  reading: widget.reading,
+                  reading: resting ? null : widget.reading,
                   offset: Offset(tucked ? 0 : (_at.dx < 0.5 ? -0.3 : 0.3), 0),
                   child: GestureDetector(
                     key: const ValueKey<String>('pet-floating-drag'),
                     behavior: HitTestBehavior.translucent,
-                    onPanUpdate: (d) => _move(d, room),
-                    onPanEnd: (_) => _drop(),
-                    onPanCancel: _drop,
+                    onPanUpdate: (d) => _move(d, held, area),
+                    onPanEnd: (_) => _drop(area),
+                    onPanCancel: () => _drop(area),
                     child: RepaintBoundary(
                       child: AnimatedBuilder(
                         animation: Listenable.merge(<Listenable>[
@@ -1012,7 +1169,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                                     scaleX: breathe,
                                     child: RepaintBoundary(
                                       child: Container(
-                                        width: widget.size * 0.8,
+                                        width: size * 0.8,
                                         height: ZadSpacing.md,
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(
@@ -1054,10 +1211,15 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                         child: CompanionHeaderPet(
                           key: _pet,
                           gaze: _gaze,
-                          size: widget.size,
-                          bubbleBeside: true,
+                          size: size,
+                          bubbleAbove: resting,
+                          bubbleBeside: !resting,
                           onOpenVoice: widget.onOpenVoice,
                           host: widget.host,
+                          onBubbleHeight: (h) {
+                            _sayHeight = h;
+                            _room();
+                          },
                           onTalking: (v) {
                             if (mounted) setState(() => _talking = v);
                           },
@@ -1070,8 +1232,50 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
             ),
           ],
         );
+        final away = resting && !widget.onShell;
+        return Offstage(
+          offstage: away,
+          child: TickerMode(enabled: !away, child: stack),
+        );
       },
     );
+  }
+}
+
+/// Reports its child's height, and 0 once gone.
+class _Measured extends SingleChildRenderObjectWidget {
+  const new({required this.onHeight, required super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  _RenderMeasured createRenderObject(BuildContext context) =>
+      _RenderMeasured(onHeight);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMeasured box) =>
+      box.onHeight = onHeight;
+
+  @override
+  void didUnmountRenderObject(_RenderMeasured box) {
+    final gone = box.onHeight;
+    scheduleMicrotask(() => gone(0));
+  }
+}
+
+class _RenderMeasured extends RenderProxyBox {
+  new(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _told;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (height == _told) return;
+    _told = height;
+    SchedulerBinding.instance.addPostFrameCallback((_) => onHeight(height));
   }
 }
 

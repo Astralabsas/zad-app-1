@@ -12,6 +12,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -242,7 +243,13 @@ class _HomeState extends ConsumerState<MedicineScanHome> {
         });
         messenger?.showSnackBar(SnackBar(content: Text(refusal.message)));
       } else {
-        messenger?.showSnackBar(SnackBar(content: Text(l.msFailed)));
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text(
+              isServerUnavailable(error) ? l.edgeServerUnavailable : l.msFailed,
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _scanning = false);

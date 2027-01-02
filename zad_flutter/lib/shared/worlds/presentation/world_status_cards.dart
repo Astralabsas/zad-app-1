@@ -182,8 +182,8 @@ class MoneyStatusCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final v = ref.watch(moneyViewProvider).value;
-    final available = v?.available?.value;
-    if (v == null || available == null) return const SizedBox.shrink();
+    final balance = v?.balance?.value;
+    if (v == null || balance == null) return const SizedBox.shrink();
     final l = context.l10n;
     String money(double x) => '${_int(x)} $currency'.trim();
     final perDay = v.dailyAllowanceLeft?.value;
@@ -191,7 +191,7 @@ class MoneyStatusCard extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: WorldStatusCard(
         accent: ZadWorldColors.budget,
-        headline: money(available),
+        headline: money(balance),
         label: l.wsAvailable,
         subtitle: perDay != null && perDay > 0
             ? l.wsPerDay(money(perDay))

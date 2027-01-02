@@ -24,7 +24,7 @@ import '../../support/quiet_household.dart';
 
 class _Repo implements AppointmentsRepository {
   new(this.items);
-  final List<Appointment> items;
+  final List<Appointment>? items;
 
   @override
   List<Appointment>? view() => items;
@@ -41,7 +41,7 @@ void main() {
 
   Future<void> open(
     WidgetTester tester,
-    List<Appointment> items, {
+    List<Appointment>? items, {
     bool ads = false,
   }) async {
     final view =
@@ -103,6 +103,15 @@ void main() {
     expect(find.text('بعد ساعتين'), findsOneWidget);
     expect(find.text('دكتور الأسنان'), findsWidgets);
     expect(find.byKey(const ValueKey<String>('page-add')), findsOneWidget);
+  });
+
+  testWidgets('a list that did not load never says nothing is coming', (
+    tester,
+  ) async {
+    await open(tester, null);
+    final l = tester.element(find.byType(AppointmentsScreen)).l10n;
+    expect(find.text(l.apptLoadFailedTitle), findsOneWidget);
+    expect(find.text(l.apptWorldNone), findsNothing);
   });
 
   testWidgets('no appointments shows the empty state and the add action', (

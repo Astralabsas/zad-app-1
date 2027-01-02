@@ -472,7 +472,7 @@ void main() {
 
     // What is free to spend, marked «≈»: the offline refresh never confirmed
     // it. Present either way, never waited for, never counted up from zero.
-    expect(money('≈ 3,621'), findsOneWidget);
+    expect(money('≈ 4,821'), findsOneWidget);
   });
 
   testWidgets('the ad sits apart from the buttons that earn attempts', (
@@ -728,7 +728,7 @@ void main() {
     expect(remote.calls, 1, reason: 'the screen never asked the server');
     // The number is still there. A failed refresh is a reason to say it is not
     // confirmed, never a reason to replace it with an error.
-    expect(money('≈ 3,621'), findsOneWidget);
+    expect(money('≈ 4,821'), findsOneWidget);
     expect(container.read(budgetControllerProvider).isStale, isTrue);
   });
 
@@ -891,7 +891,7 @@ void main() {
               .first,
         )
         .data!;
-    expect(money('3,621'), findsOneWidget);
+    expect(money('4,821'), findsOneWidget);
     expect(figure('shopping'), '1');
     expect(figure('doses'), '1');
     expect(tester.takeException(), isNull);

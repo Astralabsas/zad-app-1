@@ -275,6 +275,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         category: { type: "string", enum: ["عام", "مسكن", "مضاد حيوي", "فيتامين", "مزمن"] },
         for_person: { type: "string", description: "لو الدوا لحد تاني غير العميل (أمه، أبوه، ابنه…) اكتب اسمه زي ما العميل قاله («ماما»، «يوسف»). لو العميل قال صراحة إنه ليه هو («دوايا») ابعت \"أنا\". لو ماقالش لمين أو مش متأكد، سيبها فاضية وماتخمنش: النظام هيسأل لو البيت فيه غيره. لو الشخص فرد في عيلته عنده حساب ووافق على متابعة أدويته، النظام بيسجّله في صيدليته هو والتذكير بيروحله — قول اللي رجع في النتيجة بالظبط." },
         is_recurring: { type: "boolean", description: RECURRING_HINT },
+        course_days: { type: "number", description: "مدة الكورس بالأيام لو العميل قالها («لمدة ٥ أيام» = 5، أسبوع = 7)؛ بعدها الدوا يتشال ويفضل في التاريخ" },
       },
       required: ["name"],
     },
@@ -303,6 +304,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         dose_times: { type: "string", description: "HH:MM مفصولة بفاصلة — الساعات اللي العميل نطقها بس" },
         times_explicit: { type: "boolean", description: "true بس لو العميل نطق الساعات دي حرفياً" },
         is_recurring: { type: "boolean", description: RECURRING_HINT },
+        course_days: { type: "number", description: "مدة الكورس بالأيام لو العميل قالها (أسبوع = 7)؛ بعدها الدوا يتشال ويفضل في التاريخ" },
         for_person: { type: "string", description: "دوا مين لو العميل قال (\"أنا\" = بتاعه)" },
         for_member_id: { type: "string", description: "معرّف الفرد في العيلة لو معروف من اللقطة" },
       }, required: ["name"],
@@ -1004,6 +1006,7 @@ export const CHAT_TOOLS: ToolDef[] = [
                   at: { type: "string", description: "HH:MM بنظام ٢٤ ساعة" },
                   for_person: { type: "string", description: "فاضي = العميل نفسه" },
                   cost: { type: "number" },
+                  taken_by: { type: "string", description: "مين العميل قال إنه يودّيه أو يروح («كريم يوديها»): اسم الفرد أو me. ماقالش = فاضي" },
                 },
                 required: ["title", "at"],
               },
@@ -1986,7 +1989,7 @@ export const CHAT_TOOLS: ToolDef[] = [
   {
     name: "check_medicine_reorder",
     description:
-      "رصيد الأدوية بعد الجرعات المتسجلة، وكام يوم يكفي، ونقطة إعادة الطلب بأيام التوريد، وميعاد الجرعة الجاية. نادِها لما " +
+      "تاريخ الأدوية القديمة (include_history)، ورصيد الأدوية بعد الجرعات المتسجلة، وكام يوم يكفي، ونقطة إعادة الطلب بأيام التوريد، وميعاد الجرعة الجاية. نادِها لما " +
       "يسأل «الدوا هيخلص امتى؟» أو «أطلب الدوا إمتى؟». lead_time_days (أيام توريد الصيدلية) من كلام العميل، مش تخمين. " +
       "الأرقام من الأداة بس.",
     input_schema: {
@@ -1995,6 +1998,8 @@ export const CHAT_TOOLS: ToolDef[] = [
         name: { type: "string", description: "اسم دواء واحد (اختياري، من غيره كل الأدوية)" },
         lead_time_days: { type: "number", description: "أيام توريد الصيدلية (افتراضي ٣)" },
         safety_days: { type: "number", description: "أيام أمان (افتراضي ٢)" },
+        include_history: { type: "boolean", description: "true لسؤال «إيه الأدوية اللي فلان خدها قبل كده»: الأدوية اللي اتوقفت أو كورسها خلص" },
+        for_person: { type: "string", description: "مع include_history: تاريخ مين (فرد موافق أو اسم على حسابك)" },
         time_zone: { type: "string", description: "منطقة الفرد الزمنية لو غير العميل، مثلاً Africa/Cairo" },
       },
     },

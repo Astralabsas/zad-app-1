@@ -155,14 +155,19 @@ final FutureProvider<FamilyHome?> familyHomeProvider =
       return FamilyHome.tryParse(raw);
     });
 
-/// `zad_family_money_view()`: the family's available money after the reserved
-/// commitments. Null for a non-admin, mixed currencies or any failure — the
-/// lounge then keeps the old budget line.
-final FutureProvider<({double available, double reserved, String currency})?>
-familyMoneyViewProvider =
-    FutureProvider.autoDispose<
-      ({double available, double reserved, String currency})?
-    >((ref) async {
+/// The family's figures from `zad_family_money_view()`.
+typedef FamilyMoney = ({
+  double available,
+  double balance,
+  double reserved,
+  String currency,
+});
+
+/// `zad_family_money_view()`: the family's money in hand and what the reserved
+/// commitments leave of it. Null for a non-admin, mixed currencies or any
+/// failure — the lounge then keeps the old budget line.
+final FutureProvider<FamilyMoney?> familyMoneyViewProvider =
+    FutureProvider.autoDispose<FamilyMoney?>((ref) async {
       final raw = await ref
           .watch(worldViewsRepositoryProvider)
           .fetch('zad_family_money_view');
@@ -173,6 +178,8 @@ familyMoneyViewProvider =
       if (available is! num || reserved is! num) return null;
       return (
         available: available.toDouble(),
+        // A server without «balance» yet: the old figure.
+        balance: (t['balance'] as num? ?? available).toDouble(),
         reserved: reserved.toDouble(),
         currency: '${t['currency'] ?? ''}',
       );

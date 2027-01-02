@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -323,7 +324,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       _say(refusalMessage(context.l10n, refusal));
       return;
     }
-    _say(context.l10n.camAnalyzeError);
+    _say(
+      isServerUnavailable(error)
+          ? context.l10n.edgeServerUnavailable
+          : context.l10n.camAnalyzeError,
+    );
   }
 
   /// After the ad: reads the kept photo again, once the reward has landed.
