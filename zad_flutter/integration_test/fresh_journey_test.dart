@@ -794,8 +794,48 @@ void main() {
           );
         }
         if (viaPlan) {
-          // A plan part has no done path in the app or Telegram yet.
-          notCovered('plan part done', 'no app or Telegram path yet');
+          // Same zad-brain call as the app's «اتعملت» (planAnswer).
+          final planAns = asMap(
+            (await b.functions.invoke(
+              'zad-brain',
+              body: {
+                'action': 'day_plan_answer',
+                'handoff_id': handoff,
+                'answer': 'done',
+              },
+            )).data,
+          );
+          result(
+            'b_plan_part_done',
+            ok: planAns['ok'] == true,
+            detail: '$planAns',
+          );
+          // The server row must carry done_at: A reads it.
+          final planRow = await a
+              .from('zad_agent_handoffs')
+              .select('status, done_at')
+              .eq('id', handoff!)
+              .maybeSingle();
+          result(
+            'server_row_has_done_at',
+            ok: planRow != null && planRow['done_at'] != null,
+            detail: planRow == null
+                ? 'row not readable by A'
+                : '${planRow['status']}',
+          );
+          final planShell = find.byType(ZadShell, skipOffstage: false);
+          if (planShell.evaluate().isNotEmpty) {
+            Navigator.of(tester.element(planShell.first))
+                .popUntil((r) => r.isFirst);
+          }
+          await settle(20);
+          final doneShown = find.text(l.errandStDone).evaluate().isNotEmpty;
+          final planShotOk = await shot('a_10b_today_after_plan_done');
+          result(
+            'a_sees_plan_done_ui',
+            ok: doneShown && planShotOk,
+            detail: doneShown ? '' : 'done line not on Today',
+          );
         } else {
           // shortcut: B's «جبته» sheet skipped, its amount field needs typed
           // money, so B answers through the rpc the sheet calls.
@@ -990,6 +1030,7 @@ void main() {
         }
 
         // Point 6: with a part still open the plan has no result.
+        var planHasResult = false;
         if (viaPlan) {
           final early = [
             for (final d in await decisions())
@@ -1005,26 +1046,64 @@ void main() {
               detail: '$early',
             );
           }
+          // Every plan part answered: the plan must have a result now.
+          final partsOpen = (await errands())
+              .where(isPlan)
+              .any((r) => r['done_at'] == null && r['status'] != 'declined');
+          if (partsOpen) {
+            notCovered(
+              'point 6',
+              'a plan part is still open, so no result yet',
+            );
+          } else {
+            final planDecisions = await decisions();
+            planHasResult = planDecisions.any(
+              (d) => const [
+                'done_all',
+                'done_part',
+                'changed',
+              ].contains(d['result']),
+            );
+            result(
+              'p6_answered_plan_has_result',
+              ok: planHasResult,
+              detail: '${[for (final d in planDecisions) d['result']]}',
+            );
+          }
+        } else {
+          notCovered('point 6', 'no plan on the fallback path');
         }
-        notCovered(
-          'point 6',
-          'an agreed plan part gets done_at only by answering «حصل؟», which a '
-              'cron sends 45 minutes to 12 hours after the hour; no app button '
-              'and nothing the test can trigger',
-        );
 
         // Point 7: the screen, photographed as it is.
+        if (!planHasResult) {
+          notCovered('point 7', 'no finished plan yet');
+        } else {
+          final learned = await a.rpc<dynamic>(
+            'zad_what_i_learned',
+            params: <String, dynamic>{'p_limit': 50},
+          );
+          result(
+            'p7_learned_has_plans',
+            ok:
+                learned is Map &&
+                learned['plans'] is List &&
+                (learned['plans'] as List).isNotEmpty,
+            detail: learned is Map ? '${learned.keys.toList()}' : '$learned',
+          );
+        }
         final shell = find.byType(ZadShell);
         if (shell.evaluate().isNotEmpty) {
           unawaited(ZadScreens.showWhatILearned(tester.element(shell.first)));
           await settle(20);
           await shot('p_7_what_i_learned');
+          if (planHasResult) {
+            result(
+              'p7_learned_screen_shows_plans',
+              ok: find.text(l.learnedPlansTitle).evaluate().isNotEmpty,
+              detail: 'title=${l.learnedPlansTitle}',
+            );
+          }
         }
-        notCovered(
-          'point 7',
-          'zad_what_i_learned reads agent_actions only, never the plan result '
-              'in zad_decision_log: «اللي اتعلمته» cannot show it (server gap)',
-        );
         if (shell.evaluate().isNotEmpty) {
           Navigator.of(tester.element(shell.first)).popUntil((r) => r.isFirst);
           await settle(4);
