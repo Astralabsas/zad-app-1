@@ -320,6 +320,9 @@
   "chatUndo": "Geri al",
   "chatUndone": "Geri alındı",
   "chatUndoFailed": "Geri alınamadı, hiçbir şey değişmedi",
+  "chatCardAlreadyHandled": "Bu istek zaten yapıldı",
+  "chatCardExpired": "Bu isteğin süresi geçti, hâlâ istiyorsan tekrar gönder",
+  "chatCardMissing": "Bu istek bulunamadı, hâlâ istiyorsan tekrar gönder",
   "chatStopVoice": "Sesi durdur",
   "chatListen": "Yanıtı dinle",
   "chatReport": "Bu yanıtı bildir",
@@ -6784,6 +6787,7 @@
   },
   "questionYes": "Evet",
   "questionNo": "Hayır",
+  "questionBookAnyway": "Yine de kaydet",
   "questionOpenCamera": "Kamerayı aç",
   "questionSend": "Gönder",
   "insightsTitle": "Zad’ın akıllı bakışı",
@@ -7346,6 +7350,16 @@
   "@homePlanAsk": {"description": "Home plan card"},
   "homePlanAskText": "Geriye ne kaldı?",
   "@homePlanAskText": {"description": "Home plan card"},
+  "homePlanStateDone": "Tamam",
+  "@homePlanStateDone": {"description": "Home plan card: how a line stands"},
+  "homePlanStateWaiting": "Yanıt bekleniyor",
+  "@homePlanStateWaiting": {"description": "Home plan card: how a line stands"},
+  "homePlanStateNotYet": "Henüz değil",
+  "@homePlanStateNotYet": {"description": "Home plan card: how a line stands"},
+  "homePlanStatePartial": "Kısmen yapıldı",
+  "@homePlanStatePartial": {"description": "Home plan card: how a line stands"},
+  "homePlanStateCant": "Yapamadı",
+  "@homePlanStateCant": {"description": "Home plan card: how a line stands"},
   "scanEmptyPhotosLine": "Şimdilik ücretsiz fotoğraf hakkın bitti. Bir fotoğraf için reklam izle.",
   "@scanEmptyPhotosLine": {
     "description": "Shown above the camera or gallery buttons when free photos left is zero."
@@ -7510,5 +7524,10 @@
   "salaryAskYes": "Evet, ayı başlat",
   "salaryAskNo": "Hayır, maaş değil",
   "salaryAskDone": "Tamam, ayınız {day}. günde başladı.",
-  "salaryAskFailed": "Gönderilemedi. Birazdan tekrar deneyin."
+  "salaryAskFailed": "Gönderilemedi. Birazdan tekrar deneyin.",
+  "dayPlanTitle": "Bugünün planı",
+  "dayPlanLocked": "Paketin bitti: bir reklam izle, planı tamamlayalım",
+  "dayPlanAgree": "Onayla",
+  "dayPlanRecommended": "Önerilen",
+  "dayPlanDone": "Tamam, plan kaydedildi"
 }

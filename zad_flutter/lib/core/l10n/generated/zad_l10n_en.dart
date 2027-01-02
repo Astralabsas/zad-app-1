@@ -1116,6 +1116,15 @@ class ZadL10nEn extends ZadL10n {
   String get chatUndoFailed => 'Couldn\'t undo it, nothing changed';
 
   @override
+  String get chatCardAlreadyHandled => 'This request was already done';
+
+  @override
+  String get chatCardExpired => 'This request is too old, send it again if you still want it';
+
+  @override
+  String get chatCardMissing => 'Couldn\'t find this request, send it again if you still want it';
+
+  @override
   String get chatStopVoice => 'Stop the voice';
 
   @override
@@ -20160,6 +20169,9 @@ class ZadL10nEn extends ZadL10n {
   String get questionNo => 'No';
 
   @override
+  String get questionBookAnyway => 'Book it anyway';
+
+  @override
   String get questionOpenCamera => 'Open the camera';
 
   @override
@@ -21311,6 +21323,21 @@ class ZadL10nEn extends ZadL10n {
   String get homePlanAskText => 'What\'s left?';
 
   @override
+  String get homePlanStateDone => 'Done';
+
+  @override
+  String get homePlanStateWaiting => 'Waiting for a reply';
+
+  @override
+  String get homePlanStateNotYet => 'Not yet';
+
+  @override
+  String get homePlanStatePartial => 'Partly done';
+
+  @override
+  String get homePlanStateCant => 'Couldn\'t';
+
+  @override
   String get scanEmptyPhotosLine => 'You\'re out of free photos for now. Watch an ad for one photo.';
 
   @override
@@ -22055,4 +22082,19 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get salaryAskFailed => 'It did not go through. Try again in a bit.';
+
+  @override
+  String get dayPlanTitle => 'Today\'s plan';
+
+  @override
+  String get dayPlanLocked => 'Your package is used up: watch an ad and we\'ll finish the plan';
+
+  @override
+  String get dayPlanAgree => 'Agree';
+
+  @override
+  String get dayPlanRecommended => 'Recommended';
+
+  @override
+  String get dayPlanDone => 'Done, the plan is saved';
 }

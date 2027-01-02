@@ -267,3 +267,12 @@ Deno.test("the owner on his way to the shops asks for a plan and is heard (2026-
     "إيه خطة بكرة",
   ]) assertEquals(readShopAsk(q, [], NOW), null, `should not match: ${q}`);
 });
+
+Deno.test("readShopAsk: a plan that also asks to move named items to the list goes to the model, not the shop report", () => {
+  for (const s of [
+    "اعملي خطة شرا للأسبوع: لبن ورز وزيت، وانقلهم لقائمة التسوق",
+    "ضيفهم للستة",
+    "حط اللبن والعيش في القايمة",
+  ]) assertEquals(readShopAsk(s), null, s);
+  assertEquals(readShopAsk("اعملي خطة شرا للأسبوع")?.days, 7);
+});

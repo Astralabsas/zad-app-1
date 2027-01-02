@@ -701,7 +701,13 @@ class ChatReceipt extends StatelessWidget {
                     const SizedBox(width: ZadSpacing.sm),
                     Flexible(
                       child: Text(
-                        receipt.summary,
+                        switch (receipt.error) {
+                          'card_already_handled' =>
+                            context.l10n.chatCardAlreadyHandled,
+                          'card_expired' => context.l10n.chatCardExpired,
+                          'card_missing' => context.l10n.chatCardMissing,
+                          _ => receipt.summary,
+                        },
                         style: ZadType.labelMedium.copyWith(
                           color: ZadColors.slate,
                         ),

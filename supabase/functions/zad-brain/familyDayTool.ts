@@ -142,6 +142,36 @@ export function supabaseDayPort(sb: SupabaseClient): DayHandoffPort {
   };
 }
 
+/** Unknown stays null: a cost only counts when the option said it knew it. */
+const knownCost = (o: RankedOption) => (o.costText === "مش معروفة" ? null : o.cost);
+
+/** The agreed plan as one decision row: what was shown, what was chosen, and why. The errands are what the user asked
+ *  for, so a failed write is logged and never stops the apply. */
+export async function logPlanDecision(
+  sb: SupabaseClient, userId: string, day: string, planKey: string,
+  options: readonly RankedOption[], partsByOption: readonly (readonly MemberPart[])[], optNum: number,
+): Promise<void> {
+  try {
+    const chosen = options[optNum - 1];
+    const cost = knownCost(chosen);
+    const { error } = await sb.from("zad_decision_log").insert({
+      user_id: userId, label: `خطة يوم ${day}`, kind: "day_plan", ...(cost !== null && { one_time_cost: cost }),
+      outcome: {
+        plan_key: planKey,
+        options: options.map((o, i) => ({
+          label: o.summary, cost: knownCost(o), cost_text: o.costText, time_span: o.timeSpan, risk: o.risk,
+          per_member: partsByOption[i].map((p) => ({ alias: p.alias, lines: p.lines })),
+        })),
+        chosen: optNum,
+        reason: `رقم ${chosen.rank} من ${options.length}${chosen.recommended ? " (الأرشح)" : " (العميل اختارها)"}: التكلفة ${chosen.costText} · المخاطرة ${chosen.risk}`,
+      },
+    });
+    if (error) console.warn("[family-day] plan decision not saved:", error.message);
+  } catch (e) {
+    console.warn("[family-day] plan decision not saved:", e instanceof Error ? e.message : e);
+  }
+}
+
 const partMessage = (day: string, p: MemberPart) => `خطة يوم ${day}:\n- ${p.lines.join("\n- ")}`.slice(0, RELAY_TEXT_MAX);
 
 /** The newest part this person got for the day is this same text and still stands: don't ask again. */
@@ -177,7 +207,7 @@ function withoutRefusers(day: string, built: DayBuilt, home: Home, refused: Read
 }
 
 /** A child's event another adult takes, because the plan is better that way than with the caller's own hours moved. */
-interface Given { task: FamilyOrTask; who: { userId: string; alias: string }; /** The plan if they say no. */ instead: string }
+interface Given { named?: true; task: FamilyOrTask; who: { userId: string; alias: string }; /** The plan if they say no. */ instead: string }
 
 type DayBuilt = {
   family: string; home: Home | null; problem: FamilyOrProblem; assignments: TaskAssignment[]; collisions: Parameters<typeof familyDayText>[0];
@@ -437,10 +467,14 @@ async function buildDay(
   const costs = new Map([...input.appts, ...words].map((a) => [`appt:${a.id}`, a.expected_cost]));
   const fromWords: DayBuilt["said"] = { added: [], costs: [], met: [], others: [] };
   const open = problem.tasks.filter((t) => t.id.startsWith("appt:")), medical = (t: FamilyOrTask) => t.priorityTier === "fixed_critical" || isMedical(t.title);
+  // Who the customer said takes an appointment, by task.
+  const helpers = new Map<string, string>();
   for (const s of buildFamilyDay({ ...input, timeZone: "UTC", appts: words, trips: [], drivers: [] }).tasks) {
     // The same person within an hour is the recorded one, once. A doctor is never taken for something else.
-    const i = open.findIndex((t) => plain(t.subjectName) === plain(s.subjectName) && Math.abs(t.startMin - s.startMin) <= 60 && medical(t) === medical(s));
+    const i = open.findIndex((t) => plain(named(t.subjectName) ?? "") === plain(s.subjectName) && Math.abs(t.startMin - s.startMin) <= 60 && medical(t) === medical(s));
     const [t] = i < 0 ? [] : open.splice(i, 1);
+    const helper = said.appointments[Number(s.id.slice("appt:said".length))]?.takenBy;
+    if (helper) helpers.set((t ?? s).id, helper);
     if (!t) { fromWords.added.push(s); continue; }
     fromWords.met.push(t);
     if (costs.get(t.id) == null && costs.get(s.id) != null) {
@@ -489,10 +523,27 @@ async function buildDay(
     said: said.needs.map((n) => ({ ...n, forPerson: named(n.forPerson) })),
   }).catch((): DayNeeds => ({ needs: [], more: 0, missing: ["أدوية البيت ومخزنه"], ride: null, matters: [] }));
   needs.missing.push(...problem.tasks.filter((t) => t.priorityTier === "fixed_critical" && costs.get(t.id) == null).map((t) => `تكلفة «${t.title}»`));
+  // The helper the customer named takes it when they are a free adult; otherwise the plan says why not.
+  const byName: Array<Omit<Given, "instead">> = [], helped = new Set<string>();
+  for (const [id, name] of helpers) {
+    const t = problem.tasks.find((x) => x.id === id), m = saidMember(name, userId, home);
+    if (!t) continue;
+    if (!m) { unknown.push(name); continue; }
+    if (m.userId === t.participantUserIds?.[0]) continue;
+    const member = home?.members.find((x) => x.userId === m.userId), alias = m.userId === userId ? "إنت" : m.alias ?? name;
+    const taken = refused.has(m.userId) || (member && isMinorMeshMember(member)) ||
+      busySlots([m.userId], problem.tasks.filter((x) => x !== t), times)[m.userId].some((b) => b.startMin < t.endMin && t.startMin < b.endMin);
+    if (taken) { fromWords.others.push(`${alias} ما ينفعش ياخد «${t.title}» الساعة ${clock(t.startMin)}`); continue; }
+    t.ownerUserId = m.userId;
+    helped.add(t.id);
+    if (m.userId !== userId && !isSurprise(t.title)) byName.push({ named: true, task: t, who: { userId: m.userId, alias } });
+    fromWords.others.push(`«${t.title}» مع ${alias} زي ما قلت`);
+  }
   // The house driver's rules stay as they are; without one, who has the car decides who takes a child or an elder.
   const holder = said.carWith === null ? null : saidMember(said.carWith, userId, home);
   const ridesAt = (tasks: readonly FamilyOrTask[]) =>
-    said.carWith !== null && home && !problem.resources.length ? planRides({ tasks, home, times, refused, holder: holder?.userId ?? null }) : [];
+    said.carWith !== null && home && !problem.resources.length ? planRides({ tasks, home, times, refused, holder: holder?.userId ?? null })
+      .filter((r) => !helped.has(r.task.id)) : [];
   const ridesFor = (baseTasks: readonly FamilyOrTask[], planAssignments: readonly TaskAssignment[]) =>
     ridesAt(baseTasks.flatMap((t) => {
       const a = planAssignments.find((x) => x.taskId === t.id);
@@ -598,7 +649,7 @@ async function buildDay(
   ];
   return {
     ...rest, problem: { ...best.problem, tasks: best.tasks }, rides: best.rides,
-    given: taken.map((g) => ({ ...g, instead })), assignments: best.assignments, collisions,
+    given: [...byName.map((g) => ({ ...g, instead: "" })), ...taken.map((g) => ({ ...g, instead }))], assignments: best.assignments, collisions,
     solverAlternatives: best.alternatives,
     asIsFallback: taken.length > 0 ? { tasks: asIs.tasks, assignments: asIs.assignments, rides: asIs.rides, alternatives: asIs.alternatives } : null,
   };
@@ -606,6 +657,8 @@ async function buildDay(
 
 export async function execFamilyDay(
   sb: SupabaseClient, userId: string, input: Record<string, unknown>, ctx?: RunContext, port: DayHandoffPort = supabaseDayPort(sb), act?: Act,
+  /** The card's read of the same computation: the day's clashes, its ranked options, the key apply must echo, and who was already asked. */
+  peek?: (d: { collisions: string[]; options: readonly RankedOption[]; listKey: string; asked: number }) => void,
 ): Promise<string> {
   if (!familyMeshEnabled()) return "مرفوض: ترتيب يوم العيلة مش متاح دلوقتي.";
   const action = String(input?.action ?? "plan");
@@ -718,6 +771,7 @@ export async function execFamilyDay(
   for (const c of `${day}|${taskSig}|${optsSig}`) kh = Math.imul(kh ^ c.charCodeAt(0), 16777619) >>> 0;
   const listKey = kh.toString(36);
 
+  peek?.({ collisions: collisions.map((c) => c.detailAr), options: visibleOptions, listKey, asked: asked?.length ?? 0 });
   if (action === "plan") {
     const primary = bundles[0] ?? { over: [], rule: ruleFor(overFor(assignments)), mine: [], parts: [], minors: [], tell: [], rawKey: "" };
     const { parts, mine, tell, rule } = primary;
@@ -787,6 +841,9 @@ export async function execFamilyDay(
     }
   }
   if (sent.length && ctx) ctx.mutationCount++;
+  if (sent.length) {
+    await logPlanDecision(sb, userId, day, listKey, visibleOptions, bundles.map((b) => b.parts), optNum);
+  }
   const out = [...ownDone, `اتسجّل للتوصيل (لسه ماوصلش، بيوصل لوحده على وكيل كل فرد خلال دقايق): ${sent.join("، ") || "ولا حد"}.`];
   if (already.length) out.push(`كان متسجّل قبل كده بنفس الكلام ومااتبعتش تاني: ${already.join("، ")}.`);
   if (failed.length) out.push(`فشل التسجيل لـ: ${failed.join("، ")}. ماتقولش إنه اتبعت لهم.`);

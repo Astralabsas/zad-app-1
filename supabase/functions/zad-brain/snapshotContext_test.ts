@@ -105,6 +105,8 @@ Deno.test("buildFamilySnapshot & buildSnapshot load full household_members, rela
   assertEquals(famOut.relations[0].name, "موني");
   assertEquals(famOut.relations[0].relation, "mother");
   assertEquals(famOut.relations[0].label, "الأم");
+  // Karim did not share his medicines: named as not shared (so Zad never says «nothing is recorded»); Mony shared.
+  assertEquals(famOut.medicinesNotShared, ["كريم"]);
 
   const snap = await buildSnapshot(sb, ME);
   const json = JSON.stringify(snap);
@@ -135,6 +137,9 @@ Deno.test("buildFamilySnapshot & buildSnapshot load full household_members, rela
   assert(Array.isArray(scoped.household_members));
   assert(Array.isArray(scoped.relations));
   assert(Array.isArray(scoped.medicines));
+  assertEquals(scoped.family_medicines_not_shared, ["كريم"]);
+  assertEquals(promptSnapshot(snap, { specialist: "finance" }).family_medicines_not_shared, undefined);
+  assertStringIncludes(buildChatSystemPrompt(snap, false, new Set<string>()), "ماشاركش أدويته");
 });
 
 Deno.test("Telegram and App turns receive identical family/household/relations/meds context and prompt rule", async () => {
@@ -166,4 +171,23 @@ Deno.test("Telegram and App turns receive identical family/household/relations/m
   assertStringIncludes(appPrompt, "relations");
   assertStringIncludes(appPrompt, "add_household_person");
   assertStringIncludes(appPrompt, "birth_year");
+});
+
+Deno.test("pharmacy_added: أدوية اتضافت من قريب ومعاها دفعة الصيدلية في نفس اليوم، لكل الوكلاء", async () => {
+  const at = new Date(Date.now() - 86_400_000).toISOString();
+  const tables = makeFamilyTables();
+  tables.zad_pharmacy_items.push({ id: "med-new", user_id: ME, name: "Panadol Extra 24 Tabs", created_at: at });
+  tables.zad_transactions = [
+    { id: "t1", user_id: ME, amount: 225, is_expense: true, txn_kind: "expense", category: "الرعاية الصحية", merchant_name: "Nile pharma", created_at: at },
+    { id: "t2", user_id: ME, amount: 90, is_expense: true, txn_kind: "expense", category: "مطاعم", merchant_name: "Cafe", created_at: at },
+  ];
+  const sb = fakeSb(tables, { zad_budget_state: { currency: "EGP", country: "EG", timezone: "Africa/Cairo" } });
+  const snap = await buildSnapshot(sb, ME);
+  for (const specialist of ["finance", "pharmacy"]) {
+    // deno-lint-ignore no-explicit-any
+    const added = (promptSnapshot(snap, { specialist }) as any).pharmacy_added;
+    assertEquals(added.days.length, 1, specialist);
+    assertEquals(added.days[0].names, ["Panadol Extra 24 Tabs"]);
+    assertEquals(added.days[0].paid_that_day, [{ amount: 225, merchant: "Nile pharma" }]);
+  }
 });

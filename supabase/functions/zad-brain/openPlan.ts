@@ -1,6 +1,7 @@
 // «إيه الخطة لبكرة؟»، «إيه اللي خلص وإيه اللي فاضل؟»: one answer from the records that are already true, with no model. Nothing is
 // stored here, so the plan can never be older than what happened: the water, who answered, what was bought, what is left to buy,
 // and the money after confirmed spending. Each reader gets their own records and what the home shares; a yes is not a thing done.
+import { type Answer, lastAnswers, type TaskState, taskState } from "./taskState.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { dayName, moneyIn } from "../_shared/arabicText.ts";
 import { loadFamilyScope } from "../_shared/familyScope.ts";
@@ -8,8 +9,9 @@ import { householdFilter } from "../_shared/household.ts";
 import { productFamilyOf } from "../_shared/productKind.ts";
 import { tzOffsetMin } from "../_shared/or/travelCompanion.ts";
 import type { AskRow } from "./execAgentAsk.ts";
+import { normalizeDigits } from "./fastPath.ts";
 import { about, agree, joinNames, plain, repliesOn, sameMatter, verdictOf } from "./familyQuestion.ts";
-import { medical, standing } from "./familyWork.ts";
+import { AT_A_TIME, medical, standing, workSaid } from "./familyWork.ts";
 import { openNotes } from "./homeMatter.ts";
 import { oneTrip, tripLine } from "./oneTrip.ts";
 
@@ -24,7 +26,8 @@ export const quietFor = (r: AskRow, nowMs: number): number =>
 
 // ── what is asked ────────────────────────────────────────────────────────────────────────────────────────────────────
 /** [day] = days from today; null = where things stand. */
-export interface PlanAsk { day: number | null; money: boolean }
+/** [of] = the amount the question itself names («كم باقي من ال٢٥٠»), used when no cash is recorded. */
+export interface PlanAsk { day: number | null; money: boolean; of?: number }
 const WHAT = "(?:ايه|ايش|وش|شنو|شو)";
 const PLAN = new RegExp(`(?:^| )(?:${WHAT} (?:هي )?(?:ال)?(?:خطه|خطتنا)|(?:ال)?(?:خطه|خطتنا) .{0,20}${WHAT}|(?:خطه|خطتنا) (?:بكره|بكرا|النهارده|اليوم))`);
 /** «عندنا إيه» alone is what there is to eat: it needs its day. */
@@ -44,7 +47,8 @@ export function planQuestion(said: string): PlanAsk | null {
   const plan = PLAN.test(p) || (AHEAD.test(p) && (A_DAY.test(p) || /ورانا/.test(p)));
   if (!plan && !STANDS.test(p)) return null;
   const day = /بعد (?:بكره|بكرا)/.test(p) ? 2 : /بكره|بكرا|باجر|غدا/.test(p) ? 1 : /النهارده|اليوم/.test(p) ? 0 : null;
-  return { day: plan ? day ?? 0 : day, money: MONEY.test(p) };
+  const money = MONEY.test(p), of = money ? Number(/(?:^| )من (?:ال ?)?(\d+)(?= |$)/.exec(normalizeDigits(p))?.[1] ?? 0) : 0;
+  return { day: plan ? day ?? 0 : day, money, ...(of ? { of } : {}) };
 }
 /** «وش صار على الثياب والمكيف وكم باقي من ال١٨٠٠؟»: where it stands, by the name of what was asked at home. */
 const HAPPENED = new RegExp(`(?:^| )[وف]?${WHAT} (?:اللي )?(?:صار|حصل|تم)(?= |$)`);
@@ -62,16 +66,20 @@ export interface OpenPlan { now: string[]; done: string[]; set: string[]; left: 
   home?: Array<{ name: string; amount: number; sure: boolean }>;
   /** One offer: somebody already going out could bring what nobody has. */
   trip?: string;
+  /** How an errand line stands, by "bucket:position" (done:0, left:2), so identical lines stay apart; [alt] = what to do about a «cant» (no reason, ever). */
+  states?: Record<string, { state: TaskState; alt?: string }>;
 }
 interface Appt { title: string; starts_at: string; status: string; for_person: string | null; place_label?: string | null }
-interface Errand { from_user_id: string; to_user_id: string; status: string; done_at: string | null; payload: { message?: string; plan_key?: string } | null }
+interface Errand { id: string; from_user_id: string; to_user_id: string; status: string; done_at: string | null; said?: Answer | null; payload: { message?: string; plan_key?: string } | null }
 
+/** A «cant» is never explained; the offer is the one dayChange makes when nobody else is free (CANT_NOBODY_WORDS). */
+const CANT_ALT = "نشوف حد تاني ياخده، أو نشيله من الخطة";
 const q = (s: string) => `«${s.trim().replace(/[\s.؟?]+$/, "").slice(0, 90)}»`;
 const list = (names: string[], max: number) => names.length > max ? `${names.slice(0, max).join("، ")} و${names.length - max} تانيين` : names.join("، ");
 
 /** null = a child, or somebody whose home could not be read. */
 export async function loadPlan(
-  sb: SupabaseClient, userId: string, i: { tz: string; day: number | null; asks: readonly AskRow[]; nowMs?: number },
+  sb: SupabaseClient, userId: string, i: { tz: string; day: number | null; asks: readonly AskRow[]; nowMs?: number; of?: number },
 ): Promise<OpenPlan | null> {
   const { tz, nowMs = Date.now() } = i, scope = await loadFamilyScope(sb, userId);
   if (scope.degraded || scope.members.find((m) => m.id === userId)?.minor) return null;
@@ -95,7 +103,7 @@ export async function loadPlan(
       ? sb.from("family_chores").select("title,is_completed,completed_at,response_status").eq("family_id", scope.familyId).eq("assigned_to", userId)
         .or(`is_completed.eq.false,completed_at.gte.${today}`).order("created_at", { ascending: false }).limit(20)
       : { data: [], error: null },
-    sb.from("zad_agent_handoffs").select("from_user_id,to_user_id,status,done_at,payload").eq("handoff_kind", "errand")
+    sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,status,done_at,payload").eq("handoff_kind", "errand")
       .or(`from_user_id.eq.${userId},to_user_id.eq.${userId}`).in("status", ["pending", "delivered", "accepted", "declined", "unavailable", "done"])
       .gte("created_at", iso(nowMs - 2 * DAY)).order("created_at", { ascending: false }).limit(20),
     openNotes(sb, userId, tz, nowMs),
@@ -106,6 +114,7 @@ export async function loadPlan(
   const out: OpenPlan = { now: notes, done: [], set: [], left: [], spent: 0, cash: null, currency: String((who.data as { currency?: string } | null)?.currency ?? "") };
   const money = moneyIn(out.currency), name = (id: string) => scope.members.find((m) => m.id === id)?.alias ?? "فرد من البيت";
 
+  const coming: Array<{ line: string; title: string; hour: number }> = [];
   for (const a of (appts.data ?? []) as Appt[]) {
     const at = Date.parse(a.starts_at), when = new Date(at).toLocaleTimeString("ar-EG-u-nu-latn", { timeZone: tz, hour: "numeric", minute: "2-digit" });
     const place = a.place_label && !plain(a.title).includes(plain(a.place_label)) ? ` (${a.place_label})` : "";
@@ -113,8 +122,14 @@ export async function loadPlan(
     if (a.status === "done") out.done.push(line);
     // Its hour passed and nobody said how it went: asked about, never called missed.
     else if (at < nowMs) out.left.push(`${line}: عدّى ميعاده، حصل؟`);
-    else out.set.push(line);
+    else {
+      const hour = Number(new Date(at).toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).slice(0, 2)) % 12 || 12;
+      coming.push({ line, title: a.title, hour });
+      out.set.push(line);
+    }
   }
+  // The visit and the job of taking somebody to it are one thing: the job says who, so it is the line that stays.
+  const jobs: string[] = [];
   const mine = i.asks.filter((r) => r.from_user_id === userId), names = scope.members.map((m) => m.alias), now = standing(mine, names);
   const matters: AskRow[] = [];
   const quiet = (r: AskRow) => quietFor(r, nowMs) > 0;
@@ -127,7 +142,11 @@ export async function loadPlan(
     // Done by somebody else, or taken over by a later question.
     if (!now.left.some((l) => same.some((r) => r.id === l.row))) continue;
     const people = repliesOn(same, m.payload.question ?? "");
-    const yes = people.filter((p) => p.answer && verdictOf(p.answer) === "yes"), no = people.filter((p) => p.answer && !yes.includes(p));
+    const isYes = (ans: string) => {
+      const v = verdictOf(ans);
+      return v === "yes" || (v === null && workSaid(ans).some((s) => s.kind === "next" && AT_A_TIME(s.text)));
+    };
+    const yes = people.filter((p) => p.answer && isYes(p.answer)), no = people.filter((p) => p.answer && !yes.includes(p));
     const waiting = people.filter((p) => !p.answer).map((p) => p.name);
     const words = [...yes, ...no].map((p) => `${p.name} «${p.answer}»`);
     const line = `${q(m.payload.question ?? "")}: ${[...words, ...(waiting.length ? [`مستنيين رد ${joinNames(waiting)}`] : [])].join("، ")}`;
@@ -137,15 +156,29 @@ export async function loadPlan(
     }
     if (!yes.length && !waiting.length && medical(m.payload.question ?? "")) out.now.push(`${line}. محتاج حد تاني دلوقتي، ومايتأجلش`);
     else (yes.length ? out.set : out.left).push(yes.length || !words.length ? line : `${line}، ولسه محدش أكّد`);
+    if (yes.length) jobs.push(line.split("»")[0]);
   }
   for (const l of now.left) {
     const r = mine.find((r) => r.id === l.row), who = r?.payload.to_alias ?? "فرد من البيت";
     if (!r?.payload.notes?.length) continue;
+    const rNext = r.payload.notes.findLast((n) => n.by === r.to_user_id && n.next && now.next.some((x) => x.text === n.next))?.next;
+    const rLeft = now.left.filter((x) => x.row === l.row && !x.own && x.state !== "no");
+    if (
+      rNext && !l.own && l.state !== "no" && !quiet(r) &&
+      (about(l.part).some((w) => about(rNext).some((nw) => agree(w, nw))) || rLeft.length === 1)
+    ) continue;
     if (l.own) out.set.push(`${q(l.part)}: عليك`);
     else if (l.state === "no") (medical(l.part) ? out.now : out.left).push(`${q(l.part)}: محتاج حد تاني${medical(l.part) ? " دلوقتي، ومايتأجلش" : ""}`);
     else if (quiet(r)) out.left.push(`${q(l.part)}: ${who}، حصل؟`);
-    else (l.state === "yes" ? out.set : out.left).push(l.state === "yes" ? `${q(l.part)}: ${who} وافق، ومستنيين تأكيده` : `${q(l.part)}: لسه على ${who}`);
+    else (l.state === "yes" ? out.set : out.left).push(l.state === "yes" ? `${q(l.part)}: أيوه من ${who}` : `${q(l.part)}: لسه على ${who}`);
+    if (l.state === "yes" && !quiet(r)) jobs.push(q(l.part));
   }
+  const covers = (job: string, a: { title: string; hour: number }) => {
+    const said = about(job), title = about(a.title);
+    return title.length > 0 && title.every((w) => said.some((x) => agree(w, x))) && new RegExp(`(?<![\\d:])${a.hour}(?!\\d)`).test(plain(job));
+  };
+  const twice = new Set(coming.filter((a) => jobs.some((j) => covers(j, a))).map((a) => a.line));
+  out.set = out.set.filter((l) => !twice.has(l));
   out.set.push(...now.next.map((n) => `${n.name}: ${q(n.text)}`));
   out.left.push(...now.open.map((o) => `لسه مش محلول: ${q(o.text)}`));
   const onMe = i.asks.filter((r) => r.to_user_id === userId && r.from_user_id !== userId);
@@ -153,14 +186,22 @@ export async function loadPlan(
     const r = onMe.find((r) => r.id === l.row);
     if (l.state !== "no" && r) out.left.push(`${q(l.part)}: ${r.payload.answer || r.payload.notes?.length ? "عليك، طلب" : "مستني ردك على"} ${r.payload.from_alias ?? name(r.from_user_id)}`);
   }
+  const said = await lastAnswers(sb, ((errands.data ?? []) as Errand[]).map((e) => e.id));
   for (const e of (errands.data ?? []) as Errand[]) {
+    e.said = said.get(e.id);
     const mine = e.to_user_id === userId, what = q((e.payload?.message ?? "").split("\n").slice(-1)[0].replace(/^- /, ""));
     if (what === "«»") continue;
     // A part of a day plan is «done» from the moment it is agreed to, so it is only agreed.
-    if (e.status === "done" && e.done_at) out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
-    else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: ${name(e.to_user_id)} وافق، ومستنيين تأكيده`);
-    else if (/declined|unavailable/.test(e.status)) { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
+    const st = taskState(e), at = { done: out.done.length, set: out.set.length, left: out.left.length };
+    if (st === "done") out.done.push(mine ? what : `${what} (${name(e.to_user_id)})`);
+    else if (taskState(e) === "not_yet" || taskState(e) === "partial") {
+      out.left.push(`${what}: ${taskState(e) === "partial" ? "اتعمل جزء منها، والباقي لسه" : "لسه"}${mine ? " عليك" : ` على ${name(e.to_user_id)}`}`);
+    } else if (e.status === "done" || e.status === "accepted") out.set.push(mine ? `${what}: عليك` : `${what}: أيوه من ${name(e.to_user_id)}، ومستنيين التأكيد`);
+    else if (st === "cant" || e.status === "unavailable") { if (!mine) out.left.push(`${what}: ${name(e.to_user_id)} اعتذر، ومحتاج حد تاني`); }
     else out.left.push(mine ? `${what}: مستني ردك على ${name(e.from_user_id)}` : `${what}: مستنيين رد ${name(e.to_user_id)}`);
+    // Keyed by bucket and position, so two identical lines keep their own state.
+    const b = out.done.length > at.done ? "done" : out.set.length > at.set ? "set" : out.left.length > at.left ? "left" : undefined;
+    if (b) (out.states ??= {})[`${b}:${at[b]}`] = { state: st, ...(st === "cant" ? { alt: CANT_ALT } : {}) };
   }
   for (const c of (chores.data ?? []) as Array<{ title: string; is_completed: boolean; response_status: string | null }>) {
     if (c.is_completed) out.done.push(q(c.title));
@@ -175,16 +216,18 @@ export async function loadPlan(
   const inHand = Number(cash.data);
   if (!cash.error && Number.isFinite(inHand) && inHand > 0) out.cash = inHand;
   const others = now.paid.filter((p) => p.by !== userId);
+  const named = out.cash === null && !cash.error && !!i.of && i.of > out.spent;
+  if (named) out.cash = i.of! - out.spent;
   if (out.cash !== null && others.length) {
     const since = others.map((p) => p.at).sort()[0];
     const [counted, books] = await Promise.all([
       sb.from("zad_transactions").select("created_at").eq("user_id", userId).like("title", "تسوية كاش%").order("created_at", { ascending: false }).limit(1),
       sb.from("zad_transactions").select("user_id,amount,created_at").in("user_id", [...new Set(others.map((p) => p.by))]).eq("txn_kind", "expense").gte("created_at", since).limit(200),
     ]);
-    const from = Date.parse(((counted.data ?? []) as Array<{ created_at: string }>)[0]?.created_at ?? ""), rows = [...(books.data ?? []) as Array<{ user_id: string; amount: number; created_at: string }>];
+    const from = named ? Date.parse(since) : Date.parse(((counted.data ?? []) as Array<{ created_at: string }>)[0]?.created_at ?? ""), rows = [...(books.data ?? []) as Array<{ user_id: string; amount: number; created_at: string }>];
     // Money nobody counted today is the reader's own pocket, and a relative's payment is not taken out of it.
     if (from > nowMs - 2 * DAY) {
-      out.home = others.filter((p) => Date.parse(p.at) > from).map((p) => {
+      out.home = others.filter((p) => named || Date.parse(p.at) > from).map((p) => {
         const at = rows.findIndex((r) => r.user_id === p.by && Number(r.amount) === p.amount && Date.parse(r.created_at) >= from);
         if (at >= 0) rows.splice(at, 1);
         return { name: p.name, amount: p.amount, sure: at >= 0 };
@@ -219,7 +262,7 @@ export function planText(ask: PlanAsk, plan: OpenPlan, today: string): string | 
   const cash = moneyLine(plan, ask.money);
   const text = [
     ...head, ...block("خد بالك:", plan.now), ...(later ? [] : block("خلص:", plan.done)), ...block("مترتب:", plan.set), ...block("لسه فاضل:", plan.left),
-    ...(!plan.left.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []), ...(plan.trip && !later && !ask.money ? [plan.trip] : []),
+    ...(!plan.left.length && !plan.set.length && ask.day === null ? ["مفيش حاجة فاضلة متسجلة عندي."] : []), ...(cash ? [cash] : []), ...(plan.trip && !later && !ask.money ? [plan.trip] : []),
   ];
   return text.join("\n");
 }

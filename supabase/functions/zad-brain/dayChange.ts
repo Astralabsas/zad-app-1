@@ -11,22 +11,29 @@ import { allowedNow, type FamPush } from "./familyAwareWiring.ts";
 import { loadWeeklyLoad, sortByFairness } from "./familyDayFairness.ts";
 import { freeFirst, loadOutcomes, type Topic } from "./familyDayOutcome.ts";
 import type { Home } from "./familyDayNeeds.ts";
-import { medical } from "./familyWork.ts";
+import { type AskRow, titleWords } from "./execAgentAsk.ts";
+import { about, agree } from "./familyQuestion.ts";
+import { medical, standing } from "./familyWork.ts";
+import { type Answer, lastAnswers, taskState } from "./taskState.ts";
 
 export interface AgreedTask { id: string; title: string; start: string; end: string; was?: string }
 export interface Appt { id: string; title: string; kind: string | null; starts_at: string; status: string; user_id: string; for_person: string | null; expected_cost?: number | null }
 export interface DayPart {
   id: string; from_user_id: string; to_user_id: string; status: string; done_at: string | null;
   payload: { day?: string; tasks?: AgreedTask[]; to_alias?: string } | null;
+  /** What they said last to «حصل؟» (zad_errand_log). */
+  said?: Answer | null;
   /** The name of the one who takes it. */
   alias?: string;
 }
-export interface Change { part: DayPart; task: AgreedTask; appt: Appt | null; kind: "moved" | "cancelled" | "clash"; busy: boolean }
+export interface Change { part: DayPart; task: AgreedTask; appt: Appt | null; kind: "moved" | "cancelled" | "clash" | "cant"; busy: boolean }
 
 const HOUR = 3_600_000, SAME = 10 * 60_000;
 
 /** Agreed, and nobody has said it was really done. */
-const open = (p: DayPart) => (p.status === "accepted" || p.status === "done") && !p.done_at;
+const open = (p: DayPart) => (p.status === "accepted" || p.status === "done") && taskState(p) === "open";
+
+const cantPart = (p: DayPart) => taskState(p) === "cant";
 
 /** Has [who] something of their own over that hour? Only the fact: what it is never leaves. */
 export const busyAt = (who: string, alias: string, sender: string, at: number, appts: readonly Appt[], not: readonly string[]) =>
@@ -38,11 +45,13 @@ export const busyAt = (who: string, alias: string, sender: string, at: number, a
 
 /** [appointments] = the live rows of the agreed tasks and of who may be busy. A task with no row was deleted. */
 export function changedParts(parts: readonly DayPart[], appointments: readonly Appt[], nowMs: number): Change[] {
-  return parts.filter(open).flatMap((part) =>
+  return parts.filter((p) => open(p) || cantPart(p)).flatMap((part) =>
     (part.payload?.tasks ?? []).flatMap((task): Change[] => {
       const agreed = Date.parse(task.start);
       if (!(agreed > nowMs) || isSurprise(task.title)) return [];
       const appt = appointments.find((a) => a.id === task.id) ?? null;
+      // They could not take it: only that part is looked at again, as if its time were busy. The reason is never read.
+      if (cantPart(part)) return appt?.status === "upcoming" && !isSurprise(appt.title) ? [{ part, task, appt, kind: "cant", busy: true }] : [];
       if (!appt || appt.status === "cancelled") return [{ part, task, appt, kind: "cancelled", busy: false }];
       if (appt.status !== "upcoming" || isSurprise(appt.title)) return [];
       const live = Date.parse(appt.starts_at);
@@ -61,6 +70,8 @@ export const CANCELLED_WORDS = "{what} اتلغى. تحب أبلّغ {name}: «{
 export const MOVED_WORDS = "{what} بقى {new} بدل {old}. تحب أبلّغ {name}: «{bare} بقى {new} بدل {old}»؟";
 export const MOVED_BUSY_WORDS = "{what} بقى {new}، والوقت ده مش مناسب لـ{name}.";
 export const CLASH_WORDS = "{what} {new}، والوقت ده مابقاش مناسب لـ{name}.";
+export const CANT_WORDS = "{name} مش هيقدر ياخد {bare}.";
+export const CANT_NOBODY_WORDS = " ومالقيتش حد تاني فاضي. تحب نشيله من الخطة؟";
 export const ASK_OTHER_WORDS = " أسأل {other}: «تقدر تتولى {bare} {new}؟»؟";
 export const NOBODY_WORDS = " ومالقيتش حد تاني فاضي. تحب نعمل إيه؟";
 export const NOBODY_MEDICAL_WORDS = " ومالقيتش حد تاني فاضي، والميعاد ده مايتأجلش. مين تحب يروح؟";
@@ -80,8 +91,8 @@ export function changeText(c: Change, other: string | null, timeZone: string): s
     return `${named}الساعة ${clock(local)}`;
   };
   const old = Date.parse(c.task.start), at = c.kind === "moved" ? Date.parse(c.appt!.starts_at) : old;
-  const words = c.kind === "cancelled" ? CANCELLED_WORDS : c.kind === "clash" ? CLASH_WORDS : c.busy ? MOVED_BUSY_WORDS : MOVED_WORDS;
-  const tail = !c.busy ? "" : other ? ASK_OTHER_WORDS : medicalOf(c) ? NOBODY_MEDICAL_WORDS : NOBODY_WORDS;
+  const words = c.kind === "cant" ? CANT_WORDS : c.kind === "cancelled" ? CANCELLED_WORDS : c.kind === "clash" ? CLASH_WORDS : c.busy ? MOVED_BUSY_WORDS : MOVED_WORDS;
+  const tail = !c.busy ? "" : other ? ASK_OTHER_WORDS : c.kind === "cant" && !medicalOf(c) ? CANT_NOBODY_WORDS : medicalOf(c) ? NOBODY_MEDICAL_WORDS : NOBODY_WORDS;
   const fill: Record<string, string> = {
     what: secret ? "الميعاد" : `ميعاد «${title}»`,
     bare: secret ? "الميعاد" : `ميعاد ${title}`,
@@ -97,6 +108,37 @@ export interface DayChangeDeps {
   nowMs?: number;
 }
 
+/**
+ * A question about an appointment that they said yes to in the chat is agreed too: it stands as a day part until they take the yes
+ * back or say it is done. One of each person and appointment, and the plan's own part goes first.
+ */
+export function agreedParts(rows: ReadonlyArray<DayPart & { handoff_kind?: string }>): DayPart[] {
+  const plan = rows.filter((r) => r.handoff_kind !== "agent_ask"), asks = rows.filter((r) => r.handoff_kind === "agent_ask");
+  const seen = new Set<string>();
+  const out: DayPart[] = [];
+  for (const r of [...plan, ...asks]) {
+    const tasks = Array.isArray(r.payload?.tasks) ? r.payload.tasks : [];
+    if (!tasks.length) continue;
+    const isAsk = r.handoff_kind === "agent_ask";
+    if (isAsk ? !(r.status === "done" && (r.payload as AskRow["payload"]).free === true) : !(r.status === "accepted" || r.status === "done")) continue;
+    const fresh = tasks.filter((t) => !seen.has(`${r.from_user_id}:${r.to_user_id}:${t.id}`));
+    fresh.forEach((t) => seen.add(`${r.from_user_id}:${r.to_user_id}:${t.id}`));
+    if (!fresh.length) continue;
+    if (!isAsk) {
+      if (open(r)) out.push({ ...r, payload: { ...r.payload, tasks: fresh } });
+      continue;
+    }
+    const { items } = standing(r as unknown as AskRow);
+    const yes = fresh.filter((t) => {
+      const ws = titleWords(t.title ?? "");
+      const hit = items.filter((i) => ws.length > 0 && ws.every((w) => about(i.part).some((x) => agree(w, x))));
+      return hit.length > 0 && hit.every((i) => i.state === "yes" && !i.own);
+    });
+    if (yes.length) out.push({ ...r, status: "accepted", done_at: null, payload: { ...r.payload, tasks: yes } });
+  }
+  return out;
+}
+
 const COLS = "id,title,kind,starts_at,status,user_id,for_person,expected_cost";
 const rows = <T>(r: { data: unknown; error: unknown }): T[] => {
   if (r.error) throw new Error((r.error as { message?: string }).message ?? "read failed");
@@ -110,11 +152,17 @@ export async function runDayChange(sb: SupabaseClient, userIds: readonly string[
   if (!userIds.length) return sent;
   try {
     const ids = userIds.join(",");
-    const parts = rows<DayPart>(
-      await sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,status,done_at,payload").eq("handoff_kind", "errand")
-        .in("status", ["accepted", "done"]).or(`from_user_id.in.(${ids}),to_user_id.in.(${ids})`)
-        .gte("payload->>day", new Date(nowMs - 24 * HOUR).toISOString().slice(0, 10)).limit(100),
-    ).filter((p) => open(p) && p.payload?.tasks?.length);
+    const all = rows<DayPart & { handoff_kind?: string }>(
+      await sb.from("zad_agent_handoffs").select("id,from_user_id,to_user_id,status,done_at,payload,handoff_kind").in("handoff_kind", ["errand", "agent_ask"])
+        .in("status", ["accepted", "done", "declined"]).or(`from_user_id.in.(${ids}),to_user_id.in.(${ids})`)
+        .gte("payload->>day", new Date(nowMs - 24 * HOUR).toISOString().slice(0, 10)).order("created_at", { ascending: false }).limit(100),
+    );
+    const parts = agreedParts(all);
+    if (parts.length) {
+      const said = await lastAnswers(sb, parts.map((p) => p.id));
+      for (const p of parts) p.said = said.get(p.id);
+    }
+    parts.push(...await cantParts(sb, all, parts));
     if (!parts.length) return sent;
     const agreed = rows<Appt>(await sb.from("zad_appointments").select(COLS).in("id", [...new Set(parts.flatMap((p) => p.payload!.tasks!.map((t) => t.id)))]));
     for (const sender of new Set(parts.map((p) => p.from_user_id))) {
@@ -147,7 +195,7 @@ async function tellSender(
   const appts = [...agreed, ...theirs, ...taken];
   const changes = changedParts(named, appts, nowMs);
   const keyed = changes.map((c) => ({
-    c, key: `aware:day:${c.part.id}:${c.task.id}:${c.kind === "cancelled" ? "cancelled" : `${Date.parse(c.appt!.starts_at)}${c.busy ? ":busy" : ""}`}`,
+    c, key: `aware:day:${c.part.to_user_id}:${c.task.id}:${c.kind === "cancelled" || c.kind === "cant" ? c.kind : `${Date.parse(c.appt!.starts_at)}${c.busy ? ":busy" : ""}`}`,
   }));
   const told = keyed.length ? await toldOf(sb, sender, keyed.map((k) => k.key)) : new Set<string>();
   const next = keyed.find((k) => !told.has(k.key));
@@ -191,7 +239,7 @@ async function tellShort(
     p.payload!.tasks!.flatMap((task) => {
       const appt = agreed.find((a) => a.id === task.id);
       return appt?.status === "upcoming" && Number(appt.expected_cost) > 0 && Date.parse(task.start) > nowMs
-        ? [[task.id, { task, appt, day: p.payload!.day ?? task.start.slice(0, 10) }] as const]
+        ? [[task.id, { task, appt, day: task.start.slice(0, 10) }] as const]
         : [];
     })
   ));
@@ -220,4 +268,15 @@ async function tellShort(
   };
   const line = (MONEY_WORDS + (late ? MONEY_DEFER_WORDS : MONEY_MEDICAL_WORDS)).replace(/\{(\w+)\}/g, (_, k) => fill[k]);
   return say(sb, sender, key, line, names, deps);
+}
+
+/** Plan parts that were agreed and then could not be taken (agreed -> declined in the log), unless the task is already with somebody else. */
+async function cantParts(sb: SupabaseClient, all: readonly (DayPart & { handoff_kind?: string })[], agreed: readonly DayPart[]): Promise<DayPart[]> {
+  const mine = all.filter((p) => p.status === "declined" && p.handoff_kind === "errand" && Array.isArray(p.payload?.tasks) && p.payload.tasks.length);
+  if (!mine.length) return [];
+  const was = new Set(rows<{ handoff_id: string }>(
+    await sb.from("zad_errand_log").select("handoff_id").in("handoff_id", mine.map((p) => p.id)).eq("to_status", "declined").in("from_status", ["done", "accepted"]),
+  ).map((r) => r.handoff_id));
+  const taken = new Set(agreed.flatMap((p) => p.payload?.tasks?.map((t) => t.id) ?? []));
+  return mine.filter((p) => was.has(p.id)).map((p) => ({ ...p, payload: { ...p.payload, tasks: p.payload!.tasks!.filter((t) => !taken.has(t.id)) } })).filter((p) => p.payload.tasks.length);
 }

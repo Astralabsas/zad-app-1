@@ -809,7 +809,7 @@ async function staffCapsule(sb: SupabaseClient, userId: string, now: Date): Prom
  * مراجعات القرارات المستحقة (الشريحة ٢٦): الملاحظات، و commit بيعلّم كل قرار اتراجع. قرار من غير داتا كفاية بيتعلّم
  * برضه (من غير ملاحظة) — البنك الساكت مايخلّيش المراجعة تتعاد كل صبح.
  */
-async function staffDecisionReviews(
+export async function staffDecisionReviews(
   sb: SupabaseClient, userId: string, now: Date,
 ): Promise<{ notes: StaffNote[]; commit: () => Promise<void> }> {
   const none = { notes: [], commit: async () => {} };
@@ -817,7 +817,7 @@ async function staffDecisionReviews(
     const firstDue = new Date(now.getTime() - DECISION_REVIEW_DAYS[0] * DAY).toISOString();
     const { data: rows, error } = await sb.from("zad_decision_log")
       .select("id,label,decided_at,one_time_cost,monthly_cost,monthly_income_change,baseline_income,baseline_spend,baseline_days,reviews")
-      .eq("user_id", userId).lt("reviews", 2).lte("decided_at", firstDue).order("decided_at").limit(5);
+      .eq("user_id", userId).or("kind.is.null,kind.neq.day_plan").lt("reviews", 2).lte("decided_at", firstDue).order("decided_at").limit(5);
     if (error || !rows?.length) return none;
     const decisions = rows as LoggedDecision[];
     const since = decisions.reduce((m, d) => (d.decided_at < m ? d.decided_at : m), decisions[0].decided_at);

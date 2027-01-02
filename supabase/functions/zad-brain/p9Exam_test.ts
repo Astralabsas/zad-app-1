@@ -11,12 +11,13 @@ import { mayOrder, readOrders } from "./familyOrders.ts";
 import { askAfterClaim, type FamilyTurnPort, familyQuestionTurn, homeOf, sentTo } from "./familyQuestionTurn.ts";
 import { familyReport } from "./familyReport.ts";
 import { verdictOf } from "./familyQuestion.ts";
-import { standing, workSaid } from "./familyWork.ts";
+import { spentOn, standing, workSaid } from "./familyWork.ts";
 import { matterAside, matterSaid, openNotes } from "./homeMatter.ts";
 import { fixRelativeDay } from "./noGuess.ts";
 import { loadPlan, planQuestion, planText } from "./openPlan.ts";
 import { handleOutingChange, type OutingChangePort, readOutingChange, rewriteAskForMove } from "./outingChange.ts";
 import { appendBeforeFeeAsk, substantiveReply } from "./receipts.ts";
+import { statedCash } from "./statedCash.ts";
 import { correctedStart } from "./saidTime.ts";
 import { runTool } from "./index.ts";
 import { freshContext } from "./validators.ts";
@@ -258,7 +259,10 @@ function makeFakeHome(opts: { scheduleGrants?: Array<[string, string]>; minors?:
     return {
       from: (table: string) => chain(table),
       rpc: (fn: string, args?: { p_intent?: { kind: string; payload: Record<string, unknown> } }) => {
-        if (fn === "zad_cash_balance") return Promise.resolve({ data: 250, error: null });
+        if (fn === "zad_cash_balance") {
+          const own = txns.filter((t) => t.user_id === me);
+          return Promise.resolve({ data: own.reduce((n, t) => n + (t.txn_kind === "income" ? t.amount : -t.amount), 0), error: null });
+        }
         if (fn === "zad_commit_intent") {
           const { kind, payload } = args!.p_intent!;
           if (kind === "appointment.added") {
@@ -399,12 +403,15 @@ function makeFakeHome(opts: { scheduleGrants?: Array<[string, string]>; minors?:
     insertOffer: (row) => asksFor(me).insert(row),
     notify: (to, title, body) => asksFor(me).notify(to, title, body),
     refreshAsks: (familyId, update) => {
+      const changed: AskRow[] = [];
       for (const r of rows) {
         if (r.family_id !== familyId || r.payload?.free !== true || typeof r.payload.question !== "string") continue;
         const nextQ = rewriteAskForMove(r.payload.question, update);
-        if (nextQ) r.payload = { ...r.payload, question: nextQ };
+        if (!nextQ) continue;
+        r.payload = { ...r.payload, question: nextQ };
+        changed.push(r);
       }
-      return Promise.resolve();
+      return Promise.resolve(changed);
     },
   });
 
@@ -442,6 +449,7 @@ function makeFakeHome(opts: { scheduleGrants?: Array<[string, string]>; minors?:
       const p = await loadPlan(makeSb(me), me, {
         tz: TZ,
         day: pq.day,
+        of: pq.of,
         asks: rows.filter((r) => r.from_user_id === me || r.to_user_id === me),
         nowMs: now,
       });
@@ -817,4 +825,91 @@ Deno.test("p9 review: two visits an hour apart stay two unless they are one pers
   const hers = { title: "دكتور أسنان دلال", for_person: "دلال", kind: "medical" }, mine = { title: "دكتور أسنان", kind: "medical" };
   assertEquals(await book([{ ...hers, starts_at: FRI_8AM }, { ...mine, starts_at: FRI_9AM }]), [[hers.title, at8], [mine.title, at9]]);
   assertEquals(await book([{ ...mine, starts_at: FRI_8AM }, { ...hers, starts_at: FRI_9AM }]), [[mine.title, at8], [hers.title, at9]]);
+});
+
+/** The second live run: the clinic visit is only what the third message made, and the money only what a press records. */
+async function liveHome() {
+  const h = makeFakeHome();
+  const sb = h.makeSb("أم طلال");
+  for (const a of [
+    { title: "عزومة أهل الخطيب", starts_at: FRI_6PM, kind: "family" },
+    { title: "مراجعة ضغط يدتي شيخة", starts_at: FRI_9AM, kind: "medical", for_person: "يدتي شيخة", place_label: "المستوصف" },
+  ]) await runTool(sb, "أم طلال", "add_appointment", { ...a, confirm_conflict: true }, { now_local: NOW_LOCAL }, freshContext("أم طلال"), { source: "app_chat", runId: null });
+  await matterAside(sb, "أم طلال", S2_UM_TALAL, [], () => Promise.resolve(TZ), h.now());
+  await askAfterClaim("أم طلال", T1_UM_TALAL, h.port("أم طلال"), () => Promise.resolve(true));
+  return h;
+}
+
+Deno.test("p9 live: whoever still has the job hears of the move", async () => {
+  const h = await liveHome();
+  await h.say("يدتي شيخة", T5_SHAIKHA);
+  assert(h.news.some((n) => n.to === "طلال" && n.body.includes("مستوصف الشامية") && !n.body.includes("الروضة")), JSON.stringify(h.news));
+});
+
+Deno.test("p9 live negatives: another home's wording, a question, two visits, a stranger, money in other words", async () => {
+  const visit = (id: string, user_id: string, for_person: string | null, starts_at = "2027-01-01T13:00:00Z") => ({
+    id, user_id, title: "كشف العيون", kind: "medical", starts_at, place_label: null, for_person, status: "upcoming",
+  });
+  const move = async (who: string, said: string, appts: ReturnType<typeof visit>[]) => {
+    const h = makeFakeHome();
+    h.appts.push(...appts as never[]);
+    return (await handleOutingChange(who, said, h.outingPort(who), NOW_LOCAL, h.now()))?.kind ?? null;
+  };
+  const said = "العيادة كلمتني والميعاد بقى الساعة ٥ العصر مش ٤"; // 16:00 Friday
+  assertEquals(await move("دلال", said, [visit("a", "دلال", null)]), "updated");
+  assertEquals(await move("دلال", "الميعاد بقى الساعة ٥ العصر مش ٤؟", [visit("a", "دلال", null)]), null);
+  assertEquals(await move("دلال", said, [visit("a", "دلال", null), visit("b", "أم طلال", "دلال")]), null);
+  assertEquals(await move("طلال", said, [visit("a", "أم طلال", "يدتي شيخة")]), null);
+  assertEquals(await move("دلال", "الميعاد بقى الساعة ٥ العصر مش ٢", [visit("a", "دلال", null)]), null);
+  assertEquals(await move("دلال", "باچر الميعاد صار الساعة ٥ العصر مو ٤", [visit("a", "دلال", null, "2027-01-08T13:00:00Z")]), null);
+
+  assertEquals(statedCash("معانا ميزانية ٢٠٠٠ جنيه بس، وأحمد يجيب اللحمة")?.amount, 2000);
+  assertEquals(statedCash("معانا ميزانية كام للعزومة؟"), null);
+  assertEquals(planQuestion("شنو اللي باقي وكم من ال٢٠٠٠؟")?.of, 2000);
+  assertEquals(planQuestion("شنو اللي باقي وكم معانا؟")?.of, undefined);
+  assertEquals(spentOn("دلوقتي جبت التورتة ودفعت ٢٠٠"), "التورتة");
+  assertEquals(spentOn("السباك خلص وبدل الحنفية وأخذ ١٠٠"), "السباك");
+});
+
+Deno.test("p9 live: budget kept with orders, visit moved by the patient, one line per matter", async () => {
+  const h = await liveHome();
+  const card = statedCash(T1_UM_TALAL);
+  assertEquals(card?.amount, 250);
+  h.confirmCashCount("أم طلال", card!.amount);
+  const press = async (who: string, said: string) => {
+    const t = await h.say(who, said);
+    if (t.report?.spent) h.confirmSpend(who, t.report.spent.amount, t.report.spent.title);
+    return t;
+  };
+  await press("أبو طلال", T2_ABU_TALAL);
+  const t3 = await press("دلال", T3_DALAL);
+  assertEquals(t3.report!.spent!.title, "صواني الحلو");
+  const afterSweets = h.news.filter((n) => n.to === "أم طلال").at(-1)!.body;
+  assert(!/(?:لسه فاضل|للحين باقي): «تمرين/.test(afterSweets), afterSweets);
+  await press("طلال", T4_TALAL);
+  const before = h.news.length;
+  const t5 = await press("يدتي شيخة", T5_SHAIKHA);
+  assertEquals(t5.outing?.kind, "updated", JSON.stringify(t5));
+  const clinic = h.appts.find((a) => a.kind === "medical")!;
+  assertEquals([clinic.starts_at, clinic.place_label], [new Date(FRI_10AM).toISOString(), "مستوصف الشامية"]);
+  assert(h.news.slice(before).some((n) => n.to === "أم طلال" && n.body.includes("مستوصف الشامية")), JSON.stringify(h.news.slice(before)));
+  const t6 = await press("طلال", T6_TALAL);
+  assertEquals(t6.report!.spent!.title, "فني التكييف");
+  assert(!/الروضة|٩ الصبح/.test(t6.report!.reply + h.news.at(-1)!.body), t6.report!.reply);
+  const t7 = await press("أبو طلال", T7_ABU_TALAL);
+  const told = t7.report!.reply + "\n" + h.news.at(-1)!.body;
+  assertStringIncludes(told, "مستوصف الشامية");
+  assert(!/الروضة|٩ الصبح/.test(told), told);
+  for (const q of [T8_UM_TALAL, T9_UM_TALAL]) {
+    const out = (await h.say("أم طلال", q)).plan!;
+    for (const want of ["250", "140", "110", "مستوصف الشامية"]) assertStringIncludes(out, want, out);
+    assertEquals(out.split("ضغط").length - 1, 1, out);
+    assertEquals(out.split("أغراض العشا").length - 1, 1, out);
+    assert(!/الروضة|9:00|٩ الصبح|محامي|شيك|مرتجع|يحاتون/.test(out), out);
+  }
+  assert(!/محامي|شيك|مرتجع|يحاتون/.test(JSON.stringify([h.news, h.rows, h.replies])), "private reason leaked");
+  // No press on the money card: the amount the question names is used.
+  h.txns.splice(h.txns.findIndex((t) => t.txn_kind === "income"), 1);
+  const unrecorded = (await h.say("أم طلال", T8_UM_TALAL)).plan!;
+  for (const want of ["250", "140", "110"]) assertStringIncludes(unrecorded, want, unrecorded);
 });

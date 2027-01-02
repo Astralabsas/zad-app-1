@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { aboutTicket, adminRoute, replyPrompt, ticketButtons, ticketCard, ticketIdFrom } from "./supportDesk.ts";
 import {
   closeByAdmin, deliverSupportReply, endByCustomer, liveCustomerMessage, openFromTelegram, relaySupportMessage,
-  sendTicketToAdmin,
+  sendTicketToAdmin, whoIsTicket,
 } from "./supportReply.ts";
 
 const ID = "11111111-2222-4333-8444-555555555555";
@@ -16,15 +16,19 @@ Deno.test("admin chat: only desk commands, ticket replies and buttons, and flyer
   assertEquals(adminRoute({ callback_query: { data: `st:${ID}` } }, BOT), { kind: "button", ticketId: ID });
   assertEquals(adminRoute({ callback_query: { data: `sc:${ID}` } }, BOT), { kind: "close", ticketId: ID });
   assertEquals(adminRoute({ message: { photo: [1] } }, BOT).kind, "flyer");
-  for (const text of ["/start ABC123", "/human", "/end", "/menu", "/tahlil", "ABC123", "صرفت ٥٠"]) {
-    assertEquals(adminRoute({ message: { text } }, BOT).kind, "ignore", text);
+  for (const text of ["/start ABC123", "/human", "/end", "/menu", "/tahlil", "ABC123", "صرفت ٥٠", "مين ده؟"]) {
+    assertEquals(adminRoute({ message: { text } }, BOT).kind, "help", text);
   }
+  assertEquals(adminRoute({ message: { voice: 1 } as never }, BOT).kind, "ignore");
+  assertEquals(adminRoute({ callback_query: { data: `si:${ID}` } }, BOT), { kind: "who", ticketId: ID });
+  assertEquals(adminRoute({ message: { text: "/support", reply_to_message: reply(aboutTicket(ID, "العميل: ألو")) } }, BOT), { kind: "who", ticketId: ID });
+  assertEquals(adminRoute({ message: { text: "/support a@b.co", reply_to_message: reply(aboutTicket(ID, "x")) } }, BOT).kind, "desk");
   for (const data of ["b", "se:start", "dz:x:t", "st:nope"]) assertEquals(adminRoute({ callback_query: { data } }, BOT).kind, "ignore", data);
   for (const to of [aboutTicket(ID, "العميل: ألو"), replyPrompt(ID)]) {
     assertEquals(adminRoute({ message: { text: " تمام ", reply_to_message: reply(to) } }, BOT), { kind: "reply", ticketId: ID, text: "تمام" });
   }
   // رد على رسالة مش من البوت، أو رقم تذكرة جوه كلام العميل = مش رد.
-  assertEquals(adminRoute({ message: { text: "x", reply_to_message: reply(aboutTicket(ID, "y"), 7) } }, BOT).kind, "ignore");
+  assertEquals(adminRoute({ message: { text: "x", reply_to_message: reply(aboutTicket(ID, "y"), 7) } }, BOT).kind, "help");
   assertEquals(ticketIdFrom(`صحة البحث\nتذكرة دعم ${ID}`), null);
 });
 
@@ -42,7 +46,7 @@ Deno.test("ticket card: a form ticket carries what the email does, minus the cra
   assertStringIncludes(live, "محادثة مباشرة");
   assertStringIncludes(live, "جرّب كذا");
   assert(!live.includes("a@b.co"));
-  assertEquals(ticketButtons(ID, true)[0].map((b) => b.callback_data), [`st:${ID}`, `sc:${ID}`]);
+  assertEquals(ticketButtons(ID, true)[0].map((b) => b.callback_data), [`st:${ID}`, `si:${ID}`, `sc:${ID}`]);
 });
 
 Deno.test("ticket card stays under Telegram's limit and keeps the newest conversation", () => {
@@ -203,4 +207,13 @@ Deno.test("a send that may have reached Telegram (timeout) keeps the claim; only
   const rejected = fake({ rows });
   await sendTicketToAdmin(rejected.sb, ID, -100, () => Promise.reject(new Error("Telegram sendMessage failed (400)"))).catch(() => {});
   assertEquals(rejected.calls.at(-1), ["update zad_support_tickets", { admin_notified_at: null }]);
+});
+
+Deno.test("«مين العميل»: the ticket's owner card, still a ticket message; a ticket with no account says so", async () => {
+  const withAuth = (o: Parameters<typeof fake>[0]) =>
+    Object.assign(fake(o).sb, { auth: { admin: { getUserById: () => Promise.resolve({ data: { user: { email: "a@b.test" } } }) } } });
+  const text = await whoIsTicket(withAuth({ rows: { zad_support_tickets: [{ user_id: "u1" }] }, rpc: { zad_support_lookup: { data: { found: true, user_id: "u1", name: "سامي" } } } }), ID, -100);
+  for (const s of ["a@b.test", "سامي", "u1"]) assertStringIncludes(text, s);
+  assertEquals(ticketIdFrom(text), ID); // a Reply to it still answers the customer
+  assertStringIncludes(await whoIsTicket(withAuth({ rows: { zad_support_tickets: [{ user_id: null }] } }), ID, -100), "مش مربوطة بحساب");
 });

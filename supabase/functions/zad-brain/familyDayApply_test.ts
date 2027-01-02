@@ -12,6 +12,9 @@ const day = "2026-12-20";
 const appt = (id: string, title: string, kind: string, starts_at: string, for_person: string | null, cost: number | null = null): Row =>
   ({ id, title, kind, starts_at, user_id: ME, status: "upcoming", for_person, expected_cost: cost });
 
+const decisions: Row[] = [];
+let decisionError: { message: string } | null = null;
+
 function fakeSb(tables: Record<string, Row[]>, role = "admin") {
   const all: Record<string, Row[]> = {
     family_members: [{ user_id: ME, family_id: "fam", is_home: true, role }],
@@ -28,6 +31,7 @@ function fakeSb(tables: Record<string, Row[]>, role = "admin") {
       b.not = (c: string) => (rows = rows.filter((r) => r[c] != null), b);
       b.gte = (c: string, v: string) => (rows = rows.filter((r) => String(r[c]) >= v), b);
       b.lte = (c: string, v: string) => (rows = rows.filter((r) => String(r[c]) <= v), b);
+      b.insert = (row: Row) => (decisions.push(row), Promise.resolve({ error: decisionError }));
       b.maybeSingle = () => (single = true, b);
       b.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: single ? rows[0] ?? null : rows, error: null }).then(ok);
       return b;
@@ -168,4 +172,36 @@ Deno.test("one hour, four people: two busy adults are no clash, the child's less
     assertEquals(rows.map((r) => r.to_user_id), [MOM, DAD2]);
     assertEquals(/درس/.test(String(rows[0].payload.message)), false);
     assertStringIncludes(String(rows[1].payload.message), "«درس» مع يوسف");
+  }));
+
+Deno.test("apply saves one day_plan decision with the options, the chosen one and why; a failed save still applies", () =>
+  mesh(async () => {
+    decisions.length = 0;
+    const { port, rows } = fakePort();
+    const sb = fakeSb({ zad_appointments: plan });
+    const key = keyOf(await execFamilyDay(sb, ME, { day }, freshContext(ME), port));
+    await execFamilyDay(sb, ME, { day, action: "apply", plan_key: key }, ctxSaying("اه"), port);
+    assertEquals(decisions.length, 1);
+    const d = decisions[0] as { user_id: string; kind: string; label: string; outcome: Record<string, unknown> };
+    assertEquals([d.user_id, d.kind, d.label], [ME, "day_plan", `خطة يوم ${day}`]);
+    assertEquals(d.outcome.plan_key, key);
+    assertEquals(d.outcome.chosen, 1);
+    const opts = d.outcome.options as Array<Record<string, unknown>>;
+    assertEquals(opts.length >= 1, true);
+    assertEquals(Object.keys(opts[0]).sort(), ["cost", "cost_text", "label", "per_member", "risk", "time_span"]);
+    assertEquals(((opts[0].per_member as Array<{ alias: string }>)[0]).alias, "ماما");
+    assertStringIncludes(String(d.outcome.reason), "الأرشح");
+    // a second apply sends nothing, so it writes nothing
+    await execFamilyDay(sb, ME, { day, action: "apply", plan_key: key }, ctxSaying("اه"), port);
+    assertEquals(decisions.length, 1);
+    // the row failing to save never undoes the errands
+    decisions.length = 0;
+    decisionError = { message: "boom" };
+    try {
+      const fresh = fakePort();
+      const out = await execFamilyDay(sb, ME, { day, action: "apply", plan_key: key }, ctxSaying("اه"), fresh.port);
+      assertEquals(fresh.rows.length, 1);
+      assertStringIncludes(out, "لسه ماوصلش");
+    } finally { decisionError = null; }
+    assertEquals(rows.length, 1);
   }));

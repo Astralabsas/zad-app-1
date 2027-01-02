@@ -790,6 +790,9 @@
     "description": "Label of that button after the write was taken back"
   },
   "chatUndoFailed": "معرفتش أرجّعه، ومفيش حاجة اتغيرت",
+  "chatCardAlreadyHandled": "الطلب ده اتعمل خلاص",
+  "chatCardExpired": "الطلب ده عدى عليه وقت طويل، ابعته تاني لو لسه عايزه",
+  "chatCardMissing": "الطلب ده مش موجود، ابعته تاني لو لسه عايزه",
   "@chatUndoFailed": {
     "description": "Message when taking a write back was refused or failed"
   },
@@ -17930,6 +17933,7 @@
   },
   "questionYes": "أيوة",
   "questionNo": "لأ",
+  "questionBookAnyway": "سجّله برضه",
   "questionOpenCamera": "افتح الكاميرا",
   "questionSend": "إرسال",
   "insightsTitle": "رؤية زاد الذكي",
@@ -18523,6 +18527,16 @@
   "@homePlanAsk": {"description": "Home plan card"},
   "homePlanAskText": "إيه اللي فاضل؟",
   "@homePlanAskText": {"description": "Home plan card"},
+  "homePlanStateDone": "اتعمل",
+  "@homePlanStateDone": {"description": "Home plan card: how a line stands"},
+  "homePlanStateWaiting": "مستنيين الرد",
+  "@homePlanStateWaiting": {"description": "Home plan card: how a line stands"},
+  "homePlanStateNotYet": "لسه",
+  "@homePlanStateNotYet": {"description": "Home plan card: how a line stands"},
+  "homePlanStatePartial": "اتعمل جزء",
+  "@homePlanStatePartial": {"description": "Home plan card: how a line stands"},
+  "homePlanStateCant": "ماقدرش",
+  "@homePlanStateCant": {"description": "Home plan card: how a line stands"},
   "scanEmptyPhotosLine": "خلصت صورك المجانية دلوقتي. شاهد إعلان وخد صورة.",
   "@scanEmptyPhotosLine": {
     "description": "Shown above the camera or gallery buttons when free photos left is zero."
@@ -18755,5 +18769,10 @@
   "salaryAskNo": "لأ، مش المرتب",
   "salaryAskDone": "تمام، الشهر بدأ من يوم {day}.",
   "@salaryAskDone": {"placeholders": {"day": {"type": "String"}}},
-  "salaryAskFailed": "ماوصلش. جرّب تاني كمان شوية."
+  "salaryAskFailed": "ماوصلش. جرّب تاني كمان شوية.",
+  "dayPlanTitle": "خطة اليوم",
+  "dayPlanLocked": "باقتك خلصت: شاهد إعلان ونكمل الخطة",
+  "dayPlanAgree": "موافق",
+  "dayPlanRecommended": "الأفضل",
+  "dayPlanDone": "تمام، اتسجلت الخطة"
 }

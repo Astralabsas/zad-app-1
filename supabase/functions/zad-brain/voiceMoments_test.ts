@@ -370,7 +370,7 @@ Deno.test("the prompt carries what was said last time, to be avoided", () => {
   assert(!none.user.includes("ماتكرريش"));
 });
 
-import { isStillRelevant, MEDICINE_NAMED_MOMENTS, memberLeaks, NEVER_HELD_MOMENTS } from "./voiceMoments.ts";
+import { isStillRelevant, MEDICINE_NAMED_MOMENTS, memberLeaks, momentGate, NEVER_HELD_MOMENTS } from "./voiceMoments.ts";
 
 Deno.test("a guardian's missed-dose alert: only with consent, and only while the dose is still missing (2026-10-01)", async () => {
   const row = {
@@ -539,6 +539,11 @@ Deno.test("salary: a template asking to move the cycle, with what the pantry sti
     "device:نزلّك 12000 ج.م. لو ده المرتب، أبدأ دورة الصرف من النهارده (يوم 28) بدل يوم 25؟\nوعندك رز وزيت يكفوا 10 يوم على الأقل، فركّز في الشرا على الطازة.",
     "tg:false:salary_cycle:00000000-0000-4000-8000-0000000005a1",
   ]);
+});
+
+Deno.test("salary: a crowded day does not drop the question", () => {
+  assertEquals(momentGate("salary_cycle", 21, 99, 9), null);
+  assertEquals(momentGate("weekly_money_story", 15, 99), "daily_cap");
 });
 
 Deno.test("salary: a cycle already moved to that day is not asked about", async () => {
@@ -1069,4 +1074,26 @@ Deno.test("an outing is timed by when the phone came back, and one that does not
   assertEquals(read("2026-12-28T18:00:00Z", "2026-12-29T18:00:00Z")!.returnedAt.getTime(), now.getTime());
   assertEquals(read("2026-12-28T18:00:00Z", "2026-12-28T10:00:00Z")!.counts, false);
   assertEquals(read("yesterday"), null);
+});
+
+Deno.test("monthly story dropped by the daily cap frees its key so the next evening enqueues it again", async () => {
+  const { sb, updates } = fakeSb({
+    zad_voice_moments: [{ id: "s1", user_id: "u1", moment: "monthly_story", status: "pending", attempts: 0,
+      created_at: "2027-01-01T15:00:00Z", dedupe_key: "monthly_story:2026-12", facts: { month: "2026-12" } }],
+    zad_users: [{ id: "u1", country: "EG" }],
+  });
+  // The shared attention gate answers «no room today», which the sender records as daily_cap.
+  sb.rpc = (name: string) => Promise.resolve({ data: name === "zad_attention_take" ? false : null, error: null });
+  const before = Deno.env.get("ZAD_ATTENTION_CAP");
+  Deno.env.set("ZAD_ATTENTION_CAP", "true");
+  try {
+    await processVoiceMoments(sb, {
+      now: () => Date.parse("2027-01-01T16:05:00Z"), timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+      compose: () => Promise.resolve("{}"),
+      pushDevice: () => Promise.resolve("sent"), pushTelegram: () => Promise.resolve("delivered"),
+    });
+  } finally {
+    before === undefined ? Deno.env.delete("ZAD_ATTENTION_CAP") : Deno.env.set("ZAD_ATTENTION_CAP", before);
+  }
+  assertEquals(updates.at(-1)?.values, { status: "skipped", error: "daily_cap", dedupe_key: "monthly_story:2026-12:capped:s1" });
 });

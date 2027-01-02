@@ -317,6 +317,9 @@
   "chatUndo": "Undo",
   "chatUndone": "Undone",
   "chatUndoFailed": "Couldn't undo it, nothing changed",
+  "chatCardAlreadyHandled": "This request was already done",
+  "chatCardExpired": "This request is too old, send it again if you still want it",
+  "chatCardMissing": "Couldn't find this request, send it again if you still want it",
   "chatStopVoice": "Stop the voice",
   "chatListen": "Hear the reply",
   "chatReport": "Report this reply",
@@ -8766,6 +8769,7 @@
   },
   "questionYes": "Yes",
   "questionNo": "No",
+  "questionBookAnyway": "Book it anyway",
   "questionOpenCamera": "Open the camera",
   "questionSend": "Send",
   "insightsTitle": "Zad’s smart view",
@@ -9328,6 +9332,16 @@
   "@homePlanAsk": {"description": "Home plan card"},
   "homePlanAskText": "What's left?",
   "@homePlanAskText": {"description": "Home plan card"},
+  "homePlanStateDone": "Done",
+  "@homePlanStateDone": {"description": "Home plan card: how a line stands"},
+  "homePlanStateWaiting": "Waiting for a reply",
+  "@homePlanStateWaiting": {"description": "Home plan card: how a line stands"},
+  "homePlanStateNotYet": "Not yet",
+  "@homePlanStateNotYet": {"description": "Home plan card: how a line stands"},
+  "homePlanStatePartial": "Partly done",
+  "@homePlanStatePartial": {"description": "Home plan card: how a line stands"},
+  "homePlanStateCant": "Couldn't",
+  "@homePlanStateCant": {"description": "Home plan card: how a line stands"},
   "scanEmptyPhotosLine": "You're out of free photos for now. Watch an ad for one photo.",
   "@scanEmptyPhotosLine": {
     "description": "Shown above the camera or gallery buttons when free photos left is zero."
@@ -9492,5 +9506,10 @@
   "salaryAskYes": "Yes, start the month",
   "salaryAskNo": "No, it is not",
   "salaryAskDone": "Done, your month started on day {day}.",
-  "salaryAskFailed": "It did not go through. Try again in a bit."
+  "salaryAskFailed": "It did not go through. Try again in a bit.",
+  "dayPlanTitle": "Today's plan",
+  "dayPlanLocked": "Your package is used up: watch an ad and we'll finish the plan",
+  "dayPlanAgree": "Agree",
+  "dayPlanRecommended": "Recommended",
+  "dayPlanDone": "Done, the plan is saved"
 }

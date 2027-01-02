@@ -9,6 +9,7 @@
 // - الأدوات نفسها بتتحقق في validators.ts زي ما هي — التوجيه ما بيغيرش صلاحيات.
 
 import { onDemandPrompt } from "./promptVariant.ts";
+import { readOutingChange } from "./outingChange.ts";
 import { saidTime } from "./saidTime.ts";
 import { RESTORE_INTENT } from "./restoreDeleted.ts";
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -132,6 +133,15 @@ export function mentionsLifeFact(message: string): boolean {
   const norm = normalize(message).trim();
   if (norm.length < 8 || /[؟?]/.test(norm)) return false;
   return LIFE_RELATION.test(norm) || LIFE_SELF.test(norm);
+}
+
+// «انا باخد أوجمنتين ٣ مرات في اليوم لمدة ٥ أيام»: كورس دوا من غير «ضيف» ولا كلمة «دوا». لازم تكرار في اليوم ومدة مع بعض.
+const TAKES = /(^|\s)و?(?:[بهح][يت]?)?اخ[دذ](?=\s|$)/;
+const TIMES_A_DAY = /(مرات|مرتين|مره)(\s+واحده)?\s+(في اليوم|باليوم|يوميا|كل يوم)|كل\s+([0-9٠-٩]+\s*)?(ساعه|ساعات)(?=\s|$)/;
+const COURSE_LENGTH = /(^|\s)(لمده\s+\S|ل\s*[0-9٠-٩]+\s*(يوم|ايام))/;
+export function saysMedicineCourse(message: string): boolean {
+  const norm = normalize(message);
+  return !/[؟?]/.test(norm) && TAKES.test(norm) && TIMES_A_DAY.test(norm) && COURSE_LENGTH.test(norm);
 }
 
 /** تطبيع خفيف: تشكيل، همزات، ألف مقصورة، تاء مربوطة. */
@@ -591,7 +601,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (routineDelegationEnabled() && ROUTINE_DELEGATION_INTENT.test(norm)) tools.push("delegate_routine");
   if (affiliateBasketEnabled() && AFFILIATE_BASKET_INTENT.test(norm)) tools.push("build_affiliate_basket");
   if (CATEGORY_CAP_INTENT.test(norm)) tools.push("set_category_budget");
-  if (MEDICINE_ADD_INTENT.test(norm)) tools.push("add_pharmacy_item");
+  if (MEDICINE_ADD_INTENT.test(norm) || saysMedicineCourse(message)) tools.push("add_pharmacy_item");
   else if (SHOPPING_ADD_INTENT.test(norm)) tools.push("add_shopping_item");
   if (MEDICINE_PRICE_INTENT.test(norm)) tools.push("medicine_price");
   if (GLUCOSE_LOG_INTENT.test(norm)) tools.push("log_glucose_reading");
@@ -603,6 +613,10 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
 /** The hinted tools a first answer in words is thrown away for. A message that only might be a day to plan keeps its answer. */
 export const forcedHints = (message: string, hinted: readonly string[]): string[] =>
   hinted.filter((t) => t !== "plan_family_day" || asksFamilyDay(normalize(message)));
+
+/** The message asks for the day to be arranged: the plan sends each their part, so no handover offer rides on it. */
+export const asksDayPlan = (message: string): boolean =>
+  forcedHints(message, intentToolHints(message)).includes("plan_family_day");
 
 // «جاهز، سُجلت! 👌» على «فكرني كمان ٥ د وبعدين كل ساعة» — ولا أداة اتنادت، ولا رفض (zad_brain_runs
 // ٢٠٢٦-٠٩-١٥ ٠٤:٢٢). مراجعة الادعاءات في العقل بتشتغل بس لو فيه تنفيذ؛ اللفة اللي مفيهاش أي أداة كانت بتعدّي.
@@ -687,12 +701,13 @@ function scoreAll(message: string): Array<{ id: SpecialistId; score: number }> {
   // «قهوة وكرواسون ب 135»، «كتب المدرسة 1250»: صنف ومبلغ = تسجيل مصروف، مهما الصنف شبه المخزن أو العيلة
   // (التقييم ٢/١١: راحوا للمخزن والبيت والعيلة، وواحدة اتسجلت التزام). البونص أكبر من أي كلمتين.
   const moneyBonus = bareMoneyLog(message) ? 3 : 0;
+  const courseBonus = saysMedicineCourse(message) ? 3 : 0;
   return ORDER.map((id) => ({
     id,
     score: SPECIALISTS[id].keywords.reduce(
       (acc, kw) => acc + (norm.includes(normalize(kw)) ? 1 : 0),
       0,
-    ) + (id === "family" ? appointmentBonus : 0) + (id === "finance" ? moneyBonus : 0),
+    ) + (id === "family" ? appointmentBonus : 0) + (id === "finance" ? moneyBonus : 0) + (id === "pharmacy" ? courseBonus : 0),
   }));
 }
 
@@ -721,6 +736,23 @@ export function routeSpecialist(message: string): SpecialistId {
  */
 export function routeSpecialists(
   message: string,
+  priorReply = "",
+  medicineNames: readonly string[] = [],
+): { primary: SpecialistId; secondary: SpecialistId | null } {
+  const own = rankSpecialists(message);
+  // رد على سؤال صيدلية («لماما مرة قبل النوم») مالوش كلمة دوا، أو «الغدا» بتوديه للمطبخ. نيته الأصلية بتفضل استشاري.
+  if (own.primary !== "pharmacy" && priorReply && DOSE_ANSWER.test(normalize(message)) && !bareMoneyLog(message) &&
+    (rankSpecialists(priorReply).primary === "pharmacy" || medicineNames.some((n) => n.trim().length > 2 && normalize(priorReply).includes(normalize(n.trim()))))) {
+    return { primary: "pharmacy", secondary: own.primary === "general" ? null : own.primary };
+  }
+  return own;
+}
+
+// بعد normalize (ة→ه، أ→ا).
+const DOSE_ANSWER = /(^|\s)(و?مره|مرتين|مرات)(?=\s|$)|الريق|(بعد|قبل|مع)\s+(ال)?(فطار|فطور|غدا|غدو|عشا|عشاء|سحور|نوم|اكل)|الساعه\s*[0-9٠-٩]|(^|\s)(بتاع[يه]?|بتاعت|لماما|لبابا)(?=\s|$)/;
+
+function rankSpecialists(
+  message: string,
 ): { primary: SpecialistId; secondary: SpecialistId | null } {
   const ranked = scoreAll(message).sort((a, b) => b.score - a.score);
   const primary = ranked[0]?.score > 0 ? ranked[0].id : "general";
@@ -736,7 +768,7 @@ const SPECIALIST_SCOPE_AR: Record<Exclude<SpecialistId, "general">, string> = {
   pantry:
     "المخزون، قائمة الشراء، الصلاحيات، اقتراح وجبات من الموجود فعلاً في المخزون بس — ماتقترحش صنف مش موجود.",
   pharmacy:
-    "أدوات الصيدلية والجرعات. أوقات الجرعات لازم تكون ضمن ٢٤ ساعة وبصيغة HH:mm — دي قاعدة تحقق صارمة، لو الوقت مش مفهوم اسأل بدل ما تخمّن.",
+    "أدوات الصيدلية والجرعات. أوقات الجرعات لازم تكون ضمن ٢٤ ساعة وبصيغة HH:mm — دي قاعدة تحقق صارمة، لو الوقت مش مفهوم اسأل بدل ما تخمّن. ميعاد بالأكل أو النوم (على الريق، بعد الفطار، بعد الغدا، قبل النوم) مفهوم: حوّله لساعة البيت المعتادة لو معروفة، ومن غيرها ٠٧:٠٠ و٠٩:٠٠ و١٥:٠٠ و٢٢:٠٠ بالترتيب، وابعت times_explicit=true وقول الساعة اللي اخترتها في ردك — ماتحطهاش في السكوت.",
   family:
     "المهام والمواعيد والتذكيرات، وكمان نمط استهلاك الأسرة ككل (تقرير سلوك، هدر، مقارنة بين الأفراد) عبر family_digest — مش تسجيل صرفة فردية، ده نطاق وكيل المال. المهمة محتاجة عنوان واضح، ولو التاريخ/الوقت مش محدد اسأل.",
   home:
@@ -938,15 +970,16 @@ const DEFLECTS = /(مش بعرف|مبعرفش|مقدرش|ماقدرش|مش هق�
 // «مو من تخصصي بالمخزون والمطبخ.. تحب أحولك؟» و«الصيدلية مش تبعي؛ أنا وكيل المخزون» (التقييم الليلي
 // ٢٠٢٦-١٠-٢٦): الوكيل المتخصص بيحكي للعميل عن تقسيم داخلي وبيوعد بتحويل مالوش وجود.
 const AGENT_TALK = /(مش|مو|مب|ماهو|مهوش)\s*(من)?\s*(تخصصي|تبعي|شغلي)|احولك|حولك (علي|على|ل)|وكيل (ال)?(مخزون|مطبخ|صيدليه|مال|فلوس|مصاريف|عيله|بيت)|الجزء الخاص ب/;
-const CLAIMS_DONE = /(فتحت|فتحتلك|فتحت لك|سجلت|رفعت|بعت|بعتت|مسحت|شلت|حذفت|الغيت|لغيت|اجلت|نقلت|عدلت|ضفت|سجلتلك).{0,20}(تيكت|تيكيت|تذكره|شكوي|بلاغ|الدوا|الادويه|الميعاد|ميعاد|الموعد|موعد|التذكير|المصروف|الصرف|الصنف)/;
+const CLAIMS_DONE = /(فتحت|فتحتلك|فتحت لك|سجلت|رفعت|بعت|بعتت|مسحت|شلت|حذفت|الغيت|لغيت|اجلت|نقلت|عدلت|ضفت|سجلتلك).{0,20}(تيكت|تيكيت|تذكره|شكوي|بلاغ|الدوا|الادويه|الميعاد|ميعاد|الموعد|موعد|التذكير|المصروف|الصرف|الصنف|الطلعه|طلعه|الكشته|كشته|الرحله|رحله|الخروجه|خروجه)/;
 // الخليجي (التقييم الليلي ٢٠٢٦-١٠-٢٦، حساب سعودي): «سجلت لك ٣٠ عصير»، «ضفت الحليب والخبز»، «دخلتها لك»،
 // «ذكرتك بكرة»، «الحين أسجلها لك»، «أضيفهم الحين»، «ثواني وأضبطها لك» — كلها من غير ولا أداة. وبوت تليجرام ١٢/١١
 // (ZAD_PLAN ١٠.٧): «لا دا إيداع… من ضمن المصاريف» ⇐ «هعمل تخصيص… ثواني أظبطها لك» ومفيش أداة — «ثواني» من غير «و»، والمستقبل بمفعوله. الحارس ده
 // بيتسأل بس في أول لفة لو مفيش ولا نداء أداة، فـ«سجلت» هنا ادعاء دايماً.
 // «ضفت «شراب كحة» لبنتك في الصيدلية 👌» (التشغيل الحي ٢٠٢٦-١٠-٢٦ ١٢:٢٠): «ضفت» قبل أي اسم، مش قبل «ال» بس.
 // «جهزت الأغراض بقائمة التسوق وسجلت استلام الثياب» (عيلة تجربة سعودية ٢٧/١٢): «و» قبل الفعل، و«جهزت» لما تبقى في القايمة نفسها.
-const CLAIMS_NOW = /(^|\s)و?جهزت(لك)?\s.{0,40}(ب|في |علي )(ال)?(قايمه|قائمه) (ال)?(تسوق|مشتريات|شرا|مقاضي|طلبات)|(^|\s)و?(ضفت\s|اضفت\s|صرت مسجل|سجلت\s|سجلتها|اضفت ال|اضفت لك|جهزتها|جهزته لك|بصكها|بصكه|صكيتها|سجلته|سجلتهم|ضفتها|ضفتهم|ضفت ال|دخلتها|دخلته|ذكرتك|حطيتها|حطيته|اضفتها|اضفته)|(الحين|دلوقتي|حالا|ثواني\s*و?)\s*(ا|ب|ه)?(سجل|ضيف|ضيفهم|ضبط|ظبط|جهز|حط|دخل|عدل|صلح|غير|حول)|(اضيفهم|اسجلها|اسجله|اضبطها|اظبطها) (الحين|دلوقتي|حالا)|(^|\s)(هظبطها|هظبطهالك|هظبطهولك|هعدلها|هعدلهالك|هعدله|هغيرها|هغيرهالك|هصلحها|هصلحهالك|هحولها|هحولهالك|هسجلها|هسجلهالك|هسجلهولك)(\s|$)/;
+const CLAIMS_NOW = /(^|\s)و?جهزت(لك)?\s.{0,40}(ب|في |علي )(ال)?(قايمه|قائمه) (ال)?(تسوق|مشتريات|شرا|مقاضي|طلبات)|(^|\s)و?(نقلت|نقلنا|حولت|حولنا|نزلت|نزلنا|ضفنا|اضفنا|حطينا)(هم|ها|ه|لك|هولك|هالك)?\s[^.!؟?\n]{0,40}?(قايمه|قائمه) (ال)?(تسوق|مشتريات|شرا|مقاضي|طلبات)|(^|\s)و?(ضفت\s|اضفت\s|صرت مسجل|سجلت\s|سجلتها|اضفت ال|اضفت لك|جهزتها|جهزته لك|بصكها|بصكه|صكيتها|سجلته|سجلتهم|ضفتها|ضفتهم|ضفت ال|دخلتها|دخلته|ذكرتك|حطيتها|حطيته|اضفتها|اضفته)|(الحين|دلوقتي|حالا|ثواني\s*و?)\s*(ا|ب|ه)?(سجل|ضيف|ضيفهم|ضبط|ظبط|جهز|حط|دخل|عدل|صلح|غير|حول)|(اضيفهم|اسجلها|اسجله|اضبطها|اظبطها) (الحين|دلوقتي|حالا)|(^|\s)(هظبطها|هظبطهالك|هظبطهولك|هعدلها|هعدلهالك|هعدله|هغيرها|هغيرهالك|هصلحها|هصلحهالك|هحولها|هحولهالك|هسجلها|هسجلهالك|هسجلهولك)(\s|$)/;
 
+// «نقلتهم لقائمة التسوق» with nothing run (QA family, 1 Jan): «نقلت» was a claim only with a ticket or a date after it.
 // «تمام، جهزت لك تسجيلها بـ50 جنيه قهوة، استنى تأكيدها معاك» — من غير ولا أداة (اختبار القبول بعد النشر، ٢٠٢٦-١٠-١١):
 // العميل بيستنى زرار تأكيد مش جاي. تجهيز تسجيل أو «استنى تأكيدك» من غير اقتراح = ادعاء.
 const CLAIMS_PENDING = /(جهزت|جهزتلك|جهزتهالك|حضرت|حضرتلك|عملتلك).{0,20}(تسجيل|المصروف|الصرف|الدخل|العمليه|المعامله)|(استني|مستني|منتظر|في انتظار) (تاكيد|موافق)/;
@@ -1052,6 +1085,10 @@ export function asksForId(reply: string): boolean {
 }
 export const NAME_AND_AMOUNT_REPLY = "قولّي اسمها والمبلغ، وأنا ألاقيها.";
 
+const OUTING_CHANGE_CLAIM =
+  /(^|\s)و?(?:[هحب]?[ان]?(?:اجل|اخر|غير|نقل|عدل|بدل)(?:ها|ه|هم)?|(?:اجلت|اخرت|غيرت|نقلت|عدلت|بدلت|اجلنا|اخرنا|غيرنا|نقلنا|عدلنا|بدلنا)(?:ها|ه|هم)?|(?:اتاجل|تاجل|اتغير|تغير|اتنقل|انتقل|اتعدل|تعدل|اتاخر|تاخر)ت?)(?=$|[\s،.!])/;
+const OUTING_CHANGE_HEDGE = /(^|\s)(?:لو|ممكن|اقدر|ما عندي|مفيش|ما في|ماكو)(?=\s|$)/;
+
 /**
  * الرد بيدّعي كتابة (اتعملت أو اتجهزت) — من غير التوجيه لشاشة. لو اللفة خلصت ومفيش ولا كتابة ولا اقتراح،
  * الادعاء ده كذب (حارس آخر اللفة في index.ts). السؤال مستثنى: «صرفت كام؟» ممكن إجابته «اللي سجلته…».
@@ -1059,14 +1096,22 @@ export const NAME_AND_AMOUNT_REPLY = "قولّي اسمها والمبلغ، و�
 export function unbackedWriteClaim(message: string, reply: string): boolean {
   const m = normalize(message);
   const asked = ASKS_WRITE.test(m);
-  const question = /[؟?]|(^|\s)(كام|كم|بكام|بكم|ايه|إيه|وش|ليش|ليه)(\s|$)/.test(m);
+  const question = /[؟?]|(^|\s)(كام|كم|بكام|بكم|ايه|إيه|وش|ليش|ليه|و?ازاي)(\s|$)/.test(m);
   // «ممكن تضيف لبن؟» طلب مش سؤال (E31): السؤال بيعفي بس لو مفيش فعل كتابة مطلوب.
   if (question && !asked) return false;
   const norm = affirmed(reply);
   if (CLAIMS_DONE.test(norm) || CLAIMS_NOW.test(norm) || CLAIMS_PENDING.test(norm) || promisesNow(reply) || claimsRename(reply)) return true;
+  const said = statements(reply);
+  if (
+    readOutingChange(message) !== null &&
+    OUTING_CHANGE_CLAIM.test(said) &&
+    !ADMITS_FAILURE.test(normalize(reply)) &&
+    !WAITS_FOR_CUSTOMER.test(normalize(reply)) &&
+    !OUTING_CHANGE_HEDGE.test(said)
+  ) return true;
   // «تم» والمبني للمجهول بيتحسبوا ادعاء بس لو العميل طلب كتابة أو بعت مبلغ — «وريني المصاريف» ⇒ «اتسجل ٣» تقرير.
   // «مفيش حاجة اتسجلت» نفي (affirmed مابيمسكش «مفيش»).
-  return (asked || /[0-9٠-٩]/.test(m)) && CLAIMS_PASSIVE.test(norm.replace(/(^|\s)(مفيش|ما فيش|ولا)\s+((حاجه|شي)\s+)?\S+/g, " "));
+  return (asked || /[0-9٠-٩]/.test(m)) && CLAIMS_PASSIVE.test(norm.replace(/(^|\s)(مفيش|ما فيش|ولا)\s+[^.!،,\n]*/g, " "));
 }
 
 /**

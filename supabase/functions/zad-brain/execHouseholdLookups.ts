@@ -1,4 +1,5 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { medicineHistory } from "./medicineHistory.ts";
 import { isMinorAccount } from "../_shared/minor.ts";
 import { forgetSaid } from "./saidBefore.ts";
 import { moneyFrom, buyTalkEnabled, sendsFromRows } from "./quietBuyTools.ts";
@@ -460,7 +461,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const avg = monthlyAverages((txns ?? []) as Array<{ amount: number | null; is_expense: boolean | null; txn_kind: string | null; created_at: string }>, Date.now(), shiftSince(snap?.life_shift));
       if (avg.historyDays === 0) return "مرفوض: مفيش حركات أقيس عليها — المراجعة بعدين هتبقى من غير أساس.";
       const { data: open, error: openErr } = await sb.from("zad_decision_log")
-        .select("id,label,decided_at").eq("user_id", userId).lt("reviews", 2)
+        .select("id,label,decided_at").eq("user_id", userId).or("kind.is.null,kind.neq.day_plan").lt("reviews", 2)
         .order("decided_at", { ascending: false }).limit(50);
       if (openErr) return `مقدرتش أسجّل القرار دلوقتي: ${openErr.message}`;
       const kind = DECISION_KINDS.includes(input?.kind) ? input.kind : "other";
@@ -759,6 +760,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
     }
 
     case "check_medicine_reorder": {
+      if (input?.include_history === true) return await medicineHistory(sb, userId, input);
       // م٣.٤: رصيد الدوا ونقطة إعادة الطلب بأيام التوريد وميعاد الجرعة الجاية (pharmacyReorderTool.ts). قراءة بس.
       const parsed = parseReorderInput(input);
       if ("error" in parsed) return parsed.error;

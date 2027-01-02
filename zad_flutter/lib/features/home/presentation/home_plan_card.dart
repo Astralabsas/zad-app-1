@@ -8,6 +8,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/data/home_plan_remote.dart';
+import 'package:zad/features/home/presentation/plan_line.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -27,8 +28,7 @@ class _HomePlanCardState extends ConsumerState<HomePlanCard> {
   bool _doneOpen = false;
 
   // The server writes these in Arabic, whatever the app's language.
-  Widget _line(String text) =>
-      Text(text, textDirection: TextDirection.rtl, style: ZadType.bodyMedium);
+  Widget _line(String text, [PlanLineState? state]) => PlanLine(text, state);
 
   void _toChat(String text) {
     ref.read(chatPrefillProvider.notifier).offer(text);
@@ -72,11 +72,15 @@ class _HomePlanCardState extends ConsumerState<HomePlanCard> {
           : _start();
     }
     final l = context.l10n;
-    List<Widget> section(String title, List<String> lines) => <Widget>[
+    List<Widget> section(
+      String title,
+      String key,
+      List<String> lines,
+    ) => <Widget>[
       if (lines.isNotEmpty) ...<Widget>[
         const SizedBox(height: ZadSpacing.sm),
         Text(title, style: ZadType.labelLarge),
-        ...lines.map(_line),
+        ...lines.indexed.map((e) => _line(e.$2, plan.states['$key:${e.$1}'])),
       ],
     ];
 
@@ -88,9 +92,9 @@ class _HomePlanCardState extends ConsumerState<HomePlanCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(l.homePlanTitle, style: ZadType.titleMedium),
-            ...section(l.homePlanAttention, plan.attention),
-            ...section(l.homePlanLeft, plan.left),
-            ...section(l.homePlanSet, plan.set),
+            ...section(l.homePlanAttention, 'now', plan.attention),
+            ...section(l.homePlanLeft, 'left', plan.left),
+            ...section(l.homePlanSet, 'set', plan.set),
             if (plan.done.isNotEmpty) ...<Widget>[
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -101,7 +105,10 @@ class _HomePlanCardState extends ConsumerState<HomePlanCard> {
                   label: Text(l.homePlanDone(plan.doneCount)),
                 ),
               ),
-              if (_doneOpen) ...plan.done.map(_line),
+              if (_doneOpen)
+                ...plan.done.indexed.map(
+                  (e) => _line(e.$2, plan.states['done:${e.$1}']),
+                ),
             ],
             if (plan.more > 0) Text(l.homePlanMore(plan.more)),
             if (plan.money case final money?) ...<Widget>[

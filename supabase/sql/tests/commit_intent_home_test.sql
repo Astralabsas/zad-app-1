@@ -46,14 +46,14 @@ select pg_temp.check((select payload -> 'before' = 'null'::jsonb and payload -> 
 select pg_temp.check((pg_temp.go('document.saved', 'd2', '{"kind":"passport","holder":"أمير","expires_on":"2033-05-10"}') ->> 'ok')::boolean, 'document renewed');
 select pg_temp.check((select count(*) = 1 and max(expires_on) = date '2033-05-10' from zad_documents where kind = 'passport'), 'renewal updates the same row');
 select pg_temp.check((select payload -> 'before' ->> 'expires_on' = '2028-05-10' from zad_events where client_event_id = 'd2'), 'renewal keeps the old date');
-select pg_temp.check((pg_temp.go('document.saved', 'd3', '{"kind":"other","label":"كارنيه النادي","expires_on":"2027-01-01"}') ->> 'ok')::boolean, 'other with a label');
-select pg_temp.check(pg_temp.go('document.saved', 'd4', '{"kind":"other","expires_on":"2027-01-01"}') ->> 'reason' = 'label_required', 'other needs a label');
-select pg_temp.check(pg_temp.go('document.saved', 'd5', '{"kind":"visa","expires_on":"2027-01-01"}') ->> 'reason' = 'kind_invalid', 'unknown kind');
+select pg_temp.check((pg_temp.go('document.saved', 'd3', '{"kind":"other","label":"كارنيه النادي","expires_on":"2099-01-01"}') ->> 'ok')::boolean, 'other with a label');
+select pg_temp.check(pg_temp.go('document.saved', 'd4', '{"kind":"other","expires_on":"2099-01-01"}') ->> 'reason' = 'label_required', 'other needs a label');
+select pg_temp.check(pg_temp.go('document.saved', 'd5', '{"kind":"visa","expires_on":"2099-01-01"}') ->> 'reason' = 'kind_invalid', 'unknown kind');
 select pg_temp.check(pg_temp.go('document.saved', 'd6', '{"kind":"passport","expires_on":"2027-13-01"}') ->> 'reason' = 'day_invalid', 'bad date');
 select pg_temp.check(pg_temp.go('document.saved', 'd7', '{"kind":"passport","expires_on":"2101-01-01"}') ->> 'reason' = 'date_out_of_range', 'out of range');
-select pg_temp.check(pg_temp.go('document.saved', 'd8', '{"kind":"passport","holder":" أمير","expires_on":"2027-01-01"}') ->> 'reason' = 'holder_invalid', 'untrimmed holder');
-select pg_temp.check(pg_temp.go('document.saved', 'd9', '{"kind":"passport","holder":"' || repeat('ا', 41) || '","expires_on":"2027-01-01"}') ->> 'reason' = 'holder_invalid', 'long holder');
-select pg_temp.check(pg_temp.go('document.saved', 'd10', '{"kind":"other","label":"' || repeat('ب', 41) || '","expires_on":"2027-01-01"}') ->> 'reason' = 'label_invalid', 'long label');
+select pg_temp.check(pg_temp.go('document.saved', 'd8', '{"kind":"passport","holder":" أمير","expires_on":"2099-01-01"}') ->> 'reason' = 'holder_invalid', 'untrimmed holder');
+select pg_temp.check(pg_temp.go('document.saved', 'd9', '{"kind":"passport","holder":"' || repeat('ا', 41) || '","expires_on":"2099-01-01"}') ->> 'reason' = 'holder_invalid', 'long holder');
+select pg_temp.check(pg_temp.go('document.saved', 'd10', '{"kind":"other","label":"' || repeat('ب', 41) || '","expires_on":"2099-01-01"}') ->> 'reason' = 'label_invalid', 'long label');
 -- نفس النوع لمستخدم تاني صف تاني، ومايلمسش صف الأول.
 select pg_temp.check((pg_temp.go2('document.saved', 'd11', '{"kind":"passport","holder":"أمير","expires_on":"2040-01-01"}') ->> 'ok')::boolean, 'second user saves the same kind');
 select pg_temp.check((select expires_on = date '2033-05-10' from zad_documents where user_id = '11111111-1111-1111-1111-111111111111' and kind = 'passport'), 'first user row untouched');

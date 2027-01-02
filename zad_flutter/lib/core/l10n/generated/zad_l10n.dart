@@ -2000,6 +2000,24 @@ abstract class ZadL10n {
   /// **'معرفتش أرجّعه، ومفيش حاجة اتغيرت'**
   String get chatUndoFailed;
 
+  /// No description provided for @chatCardAlreadyHandled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده اتعمل خلاص'**
+  String get chatCardAlreadyHandled;
+
+  /// No description provided for @chatCardExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده عدى عليه وقت طويل، ابعته تاني لو لسه عايزه'**
+  String get chatCardExpired;
+
+  /// No description provided for @chatCardMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده مش موجود، ابعته تاني لو لسه عايزه'**
+  String get chatCardMissing;
+
   /// No description provided for @chatStopVoice.
   ///
   /// In ar, this message translates to:
@@ -34658,6 +34676,12 @@ abstract class ZadL10n {
   /// **'لأ'**
   String get questionNo;
 
+  /// No description provided for @questionBookAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّله برضه'**
+  String get questionBookAnyway;
+
   /// No description provided for @questionOpenCamera.
   ///
   /// In ar, this message translates to:
@@ -36458,6 +36482,36 @@ abstract class ZadL10n {
   /// **'إيه اللي فاضل؟'**
   String get homePlanAskText;
 
+  /// Home plan card: how a line stands
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعمل'**
+  String get homePlanStateDone;
+
+  /// Home plan card: how a line stands
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين الرد'**
+  String get homePlanStateWaiting;
+
+  /// Home plan card: how a line stands
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه'**
+  String get homePlanStateNotYet;
+
+  /// Home plan card: how a line stands
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعمل جزء'**
+  String get homePlanStatePartial;
+
+  /// Home plan card: how a line stands
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرش'**
+  String get homePlanStateCant;
+
   /// Shown above the camera or gallery buttons when free photos left is zero.
   ///
   /// In ar, this message translates to:
@@ -37417,6 +37471,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماوصلش. جرّب تاني كمان شوية.'**
   String get salaryAskFailed;
+
+  /// No description provided for @dayPlanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة اليوم'**
+  String get dayPlanTitle;
+
+  /// No description provided for @dayPlanLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقتك خلصت: شاهد إعلان ونكمل الخطة'**
+  String get dayPlanLocked;
+
+  /// No description provided for @dayPlanAgree.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق'**
+  String get dayPlanAgree;
+
+  /// No description provided for @dayPlanRecommended.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأفضل'**
+  String get dayPlanRecommended;
+
+  /// No description provided for @dayPlanDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، اتسجلت الخطة'**
+  String get dayPlanDone;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

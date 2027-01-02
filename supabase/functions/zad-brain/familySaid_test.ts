@@ -76,7 +76,7 @@ Deno.test("5. a number nobody said is refused by name, and no plan carries it", 
   }
 });
 
-Deno.test("6. yes, then apply with the same facts: the wife gets her part once, and nothing else is saved", async () => {
+Deno.test("6. yes, then apply with the same facts: the wife gets her part once, and only the plan decision row is saved", async () => {
   const f = bare(), shown = await f.plan(goal, GOAL);
   assertEquals(f.sentTo(), []);
   assertMatch(shown, /plan_key=\S+[^\n]*said/);
@@ -87,7 +87,7 @@ Deno.test("6. yes, then apply with the same facts: the wife gets her part once, 
   assertMatch(f.toldTo(MOM), new RegExp(`يوسف[^\\n]*${DENTIST}[^\\n]*5:00 م`));
   assertStringIncludes(f.toldTo(MOM), MED);
   assert(!/800/.test(f.toldTo(MOM)), f.toldTo(MOM));
-  assertEquals(f.wrote, []);
+  assertEquals(f.wrote, ["zad_decision_log"]); // only the plan decision row; no money or profile table
 });
 
 Deno.test("7. an aunt who is not in the home has a visit at 5: her time only, and nobody is asked for her", async () => {

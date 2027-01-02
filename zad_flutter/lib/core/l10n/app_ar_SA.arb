@@ -78,6 +78,9 @@
   "chatUndo": "تراجع عنه",
   "chatUndone": "تراجعت عنه",
   "chatUndoFailed": "ما قدرت أرجّعه، وما تغيّر شي",
+  "chatCardAlreadyHandled": "هذا الطلب انتهى خلاص",
+  "chatCardExpired": "هذا الطلب صار له وقت طويل، أرسله مرة ثانية إذا ما زلت تبيه",
+  "chatCardMissing": "ما لقيت هذا الطلب، أرسله مرة ثانية إذا ما زلت تبيه",
   "chatWorldEyebrow": "اسألني أي شيء",
   "chatStateThinking": "يفكّر…",
   "chatStateListening": "يسمعك…",
@@ -2874,6 +2877,7 @@
   "closeDayDone": "تقفّل يومك{points}{dinner}",
   "questionYes": "إيوه",
   "questionNo": "لا",
+  "questionBookAnyway": "سجّله رغم ذلك",
   "insightsNotRelevant": "ما يهمني",
   "insightsAlreadyKnew": "عرفت",
   "smartRenewBody": "سيتجدد اشتراكك في {name} بمبلغ {amount} {days, plural, =0{اليوم} =1{خلال يوم} =2{خلال يومين} other{خلال {days} أيام}}.",
@@ -3168,6 +3172,7 @@
   "psVoiceDesc": "زاد يقول بصوته وقت الدواء والصلاة والنواقص والمواعيد حتى والتطبيق مقفل، وما يتكلم عن الدواء والصلاة في ساعات نومك.",
   "homePlanLeft": "للحين باقي",
   "homePlanAskText": "وش اللي باقي؟",
+  "homePlanStateNotYet": "للحين",
   "scanEmptyPhotosLine": "خلصت صورك المجانية الحين. شف إعلان وخذ صورة.",
   "psZadRingTitle": "منبّه زاد يرن بنفسه",
   "psZadRingDesc": "لما تطلب منبّه أو مؤقّت والتطبيق مقفّل، زاد يرن بنفسه. لو قفلته، بيجيك إشعار بس. جرعات الدواء والسحور ونداء الطوارئ بتستمر ترن عادي.",
@@ -3267,5 +3272,10 @@
   "salaryAskYes": "إيه، ابدأ الشهر",
   "salaryAskNo": "لا، مو الراتب",
   "salaryAskDone": "تمام، الشهر بدأ من يوم {day}.",
-  "salaryAskFailed": "ما وصل. جرّب مرة ثانية بعد شوي."
+  "salaryAskFailed": "ما وصل. جرّب مرة ثانية بعد شوي.",
+  "dayPlanTitle": "خطة اليوم",
+  "dayPlanLocked": "باقتك خلصت: شاهد إعلان ونكمل الخطة",
+  "dayPlanAgree": "موافق",
+  "dayPlanRecommended": "الأفضل",
+  "dayPlanDone": "تمام، تسجلت الخطة"
 }

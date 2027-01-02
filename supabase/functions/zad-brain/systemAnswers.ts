@@ -33,6 +33,8 @@ export type Ask =
   /** «ناوي أشتري غسالة بـ٩٠٠٠»: kept as an intention, and weighed when a price was said. */
   | { kind: "intend"; item: string; amount: number | null }
   | { kind: "restock"; budget: number }
+  /** «فين فاتورة الصيدلية؟»: no day said, so the last RECEIPT_DAYS are searched. [word] is normalised. */
+  | { kind: "receipt"; word: string }
   /** «هاتلي لينك كارفور»: the shop's own site. [country] only when the customer named one. */
   | { kind: "store_link"; store: string; said: string; country: string | null }
   /** «أخبار التلاجة؟»: parsed and answered in homeMatter.ts. */
@@ -43,7 +45,8 @@ export type Period = "today" | "yesterday" | "this_week" | "last_week" | "last_m
 
 /** Spends between two local dates, by the budget's own rule. */
 export interface Spend { total: number; byCategory: Record<string, number> }
-export interface AskSpendRow { amount: number | string | null; category: string | null; created_at: string }
+export interface AskSpendRow { amount: number | string | null; category: string | null; created_at: string; title?: string | null; merchant_name?: string | null }
+export const RECEIPT_DAYS = 30;
 
 /** Small talk: no snapshot needed. */
 export const TALK_ASKS: ReadonlySet<AskKind> = new Set<AskKind>(["thanks", "bye", "good_night", "howru", "ack"]);
@@ -60,6 +63,8 @@ export interface AskFacts {
   restock?: string | null;
   recipes?: string | null;
   rate?: { rate: number; updatedAt: string | null; to: string } | null;
+  /** Spends of the last RECEIPT_DAYS. */
+  receipts?: AskSpendRow[] | null;
   /** This cycle so far, and the same days of the last one. null = unreadable. */
   window?: { now: Spend; before: Spend } | null;
   period?: (Spend & { from: string; to: string }) | null;
@@ -76,7 +81,7 @@ export interface AskFacts {
 /** Answered from zad_budget_state and the spends alone, so without the whole snapshot (moneySnap). */
 export const BUDGET_ASKS: ReadonlySet<AskKind> = new Set<AskKind>([
   "money_left", "spent", "spent_category", "spent_period", "top_category", "daily", "due", "salary",
-  "enough", "afford", "intend", "analyze", "compare", "forecast", "save_more",
+  "enough", "afford", "intend", "analyze", "compare", "forecast", "save_more", "receipt",
 ]);
 /** Money is never read out to a child account. */
 export const MONEY_ASKS: ReadonlySet<AskKind> = new Set<AskKind>([...BUDGET_ASKS, "subscriptions", "debts", "restock"]);
@@ -119,7 +124,7 @@ const DAY = "(?: (النهارده|النهارده ده|اليوم|بكره|ب�
 const CUR = "(?: ?(?:جنيه|ريال|درهم|دينار|egp|sar|aed|kwd))?";
 const rx = (...parts: string[]) => parts.map((p) => new RegExp(`^(?:${p})$`));
 
-type SimpleKind = Exclude<AskKind, "forecast" | "spent_category" | "spent_period" | "fx" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "intend" | "restock" | "store_link">;
+type SimpleKind = Exclude<AskKind, "forecast" | "spent_category" | "spent_period" | "fx" | "have_item" | "appointments" | "gold" | "weather" | "afford" | "intend" | "restock" | "store_link" | "receipt">;
 const SIMPLE: Array<[SimpleKind, RegExp[]]> = [
   ["money_left", rx(
     `(?:فاضل|فاضلي|باقي|متبقي)(?: (?:معايا|معي|لي|ليا|عندي))? (?:كام|كم|قد ايه)(?: (?:في|من) (?:الميزانيه|المصروف|الفلوس|الراتب|المرتب))?${PERIOD}`,
@@ -346,6 +351,9 @@ const RESTOCK = rx(
   `(?:اجيب|اشتري) (?:ايه|وش|ايش) للبيت ب ?(\\d{1,7}(?:\\.\\d{1,2})?)${CUR}`,
 );
 
+/** A day word or «دي/بتاعة» after the noun is a narrower question, left to the model. */
+const RECEIPT = rx("(?:فين|وين) (?:فاتوره|ايصال|وصل) ([^ \\d]{3,20}(?: [^ \\d]{3,20})?)");
+
 const SHOP = `(${STORE_NAMES})(?: (?:في |بتاع )?(${COUNTRY_NAMES_SAID}))?`;
 const NOT_THERE = `(?:,? (?:مش|مو) (?:في )?(?:${COUNTRY_NAMES_SAID}))?`;
 const STORE_LINK = rx(
@@ -421,6 +429,8 @@ export function parseAsk(raw: string): Ask | null {
   }
   hit = first(RESTOCK, m);
   if (hit) return Number(hit[1]) > 0 ? { kind: "restock", budget: Number(hit[1]) } : null;
+  hit = first(RECEIPT, m);
+  if (hit) return /(^| )(النهارده|اليوم|امبارح|امس|اللي|بتاعه?|الشهر|الاسبوع|يوم)( |$)/.test(hit[1]) ? null : { kind: "receipt", word: itemKey(hit[1]) };
   hit = first(HAVE_ITEM, m);
   if (hit) {
     const item = hit[1].trim();
@@ -610,6 +620,16 @@ export function answerAsk(ask: Ask, facts: AskFacts): string | null {
       const daily = num(snap.dailyAllowanceLeft);
       if (daysLeft) lines.push(`فاضل ${daysText(daysLeft)} على آخر الدورة${daily && daily > 0 ? `، يعني حوالي ${money(Math.floor(daily))} في اليوم` : ""}.`);
       return lines.join("\n");
+    }
+    case "receipt": {
+      // No match = the model's (a warranty paper, another wording): never «مفيش» from a word search.
+      const tz = cycle.timezone ?? "UTC";
+      const [hit] = (facts.receipts ?? [])
+        .filter((r) => itemKey(`${r.title ?? ""} ${r.merchant_name ?? ""} ${r.category ?? ""}`).includes(ask.word))
+        .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+      if (!hit) return null;
+      const day = new Date(hit.created_at).toLocaleDateString("en-CA", { timeZone: tz });
+      return `آخر دفعة متسجلة: ${money(Number(hit.amount))} في ${hit.title || hit.merchant_name || hit.category} يوم ${dayName(day)}.`;
     }
     case "spent": {
       const spent = num(snap.spent);

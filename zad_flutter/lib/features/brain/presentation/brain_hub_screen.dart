@@ -28,6 +28,7 @@ import 'package:zad/features/brain/presentation/brain_map_stage.dart'
 import 'package:zad/features/brain/presentation/brain_status_card.dart';
 import 'package:zad/features/brain/presentation/brain_week_cards.dart';
 import 'package:zad/features/brain/presentation/daily_brief_card.dart';
+import 'package:zad/features/brain/presentation/day_plan_card.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/staff_screen.dart';
@@ -171,7 +172,11 @@ class BrainHubScreen extends ConsumerWidget {
                 ZadSpacing.gutter,
                 0,
               ),
-              sliver: SliverToBoxAdapter(child: DailyBriefCard()),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  children: <Widget>[DailyBriefCard(), DayPlanCardView()],
+                ),
+              ),
             ),
             // E27d: added to the page, same world. What Zad learned this week
             // and what it decided, each with the server's undo.

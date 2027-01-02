@@ -1,9 +1,10 @@
 // Made-up names only.
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { inDialect } from "../_shared/gulfWording.ts";
-import { type Appt, changedParts, changeText, type DayPart, NOBODY_MEDICAL_WORDS, runDayChange } from "./dayChange.ts";
+import { agreedParts, type Appt, changedParts, changeText, type DayPart, NOBODY_MEDICAL_WORDS, runDayChange } from "./dayChange.ts";
 import type { AgentHandoffRecord, MeshMember } from "../_shared/familyAgentMesh.ts";
 import { nameBook, readYesToOffer, readYesToTell } from "./familyQuestion.ts";
+import { freeAskTracker, matterOf } from "./execAgentAsk.ts";
 import { type DayHandoffPort, execFamilyDay } from "./familyDayTool.ts";
 import { freshContext } from "./validators.ts";
 
@@ -18,7 +19,7 @@ function fakeSb(tables: Record<string, Row[]>, log: string[] = [], broken: strin
       log.push(table);
       let rows = tables[table] ?? [], single = false;
       const b: Record<string, unknown> = {};
-      for (const m of ["select", "order", "limit", "or", "is"]) b[m] = () => b;
+      for (const m of ["select", "order", "limit", "or", "is", "like"]) b[m] = () => b;
       b.eq = (c: string, v: unknown) => (rows = rows.filter((r) => !(c in r) || r[c] === v), b);
       b.in = (c: string, v: unknown[]) => (rows = rows.filter((r) => !(c in r) || v.includes(r[c])), b);
       b.not = (c: string) => (rows = rows.filter((r) => r[c] != null), b);
@@ -90,10 +91,11 @@ Deno.test("only a change that touches the one who agreed speaks", () => {
   assertEquals(kinds([part({ payload: { tasks: [{ ...task, was: LATER }] } })], [appt(LATER)]), []);
 });
 
-async function run(appts: Appt[], o: { log?: string[]; broken?: string[]; parts?: DayPart[]; tables?: Record<string, Row[]>; rpc?: () => unknown } = {}) {
+async function run(appts: Appt[], o: { log?: string[]; broken?: string[]; parts?: DayPart[]; tables?: Record<string, Row[]>; rpc?: () => unknown; errandLog?: Row[] } = {}) {
   const tables: Record<string, Row[]> = o.tables ?? {
     zad_agent_handoffs: (o.parts ?? [part()]).map((p) => ({ ...p })) as unknown as Row[],
     zad_appointments: appts as unknown as Row[],
+    zad_errand_log: o.errandLog ?? [],
     family_members: [[ME, "سالم", "admin"], [NOURA, "نورة", "member"], [SAMI, "سامي", "member"]].map(([user_id, alias, role]) => ({ user_id, alias, role, family_id: "fam", is_home: true })),
     zad_users: [{ id: ME, timezone: "Asia/Riyadh", country: "SA" }, { id: NOURA, share_rest_times: true }, { id: SAMI, share_rest_times: true }],
   };
@@ -203,4 +205,175 @@ Deno.test("money: another change goes first and the money is not read", async ()
   const [[, text]] = (await run([fee(400, { starts_at: LATER })], { log, rpc: budget(-150) })).pushed;
   assertStringIncludes(text, "بدل");
   assertEquals(log.includes("zad_budget_state"), false);
+});
+
+// Live exam, 31 Dec: كريم said «أيوه أقدر» in the chat, the doctor moved from four to six, and nobody was told.
+const doctor = { id: "a1", title: "دكتور ماما", kind: "medical", starts_at: task.start };
+const chatYes = (answer: string, extra: Row = {}) =>
+  part({
+    id: "q1", status: "done", done_at: "2026-12-20T05:00:00Z", handoff_kind: "agent_ask",
+    payload: { free: true, question: "تقدر تودي ماما للدكتور؟", answer, ...matterOf("تقدر تودي ماما للدكتور؟", [doctor]), ...extra },
+  } as never);
+
+Deno.test("a question is tied to the one appointment it is about", () => {
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [doctor, { ...doctor, id: "b", title: "مكالمة البنك" }])?.tasks.map((t) => t.id), ["a1"]);
+  for (const other of ["تقدر تجيب دوا ماما؟", "امتى ميعاد دكتور ماما؟", "عايزة إيه من السوق؟"]) assertEquals(matterOf(other, [doctor]), null, other);
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [doctor, { ...doctor, id: "b" }]), null, "two fit");
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [{ ...doctor, kind: "private" }]), null);
+});
+
+Deno.test("a sent question keeps its appointment, and a failed read still sends it", async () => {
+  const members = [{ id: ME, minor: false }, { id: NOURA, minor: false }];
+  for (const broken of [false, true]) {
+    const sent: Row[] = [];
+    const track = freeAskTracker({
+      scope: () => Promise.resolve({ members } as never), insert: (r: Row) => (sent.push(r), Promise.resolve(null)),
+      coming: () => broken ? Promise.reject(new Error("boom")) : Promise.resolve([doctor]),
+    }, () => NOW);
+    assertEquals(await track({ fromUserId: ME, fromAlias: "منى", familyId: "fam", to: { userId: NOURA, alias: "نورة" } as never, text: "تقدر تودي ماما للدكتور؟" }), true);
+    assertEquals((sent[0].payload as { tasks?: unknown[] }).tasks?.length, broken ? undefined : 1);
+  }
+});
+
+Deno.test("a yes in the chat is an agreement; a no, a report that it is done or no appointment is not", () => {
+  assertEquals(agreedParts([chatYes("أيوه أقدر")]).map((p) => [p.id, p.done_at]), [["q1", null]]);
+  assertEquals(agreedParts([chatYes("لا مش هقدر")]), []);
+  assertEquals(agreedParts([chatYes("أيوه أقدر", { notes: [{ by: NOURA, name: "نورة", at: "x", did: "وديتها", parts: [0] }] })]), []);
+  assertEquals(agreedParts([chatYes("أيوه أقدر", { tasks: undefined })]), []);
+  // Asked twice, or in the plan too: said once.
+  assertEquals(agreedParts([chatYes("أيوه أقدر"), { ...chatYes("أيوه أقدر"), id: "q2" }, part()]).map((p) => p.id), [part().id]);
+});
+
+Deno.test("the appointment of a yes in the chat moves, then they are busy, then it is cancelled: the asker hears each once", async () => {
+  const parts = [chatYes("أيوه أقدر")], appts = [appt(LATER, { title: "دكتور ماما" })];
+  assertEquals((await run([appt(task.start, { title: "دكتور ماما" })], { parts })).pushed, []);
+  const first = await run(appts, { parts });
+  assertEquals(first.pushed.map((p) => p[0]), [ME]);
+  assertStringIncludes(first.pushed[0][1], "دكتور ماما");
+  assertEquals((await run(appts, { parts, tables: first.tables })).pushed, []);
+  appts.push(own(NOURA, LATER));
+  assertStringIncludes((await run(appts, { parts, tables: first.tables })).pushed[0][1], "سامي");
+  appts[0].status = "cancelled";
+  assertStringIncludes((await run(appts, { parts, tables: first.tables })).pushed[0][1], "اتلغى");
+});
+
+Deno.test("matterOf rejects info questions, generic titles, wrong day, secret words, EN/TR info & stop words, bad rows; allows مين/هل requests", () => {
+  const doc = { id: "a1", title: "دكتور ماما", kind: "medical", starts_at: task.start };
+  // Info / status questions with no Arabic question word
+  assertEquals(matterOf("دكتور ماما الساعة ٤؟", [doc]), null);
+  assertEquals(matterOf("حجزتي دكتور ماما؟", [doc]), null);
+  // Generic single-word titles
+  assertEquals(matterOf("تقدر تجيب دوا من الدكتور؟", [{ ...doc, title: "دكتور" }]), null);
+  assertEquals(matterOf("تقدر تروح ميعاد المدرسة؟", [{ ...doc, title: "ميعاد" }]), null);
+  assertEquals(matterOf("Can you go to the doctor?", [{ ...doc, title: "doctor" }]), null);
+  // Wrong day explicitly named (Thu Dec 24 appt vs Monday / tomorrow question on Sun Dec 20; and day after tomorrow matches Dec 22)
+  const thu = { ...doc, starts_at: "2026-12-24T13:00:00Z" };
+  const tue = { ...doc, starts_at: "2026-12-22T13:00:00Z" };
+  assertEquals(matterOf("تقدر تودي ماما للدكتور يوم الاتنين؟", [thu], { nowMs: NOW }), null);
+  assertEquals(matterOf("تقدر تودي ماما للدكتور بكرة؟", [thu], { nowMs: NOW }), null);
+  assertEquals(matterOf("تقدر تودي ماما للدكتور بعد بكرة؟", [tue], { nowMs: NOW })?.tasks[0].id, "a1");
+  assertEquals(matterOf("تقدر تودي ماما للدكتور بعد بكرة؟", [thu], { nowMs: NOW }), null);
+  // Morphological false positive: التمر must not link to تمرين
+  assertEquals(matterOf("تقدر تجيب التمر من السوق؟", [{ ...doc, title: "تمرين", kind: "other" }]), null);
+  // Canonical multi-person and MSA asks still link
+  assertEquals(matterOf("مين فيكم يقدر يودي ماما للدكتور؟", [doc])?.tasks[0].id, "a1");
+  assertEquals(matterOf("هل تقدر تودي ماما للدكتور؟", [doc])?.tasks[0].id, "a1");
+  // Secret 2-letter word, surprise title, and private question never link
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [{ ...doc, title: "دكتور ماما سر" }]), null);
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [{ ...doc, title: "مفاجأة دكتور ماما" }]), null);
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟ ده سر بيني وبينك", [doc]), null);
+  // EN/TR info questions, EN stop-word title, stop-word + real words, and TR İ folding
+  assertEquals(matterOf("When is mom doctor?", [{ ...doc, title: "mom doctor" }]), null);
+  assertEquals(matterOf("Doktor saat kaçta?", [{ ...doc, title: "Doktor" }]), null);
+  assertEquals(matterOf("Can you buy flowers for mom?", [{ ...doc, title: "For mom", kind: "family" }]), null);
+  const forMomDoc = { ...doc, title: "For mom doctor" };
+  assertEquals(matterOf("Can you take mom to the doctor?", [forMomDoc])?.tasks[0].id, "a1");
+  assertEquals(
+    agreedParts([part({
+      id: "q-en-stop", status: "done", done_at: "2026-12-20T05:00:00Z", handoff_kind: "agent_ask",
+      payload: { free: true, question: "Can you take mom to the doctor?", answer: "yes", ...matterOf("Can you take mom to the doctor?", [forMomDoc]) },
+    } as never)]).map((p) => p.id),
+    ["q-en-stop"],
+  );
+  assertEquals(matterOf("ilaç alabilir misin?", [{ ...doc, title: "İlaç" }])?.tasks[0].id, "a1");
+  // Null title / invalid starts_at never throw
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [{ ...doc, title: null }]), null);
+  assertEquals(matterOf("تقدر تودي ماما للدكتور؟", [{ ...doc, starts_at: "not-a-date" }]), null);
+});
+
+Deno.test("agreedParts handles multi-part questions, newer refusals/done errands, overlapping errands, EN/TR refusals, and null payload", () => {
+  const multi = (answer: string, extra: Row = {}) =>
+    part({
+      id: "q1", status: "done", done_at: "2026-12-20T05:00:00Z", handoff_kind: "agent_ask",
+      payload: {
+        free: true, question: "تقدر تودي ماما للدكتور وتجيب العيش؟", answer,
+        ...matterOf("تقدر تودي ماما للدكتور وتجيب العيش؟", [doctor]), ...extra,
+      },
+    } as never);
+  // Yes only to the OTHER part (bread) does not agree to doctor
+  assertEquals(agreedParts([multi("هقدر أجيب العيش")]), []);
+  // Handing off the doctor part drops Noura even though bread stays yes
+  assertEquals(agreedParts([multi("أيوه أقدر", { notes: [{ by: SAMI, name: "سامي", at: "x", handed: { parts: [0], all: false } }] })]), []);
+  // Finishing the OTHER part (bread) keeps the still-pending doctor agreed
+  assertEquals(agreedParts([multi("أيوه أقدر", { notes: [{ by: NOURA, name: "نورة", at: "x", did: "جبت العيش", parts: [1] }] })]).map((p) => p.id), ["q1"]);
+  // Newer no (or done errand) suppresses older yes on same (from, to, appt)
+  assertEquals(agreedParts([{ ...chatYes("لا مش هقدر"), id: "q2" }, chatYes("أيوه أقدر")]), []);
+  assertEquals(agreedParts([part({ status: "done", done_at: "2026-12-20T05:00:00Z" }), chatYes("أيوه أقدر")]), []);
+  // Multi-task errand overlap trims already-seen task
+  const p1 = part({ id: "p1", payload: { day: "2026-12-20", tasks: [task] } });
+  const p2 = part({ id: "p2", payload: { day: "2026-12-20", tasks: [task, { ...task, id: "a2", title: "تمرين" }] } });
+  assertEquals(agreedParts([p1, p2]).map((p) => [p.id, p.payload?.tasks?.map((t) => t.id)]), [["p1", ["a1"]], ["p2", ["a2"]]]);
+  // EN/TR refusal with "ok" is not a yes
+  const enDoc = { ...doctor, title: "mom doctor" };
+  const enAsk = (answer: string) => part({
+    id: "qe", status: "done", done_at: "2026-12-20T05:00:00Z", handoff_kind: "agent_ask",
+    payload: { free: true, question: "Can you take mom to the doctor?", answer, ...matterOf("Can you take mom to the doctor?", [enDoc]) },
+  } as never);
+  assertEquals(agreedParts([enAsk("No, ok maybe another day")]), []);
+  assertEquals(agreedParts([enAsk("Ok, I can't make it")]), []);
+  assertEquals(agreedParts([enAsk("Hayır, ok")]), []);
+  // Null payload on agent_ask never crashes
+  assertEquals(agreedParts([part({ id: "q0", status: "done", handoff_kind: "agent_ask", payload: null } as never)]), []);
+});
+
+Deno.test("chat yes followed by day-plan errand (or midnight TZ shortfall) does not tell the asker twice", async () => {
+  // Same move notified via q1, then p1 enters for same (ME, NOURA, a1)
+  const appts = [appt(LATER, { title: "دكتور ماما" })];
+  const first = await run(appts, { parts: [chatYes("أيوه أقدر")] });
+  assertEquals(first.pushed.length, 1);
+  first.tables.zad_agent_handoffs.unshift({ ...part() } as unknown as Row);
+  assertEquals((await run(appts, { tables: first.tables })).pushed, []);
+
+  // 01:00 AM Riyadh (22:00Z) money shortfall: chat yes (UTC day) then errand (local day) notifies once
+  const midnightUtc = "2026-12-20T22:00:00.000Z";
+  const midFee = fee(400, { starts_at: midnightUtc, title: "تمرين الكورة" });
+  const qMid = part({
+    id: "qm", status: "done", done_at: "2026-12-20T05:00:00Z", handoff_kind: "agent_ask",
+    payload: {
+      free: true, question: "تقدر تروح تمرين الكورة؟", answer: "أيوه أقدر",
+      ...matterOf("تقدر تروح تمرين الكورة؟", [{ id: "a1", title: "تمرين الكورة", kind: "other", starts_at: midnightUtc }]),
+    },
+  } as never);
+  const pMid = part({
+    id: "pm", payload: { day: "2026-12-21", tasks: [{ id: "a1", title: "تمرين الكورة", start: midnightUtc, end: "2026-12-20T23:00:00.000Z" }] },
+  });
+  const m1 = await run([midFee], { parts: [qMid], rpc: budget(-150) });
+  assertEquals(m1.pushed.length, 1);
+  m1.tables.zad_agent_handoffs.unshift({ ...pMid } as unknown as Row);
+  assertEquals((await run([midFee], { tables: m1.tables, rpc: budget(-150) })).pushed, []);
+});
+
+Deno.test("«ماقدرتش» on a plan part: the asker hears once, one suggestion for that part, ordered fairly, with no reason", async () => {
+  const declined = { ...part({ status: "declined" }), handoff_kind: "errand" } as DayPart;
+  const errandLog = [{ handoff_id: "p1", from_status: "done", to_status: "declined" }];
+  const first = await run([appt(task.start)], { parts: [declined], errandLog });
+  assertEquals(first.pushed.map((p) => p[0]), [ME]);
+  assertStringIncludes(first.pushed[0][1], "سامي");
+  assertEquals(/السبب|ماقدر.*عشان|ذنب|تقصير/.test(first.pushed[0][1]), false);
+  // The same change is told once.
+  assertEquals((await run([appt(task.start)], { parts: [declined], errandLog, tables: first.tables })).pushed, []);
+  // Nobody else free: the suggestion is to take it off, and there is still exactly one line. A refusal before agreeing says nothing.
+  assertEquals((await run([appt(task.start)], { parts: [declined], errandLog: [{ handoff_id: "p1", from_status: "pending", to_status: "declined" }] })).pushed, []);
+  // Parts already done are not spoken of.
+  assertEquals(kinds([part({ status: "done", done_at: "2026-12-20T05:00:00Z" })], [appt(LATER)]), []);
 });

@@ -7,6 +7,7 @@
 // هيبعت JSON نتايج البحث الخام، وfind_nearby_stores «قوله يفعّل تنبيهات الأماكن».
 // الإيصال دلوقتي للكتابة الحقيقية بس، ومش لكتابة العميل المفروض مايحسش بيها.
 
+import { rememberSaved } from "../_shared/rememberOutcome.ts";
 import type { Turn } from "./callModel.ts";
 
 /** كتابات حقيقية بس مالهاش إيصال: الرد نفسه هو اللي بيبيّنها (هناديك باسمك). */
@@ -17,8 +18,8 @@ const LAST_CHANCE_EXCLUDED = /^(delete_|restore_|relay_|assign_|start_|family_|m
 /** أدوات المحاولة الأخيرة (index.ts): ردها «تمام، اتعملت.»، فالكتابة الصامتة ممنوعة فيها. */
 export const lastChanceAllowed = (tool: string): boolean => !LAST_CHANCE_EXCLUDED.test(tool) && !SILENT_WRITE_TOOLS.has(tool);
 
-/** كتابة حقيقية مابتزوّدش ctx.mutationCount (قايمة التسوق — idempotent بالاسم). */
-export const WRITES_WITHOUT_COUNTER: ReadonlySet<string> = new Set(["add_shopping_item"]);
+/** كتابة حقيقية مابتزوّدش ctx.mutationCount (قايمة التسوق idempotent بالاسم؛ المناسبة والتفضيل دالة في القاعدة). */
+export const WRITES_WITHOUT_COUNTER: ReadonlySet<string> = new Set(["add_shopping_item", "remember_occasion", "set_item_preference"]);
 
 /**
  * «مرفوض:» هي الاتفاقية، بس أدوات قديمة بترجع «فشل الإضافة: …» — ودي كانت بتطلع
@@ -31,7 +32,7 @@ export function isToolFailure(result: string): boolean {
 /** هل النداء ده كتب حاجة فعلاً ويستاهل يدخل `executed` (حتى لو صامت)؟ */
 export function isWrite(tool: string, result: string, mutated: boolean): boolean {
   if (isToolFailure(result)) return false;
-  return mutated || WRITES_WITHOUT_COUNTER.has(tool);
+  return mutated || WRITES_WITHOUT_COUNTER.has(tool) || rememberSaved(tool, result);
 }
 
 /** اللي يطلع للعميل من `executed` — من غير الكتابات الصامتة. */

@@ -1116,6 +1116,15 @@ class ZadL10nTr extends ZadL10n {
   String get chatUndoFailed => 'Geri alınamadı, hiçbir şey değişmedi';
 
   @override
+  String get chatCardAlreadyHandled => 'Bu istek zaten yapıldı';
+
+  @override
+  String get chatCardExpired => 'Bu isteğin süresi geçti, hâlâ istiyorsan tekrar gönder';
+
+  @override
+  String get chatCardMissing => 'Bu istek bulunamadı, hâlâ istiyorsan tekrar gönder';
+
+  @override
   String get chatStopVoice => 'Sesi durdur';
 
   @override
@@ -20133,6 +20142,9 @@ class ZadL10nTr extends ZadL10n {
   String get questionNo => 'Hayır';
 
   @override
+  String get questionBookAnyway => 'Yine de kaydet';
+
+  @override
   String get questionOpenCamera => 'Kamerayı aç';
 
   @override
@@ -21277,6 +21289,21 @@ class ZadL10nTr extends ZadL10n {
   String get homePlanAskText => 'Geriye ne kaldı?';
 
   @override
+  String get homePlanStateDone => 'Tamam';
+
+  @override
+  String get homePlanStateWaiting => 'Yanıt bekleniyor';
+
+  @override
+  String get homePlanStateNotYet => 'Henüz değil';
+
+  @override
+  String get homePlanStatePartial => 'Kısmen yapıldı';
+
+  @override
+  String get homePlanStateCant => 'Yapamadı';
+
+  @override
   String get scanEmptyPhotosLine => 'Şimdilik ücretsiz fotoğraf hakkın bitti. Bir fotoğraf için reklam izle.';
 
   @override
@@ -22002,4 +22029,19 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get salaryAskFailed => 'Gönderilemedi. Birazdan tekrar deneyin.';
+
+  @override
+  String get dayPlanTitle => 'Bugünün planı';
+
+  @override
+  String get dayPlanLocked => 'Paketin bitti: bir reklam izle, planı tamamlayalım';
+
+  @override
+  String get dayPlanAgree => 'Onayla';
+
+  @override
+  String get dayPlanRecommended => 'Önerilen';
+
+  @override
+  String get dayPlanDone => 'Tamam, plan kaydedildi';
 }

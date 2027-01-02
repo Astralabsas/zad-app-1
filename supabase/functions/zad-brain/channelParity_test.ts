@@ -8,8 +8,8 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
   "execHouseholdLookups.ts": { count: 1, why: "the shopping report says how to share a location on this channel" },
   "execStoresPlans.ts": { count: 1, why: "names the channel in the admin message" },
   "index.ts": {
-    count: 8,
-    why: "the bot attaches the open question itself; who-is-this-medicine buttons on Telegram vs a spoken question in the app; Telegram stores its own turns " +
+    count: 9,
+    why: "the bot attaches the open question itself; app approval cards are parked on the server so one tap claims them once (Telegram keeps its own buttons); who-is-this-medicine buttons on Telegram vs a spoken question in the app; Telegram stores its own turns " +
       "(the app's join the shared conversation); audit source labels; the shopping plan says how to share a location on this channel",
   },
   "memberTraits.ts": { count: 1, why: "personal traits are never said in a Telegram group chat (owner 4/12)" },

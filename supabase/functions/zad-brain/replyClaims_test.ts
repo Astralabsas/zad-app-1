@@ -37,3 +37,38 @@ Deno.test("Gulf words for «I saved it» are claims, and a real question before 
     ]
   ) assertEquals(unbackedWriteClaim(said, r), false, r);
 });
+
+Deno.test("outing change claim with no tool is caught, questions and hedges are not", () => {
+  const exam = "شباب توي شفت التوقعات فيه ريح وغبار قوي الصبح بروضة التنهات خلونا نأخر الطلعة للساعة ١٠ الصبح ونروح شعيب الطوقي بدالها";
+  assert(unbackedWriteClaim(exam, "أجل نأجلها لعشرة ونغير الوجه لشعيب الطوقي"));
+
+  const egyptian = "خلونا نأخر الخروجة للساعة ٩ الصبح ونروح الحديقة بدل المول";
+  assert(unbackedWriteClaim(egyptian, "تمام هنأجلها لتسعة ونغير المكان للحديقة"));
+
+  for (
+    const r of [
+      "ما عندي طلعة مسجلة عشان أعدّلها، تحب أسجلها؟",
+      "تحب نأجلها للساعة ١٠ ونغير المكان؟",
+      "ممكن نأجلها لو منيرة وافقت.",
+      "مفيش ميعاد اتعدل.",
+      "ما قدرت أعدلها دلوقتي.",
+    ]
+  ) assertEquals(unbackedWriteClaim(exam, r), false, r);
+});
+
+Deno.test("سؤال «إزاي» مش طلب كتابة: شرح الرصيد مايتبدلش", () => {
+  const reply = "الرصيد 2,879.5 لأن المصاريف اللي اتسجلت الشهر ده اتخصمت من 7000.";
+  for (const said of ["إزاي مش 7000 الاف", "ازاى كده", "وازّاي مش 7000"]) {
+    assertEquals(unbackedWriteClaim(said, reply), false, said);
+  }
+});
+
+Deno.test("«I moved them to the shopping list» with no tool is caught", () => {
+  const said = "رتبلي خطة المشتريات";
+  for (const r of ["نقلتهم لقائمة التسوق.", "تمام، نقلت اللبن والعيش للقايمة التسوق", "ونزلتها لك في قائمة المشتريات", "ضفناهم على قايمة التسوق"]) {
+    assert(unbackedWriteClaim(said, r), r);
+  }
+  for (const r of ["تحب أنقلهم لقائمة التسوق؟", "ما نقلتهم لقائمة التسوق.", "قائمة التسوق فيها لبن وعيش."]) {
+    assertEquals(unbackedWriteClaim(said, r), false, r);
+  }
+});
