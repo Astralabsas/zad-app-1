@@ -105,3 +105,20 @@ Deno.test("a «ماقدرتش» on a plan part (declined after the yes) counts a
   assert(!outcomesOf([cant(20)]).heldBack(SAMI, "errand"));
   assert(!outcomesOf([cant(20), waiting]).heldBack(SAMI, "errand"));
 });
+
+Deno.test("a medicine due before the outing goes on an earlier trip of its own; due after it, or with no dose hour, it rides the outing", () => {
+  // سامي is at the gym 16:00-17:00; both are free in the morning.
+  const gym = [{ id: "appt:gym", title: "تمرين", priorityTier: "routine_outing", ownerUserId: SAMI, participantUserIds: [SAMI] }] as unknown as Parameters<typeof planErrand>[0]["tasks"];
+  const kept = [{ taskId: "appt:gym", action: "keep", assignedStartMin: 960, assignedEndMin: 1020 }] as unknown as Parameters<typeof planErrand>[0]["assignments"];
+  const go = (kind: string, firstMissing: number | null) => {
+    const e = planErrand({ needs: [{ ...need(kind, "دوا الضغط"), firstMissing }], tasks: gym, assignments: kept, me: ME, home, times: new Map(), nowMin: 0, refused: new Set([ME]) })!;
+    return [e.who?.alias, e.startMin, e.after ? "outing" : "trip"];
+  };
+  assertEquals(go("medicine", 14 * 60), ["هدى", 600, "trip"]);
+  assertEquals(go("medicine", 20 * 60), ["سامي", 1020, "outing"]);
+  // No trip makes a 09:00 dose (errands start at 10:00): it keeps the outing, and the plan says to bring it earlier.
+  assertEquals(go("medicine", 9 * 60), ["سامي", 1020, "outing"]);
+  assertEquals(go("medicine", null), ["سامي", 1020, "outing"]);
+  // Bread has no dose: it keeps riding the outing.
+  assertEquals(go("other", 14 * 60), ["سامي", 1020, "outing"]);
+});
