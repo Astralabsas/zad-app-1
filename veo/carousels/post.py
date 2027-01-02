@@ -13,7 +13,7 @@ assert all(a['status'] == 'ready' for a in ids), ids
 body = {'channelId': CH[net], 'text': post['cap'], 'schedulingType': 'automatic', 'aiAssisted': True,
         'assets': [{'image': {'id': a['id'], 'metadata': {'altText': f'{s[1]} {s[2]}', 'dimensions': {'width': 1080, 'height': 1350}}}} for a, s in zip(ids, post['slides'])],
         'metadata': {'tiktok': {'isAiGenerated': True, 'isBrandOrganic': True, 'title': post['slides'][0][1]}} if net == 'tiktok'
-        else {'instagram': {'type': 'carousel', 'shouldShareToFeed': True, 'isAiGenerated': True}}}
+        else {'instagram': {'type': 'post', 'shouldShareToFeed': True, 'isAiGenerated': True}}}
 body |= {'mode': 'shareNow'} if when == 'now' else {'mode': 'customScheduled', 'dueAt': when}
 f = d / f'{pid}.{net}.json'; f.write_text(json.dumps(body, ensure_ascii=False))
 subprocess.run(['buffer', 'posts', 'create', '--input', str(f), '--dry-run'], check=True, stdout=subprocess.DEVNULL)
