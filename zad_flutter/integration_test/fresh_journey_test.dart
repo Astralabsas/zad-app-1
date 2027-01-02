@@ -502,6 +502,7 @@ void main() {
 
     // 2. Family: API, with each account's own session.
     String? handoff;
+    var viaPlan = false;
     try {
       final fam = asMap(
         await a.rpc<dynamic>('zad_create_family', params: {'p_alias': 'QA-A'}),
@@ -704,7 +705,7 @@ void main() {
       }
 
       await pollB(60);
-      final viaPlan = handoff != null;
+      viaPlan = handoff != null;
       result(
         'ask_path',
         ok: true,
@@ -744,13 +745,32 @@ void main() {
           'zad_errand_answer',
           params: {'p_handoff': handoff, 'p_accept': true},
         );
-        result('b_accepts', ok: '$ans'.contains('accepted'), detail: '$ans');
+        if (viaPlan) {
+          // A plan part: agreed is status 'done', done_at null (not done).
+          final agreed = await a
+              .from('zad_agent_handoffs')
+              .select('status, done_at')
+              .eq('id', handoff!)
+              .maybeSingle();
+          result(
+            'b_accepts',
+            ok:
+                agreed != null &&
+                agreed['status'] == 'done' &&
+                agreed['done_at'] == null,
+            detail:
+                '$ans row=${agreed?['status']} done_at=${agreed?['done_at']}',
+          );
+        } else {
+          result('b_accepts', ok: '$ans'.contains('accepted'), detail: '$ans');
+        }
+        final wantStatus = viaPlan ? 'done' : 'accepted';
         final inboxA = await a.rpc<dynamic>('zad_errand_inbox');
         final seen =
             inboxA is List &&
             inboxA.any(
               (e) =>
-                  e is Map && e['id'] == handoff && e['status'] == 'accepted',
+                  e is Map && e['id'] == handoff && e['status'] == wantStatus,
             );
         result('a_sees_accepted_api', ok: seen);
         // The chat screen is still open on top: close it and look at Today.
@@ -760,67 +780,77 @@ void main() {
           Navigator.of(tester.element(shellFound.first))
               .popUntil((r) => r.isFirst);
           await settle(20);
-          final shown = find.text(l.errandStAccepted).evaluate().isNotEmpty;
+          final shown = find
+              .text(viaPlan ? l.errandStAgreed : l.errandStAccepted)
+              .evaluate()
+              .isNotEmpty;
           final ok = await shot('a_10_today_after_accept');
           result(
             'a_sees_accepted_ui',
             ok: shown && ok,
-            detail: shown ? '' : 'accepted line not on Today',
+            detail: shown
+                ? ''
+                : '${viaPlan ? 'agreed' : 'accepted'} line not on Today',
           );
         }
-        // shortcut: B's «جبته» sheet skipped, its amount field needs typed
-        // money, so B answers through the rpc the sheet calls.
-        final done = asMap(
-          await b.rpc<dynamic>(
-            'zad_errand_done',
-            params: {
-              'p_handoff': handoff,
-              'p_paid_from': 'own',
-              'p_amount': 30,
-              'p_item': 'لبن',
-              'p_qty': 1,
-            },
-          ),
-        );
-        result('b_marks_done', ok: done['status'] == 'done', detail: '$done');
-        // The server row and the app must say the same: A reads the row.
-        final row = await a
-            .from('zad_agent_handoffs')
-            .select('status, done_at')
-            .eq('id', handoff!)
-            .maybeSingle();
-        final rowDone = row != null && row['done_at'] != null;
-        result(
-          'server_row_has_done_at',
-          ok: rowDone,
-          detail: row == null ? 'row not readable by A' : '${row['status']}',
-        );
-        final inboxDone = await a.rpc<dynamic>('zad_errand_inbox');
-        final apiDone =
-            inboxDone is List &&
-            inboxDone.any(
-              (e) => e is Map && e['id'] == handoff && e['status'] == 'done',
-            );
-        // A's Today refreshes on the next pull: make sure Today is on top.
-        final shellNow = find.byType(ZadShell, skipOffstage: false);
-        if (shellNow.evaluate().isNotEmpty) {
-          Navigator.of(tester.element(shellNow.first))
-              .popUntil((r) => r.isFirst);
+        if (viaPlan) {
+          // A plan part has no done path in the app or Telegram yet.
+          notCovered('plan part done', 'no app or Telegram path yet');
+        } else {
+          // shortcut: B's «جبته» sheet skipped, its amount field needs typed
+          // money, so B answers through the rpc the sheet calls.
+          final done = asMap(
+            await b.rpc<dynamic>(
+              'zad_errand_done',
+              params: {
+                'p_handoff': handoff,
+                'p_paid_from': 'own',
+                'p_amount': 30,
+                'p_item': 'لبن',
+                'p_qty': 1,
+              },
+            ),
+          );
+          result('b_marks_done', ok: done['status'] == 'done', detail: '$done');
+          // The server row and the app must say the same: A reads the row.
+          final row = await a
+              .from('zad_agent_handoffs')
+              .select('status, done_at')
+              .eq('id', handoff!)
+              .maybeSingle();
+          final rowDone = row != null && row['done_at'] != null;
+          result(
+            'server_row_has_done_at',
+            ok: rowDone,
+            detail: row == null ? 'row not readable by A' : '${row['status']}',
+          );
+          final inboxDone = await a.rpc<dynamic>('zad_errand_inbox');
+          final apiDone =
+              inboxDone is List &&
+              inboxDone.any(
+                (e) => e is Map && e['id'] == handoff && e['status'] == 'done',
+              );
+          // A's Today refreshes on the next pull: make sure Today is on top.
+          final shellNow = find.byType(ZadShell, skipOffstage: false);
+          if (shellNow.evaluate().isNotEmpty) {
+            Navigator.of(tester.element(shellNow.first))
+                .popUntil((r) => r.isFirst);
+          }
+          await settle(20);
+          final planShown = find
+              .byKey(const ValueKey<String>('home-plan'))
+              .evaluate()
+              .isNotEmpty;
+          final lineDone =
+              find.text(l.errandStDone).evaluate().isNotEmpty ||
+              find.text(l.errandStAgreed).evaluate().isNotEmpty;
+          final shotOk = await shot('a_10b_today_after_done');
+          result(
+            'a_sees_done_ui_matches_server',
+            ok: apiDone && rowDone && lineDone && shotOk,
+            detail: 'api=$apiDone plan_card=$planShown line=$lineDone',
+          );
         }
-        await settle(20);
-        final planShown = find
-            .byKey(const ValueKey<String>('home-plan'))
-            .evaluate()
-            .isNotEmpty;
-        final lineDone =
-            find.text(l.errandStDone).evaluate().isNotEmpty ||
-            find.text(l.errandStAgreed).evaluate().isNotEmpty;
-        final shotOk = await shot('a_10b_today_after_done');
-        result(
-          'a_sees_done_ui_matches_server',
-          ok: apiDone && rowDone && lineDone && shotOk,
-          detail: 'api=$apiDone plan_card=$planShown line=$lineDone',
-        );
       } on Object catch (e) {
         result(
           'b_accepts_or_a_sees',
